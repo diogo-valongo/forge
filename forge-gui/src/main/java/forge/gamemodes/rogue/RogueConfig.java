@@ -24,6 +24,7 @@ import forge.item.PaperCardPredicates;
 import forge.localinstance.properties.ForgeConstants;
 import forge.model.FModel;
 import forge.util.Aggregates;
+import forge.util.Localizer;
 import forge.util.FileSection;
 import forge.util.FileUtil;
 import java.io.File;
@@ -227,8 +228,12 @@ public class RogueConfig {
         }
 
         // Set metadata
-        rogueDeck.setDescription(meta.getProperty("description", ""));
-        rogueDeck.setThemeDescription(meta.getProperty("theme", ""));
+        Localizer localizer = Localizer.getInstance();
+        String translationKey = "rogue.commander." + baseName;
+        rogueDeck.setDescription(localizer.getMessageorUseDefault(translationKey + ".description",
+            meta.getProperty("description", "")));
+        rogueDeck.setThemeDescription(localizer.getMessageorUseDefault(translationKey + ".theme",
+            meta.getProperty("theme", "")));
         rogueDeck.setContributor(meta.getProperty("contributor"));
         rogueDeck.setAvatarIndex(Integer.parseInt(meta.getProperty("avatarIndex", "1")));
         rogueDeck.setSleeveIndex(Integer.parseInt(meta.getProperty("sleeveIndex", "1")));
