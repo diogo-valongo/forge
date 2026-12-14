@@ -19,7 +19,6 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont.Glyph;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator.FreeTypeFontParameter;
 import com.badlogic.gdx.graphics.glutils.PixmapTextureData;
-import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.GdxRuntimeException;
 
@@ -61,14 +60,6 @@ public class FSkinFont {
     private static final ConcurrentHashMap<Integer, FSkinFont> CARD_HEIGHT_FONTS = new ConcurrentHashMap<>();
     private static final int MAX_CACHED_CARD_HEIGHTS = 256;
     private static HashMap<String, String> langUniqueCharacterSet = new HashMap<>();
-    private static final ThreadLocal<GlyphLayout> glyphLayoutThreadLocal =
-            new ThreadLocal<GlyphLayout>() {
-                @Override
-                protected GlyphLayout initialValue() {
-                    return new GlyphLayout();
-                }
-            };
-    private static final TextBounds TEXT_BOUNDS = new TextBounds();
 
     static {
         FileUtil.ensureDirectoryExists(ForgeConstants.FONTS_DIR);
@@ -333,8 +324,6 @@ public class FSkinFont {
     //slack for wrapping, so a text given exactly its measured width does not wrap because of float rounding
     private static final float WRAP_SLACK = 0.01f;
 
-    //scratch of the styled text, used by the measuring and the drawing on the render thread
-    private static final float[] INK = new float[2];
     private static int[] pageCursors = new int[1];
     //font pages that styled text left on linear filtering, with the filters to give back to them
     private static final Array<Texture> SMOOTH_TEXTURES = new Array<>();
@@ -476,9 +465,11 @@ public class FSkinFont {
         updateScale(); // must update scale before measuring text
         return getBounds(str, 0, str.length());
     }
+    //measuring is done on other threads too, so it must not use a GlyphLayout or any shared scratch
     public TextBounds getBounds(CharSequence str, int start, int end) {
-        getBounds(str, start, end, TEXT_BOUNDS);
-        return TEXT_BOUNDS;
+        final TextBounds bounds = new TextBounds();
+        getBounds(str, start, end, bounds);
+        return bounds;
     }
     public void getBounds(CharSequence str, int start, int end, TextBounds outBounds) {
         final BitmapFont font = base.font;
@@ -491,13 +482,14 @@ public class FSkinFont {
             outBounds.set(0f, 0f);
             return;
         }
-        updateScale();
-
         try {
-            GlyphLayout layout = glyphLayoutThreadLocal.get();
-            layout.setText(font, str, start, end, font.getColor(), 0, Align.left, false, null);
+            synchronized (font.getData()) {
+                updateScale();
+                final float[] size = FTextScale.scratch().size;
+                FTextScale.measure(font.getData(), str, start, end, 0, false, size);
 
-            outBounds.set(layout.width + extraWidth(font, str, start, end), font.getData().capHeight);
+                outBounds.set(size[0] + extraWidth(font, str, start, end), font.getData().capHeight);
+            }
         } catch (Exception ignored) {
             // shouldn't be but lets have fallback approximation
             outBounds.set((end - start) * (font.getData().capHeight * 0.6f), font.getData().capHeight);
@@ -505,8 +497,9 @@ public class FSkinFont {
 
     }
     public TextBounds getMultiLineBounds(CharSequence str) {
-        getMultiLineBounds(str, TEXT_BOUNDS);
-        return TEXT_BOUNDS;
+        final TextBounds bounds = new TextBounds();
+        getMultiLineBounds(str, bounds);
+        return bounds;
     }
     public void getMultiLineBounds(CharSequence str, TextBounds outBounds) {
         final BitmapFont font = base.font;
@@ -515,24 +508,23 @@ public class FSkinFont {
             outBounds.set(0f, 0f);
             return;
         }
-        updateScale();
-
         try {
-            GlyphLayout layout = glyphLayoutThreadLocal.get();
-            layout.setText(font, str, 0, str.length(), font.getColor(), 0, Align.left, false, null);
+            synchronized (font.getData()) {
+                updateScale();
+                final float[] size = FTextScale.scratch().size;
+                FTextScale.measure(font.getData(), str, 0, str.length(), 0, false, size);
 
-            outBounds.set(layout.width + extraWidth(font, str, 0, str.length()), layout.height);
+                outBounds.set(size[0] + extraWidth(font, str, 0, str.length()), size[1]);
+            }
         } catch (Exception ignored) {
             // shouldn't be but lets have fallback approximation
             outBounds.set(font.getData().capHeight * 10f, font.getData().capHeight);
         }
-
-
-
     }
     public TextBounds getWrappedBounds(CharSequence str, float wrapWidth) {
-        getWrappedBounds(str, wrapWidth, TEXT_BOUNDS);
-        return TEXT_BOUNDS;
+        final TextBounds bounds = new TextBounds();
+        getWrappedBounds(str, wrapWidth, bounds);
+        return bounds;
     }
     public void getWrappedBounds(CharSequence str, float wrapWidth, TextBounds outBounds) {
         final BitmapFont font = base.font;
@@ -541,15 +533,17 @@ public class FSkinFont {
             outBounds.set(0f, 0f);
             return;
         }
-        updateScale();
         if (wrapWidth <= 0) wrapWidth = Integer.MAX_VALUE;
 
         try {
-            GlyphLayout layout = glyphLayoutThreadLocal.get();
-            final float extra = extraWidth(font, str, 0, str.length());
-            layout.setText(font, str, 0, str.length(), font.getColor(), layoutWidth(wrapWidth, extra, true), Align.left, true, null);
+            synchronized (font.getData()) {
+                updateScale();
+                final float extra = extraWidth(font, str, 0, str.length());
+                final float[] size = FTextScale.scratch().size;
+                FTextScale.measure(font.getData(), str, 0, str.length(), layoutWidth(wrapWidth, extra, true), true, size);
 
-            outBounds.set(layout.width + extra, layout.height);
+                outBounds.set(size[0] + extra, size[1]);
+            }
         } catch (Exception ignored) {
             // shouldn't be but lets have fallback approximation
             outBounds.set(Math.min(wrapWidth, font.getData().capHeight * 10f), font.getData().capHeight * 2f);
@@ -559,34 +553,42 @@ public class FSkinFont {
         final BitmapFont font = base.font;
         if (font == null)
             return 0f;
-        updateScale();
-        return font.getAscent();
+        synchronized (font.getData()) {
+            updateScale();
+            return font.getAscent();
+        }
     }
     public float getCapHeight() {
         final BitmapFont font = base.font;
         if (font == null)
             return 0f;
-        updateScale();
-        return font.getCapHeight();
+        synchronized (font.getData()) {
+            updateScale();
+            return font.getCapHeight();
+        }
     }
     public float getLineHeight() {
         final BitmapFont font = base.font;
         if (font == null)
             return 0f;
-        updateScale();
-        return font.getLineHeight();
+        synchronized (font.getData()) {
+            updateScale();
+            return font.getLineHeight();
+        }
     }
 
     public void draw(Batch batch, String text, Color color, float x, float y, float w, boolean wrap, int horzAlignment) {
-        updateScale();
         final BitmapFont font = base.font;
-        font.setColor(color);
-        if (style == FSkinFontStyle.REGULAR) {
-            restoreFilters(batch, font.getRegions());
-            font.draw(batch, text, x, y, w, horzAlignment, wrap);
-            return;
+        synchronized (font.getData()) { //a background measurement must not rescale the data mid draw
+            updateScale();
+            font.setColor(color);
+            if (style == FSkinFontStyle.REGULAR) {
+                restoreFilters(batch, font.getRegions());
+                font.draw(batch, text, x, y, w, horzAlignment, wrap);
+                return;
+            }
+            drawStyled(batch, font, text, x, y, w, wrap, horzAlignment);
         }
-        drawStyled(batch, font, text, x, y, w, wrap, horzAlignment);
     }
 
     //how much wider than its glyph advances a text of this style is, the same for any way it is broken into lines
@@ -594,17 +596,19 @@ public class FSkinFont {
         if (style == FSkinFontStyle.REGULAR) {
             return 0;
         }
-        measureInk(font, str, start, end);
-        return style.extraWidth(fontSize, INK[0], INK[1]);
+        final float[] ink = measureInk(font, str, start, end);
+        return style.extraWidth(fontSize, ink[0], ink[1]);
     }
 
-    //leaves in INK how far the glyphs of the text reach above and below the baseline, which only italic needs
-    private void measureInk(BitmapFont font, CharSequence str, int start, int end) {
-        INK[0] = 0;
-        INK[1] = 0;
+    //how far the glyphs of the text reach above and below the baseline, which only italic needs
+    private float[] measureInk(BitmapFont font, CharSequence str, int start, int end) {
+        final float[] ink = FTextScale.scratch().ink;
+        ink[0] = 0;
+        ink[1] = 0;
         if (style.isItalic()) {
-            FSkinFontStyle.accumulateInk(font.getData(), font.isFlipped(), str, start, end, INK);
+            FSkinFontStyle.accumulateInk(font.getData(), font.isFlipped(), str, start, end, ink);
         }
+        return ink;
     }
 
     //the width left for the glyph advances, used by both measuring and drawing so they break lines the same way
@@ -619,9 +623,9 @@ public class FSkinFont {
         final BitmapFontCache cache = font.getCache();
         final boolean oldInteger = font.usesIntegerPositions();
 
-        measureInk(font, text, 0, text.length());
-        final float extra = style.extraWidth(fontSize, INK[0], INK[1]);
-        final float left = style.leftOverhang(INK[1]);
+        final float[] ink = measureInk(font, text, 0, text.length());
+        final float extra = style.extraWidth(fontSize, ink[0], ink[1]);
+        final float left = style.leftOverhang(ink[1]);
 
         smoothFilters(batch, font.getRegions());
         try {
@@ -723,9 +727,7 @@ public class FSkinFont {
     private void updateScale() {
         final BitmapFont font = base.font;
         try {
-            if (font.getScaleX() != scale) {
-                font.getData().setScale(scale);
-            }
+            FTextScale.applyScale(font.getData(), scale);
         } catch (Exception e) {
             e.printStackTrace();
         }

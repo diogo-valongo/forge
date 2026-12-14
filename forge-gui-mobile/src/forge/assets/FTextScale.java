@@ -1,0 +1,193 @@
+package forge.assets;
+
+import com.badlogic.gdx.graphics.Colors;
+import com.badlogic.gdx.graphics.g2d.BitmapFont.BitmapFontData;
+import com.badlogic.gdx.graphics.g2d.BitmapFont.Glyph;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout.GlyphRun;
+import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.FloatArray;
+
+final class FTextScale {
+    private static final float EPSILON = 0.0001f; //the same as in GlyphLayout
+    private static final int NO_TAG = -1, ESCAPED_BRACKET = -2;
+
+    static final class Scratch {
+        final float[] size = new float[2];
+        final float[] ink = new float[2];
+        private final GlyphRun run = new GlyphRun(); //not from the pool
+        private final StringBuilder untagged = new StringBuilder();
+    }
+
+    private static final ThreadLocal<Scratch> SCRATCH = new ThreadLocal<Scratch>() {
+        @Override
+        protected Scratch initialValue() {
+            return new Scratch();
+        }
+    };
+
+    private FTextScale() {
+    }
+
+    static Scratch scratch() {
+        return SCRATCH.get();
+    }
+
+    //setScale multiplies the metrics, so lock data from here until done reading them
+    static void applyScale(final BitmapFontData data, final float scale) {
+        synchronized (data) {
+            if (data.scaleX != scale) {
+                data.setScale(scale);
+            }
+        }
+    }
+
+    //leaves width and height in size, wrapWidth is only used when wrap is set
+    static void measure(final BitmapFontData data, final CharSequence str, final int start, final int end,
+            float wrapWidth, final boolean wrap, final float[] size) {
+        size[0] = 0;
+        size[1] = data.capHeight;
+        if (start == end) {
+            return;
+        }
+        if (wrap) {
+            wrapWidth = Math.max(wrapWidth, data.spaceXadvance * 3);
+        }
+        final Scratch scratch = scratch();
+        final GlyphRun run = scratch.run;
+        final Array<Glyph> glyphs = run.glyphs;
+        final FloatArray xAdvances = run.xAdvances;
+        float width = 0, y = 0;
+        int lineStart = start;
+        while (lineStart < end) {
+            int lineEnd = lineStart;
+            while (lineEnd < end && str.charAt(lineEnd) != '\n') {
+                lineEnd++;
+            }
+            //like GlyphLayout, leave out the color tags, textStart ends up after the last one
+            int textStart = lineStart;
+            CharSequence text = str;
+            int from = lineStart, to = lineEnd;
+            if (data.markupEnabled) {
+                final StringBuilder untagged = scratch.untagged;
+                untagged.setLength(0);
+                for (int i = lineStart; i < lineEnd; ) {
+                    if (str.charAt(i++) != '[') {
+                        continue;
+                    }
+                    final int length = tagLength(str, i, lineEnd);
+                    if (length >= 0) {
+                        untagged.append(str, textStart, i - 1);
+                        i += length + 1;
+                        textStart = i;
+                    } else if (length == ESCAPED_BRACKET) {
+                        i++;
+                    }
+                }
+                untagged.append(str, textStart, lineEnd);
+                text = untagged;
+                from = 0;
+                to = untagged.length();
+            }
+            run.reset();
+            data.getGlyphs(run, text, from, to, null);
+
+            if (wrap && glyphs.size > 0) {
+                float runWidth = xAdvances.get(0) + xAdvances.get(1); //at least the first glyph fits
+                for (int i = 2; i < xAdvances.size; i++) {
+                    if (runWidth + glyphWidth(glyphs.get(i - 1), data) - EPSILON <= wrapWidth) {
+                        runWidth += xAdvances.get(i);
+                        continue;
+                    }
+                    int wrapIndex = data.getWrapIndex(glyphs, i);
+                    if (wrapIndex == 0 || wrapIndex >= glyphs.size) {
+                        wrapIndex = i - 1;
+                    }
+                    //whitespace around the break belongs to neither line
+                    int firstEnd = wrapIndex;
+                    while (firstEnd > 0 && data.isWhitespace((char) glyphs.get(firstEnd - 1).id)) {
+                        firstEnd--;
+                    }
+                    int nextStart = wrapIndex;
+                    while (nextStart < glyphs.size && data.isWhitespace((char) glyphs.get(nextStart).id)) {
+                        nextStart++;
+                    }
+                    if (firstEnd > 0) {
+                        width = Math.max(width, lineWidth(data, glyphs, xAdvances, firstEnd));
+                    }
+                    if (nextStart >= glyphs.size) {
+                        glyphs.clear(); //only whitespace was left
+                        break;
+                    }
+                    //the rest becomes the next line
+                    glyphs.removeRange(0, nextStart - 1);
+                    xAdvances.removeRange(1, nextStart);
+                    final Glyph first = glyphs.first();
+                    xAdvances.set(0, (first.fixedWidth ? 0 : -first.xoffset * data.scaleX) - data.padLeft);
+                    y += data.down;
+                    runWidth = xAdvances.get(0) + xAdvances.get(1);
+                    i = 1;
+                }
+            }
+            if (glyphs.size > 0) {
+                width = Math.max(width, lineWidth(data, glyphs, xAdvances, glyphs.size));
+            }
+            if (lineEnd < end) { //ended by a line break
+                y += lineEnd == textStart ? data.down * data.blankLineScale : data.down;
+            }
+            lineStart = lineEnd + 1;
+        }
+        size[0] = width;
+        size[1] = data.capHeight + Math.abs(y);
+    }
+
+    //length of the color tag at start, else NO_TAG or ESCAPED_BRACKET, as in GlyphLayout.parseColorMarkup
+    private static int tagLength(CharSequence str, int start, int end) {
+        if (start == end) {
+            return NO_TAG;
+        }
+        switch (str.charAt(start)) {
+        case '#': //RRGGBB or RRGGBBAA, or fewer digits
+            for (int i = start + 1; i < end; i++) {
+                final char c = str.charAt(i);
+                if (c == ']') {
+                    return i < start + 2 || i > start + 9 ? NO_TAG : i - start;
+                }
+                if (!(c >= '0' && c <= '9' || c >= 'A' && c <= 'F' || c >= 'a' && c <= 'f')) {
+                    break;
+                }
+            }
+            return NO_TAG;
+        case '[':
+            return ESCAPED_BRACKET;
+        case ']': //back to the previous color
+            return 0;
+        default: //a named color
+            for (int i = start + 1; i < end; i++) {
+                if (str.charAt(i) == ']') {
+                    return Colors.get(str.subSequence(start, i).toString()) == null ? NO_TAG : i - start;
+                }
+            }
+            return NO_TAG;
+        }
+    }
+
+    //the width of the first count glyphs as a line, where the last one counts up to its right edge
+    private static float lineWidth(BitmapFontData data, Array<Glyph> glyphs, FloatArray xAdvances, int count) {
+        float x = xAdvances.get(0), max = 0;
+        for (int i = 0; i < count; i++) {
+            final Glyph glyph = glyphs.get(i);
+            final float right = x + glyphWidth(glyph, data);
+            max = Math.max(max, right);
+            if (i < count - 1 || glyph.fixedWidth) {
+                x += xAdvances.get(i + 1);
+            } else {
+                x = right;
+            }
+        }
+        return Math.max(x, max);
+    }
+
+    private static float glyphWidth(Glyph glyph, BitmapFontData data) {
+        return (glyph.fixedWidth ? glyph.xadvance : glyph.width + glyph.xoffset) * data.scaleX - data.padRight;
+    }
+}
