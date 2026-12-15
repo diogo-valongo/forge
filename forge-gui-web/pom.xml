@@ -222,7 +222,7 @@
                 </executions>
                 <configuration>
                     <basedir>${basedir}/${configSourceDirectory}</basedir>
-                    <filesToInclude>forge-web.sh, forge-web.command, forge-web.cmd</filesToInclude>
+                    <filesToInclude>forge.sh, forge.command, forge.cmd</filesToInclude>
                     <outputBasedir>${project.build.directory}</outputBasedir>
                     <outputDir>.</outputDir>
                     <regex>false</regex>
@@ -251,7 +251,7 @@
                         </goals>
                         <configuration>
                             <headerType>gui</headerType>
-                            <outfile>${project.build.directory}/forge-web.exe</outfile>
+                            <outfile>${project.build.directory}/forge.exe</outfile>
                             <jar>${project.build.finalName}-jar-with-dependencies.jar</jar>
                             <dontWrapJar>true</dontWrapJar>
                             <errTitle>forge-web</errTitle>
@@ -280,7 +280,7 @@
                                 <txtProductVersion>${parsedVersion.majorVersion}.${parsedVersion.minorVersion}.${parsedVersion.incrementalVersion}.0</txtProductVersion>
                                 <productName>Forge Web</productName>
                                 <internalName>forge-web</internalName>
-                                <originalFilename>forge-web.exe</originalFilename>
+                                <originalFilename>forge.exe</originalFilename>
                             </versionInfo>
                         </configuration>
                     </execution>
