@@ -12,13 +12,15 @@ import { isPortrait } from './form';
 import type { Actions } from './actions';
 import type { Model } from './model';
 import { t } from './text';
+import { Hub } from './hub';
 import { rememberAvatar, rememberedAvatar, rememberedSleeve } from './identity';
 
 /** Matches the server's limit (WebSession.MAX_NAME_LENGTH), so the field stops before the server would refuse the name. */
 const MAX_NAME_LENGTH = 24;
 
 export function Menu({ model, actions }: { model: Model; actions: Actions }) {
-  const choosing = ui.menuChoice;
+  // The hub shows every kind of game at once, so a breadcrumb back to a way lands on it. A phone held upright still opens the shorter chooser then
+  const choosing = isPortrait() ? ui.menuChoice : null;
   // A step forward slides in from the right, and a step back from the left (dialogs.css)
   const setChoosing = (way: 'play' | 'friends' | null) => {
     eased(u => { u.menuChoice = way; }, () => ({ way: way ? 'on' : 'back' }));
@@ -49,15 +51,7 @@ export function Menu({ model, actions }: { model: Model; actions: Actions }) {
         {choosing && <Chooser who={choosing} model={model} actions={actions} back={() => setChoosing(null)} />}
         <div class="start-step" hidden={!!choosing}>
           <SetupHead trail={[{ label: t('lblStart') }]} title={t('lblWebMenuHowToPlay')} />
-          <div class="modes">
-            <Mode id="play" name={t('lblWebMenuVersusAi')} blurb={t('lblWebMenuVersusAiBlurb')} onClick={() => setChoosing('play')} />
-            <Mode id="multiplayer" name={t('lblWebMenuWithFriends')} blurb={t('lblWebMenuWithFriendsBlurb')} onClick={() => setChoosing('friends')} />
-            <Mode id="editor" name={t('lblWebMenuManageDecks')} blurb={t('lblWebMenuDecksBlurb')}
-              onClick={() => {
-                changeUi(u => { u.browse = { format: 'Constructed' }; });
-                actions.browseFormat('Constructed');
-              }} />
-          </div>
+          <Hub model={model} actions={actions} />
         </div>
         <p class={model.error ? 'menu-note bad' : 'menu-note'}>{model.error ?? ''}</p>
       </div>
@@ -87,7 +81,7 @@ function Chooser({ who, model, actions, back }: { who: 'play' | 'friends'; model
 }
 
 // A fanned deck for Constructed. Two packs passing between players for Draft. An opened pack with cards rising out for Sealed
-const KIND_ICONS: Record<string, ComponentChildren> = {
+export const KIND_ICONS: Record<string, ComponentChildren> = {
   constructed: <><rect x="16" y="11" width="21" height="29" rx="3" /><path d="M12 15v21M8 19v13" /></>,
   draft: <><rect x="7" y="16" width="14" height="22" rx="2" /><rect x="27" y="16" width="14" height="22" rx="2" /><path d="M17 9h13l-3-3M31 45H18l3 3" /></>,
   sealed: <><path d="M13 22v19h22V22" /><path d="M13 22l2.75-2.5 2.75 2.5 2.75-2.5 2.75 2.5 2.75-2.5 2.75 2.5 2.75-2.5 2.75 2.5" />
@@ -151,7 +145,7 @@ export function Kind({ id, icon, name, blurb, resume, resumeLabel, onClick }: {
 }
 
 // A robot for the computer, two people for friends, a deck for the editor
-const MODE_ICONS: Record<string, ComponentChildren> = {
+export const MODE_ICONS: Record<string, ComponentChildren> = {
   play: <><rect x="11" y="15" width="26" height="22" rx="4" /><path d="M24 15V9M19 25h2M27 25h2M19 31h10" /><circle cx="24" cy="7" r="2.4" /><path d="M6 22v8M42 22v8" /></>,
   multiplayer: <><circle cx="18" cy="17" r="6" /><path d="M8 38c0-5.5 4.5-10 10-10s10 4.5 10 10" /><circle cx="34" cy="20" r="4.6" /><path d="M28.5 34c1-4 4-6.6 8-6.6 3.2 0 5.5 1.6 5.5 1.6" /></>,
   editor: <><rect x="16" y="11" width="21" height="29" rx="3" /><path d="M12 15v21M8 19v13" /></>,

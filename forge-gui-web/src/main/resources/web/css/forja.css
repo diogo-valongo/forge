@@ -1,0 +1,80 @@
+/* Forja-Mágica layout changes, kept in one file so syncing the upstream styles touches as little as possible.
+
+   The start page's hub (hub.tsx). Every way to play on one screen, in three boxes told apart by colour:
+   gold for the computer, teal for friends and violet for decks. The page uses the screen's width instead of a narrow column. */
+.start-step:has(.hub) { width: min(100%, 1240px); }
+.hub { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr); gap: 18px; align-items: stretch; }
+.hub-side { display: grid; gap: 18px; grid-template-rows: auto 1fr; }
+
+.hub-group { --tone: var(--accent-2); display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: 16px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 7%, var(--surface)) 0%, var(--surface) 70%);
+  border: 1px solid color-mix(in srgb, var(--tone) 30%, var(--line)); box-shadow: 0 16px 36px #0006; }
+.hub-group.friends { --tone: #6fd2c8; }
+.hub-group.decks { --tone: #a98fe0; }
+.hub-group-head { display: flex; align-items: center; gap: 12px; }
+.hub-badge { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--tone) 18%, var(--surface-2)); border: 1px solid color-mix(in srgb, var(--tone) 55%, transparent); }
+.hub-badge svg { width: 24px; height: 24px; fill: none; stroke: var(--tone); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.hub-group-text { display: grid; gap: 2px; min-width: 0; }
+.hub-group-text h3 { margin: 0; font-size: 16px; letter-spacing: .01em; }
+.hub-group-text span { font-size: 12.5px; color: var(--muted); }
+.hub-group-body { display: grid; gap: 8px; flex: 1; align-content: start; }
+
+/* The computer's four kinds are plaques with card art, two by two, sized so the whole hub fits a laptop screen */
+.hub-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 12px; }
+.hub-group.ai .hub-group-body { grid-template-rows: minmax(0, 1fr); align-content: stretch; }
+/* A plaque is at least this tall and grows with its box, so the computer's box has no empty strip under its plaques */
+.hub-tiles .kind-card.plaque { height: auto; min-height: clamp(140px, calc((100vh - 400px) / 2), 300px); }
+/* The hub starts nearer the header than other setup pages, so it fits a short laptop screen without scrolling */
+.menu-page:has(.hub) { align-content: safe center; padding-top: 22px; }
+.start-step:has(.hub) .setup-head { margin-bottom: 8px; }
+.hub-tiles .kind-card .mode-name { font-size: 19px; }
+
+/* A side box's entries are full-width rows with a clear button edge, an icon in the box's colour and an arrow */
+.hub-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; text-align: left; border-radius: 11px;
+  background: var(--surface-2); border: 1px solid var(--line); color: var(--text); cursor: pointer; transition: border-color .15s ease, background .15s ease; }
+.hub-row:hover { border-color: var(--tone); background: color-mix(in srgb, var(--tone) 9%, var(--surface-2)); }
+.hub-row:focus-visible { outline: 2px solid var(--tone); outline-offset: 2px; }
+.hub-row-icon { flex: none; width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center; background: var(--bg); }
+.hub-row-icon svg { width: 24px; height: 24px; fill: none; stroke: var(--tone); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.hub-row-text { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.hub-row-text b { font-size: 14.5px; }
+.hub-row-text span { font-size: 12px; color: var(--muted); }
+.hub-row-go { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.hub-row:hover .hub-row-go { stroke: var(--tone); }
+
+/* On a short screen the side rows drop their second line, so the side boxes are no taller than the computer's */
+@media (max-height: 820px) {
+  .hub-row { padding: 6px 10px; }
+  .hub-row-icon { width: 30px; height: 30px; }
+  .hub-row-text span { display: none; }
+}
+@media (max-width: 980px) {
+  .hub { grid-template-columns: minmax(0, 1fr); }
+  .hub-side { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; }
+}
+@media (max-width: 640px) {
+  .hub-side, .hub-tiles { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* The game setup page. The Play button and what still stops the match sit in one bar pinned to the bottom of the window,
+   so they are always in view and the reasons read as one line instead of a box floating under the seats. */
+html:not([data-form="portrait"]) .lobby-main { display: flex; flex-direction: column; align-items: center; min-height: 0; padding-bottom: 0; }
+html:not([data-form="portrait"]) .lobby-main > .play-row {
+  position: sticky; bottom: 0; z-index: 20; align-self: stretch; margin: auto -20px 0; padding: 12px max(24px, calc(50% - 480px));
+  display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px 18px;
+  background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(6px); border-top: 1px solid var(--line); }
+/* The bar leaves room on the right for the dock of who is here */
+html:not([data-form="portrait"]) body:has(#dock) .lobby-main > .play-row { padding-right: max(340px, calc(50% - 480px)); }
+html:not([data-form="portrait"]) .lobby-main > .play-row .play { order: -1; min-width: 200px; }
+html:not([data-form="portrait"]) .lobby-main > .play-row .not-yet { flex: 1; min-width: 0; max-width: none; margin: 0; padding: 0; background: none; border: 0;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+html:not([data-form="portrait"]) .lobby-main > .play-row .not-yet[hidden] { display: none; }
+html:not([data-form="portrait"]) .lobby-main > .play-row .not-yet ul { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; }
+html:not([data-form="portrait"]) .lobby-main > .play-row .not-yet li::before { content: '•'; margin-right: 6px; color: var(--faint); }
+html:not([data-form="portrait"]) .lobby-main > .play-row .not-yet .hint { flex-basis: 100%; margin: 0; }
+/* A phone held upright draws the computer's kinds as the chooser's one-row cards (portrait.css) */
+html[data-form="portrait"] .hub-tiles { grid-auto-rows: auto; gap: 10px; }
+html[data-form="portrait"] .hub .hub-tiles .kind-card.plaque { min-height: 104px; flex-direction: column; align-items: stretch; padding-left: 0; --plaque-fade: initial; }
+html[data-form="portrait"] .hub { gap: 12px; }
+html[data-form="portrait"] .hub-group { padding: 12px; }
