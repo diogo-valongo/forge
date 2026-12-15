@@ -328,6 +328,7 @@ function apply(msg: ServerMessage): void {
     case 'formats': model.formats = msg.formats; break;
     case 'cardSets': model.cardSets = msg.sets; break;
     case 'limitedPools': model.limitedPools = msg; break;
+    case 'gauntlets': model.gauntlets = msg; break;
     case 'limitedResult': model.limitedResult = msg; break;
     case 'draft':
       model.draft = msg;

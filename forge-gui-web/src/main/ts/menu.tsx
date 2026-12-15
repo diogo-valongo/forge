@@ -80,6 +80,7 @@ function Chooser({ who, model, actions, back }: { who: 'play' | 'friends'; model
         <Kind id="sealed" name={t('lblSealed')} onClick={() => (computer ? actions.limitedOpen('SEALED', false) : actions.openLimitedTable('SEALED'))}
           blurb={t('lblWebMenuSealedBlurb')}
           resume={computer && model.sealedPools > 0 ? () => actions.limitedOpen('SEALED', true) : undefined} />
+        {computer && <Kind id="gauntlet" name={t('lblGauntlet')} onClick={() => actions.gauntletOpen(false)} blurb={t('lblWebMenuGauntletBlurb')} />}
       </div>
     </div>
   );
@@ -91,6 +92,8 @@ const KIND_ICONS: Record<string, ComponentChildren> = {
   draft: <><rect x="7" y="16" width="14" height="22" rx="2" /><rect x="27" y="16" width="14" height="22" rx="2" /><path d="M17 9h13l-3-3M31 45H18l3 3" /></>,
   sealed: <><path d="M13 22v19h22V22" /><path d="M13 22l2.75-2.5 2.75 2.5 2.75-2.5 2.75 2.5 2.75-2.5 2.75 2.5 2.75-2.5 2.75 2.5" />
     <rect x="16" y="6" width="10" height="15" rx="1.5" transform="rotate(-12 21 13.5)" /><rect x="23" y="5" width="10" height="15" rx="1.5" transform="rotate(10 28 12.5)" /></>,
+  // Three opponents in a row, the last one crowned, for the Gauntlet
+  gauntlet: <><rect x="5" y="20" width="10" height="15" rx="1.5" /><rect x="19" y="20" width="10" height="15" rx="1.5" /><rect x="33" y="17" width="10" height="18" rx="1.5" /><path d="M33 13l2.5-4 2.5 3 2.5-3 2.5 4" /></>,
 };
 
 // The card art behind each tile, pinned to one printing so the picture does not change
@@ -101,6 +104,7 @@ const MENU_ART: Record<string, string> = {
   constructed: 'c:Jace, the Mind Sculptor|WWK|1',
   draft: 'c:Cogwork Librarian|CNS|1',
   sealed: 'c:Booster Tutor|UND|1',
+  gauntlet: 'c:Gauntlet of Power|5ED|1',
 };
 
 /** A tile's art once it has loaded, as a CSS url. The tile keeps its drawn look until then, and for good when the server has no art. */

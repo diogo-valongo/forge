@@ -6,6 +6,7 @@ import { rememberedName } from './identity';
 import { Lobby } from './lobby/lobby';
 import { Editor } from './deck/editor';
 import { Limited } from './limited/limited';
+import { Gauntlet } from './gauntlet/gauntlet';
 import { Drafting } from './limited/drafting';
 import { Importer } from './deck/importer';
 import { DeckFinder } from './deck/deckfinder';
@@ -58,7 +59,9 @@ export function renderScreens(model: Model, actions: Actions): void {
   // The page a match starts from keeps what it last showed until the board covers it (match/matchentry.ts)
   if (!byId('lobby').classList.contains('to-match')) render(under === 'lobby' ? <Lobby key={edits} model={model} actions={actions} /> : null, byId('lobby'));
   render(page === 'editor' ? <Editor model={model} actions={actions} /> : null, byId('editor'));
-  render(under === 'limited' ? <Limited key={edits} model={model} actions={actions} /> : null, byId('limited'));
+  // The Gauntlet page is drawn in the Limited page's place
+  render(under === 'limited' ? (model.screen === 'gauntlet' ? <Gauntlet key={edits} model={model} actions={actions} />
+    : <Limited key={edits} model={model} actions={actions} />) : null, byId('limited'));
   render(under === 'drafting' ? <Drafting key={edits} model={model} actions={actions} /> : null, byId('drafting'));
   // The dock is at the bottom edge before a match and in the side column under the log during one
   render(page === 'match' && model.networked ? <Dock model={model} actions={actions} /> : null, byId('match-chat'));
@@ -108,6 +111,7 @@ export function pageUnder(model: Model): 'name' | 'menu' | 'lobby' | 'drafting' 
   if (model.drafting && !(model.screen === 'setup' && ui.draftHidden)) return 'drafting';
   switch (model.screen) {
     case 'event': return 'limited';
+    case 'gauntlet': return 'limited';
     case 'setup': return 'lobby';
     default: return 'menu';
   }

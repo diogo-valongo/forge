@@ -22,6 +22,7 @@ import forge.web.limited.EventSeat;
 import forge.web.limited.OfflineDraft;
 import forge.web.limited.OfflinePools;
 import forge.web.limited.OfflineLimited;
+import forge.web.gauntlet.WebGauntlet;
 import forge.web.lobby.Lobby;
 import forge.web.lobby.LobbyFormats;
 import forge.web.match.NetplaySeat;
@@ -141,6 +142,7 @@ public final class WebSession implements IHasForgeLog {
     /** A guest's last chosen sleeve, from its browser. Null until it chooses one, and the seat then keeps the sleeve it was given. */
     private volatile Integer sleeve;
     private final OfflineLimited limited;
+    private final WebGauntlet gauntlet;
     private final EventSeat eventSeat;
     private final TableCommands table;
     /**
@@ -152,7 +154,7 @@ public final class WebSession implements IHasForgeLog {
     private volatile long leftAt;
 
     /** Where the browser is. Each stage holds only what exists at that stage. */
-    public sealed interface Stage permits Menu, Opening, Setup, Event, Playing { }
+    public sealed interface Stage permits Menu, Opening, Setup, Event, Playing, GauntletPage { }
 
     /** The start page. For a guest, this is waiting for the host to open a game. */
     public record Menu() implements Stage { }
@@ -173,6 +175,9 @@ public final class WebSession implements IHasForgeLog {
             return kind == EventFormat.BOOSTER_DRAFT ? GameType.Draft : GameType.Sealed;
         }
     }
+
+    /** The Gauntlet page (forge.web.gauntlet), for constructed or Commander gauntlets against the computer. */
+    public record GauntletPage(boolean commander) implements Stage { }
 
     /** In a match, playing it or watching the computer play it. back is where leaving returns to: a pool, or null for the table. */
     public record Playing(WebGuiGame gui, boolean invited, boolean spectating, Stage back) implements Stage { }
@@ -197,6 +202,7 @@ public final class WebSession implements IHasForgeLog {
         this.lobby = new Lobby(local, () -> !isHost, device, ui);
         this.decks = new DeckWorkspace(lobby, ui, () -> isHost, () -> stage instanceof Setup, device);
         this.limited = new OfflineLimited(this, ui, lobby, decks, local);
+        this.gauntlet = new WebGauntlet(this, ui, local);
         this.eventSeat = new EventSeat(this, ui, lobby, decks, local, sessions::hostLobby, sessions::seatsChanged);
         this.table = new TableCommands(this, lobby, decks, limited, ui, sessions);
     }
@@ -232,7 +238,7 @@ public final class WebSession implements IHasForgeLog {
     /** Whether this session is holding a game open. This keeps the host's seat reserved. */
     boolean hasGame() {
         final Stage now = stage;
-        return now instanceof Setup || now instanceof Event || now instanceof Playing;
+        return now instanceof Setup || now instanceof Event || now instanceof Playing || now instanceof GauntletPage;
     }
 
     /** Moves to the next stage only if the browser is still at the stage the caller saw. The old GUI is closed unless the new stage keeps it. */
@@ -363,6 +369,7 @@ public final class WebSession implements IHasForgeLog {
         if (now instanceof Playing p) {
             p.gui().attach(channel);
             limited.resendResult(channel);
+            gauntlet.resendResult(channel);
         } else if (now instanceof Setup) {
             // Match setup is drawn from the table, and only these messages describe the table
             lobby.queueDecks(channel, decks::inTurn);
@@ -377,6 +384,8 @@ public final class WebSession implements IHasForgeLog {
             if (draft != null && draft.latest() != null) {
                 channel.send(draft.latest());
             }
+        } else if (now instanceof GauntletPage) {
+            gauntlet.send(channel);
         } else if (now instanceof Menu) {
             // A guest that arrives while a game is open takes a seat without being asked, once it has a name
             joinHostGame();
@@ -407,7 +416,8 @@ public final class WebSession implements IHasForgeLog {
         final Record command = MessageJson.decode(msg);
         if (command == null) {
             netLog.warn("Unknown browser message {}", LogSafe.forLog(msg.toString(), 200));
-        } else if (COMMANDS.run(this, channel, command) || TableCommands.COMMANDS.run(table, channel, command)
+        } else if (gauntletRound(command) || WebGauntlet.COMMANDS.run(gauntlet, channel, command)
+                || COMMANDS.run(this, channel, command) || TableCommands.COMMANDS.run(table, channel, command)
                 || OfflineLimited.COMMANDS.run(limited, channel, command)) {
             return;
         } else if (DeckWorkspace.COMMANDS.handles(command)) {
@@ -422,6 +432,22 @@ public final class WebSession implements IHasForgeLog {
                 }
             }
         }
+    }
+
+    /** The result screen's gauntlet buttons, while a constructed gauntlet (not a Limited one) is being played. */
+    private boolean gauntletRound(final Record command) {
+        if (!gauntlet.running() || !(command instanceof Bare b)) {
+            return false;
+        }
+        if (b.t() == Plain.gauntletNext) {
+            gauntlet.next();
+            return true;
+        }
+        if (b.t() == Plain.gauntletRestart) {
+            gauntlet.restart();
+            return true;
+        }
+        return false;
     }
 
     /** A deck editor or importer command. A match fills the whole page, so deck commands are ignored during one. */
@@ -728,6 +754,9 @@ public final class WebSession implements IHasForgeLog {
         if (stage instanceof Event) {
             return Screen.event;
         }
+        if (stage instanceof GauntletPage) {
+            return Screen.gauntlet;
+        }
         return stage instanceof Playing ? Screen.playing : Screen.menu;
     }
 
@@ -808,6 +837,14 @@ public final class WebSession implements IHasForgeLog {
             return;
         }
         final BrowserChannel b = browser;
+        if (playing.back() instanceof GauntletPage) {
+            gauntlet.stop();
+            local.endMatch();
+            if (move(from, playing.back()) && b != null) {
+                gauntlet.send(b);
+            }
+            return;
+        }
         if (playing.back() != null) {
             limited.stopGauntlet();
             local.endMatch();
