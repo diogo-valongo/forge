@@ -12,6 +12,9 @@ import { t } from './text';
 // A crown over a deck for Commander decks
 const COMMANDER_ICON = <><rect x="14" y="16" width="20" height="26" rx="3" /><path d="M15 11l3-5 6 4 6-4 3 5" /></>;
 
+// A puzzle piece, for Puzzle mode
+const PUZZLE_ICON = <path d="M10 16h8a4 4 0 1 1 8 0h8v8a4 4 0 1 1 0 8v8H26a4 4 0 1 0-8 0h-8v-8a4 4 0 1 0 0-8z" />;
+
 // A tray with an arrow coming down into it, for importing a deck list
 const IMPORT_ICON = <><path d="M24 8v20M16 20l8 8 8-8" /><path d="M10 30v8h28v-8" /></>;
 
@@ -30,6 +33,7 @@ export function Hub({ model, actions }: { model: Model; actions: Actions }) {
           <Kind id="sealed" name={t('lblSealed')} blurb={t('lblWebMenuSealedBlurb')} onClick={() => actions.limitedOpen('SEALED', false)}
             resume={model.sealedPools > 0 ? () => actions.limitedOpen('SEALED', true) : undefined} />
           <Kind id="gauntlet" name={t('lblGauntlet')} blurb={t('lblWebMenuGauntletBlurb')} onClick={() => actions.gauntletOpen(false)} />
+          <Kind id="puzzle" icon={PUZZLE_ICON} name={t('lblWebPuzzleName')} blurb={t('lblWebMenuPuzzleBlurb')} onClick={() => actions.puzzleOpen()} />
         </div>
       </Group>
       <div class="hub-side">

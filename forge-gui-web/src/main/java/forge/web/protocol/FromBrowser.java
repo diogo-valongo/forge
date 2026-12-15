@@ -21,7 +21,7 @@ public final class FromBrowser {
     }
 
     /** Messages that are only a name. */
-    public enum Plain { decks, join, lobby, leaveLobby, addresses, cardSets, netDecks, leave, limitedLeave, poolClose, draftDiscard, gauntletNext, gauntletRestart, gauntletLeave, eventStart, eventNew,
+    public enum Plain { decks, join, lobby, leaveLobby, addresses, cardSets, netDecks, leave, limitedLeave, poolClose, draftDiscard, gauntletNext, gauntletRestart, gauntletLeave, puzzleOpen, puzzleLeave, eventStart, eventNew,
         ok, cancel, endTurn, stopYield, autoPass, undo, concede, macroRepeat,
         editorClose, editorUndo }
 
@@ -411,6 +411,11 @@ public final class FromBrowser {
     /** Starts one of Forge's contests. deck is used only when the contest has no deck of the player's own. */
     @Command("gauntletContest")
     public record GauntletContest(String name, @Nullable String deck) {
+    }
+
+    /** Starts the puzzle saved under this file name (forge.web.puzzle). */
+    @Command("puzzleStart")
+    public record PuzzleStart(String file) {
     }
 
     /** The table's Limited switch, which only the host sets. It is the kind of event, or null for Constructed. */

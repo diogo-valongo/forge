@@ -125,6 +125,10 @@ public class Puzzle extends GameState implements InventoryItem, Comparable<Puzzl
                 human = p;
             }
         }
+        // A web or network seat's controller is not the local GUI's. The puzzle's human is the first player, as GameState reads the board
+        if (human == null && !game.getPlayers().isEmpty()) {
+            human = game.getPlayers().get(0);
+        }
 
         Card goalCard = new Card(-1, game);
 
@@ -253,6 +257,12 @@ public class Puzzle extends GameState implements InventoryItem, Comparable<Puzzl
     }
 
     public boolean getCompleted() { return completed; }
+    public String getFilename() { return filename; }
+    public String getDifficulty() { return difficulty; }
+    public String getGoal() { return goal; }
+    public int getTurns() { return turns; }
+    public String getDescription() { return description == null ? null : description.replace("\\n", "\n"); }
+    public boolean isHumanControl() { return humanControl; }
 
     public String toString() {
         StringBuilder sb = new StringBuilder();

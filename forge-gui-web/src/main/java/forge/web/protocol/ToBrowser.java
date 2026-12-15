@@ -42,7 +42,7 @@ public final class ToBrowser {
     }
 
     /** The page the browser shows: the start page, a seat being taken, match setup, the Limited pages, or a match. */
-    public enum Screen { menu, opening, setup, event, playing, gauntlet }
+    public enum Screen { menu, opening, setup, event, playing, gauntlet, puzzle }
 
     /**
      * eventKind is set on the event screen.
@@ -677,6 +677,16 @@ public final class ToBrowser {
 
     /** A kind of opponent deck: a DeckType constant and its name in Forge's language. */
     public record GauntletKind(String id, String name) {
+    }
+
+    /** The Puzzle page: every puzzle Forge ships, and which ones this player has solved. */
+    @Message("puzzles")
+    public record Puzzles(List<PuzzleRow> puzzles) {
+    }
+
+    /** One puzzle. file names it in commands. goal, difficulty and description are the puzzle's own text, which Forge has only in English. */
+    public record PuzzleRow(String file, String name, @Nullable String goal, @Nullable String difficulty, int turns, @Nullable String description,
+            @Nullable String opponent, boolean humanControl, boolean solved) {
     }
 
     /** A gauntlet game's result. nextRound means the match was won and rounds are still left to play. */
