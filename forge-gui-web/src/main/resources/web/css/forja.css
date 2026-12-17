@@ -166,6 +166,9 @@ html[data-form="portrait"] .puzzle-list { max-height: 45vh; }
 /* The quest's duels and the last duel's result */
 .quest-decks h4 .muted { font-weight: 400; letter-spacing: 0; text-transform: none; margin-left: 6px; }
 .quest-duel-about { flex-basis: 100%; font-size: 12.5px; }
+.quest-challenge-facts { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
+.quest-challenge-facts .fact.prize { border-color: color-mix(in srgb, var(--accent-2) 60%, var(--line)); color: var(--accent-2); font-weight: 600; }
+.quest-challenges > p { margin: 0; }
 .quest-level { font-size: 11.5px; font-weight: 700; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line-bright); }
 .quest-level.easy { color: #7fd6a2; } .quest-level.medium { color: #e8c65a; } .quest-level.hard { color: #f0a08c; } .quest-level.expert { color: #e879a8; }
 .quest-result { display: grid; gap: 10px; padding: 16px 20px; border-radius: 14px; border: 1px solid var(--line-bright); background: var(--surface); }

@@ -97,6 +97,8 @@ export interface PageActions {
   questDeck(op: QuestDeckOp, name: string): void;
   /** Starts the duel at this place in the page's list. */
   questDuel(index: number): void;
+  /** Starts the challenge at this place in the page's list. */
+  questChallenge(index: number): void;
   /** The page has shown the last duel's result. */
   questResultSeen(): void;
   /** Asks for the current quest's card shop. */
@@ -263,6 +265,7 @@ export function createActions(send: Send): PageActions {
     questDelete: name => send({ t: 'questDelete', name }),
     questDeck: (op, name) => send({ t: 'questDeck', op, name }),
     questDuel: index => send({ t: 'questDuel', index }),
+    questChallenge: index => send({ t: 'questChallenge', index }),
     questResultSeen: () => send({ t: 'questResultSeen' }),
     questShop: () => send({ t: 'questShop' }),
     questTrade: (sell, index, name, count) => send({ t: 'questTrade', sell, index, name, count }),

@@ -8,6 +8,8 @@ import forge.game.GameView;
 import forge.gamemodes.match.HostedMatch;
 import forge.gamemodes.net.server.FServerManager;
 import forge.gamemodes.net.server.ServerGameLobby;
+import forge.gamemodes.quest.QuestEvent;
+import forge.gamemodes.quest.QuestEventChallenge;
 import forge.gamemodes.quest.QuestEventDuel;
 import forge.gamemodes.quest.QuestWinLoseController;
 import forge.gui.UiCommand;
@@ -26,6 +28,7 @@ import forge.gamemodes.quest.StartingPoolPreferences;
 import forge.gamemodes.quest.data.QuestData;
 import forge.gamemodes.quest.data.QuestPreferences.QPref;
 import forge.gamemodes.quest.io.QuestDataIO;
+import forge.item.InventoryItem;
 import forge.item.PaperCard;
 import forge.item.PreconDeck;
 import forge.localinstance.properties.ForgeConstants;
@@ -47,10 +50,12 @@ import forge.web.protocol.FromBrowser.Plain;
 import forge.web.protocol.FromBrowser.QuestDeck;
 import forge.web.protocol.FromBrowser.QuestDeckOp;
 import forge.web.protocol.FromBrowser.QuestDelete;
+import forge.web.protocol.FromBrowser.QuestChallenge;
 import forge.web.protocol.FromBrowser.QuestDuel;
 import forge.web.protocol.FromBrowser.QuestLoad;
 import forge.web.protocol.FromBrowser.QuestNew;
 import forge.web.protocol.FromBrowser.QuestTrade;
+import forge.web.protocol.ToBrowser.QuestChallengeRow;
 import forge.web.protocol.ToBrowser.QuestDeckRow;
 import forge.web.protocol.ToBrowser.QuestDuelRow;
 import forge.web.protocol.ToBrowser.QuestResult;
@@ -94,6 +99,8 @@ public final class WebQuest implements IHasForgeLog {
     private final NetplaySeat local;
     /** The duels the page was last sent, which a duel is started from by its place in this list. Read and written under the quests' lock. */
     private List<QuestEventDuel> offered = List.of();
+    /** The challenges the page was last sent, in its order. Read and written under the quests' lock. */
+    private List<QuestEventChallenge> challenges = List.of();
     /** The duel being played, until its result is recorded. Read and written under the quests' lock. */
     private Duel playing;
     /** The last duel's result, until the page has shown it. Read and written under the quests' lock. */
@@ -131,7 +138,8 @@ public final class WebQuest implements IHasForgeLog {
             .on(QuestDelete.class, (q, ch, d) -> q.change(ch, () -> q.delete(d.name())))
             .on(QuestDeck.class, (q, ch, d) -> q.deck(ch, d))
             // A match is started on the host UI thread, like every other match
-            .on(QuestDuel.class, (q, ch, d) -> q.ui.invokeInEdtLater(() -> q.startDuel(d.index())))
+            .on(QuestDuel.class, (q, ch, d) -> q.ui.invokeInEdtLater(() -> q.startDuel(d.index(), false)))
+            .on(QuestChallenge.class, (q, ch, c) -> q.ui.invokeInEdtLater(() -> q.startDuel(c.index(), true)))
             .on(Plain.questResultSeen, (q, ch, c) -> q.resultSeen())
             .on(Plain.questShop, (q, ch, c) -> q.shop(ch, null))
             .on(Plain.questShopSellExtras, (q, ch, c) -> q.shop(ch, new QuestTrade(true, -1, "", 0)))
@@ -283,7 +291,8 @@ public final class WebQuest implements IHasForgeLog {
                 quest.getDeckConstructionRules() == DeckConstructionRules.Commander, quest.getAchievements().getDifficulty(), quest.getLevel(),
                 quest.getAchievements().getWin(), quest.getAchievements().getLost(), quest.getAchievements().getWinStreakCurrent(),
                 quest.getAchievements().getWinStreakBest(), quest.getAssets().getCredits(), quest.getAssets().getLife(quest.getMode()),
-                quest.getAssets().getCardPool().countAll(), deckRows(quest), usedDeck(quest), duelRows(quest), quest.getMatchLength(),
+                quest.getAssets().getCardPool().countAll(), deckRows(quest), usedDeck(quest), duelRows(quest), challengeRows(quest),
+                QuestUtil.nextChallengeInWins(), quest.getMatchLength(),
                 world == null ? null : world.getName(),
                 quest.getFormat() == null ? null : quest.getFormat().getName());
     }
@@ -297,6 +306,33 @@ public final class WebQuest implements IHasForgeLog {
             // The duel against an opponent picked at random hides who it is and how hard, as on desktop
             rows.add(new QuestDuelRow(duel.getTitle(), duel.getDifficulty().name(), duel.getDescription(), duel.getIsRandomMatch() || !duel.showDifficulty()));
         }
+        return rows;
+    }
+
+    /**
+     * The challenges desktop's Challenges screen would offer now. Each win counts towards the next one, and the quest remembers
+     * which are on offer, so they are the same when the page is read again.
+     */
+    private List<QuestChallengeRow> challengeRows(final QuestController quest) {
+        final List<QuestEventChallenge> now = new ArrayList<>();
+        final List<QuestChallengeRow> rows = new ArrayList<>();
+        try {
+            quest.regenerateChallenges();
+            for (final Object id : quest.getAchievements().getCurrentChallenges()) {
+                final QuestEventChallenge c = quest.getChallenges().get(id.toString());
+                if (c == null) {
+                    continue;
+                }
+                now.add(c);
+                final List<InventoryItem> cards = c.getCardRewardList();
+                rows.add(new QuestChallengeRow(c.getTitle(), c.getDifficulty().name(), c.getDescription(), c.getCreditsReward(),
+                        cards == null ? 0 : cards.size(), c.getHumanLife(), c.getAILife(), c.getHumanDeck() == null, c.isRepeatable(), c.isPersistent()));
+            }
+        } catch (final RuntimeException ex) {
+            // A world's challenge file that cannot be read must not take the quest's page with it
+            netLog.error(ex, "Could not read the quest's challenges");
+        }
+        challenges = now;
         return rows;
     }
 
@@ -368,20 +404,22 @@ public final class WebQuest implements IHasForgeLog {
         }
     }
 
-    /** Starts a duel as desktop's Duels screen does, on the browser's own table. */
-    private void startDuel(final int index) {
+    /** Starts a duel or a challenge as desktop's Duels and Challenges screens do, on the browser's own table. */
+    private void startDuel(final int index, final boolean challenge) {
         final Stage from = session.stage();
         if (!session.hosting() || !(from instanceof QuestPage page)) {
             return;
         }
-        final QuestEventDuel duel;
+        final QuestEvent duel;
         synchronized (QUESTS) {
             final QuestController quest = FModel.getQuest();
-            if (quest.getAssets() == null || index < 0 || index >= offered.size() || playing != null) {
+            final List<? extends QuestEvent> list = challenge ? challenges : offered;
+            if (quest.getAssets() == null || index < 0 || index >= list.size() || playing != null) {
                 return;
             }
-            duel = offered.get(index);
-            final Deck deck = QuestUtil.getCurrentDeck();
+            duel = list.get(index);
+            // A challenge may hand the player its deck. That deck is played as it is, whatever the quest's rules say
+            final Deck deck = duel instanceof QuestEventChallenge c && c.getHumanDeck() != null ? c.getHumanDeck() : QuestUtil.getCurrentDeck();
             if (deck == null) {
                 session.tell(WebSession.error(text("lblSelectAQuestDeck")));
                 return;

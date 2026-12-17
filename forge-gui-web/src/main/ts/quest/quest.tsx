@@ -116,6 +116,7 @@ function Standing({ quest, actions, openShop }: { quest?: QuestStanding | null; 
       </dl>
       <Decks quest={quest} actions={actions} />
       <Duels quest={quest} actions={actions} />
+      <Challenges quest={quest} actions={actions} />
       <div class="quest-decks quest-shop-door">
         <h4>{t('lblWebQuestShop')}</h4>
         <div class="quest-deck-new">
@@ -157,6 +158,49 @@ function Duels({ quest, actions }: { quest: QuestStanding; actions: Actions }) {
             </span>
           </li>
         ))}
+      </ul>
+    </div>
+  );
+}
+
+/** The challenges the quest offers now: duels under their own rules, for a bounty. Wins unlock them one at a time. */
+function Challenges({ quest, actions }: { quest: QuestStanding; actions: Actions }) {
+  const used = quest.decks.find(d => d.name === quest.deck);
+  const noDeck = !used ? t('lblWebQuestDuelNoDeck') : used.problem ? t('lblWebQuestDuelBadDeck', used.name, used.problem) : null;
+  const [starting, setStarting] = useState<number | null>(null);
+  useEffect(() => setStarting(null), [quest]);
+  const next = quest.challengeIn === 1 ? t('lblWebQuestChallengesNext1') : quest.challengeIn > 1 ? t('lblWebQuestChallengesNextN', quest.challengeIn) : null;
+  return (
+    <div class="quest-decks quest-duels quest-challenges">
+      <h4>{t('lblWebQuestChallengesTitle')} <span class="muted">{t('lblWebQuestChallengesAbout')}</span></h4>
+      {quest.challenges.length === 0 && <p class="muted">{next ?? t('lblWebQuestChallengesNone')}</p>}
+      <ul>
+        {quest.challenges.map((c, i) => {
+          // A challenge that hands out its deck needs none of the quest's
+          const blocked = c.ownDeck ? noDeck : null;
+          return (
+            <li key={`${i}-${c.title}`}>
+              <span class="quest-deck-text">
+                <b>{c.title}</b>
+                <span class={`quest-level ${c.difficulty.toLowerCase()}`}>{DUEL_LEVELS[c.difficulty] ? t(DUEL_LEVELS[c.difficulty]) : c.difficulty}</span>
+                {c.description && <span class="muted quest-duel-about">{c.description}</span>}
+                <span class="quest-challenge-facts">
+                  <span class="fact prize">{c.cards > 0 ? t('lblWebQuestChallengeRewardCards', c.reward, c.cards) : t('lblWebQuestChallengeReward', c.reward)}</span>
+                  <span class="fact">{t('lblWebQuestChallengeOpponentLife', c.opponentLife)}</span>
+                  {c.life != null && <span class="fact">{t('lblWebQuestChallengeLife', c.life)}</span>}
+                  {!c.ownDeck && <span class="fact">{t('lblWebQuestChallengeFixedDeck')}</span>}
+                  <span class="fact">{t(c.persistent ? 'lblWebQuestChallengePersistent' : c.repeatable ? 'lblWebQuestChallengeRepeat' : 'lblWebQuestChallengeOnce')}</span>
+                </span>
+                {blocked && <span class="quest-deck-no quest-duel-about">{blocked}</span>}
+              </span>
+              <span class="quest-deck-acts">
+                <button class="primary" disabled={!!blocked || starting !== null} onClick={() => { setStarting(i); actions.questChallenge(i); }}>
+                  {t(starting === i ? 'lblWebQuestDuelStarting' : 'lblWebQuestChallengePlay')}
+                </button>
+              </span>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );

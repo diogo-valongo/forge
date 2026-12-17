@@ -448,6 +448,11 @@ public final class FromBrowser {
     public record QuestDuel(int index) {
     }
 
+    /** Starts a challenge of the current quest. index is the challenge's place in the list the Quest page was last sent. */
+    @Command("questChallenge")
+    public record QuestChallenge(int index) {
+    }
+
     /** Starts the puzzle saved under this file name (forge.web.puzzle). */
     @Command("puzzleStart")
     public record PuzzleStart(String file) {
