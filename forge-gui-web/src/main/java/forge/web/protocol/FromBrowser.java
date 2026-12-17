@@ -21,7 +21,7 @@ public final class FromBrowser {
     }
 
     /** Messages that are only a name. */
-    public enum Plain { decks, join, lobby, leaveLobby, addresses, cardSets, netDecks, leave, limitedLeave, poolClose, draftDiscard, gauntletNext, gauntletRestart, gauntletLeave, puzzleOpen, puzzleLeave, eventStart, eventNew,
+    public enum Plain { decks, join, lobby, leaveLobby, addresses, cardSets, netDecks, leave, limitedLeave, poolClose, draftDiscard, gauntletNext, gauntletRestart, gauntletLeave, puzzleOpen, puzzleLeave, questOpen, questLeave, eventStart, eventNew,
         ok, cancel, endTurn, stopYield, autoPass, undo, concede, macroRepeat,
         editorClose, editorUndo }
 
@@ -411,6 +411,24 @@ public final class FromBrowser {
     /** Starts one of Forge's contests. deck is used only when the contest has no deck of the player's own. */
     @Command("gauntletContest")
     public record GauntletContest(String name, @Nullable String deck) {
+    }
+
+    /**
+     * Starts a new quest (forge.web.quest). difficulty is 0 to 3. pool is complete, format or precon, and format or precon names the
+     * sanctioned format or the preconstructed deck. world is a quest world's name, or null for the main world.
+     */
+    @Command("questNew")
+    public record QuestNew(String name, int difficulty, boolean fantasy, boolean commander, String pool, @Nullable String format,
+            @Nullable String precon, @Nullable String world, boolean duplicates) {
+    }
+
+    /** Makes a saved quest the current one. */
+    @Command("questLoad")
+    public record QuestLoad(String name) {
+    }
+
+    @Command("questDelete")
+    public record QuestDelete(String name) {
     }
 
     /** Starts the puzzle saved under this file name (forge.web.puzzle). */

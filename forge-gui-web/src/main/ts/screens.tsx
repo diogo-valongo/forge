@@ -8,6 +8,7 @@ import { Editor } from './deck/editor';
 import { Limited } from './limited/limited';
 import { Gauntlet } from './gauntlet/gauntlet';
 import { PuzzlePage } from './puzzle/puzzle';
+import { QuestPage } from './quest/quest';
 import { Drafting } from './limited/drafting';
 import { Importer } from './deck/importer';
 import { DeckFinder } from './deck/deckfinder';
@@ -63,6 +64,7 @@ export function renderScreens(model: Model, actions: Actions): void {
   // The Gauntlet page is drawn in the Limited page's place
   render(under === 'limited' ? (model.screen === 'gauntlet' ? <Gauntlet key={edits} model={model} actions={actions} />
     : model.screen === 'puzzle' ? <PuzzlePage key={edits} model={model} actions={actions} />
+    : model.screen === 'quest' ? <QuestPage key={edits} model={model} actions={actions} />
     : <Limited key={edits} model={model} actions={actions} />) : null, byId('limited'));
   render(under === 'drafting' ? <Drafting key={edits} model={model} actions={actions} /> : null, byId('drafting'));
   // The dock is at the bottom edge before a match and in the side column under the log during one
@@ -115,6 +117,7 @@ export function pageUnder(model: Model): 'name' | 'menu' | 'lobby' | 'drafting' 
     case 'event': return 'limited';
     case 'gauntlet': return 'limited';
     case 'puzzle': return 'limited';
+    case 'quest': return 'limited';
     case 'setup': return 'lobby';
     default: return 'menu';
   }

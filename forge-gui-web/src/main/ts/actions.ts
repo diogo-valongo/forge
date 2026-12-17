@@ -2,7 +2,7 @@
 
 import type {
   AutoDecisionAction, CatalogueQuery, DeckOp, DeckQuery, DevAction, DeviceDeckText, EditorEdit, EventSetup, ImportCommit, PhaseType, SealedCreate, DraftStart, Send, SetSeat,
-  EventFormat, GameType, PoolPlayMode, YieldAction,
+  EventFormat, GameType, PoolPlayMode, QuestNew, YieldAction,
 } from './protocol';
 
 /** The seat fields its owner can change. */
@@ -87,6 +87,12 @@ export interface PageActions {
   puzzleOpen(): void;
   puzzleLeave(): void;
   puzzleStart(file: string): void;
+  /** The Quest page (quest/quest.tsx). */
+  questOpen(): void;
+  questLeave(): void;
+  questNew(quest: Omit<QuestNew, 't'>): void;
+  questLoad(name: string): void;
+  questDelete(name: string): void;
 
   /** Opens a table others can join by link, then makes it a draft or sealed table. */
   openLimitedTable(kind: EventFormat): void;
@@ -238,6 +244,11 @@ export function createActions(send: Send): PageActions {
     puzzleOpen: () => send({ t: 'puzzleOpen' }),
     puzzleLeave: () => send({ t: 'puzzleLeave' }),
     puzzleStart: file => send({ t: 'puzzleStart', file }),
+    questOpen: () => send({ t: 'questOpen' }),
+    questLeave: () => send({ t: 'questLeave' }),
+    questNew: quest => send({ t: 'questNew', ...quest }),
+    questLoad: name => send({ t: 'questLoad', name }),
+    questDelete: name => send({ t: 'questDelete', name }),
     setFormat: format => send({ t: 'setFormat', format }),
     setVariant: (variant, on) => send({ t: 'setVariant', variant, on }),
     setArchenemy: index => send({ t: 'setArchenemy', index }),
