@@ -699,7 +699,30 @@ public final class ToBrowser {
     /** The current quest's standing, as desktop's quest screens show it. */
     public record QuestStanding(String name, boolean fantasy, boolean commander, int difficulty, int level, int wins, int losses, int streak,
             int bestStreak, long credits, int life, int cards, List<QuestDeckRow> decks, @Nullable String deck, List<QuestDuelRow> duels,
-            List<QuestChallengeRow> challenges, int challengeIn, int matchLength, @Nullable String world, @Nullable String format) {
+            List<QuestChallengeRow> challenges, int challengeIn, int matchLength, @Nullable QuestPrep prep, @Nullable String world,
+            @Nullable String format) {
+    }
+
+    /**
+     * What a Fantasy quest takes into its matches, as desktop's Duels and Challenges screens offer it. plant says whether the
+     * plant is summoned, and is null while the quest owns none. pets are the pets the quest owns, and pet the one summoned.
+     * matchLengths are the match lengths its charms allow. zeppelin is 0 without one, 1 when it can fly to other challenges, and
+     * 2 once it has flown, until the next match is over.
+     */
+    public record QuestPrep(@Nullable Boolean plant, List<String> pets, @Nullable String pet, List<Integer> matchLengths, int zeppelin) {
+    }
+
+    /** A Fantasy quest's bazaar: its stalls and what each sells now. bought names the item the last purchase bought. */
+    @Message("questBazaar")
+    public record QuestBazaar(long credits, int life, List<QuestStall> stalls, @Nullable String bought) {
+    }
+
+    /** A stall of the bazaar. name is what a purchase names it by, title what it is called, and about its keeper's words. */
+    public record QuestStall(String name, String title, String about, List<QuestBazaarItem> items) {
+    }
+
+    /** Something a stall sells: an item, or the next level of a pet. gain is what the stall pays the quest for taking it, which only the pound of flesh has. */
+    public record QuestBazaarItem(String name, String description, int price, int gain) {
     }
 
     /**

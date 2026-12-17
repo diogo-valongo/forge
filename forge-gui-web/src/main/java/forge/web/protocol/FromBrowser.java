@@ -21,7 +21,7 @@ public final class FromBrowser {
     }
 
     /** Messages that are only a name. */
-    public enum Plain { decks, join, lobby, leaveLobby, addresses, cardSets, netDecks, leave, limitedLeave, poolClose, draftDiscard, gauntletNext, gauntletRestart, gauntletLeave, puzzleOpen, puzzleLeave, questOpen, questLeave, questResultSeen, questShop, questShopSellExtras, eventStart, eventNew,
+    public enum Plain { decks, join, lobby, leaveLobby, addresses, cardSets, netDecks, leave, limitedLeave, poolClose, draftDiscard, gauntletNext, gauntletRestart, gauntletLeave, puzzleOpen, puzzleLeave, questOpen, questLeave, questResultSeen, questShop, questShopSellExtras, questBazaar, eventStart, eventNew,
         ok, cancel, endTurn, stopYield, autoPass, undo, concede, macroRepeat,
         editorClose, editorUndo }
 
@@ -446,6 +446,21 @@ public final class FromBrowser {
     /** Starts a duel of the current quest. index is the duel's place in the list the Quest page was last sent. */
     @Command("questDuel")
     public record QuestDuel(int index) {
+    }
+
+    /** Buys an item of the current quest's bazaar. stall and item are the names the page was sent. */
+    @Command("questBazaarBuy")
+    public record QuestBazaarBuy(String stall, String item) {
+    }
+
+    /**
+     * What a Fantasy quest's preparation changes. plant summons the plant when value is "true". pet summons the pet of that name,
+     * or none without a value. matchLength is the number of games. zeppelin flies to other challenges, and takes no value.
+     */
+    public enum QuestPrepareOp { plant, pet, matchLength, zeppelin }
+
+    @Command("questPrepare")
+    public record QuestPrepare(QuestPrepareOp op, @Nullable String value) {
     }
 
     /** Starts a challenge of the current quest. index is the challenge's place in the list the Quest page was last sent. */

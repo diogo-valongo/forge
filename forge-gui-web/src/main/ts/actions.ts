@@ -2,7 +2,7 @@
 
 import type {
   AutoDecisionAction, CatalogueQuery, DeckOp, DeckQuery, DevAction, DeviceDeckText, EditorEdit, EventSetup, ImportCommit, PhaseType, SealedCreate, DraftStart, Send, SetSeat,
-  EventFormat, GameType, PoolPlayMode, QuestDeckOp, QuestNew, YieldAction,
+  EventFormat, GameType, PoolPlayMode, QuestDeckOp, QuestNew, QuestPrepareOp, YieldAction,
 } from './protocol';
 
 /** The seat fields its owner can change. */
@@ -107,6 +107,11 @@ export interface PageActions {
   questTrade(sell: boolean, index: number, name: string, count: number): void;
   /** Sells every copy the quest's decks cannot use. */
   questShopSellExtras(): void;
+  /** Asks for a Fantasy quest's bazaar, or buys an item of one of its stalls. */
+  questBazaar(): void;
+  questBazaarBuy(stall: string, item: string): void;
+  /** Changes what a Fantasy quest takes into its next match. */
+  questPrepare(op: QuestPrepareOp, value?: string): void;
 
   /** Opens a table others can join by link, then makes it a draft or sealed table. */
   openLimitedTable(kind: EventFormat): void;
@@ -270,6 +275,9 @@ export function createActions(send: Send): PageActions {
     questShop: () => send({ t: 'questShop' }),
     questTrade: (sell, index, name, count) => send({ t: 'questTrade', sell, index, name, count }),
     questShopSellExtras: () => send({ t: 'questShopSellExtras' }),
+    questBazaar: () => send({ t: 'questBazaar' }),
+    questBazaarBuy: (stall, item) => send({ t: 'questBazaarBuy', stall, item }),
+    questPrepare: (op, value) => send({ t: 'questPrepare', op, value }),
     setFormat: format => send({ t: 'setFormat', format }),
     setVariant: (variant, on) => send({ t: 'setVariant', variant, on }),
     setArchenemy: index => send({ t: 'setArchenemy', index }),

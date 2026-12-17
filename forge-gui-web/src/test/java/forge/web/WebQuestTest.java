@@ -10,6 +10,7 @@ import forge.game.Game;
 import forge.game.player.Player;
 import forge.gamemodes.quest.QuestController;
 import forge.gamemodes.quest.QuestUtil;
+import forge.gamemodes.quest.bazaar.QuestItemType;
 import forge.gamemodes.quest.io.QuestDataIO;
 import forge.gui.GuiBase;
 import forge.item.InventoryItem;
@@ -42,7 +43,10 @@ public class WebQuestTest extends WebHubTest {
 
     @Override
     void afterDisconnecting() {
-        FModel.getQuest().load(null);
+        // Under the quests' lock: a page the last test asked for may still be read
+        synchronized (QuestDecks.LOCK) {
+            FModel.getQuest().load(null);
+        }
         for (final String name : made) {
             save(name).delete();
             new File(save(name).getPath() + ".bak").delete();
@@ -268,8 +272,13 @@ public class WebQuestTest extends WebHubTest {
         final TestBrowser host = host();
         final String name = name();
         start(host, classic(name));
-        final PaperCard main = ownedCard(0);
-        final PaperCard side = ownedCard(1);
+        // A card the quest owns one copy of, under any printing. With two, the other would rightly still be offered
+        int first = 0;
+        while (owned(ownedCard(first).getName()) != 1) {
+            first++;
+        }
+        final PaperCard main = ownedCard(first);
+        final PaperCard side = ownedCard(first + 1);
         synchronized (QuestDecks.LOCK) {
             final Deck deck = new Deck("Sided");
             deck.getMain().add(main, 1);
@@ -401,6 +410,24 @@ public class WebQuestTest extends WebHubTest {
         Assert.assertEquals(page.getAsJsonObject("current").get("losses").getAsInt(), 1);
         Assert.assertTrue(page.getAsJsonObject("current").get("credits").getAsLong() < before, "leaving the duel cost no credits");
         Assert.assertEquals(count(q -> q.getAchievements().getWin()), 0);
+    }
+
+    // Fails if walking out of a one-game duel is recorded as a win. Ending the game in progress names a winner, who can be the player
+    @Test(timeOut = 120_000, invocationCount = 3)
+    public void leavingAOneGameDuelCountsAsALoss() throws Exception {
+        final TestBrowser host = host();
+        duel(host, "1");
+        host.got.clear();
+        sessions.onMessage(host, TestBrowser.action("leave"));
+        final JsonObject page = pageWithResult(host);
+        Assert.assertTrue(page.getAsJsonObject("result").get("left").getAsBoolean());
+        Assert.assertFalse(page.getAsJsonObject("result").get("won").getAsBoolean());
+        Assert.assertEquals(count(q -> q.getAchievements().getLost()), 1);
+        Assert.assertEquals(count(q -> q.getAchievements().getWin()), 0, "walking out of the duel was recorded as a win");
+    }
+
+    private static boolean absent(final JsonObject object, final String field) {
+        return object.get(field) == null || object.get(field).isJsonNull();
     }
 
     // Fails if a won duel pays nothing or is not recorded as a win
@@ -772,5 +799,144 @@ public class WebQuestTest extends WebHubTest {
         Assert.assertEquals(count(q -> q.getAchievements().getLost()), losses + 1);
         Assert.assertEquals(offers(page, row.get("title").getAsString()), row.get("persistent").getAsBoolean(),
                 "a lost challenge is kept or dropped against its own rule");
+    }
+
+    private static JsonObject fantasy(final String name) {
+        return message("questNew", "name", name, "difficulty", 1, "fantasy", true, "commander", false, "pool", "complete", "duplicates", false);
+    }
+
+    /** Asks for the bazaar, or buys from it, and waits for the bazaar that answers. */
+    private JsonObject bazaar(final TestBrowser host, final String stall, final String item) throws InterruptedException {
+        host.got.clear();
+        sessions.onMessage(host, stall == null ? TestBrowser.action("questBazaar") : message("questBazaarBuy", "stall", stall, "item", item));
+        return host.awaitMatching("questBazaar", m -> true, "the bazaar was never sent");
+    }
+
+    /** The first item this stall sells whose name contains this text. */
+    private static JsonObject sold(final JsonObject bazaar, final String stall, final String item) {
+        for (final JsonElement s : bazaar.getAsJsonArray("stalls")) {
+            if (s.getAsJsonObject().get("name").getAsString().equals(stall)) {
+                for (final JsonElement i : s.getAsJsonObject().getAsJsonArray("items")) {
+                    if (i.getAsJsonObject().get("name").getAsString().contains(item)) {
+                        return i.getAsJsonObject();
+                    }
+                }
+            }
+        }
+        throw new AssertionError(stall + " does not sell " + item);
+    }
+
+    /** Changes the quest's preparation and reads the page that answers. */
+    private JsonObject prepared(final TestBrowser host, final String op, final String value) throws InterruptedException {
+        host.got.clear();
+        sessions.onMessage(host, value == null ? message("questPrepare", "op", op) : message("questPrepare", "op", op, "value", value));
+        return host.awaitMatching("quests", q -> true, "the preparation was never answered").getAsJsonObject("current");
+    }
+
+    // Fails if a Classic quest is offered the bazaar, which desktop keeps for Fantasy quests
+    @Test(timeOut = 120_000)
+    public void aClassicQuestHasNoBazaar() throws Exception {
+        final TestBrowser host = host();
+        final JsonObject standing = start(host, classic(name())).getAsJsonObject("current");
+        Assert.assertTrue(standing.get("prep") == null || standing.get("prep").isJsonNull());
+        host.got.clear();
+        sessions.onMessage(host, TestBrowser.action("questBazaar"));
+        sessions.onMessage(host, TestBrowser.action("questShop"));
+        host.awaitMatching("questShop", m -> true, "the shop was never sent");
+        for (final JsonObject m : host.got) {
+            Assert.assertNotEquals(m.get("t").getAsString(), "questBazaar", "a Classic quest was sent the bazaar");
+        }
+    }
+
+    // Fails if a bazaar item is not paid for or not applied, or is sold to a quest that cannot pay
+    @Test(timeOut = 120_000)
+    public void aBazaarItemIsPaidForAndApplied() throws Exception {
+        final TestBrowser host = host();
+        final String name = name();
+        start(host, fantasy(name));
+        credits(0);
+        final JsonObject before = bazaar(host, null, null);
+        Assert.assertEquals(before.get("life").getAsInt(), 15);
+        final JsonObject elixir = sold(before, "Alchemist", "Elixir");
+        host.got.clear();
+        sessions.onMessage(host, message("questBazaarBuy", "stall", "Alchemist", "item", elixir.get("name").getAsString()));
+        host.awaitMatching("error", e -> true, "the bazaar sold on credit");
+        Assert.assertEquals(host.awaitMatching("questBazaar", m -> true, "the refusal was not answered with the bazaar").get("life").getAsInt(), 15);
+        host.got.clear();
+        sessions.onMessage(host, message("questBazaarBuy", "stall", "Alchemist", "item", "Something else"));
+        host.awaitMatching("error", e -> true, "an item the stall does not sell was bought");
+        credits(100_000);
+        final JsonObject after = bazaar(host, "Alchemist", elixir.get("name").getAsString());
+        Assert.assertEquals(after.get("bought").getAsString(), elixir.get("name").getAsString());
+        Assert.assertEquals(after.get("credits").getAsLong(), 100_000 - elixir.get("price").getAsLong());
+        Assert.assertEquals(after.get("life").getAsInt(), 16, "the elixir gave no life");
+        synchronized (QuestDecks.LOCK) {
+            Assert.assertEquals(QuestDataIO.loadData(save(name)).getAssets().getCredits(), after.get("credits").getAsLong(), "the purchase was not saved");
+        }
+    }
+
+    // Fails if a bought pet cannot be summoned, or a pet the quest does not own can
+    @Test(timeOut = 120_000)
+    public void aBoughtPetCanBeSummoned() throws Exception {
+        final TestBrowser host = host();
+        final JsonObject fresh = start(host, fantasy(name())).getAsJsonObject("current").getAsJsonObject("prep");
+        Assert.assertTrue(fresh.getAsJsonArray("pets").isEmpty());
+        Assert.assertTrue(absent(fresh, "plant"), "a quest without the plant is offered it");
+        credits(100_000);
+        final String pet = sold(bazaar(host, null, null), "Pet Shop", "").get("name").getAsString();
+        bazaar(host, "Pet Shop", pet);
+        final String other = sold(bazaar(host, null, null), "Pet Shop", "").get("name").getAsString();
+        JsonObject prep = prepared(host, "pet", pet).getAsJsonObject("prep");
+        Assert.assertEquals(prep.get("pet").getAsString(), pet);
+        Assert.assertEquals(count(q -> pet.equals(q.getSelectedPet(1)) ? 1 : 0), 1);
+        if (!other.equals(pet)) {
+            prep = prepared(host, "pet", other).getAsJsonObject("prep");
+            Assert.assertEquals(prep.get("pet").getAsString(), pet, "a pet the quest does not own was summoned");
+        }
+        prep = prepared(host, "pet", null).getAsJsonObject("prep");
+        Assert.assertTrue(absent(prep, "pet"));
+        prep = prepared(host, "plant", "true").getAsJsonObject("prep");
+        Assert.assertTrue(absent(prep, "plant"), "the plant was summoned by a quest that owns none");
+        Assert.assertEquals(count(q -> q.getSelectedPet(0) == null ? 1 : 0), 1);
+    }
+
+    // Fails if a match length is allowed without its charm, or refused with it
+    @Test(timeOut = 120_000)
+    public void aCharmAllowsAnotherMatchLength() throws Exception {
+        final TestBrowser host = host();
+        final JsonObject fresh = start(host, fantasy(name())).getAsJsonObject("current");
+        Assert.assertEquals(fresh.getAsJsonObject("prep").getAsJsonArray("matchLengths").toString(), "[3]");
+        Assert.assertEquals(prepared(host, "matchLength", "5").get("matchLength").getAsInt(), 3, "a match of five was allowed without the charm");
+        synchronized (QuestDecks.LOCK) {
+            FModel.getQuest().getAssets().setItemLevel(QuestItemType.CHARM, 1);
+        }
+        final JsonObject charmed = prepared(host, "matchLength", "5");
+        Assert.assertEquals(charmed.getAsJsonObject("prep").getAsJsonArray("matchLengths").toString(), "[3,5]");
+        Assert.assertEquals(charmed.get("matchLength").getAsInt(), 5);
+        Assert.assertEquals(prepared(host, "matchLength", "1").get("matchLength").getAsInt(), 5);
+    }
+
+    // Fails if the zeppelin does not draw the challenges again, or flies twice before a match
+    @Test(timeOut = 120_000)
+    public void theZeppelinFliesOnceToOtherChallenges() throws Exception {
+        final TestBrowser host = host();
+        start(host, fantasy(name()));
+        synchronized (QuestDecks.LOCK) {
+            while (QuestUtil.nextChallengeInWins() > 0) {
+                FModel.getQuest().getAchievements().addWin();
+            }
+        }
+        Assert.assertEquals(prepared(host, "zeppelin", null).getAsJsonObject("prep").get("zeppelin").getAsInt(), 0, "a quest without a zeppelin flew one");
+        synchronized (QuestDecks.LOCK) {
+            FModel.getQuest().getAssets().setItemLevel(QuestItemType.ZEPPELIN, 1);
+            FModel.getQuest().getAchievements().setCurrentChallenges(new ArrayList<>(List.of("not a challenge")));
+        }
+        final JsonObject flown = prepared(host, "zeppelin", null);
+        Assert.assertEquals(flown.getAsJsonObject("prep").get("zeppelin").getAsInt(), 2);
+        Assert.assertFalse(flown.getAsJsonArray("challenges").isEmpty(), "the zeppelin found no challenges");
+        // It has flown: until a match is over, asking again leaves the challenges as they are
+        final JsonObject again = prepared(host, "zeppelin", null);
+        Assert.assertEquals(again.getAsJsonArray("challenges").toString(), flown.getAsJsonArray("challenges").toString(), "the zeppelin flew twice");
+        Assert.assertEquals(again.getAsJsonObject("prep").get("zeppelin").getAsInt(), 2);
     }
 }
