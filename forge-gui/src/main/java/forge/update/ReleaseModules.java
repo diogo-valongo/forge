@@ -37,11 +37,12 @@ public final class ReleaseModules {
         if (topLevel && (path.startsWith("adventure-editor") || path.equals("gdx-particle-editor.jar"))) {
             return EDITOR;
         }
-        if (topLevel && (path.startsWith("forge-gui-desktop-") || path.equals("forge.exe") || path.equals("forge.sh")
-                || path.equals("forge.cmd") || path.equals("forge.command"))) {
+        // Forja-Mágica: forge.* start the web client, and the Swing desktop client's scripts are forge-desktop.*
+        if (topLevel && (path.startsWith("forge-gui-desktop-") || path.startsWith("forge-desktop."))) {
             return DESKTOP;
         }
-        if (topLevel && (path.startsWith("forge-gui-web-") || path.startsWith("forge-web."))) {
+        if (topLevel && (path.startsWith("forge-gui-web-") || path.equals("forge.exe") || path.equals("forge.sh")
+                || path.equals("forge.cmd") || path.equals("forge.command"))) {
             return WEB;
         }
         return RES;

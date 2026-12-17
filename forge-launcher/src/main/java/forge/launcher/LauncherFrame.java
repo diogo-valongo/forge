@@ -86,10 +86,10 @@ final class LauncherFrame extends JFrame {
     private record Client(String module, String title, String startScript, String icon) { }
 
     private static final List<Client> CLIENTS = List.of(
-            new Client(ReleaseModules.DESKTOP, "Forge", "forge", "res/skins/default/hd_logo.png"),
+            new Client(ReleaseModules.DESKTOP, "Forge Desktop", "forge-desktop", "res/skins/default/hd_logo.png"),
             new Client(ReleaseModules.MOBILE, "Forge Adventure", "forge-adventure", "res/skins/default/adv_logo.png"),
             new Client(ReleaseModules.EDITOR, "Adventure editor", "adventure-editor", null),
-            new Client(ReleaseModules.WEB, "Forge Web", "forge-web", null));
+            new Client(ReleaseModules.WEB, "Forge", "forge", null));
     private static final String USER_DIR_HOLDS = "decks, preferences and saves";
     private static final String CONTENT_DIR_HOLDS = "downloaded card images";
     private static final String CUSTOM_FOLDER = "You chose this folder, so it may hold other files. Open it to delete what you no longer need.";
@@ -391,7 +391,7 @@ final class LauncherFrame extends JFrame {
                 image = new ImageIcon(file.toString()).getImage();
             }
         } else {
-            URL bundled = LauncherFrame.class.getResource(client.startScript() + ".png");
+            URL bundled = LauncherFrame.class.getResource(("forge".equals(client.startScript()) ? "forge-web" : client.startScript()) + ".png");
             if (bundled != null) {
                 image = new ImageIcon(bundled).getImage();
             }
@@ -1169,7 +1169,7 @@ final class LauncherFrame extends JFrame {
             return restartCommand;
         }
         boolean windows = Integration.WINDOWS;
-        for (String script : List.of("forge", "forge-adventure", "forge-web")) {
+        for (String script : List.of("forge", "forge-adventure", "forge-desktop")) {
             Path exe = installDir.resolve(script + ".exe");
             Path sh = installDir.resolve(script + ".sh");
             if (windows && Files.isRegularFile(exe)) {
