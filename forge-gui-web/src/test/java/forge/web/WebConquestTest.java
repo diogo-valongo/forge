@@ -648,4 +648,59 @@ public class WebConquestTest extends WebHubTest {
         Assert.assertEquals(list.get("exile").getAsInt(), 0, "a card of the commander's deck was exiled");
         Assert.assertEquals(list.get("shards").getAsInt(), shards + value - cost);
     }
+
+    private static JsonObject world(final JsonObject page, final java.util.function.Predicate<JsonObject> which) {
+        for (final JsonElement e : page.getAsJsonObject("travel").getAsJsonArray("worlds")) {
+            if (which.test(e.getAsJsonObject())) {
+                return e.getAsJsonObject();
+            }
+        }
+        return null;
+    }
+
+    // Fails if a plane is unlocked without the emblems it costs, or the conquest does not travel to a plane it has unlocked and back
+    @Test(timeOut = 180_000)
+    public void aPlaneIsUnlockedWithEmblemsAndTravelledTo() throws Exception {
+        final TestBrowser host = host();
+        JsonObject page = start(host, name());
+        final String home = world(page, w -> w.get("current").getAsBoolean()).get("name").getAsString();
+        final String other = world(page, w -> !w.get("unlocked").getAsBoolean()).get("name").getAsString();
+        final int cost = page.getAsJsonObject("travel").get("cost").getAsInt();
+        Assert.assertTrue(cost > 0);
+        // A new conquest has no emblems
+        host.got.clear();
+        sessions.onMessage(host, message("conquestPlaneswalk", "plane", other));
+        host.awaitMatching("error", e -> true, "a plane was unlocked for nothing");
+        page = host.awaitMatching("conquests", q -> true, "the conquests were never sent");
+        Assert.assertFalse(world(page, w -> other.equals(w.get("name").getAsString())).get("unlocked").getAsBoolean());
+        synchronized (WebConquest.LOCK) {
+            FModel.getConquest().getModel().rewardPlaneswalkEmblems(cost + 1);
+        }
+        host.got.clear();
+        sessions.onMessage(host, message("conquestPlaneswalk", "plane", other));
+        page = host.awaitMatching("conquests", q -> true, "the conquests were never sent");
+        Assert.assertTrue(world(page, w -> other.equals(w.get("name").getAsString())).get("unlocked").getAsBoolean(), "the plane was not unlocked");
+        Assert.assertEquals(stat(page, "emblems"), 1);
+        Assert.assertEquals(stat(page, "planes"), 2);
+        Assert.assertTrue(page.getAsJsonObject("travel").get("cost").getAsInt() > cost, "the next plane costs no more than the last");
+        Assert.assertTrue(world(page, w -> home.equals(w.get("name").getAsString())).get("current").getAsBoolean(), "unlocking a plane moved the conquest");
+        // Travelling there shows the plane's own map, and the file keeps it
+        host.got.clear();
+        sessions.onMessage(host, message("conquestPlaneswalk", "plane", other));
+        page = host.awaitMatching("conquests", q -> true, "the conquests were never sent");
+        Assert.assertTrue(world(page, w -> other.equals(w.get("name").getAsString())).get("current").getAsBoolean());
+        Assert.assertEquals(page.getAsJsonObject("map").get("plane").getAsString(), other.replace('_', ' '));
+        Assert.assertEquals(stat(page, "emblems"), 1, "travelling to an unlocked plane cost emblems");
+        synchronized (WebConquest.LOCK) {
+            Assert.assertEquals(new ConquestData(FModel.getConquest().getModel().getDirectory()).getCurrentPlane().getName(), other);
+        }
+        // A plane that does not exist and a planeswalker the conquest does not have are refused
+        host.got.clear();
+        sessions.onMessage(host, message("conquestPlaneswalk", "plane", "Nowhere"));
+        host.awaitMatching("error", e -> true, "a plane that does not exist was taken");
+        host.awaitMatching("conquests", q -> true, "the conquests were never sent");
+        host.got.clear();
+        sessions.onMessage(host, message("conquestPlaneswalker", "name", "Black Lotus"));
+        host.awaitMatching("error", e -> true, "a card that is not a planeswalker of the conquest was taken");
+    }
 }
