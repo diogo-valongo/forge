@@ -8,7 +8,8 @@ import { isPortrait } from '../form';
 import { changeUi } from '../ui';
 import type { Actions } from '../actions';
 import type { Model } from '../model';
-import type { QuestResult, QuestRow, QuestStanding, Quests } from '../protocol';
+import type { QuestResult, QuestRow, QuestShop, QuestStanding, Quests } from '../protocol';
+import { Shop } from './shop';
 import { t } from '../text';
 import type { TextKey } from '../text.gen';
 
@@ -26,12 +27,19 @@ export function QuestPage({ model, actions }: { model: Model; actions: Actions }
   // The answer to a new quest says it was made, and the form closes
   useEffect(() => { if (page?.made) setCreating(false); }, [page]);
   const leave = () => { changeUi(u => { u.menuChoice = null; }); actions.questLeave(); };
+  // The shop is shown once the server has answered this visit. before is what an earlier visit left in the model
+  const [shopping, setShopping] = useState<{ before: QuestShop | null } | null>(null);
+  const shop = shopping && page?.current && model.questShop !== shopping.before ? model.questShop : null;
+  const openShop = () => { setShopping({ before: model.questShop }); actions.questShop(); };
+  // The quest's credits, cards and decks have changed with the trades, so the page is read again
+  const closeShop = () => { setShopping(null); actions.questOpen(); };
   const trail = [
     { label: t('lblStart'), go: leave },
-    { label: t('lblWebQuestName'), go: creating ? () => setCreating(false) : undefined },
-    ...(creating ? [{ label: t('lblWebQuestNew') }] : []),
+    { label: t('lblWebQuestName'), go: creating ? () => setCreating(false) : shopping ? closeShop : undefined },
+    ...(creating ? [{ label: t('lblWebQuestNew') }] : shopping ? [{ label: t('lblWebQuestShop') }] : []),
   ];
-  const title = creating ? t('lblWebQuestNew') : t('lblWebQuestTitle');
+  const title = creating ? t('lblWebQuestNew') : shopping ? t('lblWebQuestShop') : t('lblWebQuestTitle');
+  const sub = creating ? undefined : shopping ? t('lblWebQuestShopLine') : t('lblWebQuestIntro');
   return (
     <div class="limited-page quest-page">
       {isPortrait()
@@ -44,33 +52,35 @@ export function QuestPage({ model, actions }: { model: Model; actions: Actions }
             </div>
           </PageHeader>
         )}
-      <SetupHead trail={trail} title={title} sub={creating ? undefined : t('lblWebQuestIntro')} />
+      <SetupHead trail={trail} title={title} sub={sub} />
       {model.error && <p class="limited-error">{model.error}</p>}
       {!page
         ? <p class="muted pools-wait">{t('lblWebQuestReading')}</p>
         : creating
           ? <NewQuest page={page} actions={actions} error={model.error} />
-          : (
-            <div class="setup quest-body">
-              {page.result && <Result result={page.result} actions={actions} />}
-              <Standing quest={page.current} actions={actions} />
-              <h3 class="kicker">{t('lblWebQuestSaved')}</h3>
-              <Shelf rows={page.saved} cls={q => (q.name === page.current?.name ? 'ev quest-current' : 'ev')}
-                create={{ title: t('lblWebQuestNew'), line: t('lblWebQuestNewLine'), go: () => setCreating(true) }}
-                sub={q => <span class="sub">{kindLine(q)}</span>}
-                mid={q => (
-                  <>
-                    <span class="ev-line dim">{t('lblWebQuestRecord', q.wins, q.losses)}</span>
-                    <span class="ev-line dim">{t('lblWebQuestCreditsLine', q.credits)}</span>
-                    {q.world && <span class="ev-line dim">{q.world}</span>}
-                  </>
-                )}
-                foot={q => (q.name === page.current?.name
-                  ? <span class="quest-is-current">✓ {t('lblWebQuestIsCurrent')}</span>
-                  : <button class="primary" onClick={() => actions.questLoad(q.name)}>{t('lblWebQuestOpen')}</button>)}
-                remove={{ item: t('lblWebQuestDelete'), ask: () => t('lblWebQuestDeleteAsk'), keep: t('lblKeep'), go: q => actions.questDelete(q.name) }} />
-            </div>
-          )}
+          : shopping
+            ? (shop ? <Shop shop={shop} actions={actions} error={model.error} /> : <p class="muted pools-wait">{t('lblWebQuestShopReading')}</p>)
+            : (
+              <div class="setup quest-body">
+                {page.result && <Result result={page.result} actions={actions} />}
+                <Standing quest={page.current} actions={actions} openShop={openShop} />
+                <h3 class="kicker">{t('lblWebQuestSaved')}</h3>
+                <Shelf rows={page.saved} cls={q => (q.name === page.current?.name ? 'ev quest-current' : 'ev')}
+                  create={{ title: t('lblWebQuestNew'), line: t('lblWebQuestNewLine'), go: () => setCreating(true) }}
+                  sub={q => <span class="sub">{kindLine(q)}</span>}
+                  mid={q => (
+                    <>
+                      <span class="ev-line dim">{t('lblWebQuestRecord', q.wins, q.losses)}</span>
+                      <span class="ev-line dim">{t('lblWebQuestCreditsLine', q.credits)}</span>
+                      {q.world && <span class="ev-line dim">{q.world}</span>}
+                    </>
+                  )}
+                  foot={q => (q.name === page.current?.name
+                    ? <span class="quest-is-current">✓ {t('lblWebQuestIsCurrent')}</span>
+                    : <button class="primary" onClick={() => actions.questLoad(q.name)}>{t('lblWebQuestOpen')}</button>)}
+                  remove={{ item: t('lblWebQuestDelete'), ask: () => t('lblWebQuestDeleteAsk'), keep: t('lblKeep'), go: q => actions.questDelete(q.name) }} />
+              </div>
+            )}
     </div>
   );
 }
@@ -81,7 +91,7 @@ function kindLine(q: QuestRow | QuestStanding): string {
 }
 
 /** The current quest as a row of figures. With no quest open, it says how to open one. */
-function Standing({ quest, actions }: { quest?: QuestStanding | null; actions: Actions }) {
+function Standing({ quest, actions, openShop }: { quest?: QuestStanding | null; actions: Actions; openShop: () => void }) {
   if (!quest) {
     return <section class="quest-standing none"><b>{t('lblWebQuestNone')}</b><span class="muted">{t('lblWebQuestNoneLine')}</span></section>;
   }
@@ -106,6 +116,13 @@ function Standing({ quest, actions }: { quest?: QuestStanding | null; actions: A
       </dl>
       <Decks quest={quest} actions={actions} />
       <Duels quest={quest} actions={actions} />
+      <div class="quest-decks quest-shop-door">
+        <h4>{t('lblWebQuestShop')}</h4>
+        <div class="quest-deck-new">
+          <span class="muted">{t('lblWebQuestShopLine')}</span>
+          <button class="primary" onClick={openShop}>{t('lblWebQuestShopOpen')}</button>
+        </div>
+      </div>
       <p class="quest-soon">{t('lblWebQuestSoon')}</p>
     </section>
   );

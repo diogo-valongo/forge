@@ -1,6 +1,6 @@
 // The browser's copy of the game. Server messages update it here, and everything on the page is drawn from it
 
-import type { EventFormat, Screen, Format, DeckGenOptions, Edition, DeckMatches, DevState, MatchScore, Address, CataloguePage, EditorState, ImportResult, CardStateView, AutoDecisions, ChoicesRequest, CardView, Controls, DeckDetails, DrawOffer, DeckSummary, Detail, GameEvent, GameView, HostChoice, LobbyTable, Notice, Person, PlayerDetail, Playable, PlayerView, PlayerZone, Printing, Prompt, Ref, Refs, Request, SavedSleeveArt, ShownZone, StackMenu, StateMessage, TrackedObject, ZoneType, ExtraChoices, LimitedOptions, LimitedPools, DraftState, LimitedResult, Gauntlets, Puzzles, Quests } from './protocol';
+import type { EventFormat, Screen, Format, DeckGenOptions, Edition, DeckMatches, DevState, MatchScore, Address, CataloguePage, EditorState, ImportResult, CardStateView, AutoDecisions, ChoicesRequest, CardView, Controls, DeckDetails, DrawOffer, DeckSummary, Detail, GameEvent, GameView, HostChoice, LobbyTable, Notice, Person, PlayerDetail, Playable, PlayerView, PlayerZone, Printing, Prompt, Ref, Refs, Request, SavedSleeveArt, ShownZone, StackMenu, StateMessage, TrackedObject, ZoneType, ExtraChoices, LimitedOptions, LimitedPools, DraftState, LimitedResult, Gauntlets, Puzzles, Quests, QuestShop } from './protocol';
 
 /** How many avatars and sleeves the skin's sprite sheets hold. */
 interface Looks {
@@ -108,6 +108,8 @@ export interface Model {
   puzzles: Puzzles | null;
   /** The Quest page's lists and the current quest (quest/quest.tsx). */
   quests: Quests | null;
+  /** The current quest's card shop as the server last sent it (quest/shop.tsx). */
+  questShop: QuestShop | null;
 }
 
 export function createModel(): Model {
@@ -173,6 +175,7 @@ export function createModel(): Model {
     gauntlets: null,
     puzzles: null,
     quests: null,
+    questShop: null,
   } as Model;
 }
 

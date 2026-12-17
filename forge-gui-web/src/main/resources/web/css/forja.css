@@ -156,7 +156,7 @@ html[data-form="portrait"] .puzzle-list { max-height: 45vh; }
 .quest-decks li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 12px; border-radius: 10px;
   background: var(--bg); border: 1px solid var(--line); }
 .quest-decks li.used { border-color: color-mix(in srgb, var(--accent-2) 55%, var(--line)); }
-.quest-deck-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; min-width: 0; }
+.quest-deck-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; min-width: 0; flex: 1 1 260px; }
 .quest-deck-text b { font-size: 15px; }
 .quest-deck-yes { color: #7fd6a2; font-size: 12.5px; }
 .quest-deck-no { color: #f0a08c; font-size: 12.5px; }
@@ -176,3 +176,41 @@ html[data-form="portrait"] .puzzle-list { max-height: 45vh; }
 .quest-reward { display: grid; gap: 4px; font-size: 13.5px; }
 .quest-reward p { margin: 0; white-space: pre-line; color: var(--muted); }
 .quest-reward-cards { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Quest card shop (ts/quest/shop.tsx) */
+.quest-shop-door .quest-deck-new { justify-content: space-between; }
+.quest-shop { gap: 12px; }
+.quest-shop-top, .quest-shop-tools, .quest-shop-sellinfo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.quest-shop-top { justify-content: space-between; }
+.quest-shop-credits { padding: 6px 14px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent-2) 55%, var(--line)); background: var(--surface);
+  font-size: 15px; font-variant-numeric: tabular-nums; }
+.quest-shop-tools .quest-name { flex: 1 1 220px; width: auto; max-width: 360px; }
+.quest-shop-tools select { padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line-bright); background: var(--bg); color: var(--text); }
+.quest-shop .count button { padding: 5px 12px; font-size: 13px; }
+.quest-shop-sellinfo { justify-content: space-between; font-size: 12.5px; }
+.quest-shop-found { padding: 10px 16px; }
+.quest-shop-found h3 { margin: 0; font-size: 14.5px; }
+.quest-shop-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.quest-shop-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 4px 16px; padding: 5px 8px 5px 12px; border-radius: 9px;
+  background: var(--surface); border: 1px solid var(--line); }
+.quest-shop-list li.product { border-color: color-mix(in srgb, var(--accent-2) 35%, var(--line)); }
+.quest-shop-what { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; }
+.quest-shop-what b { font-size: 14px; }
+.quest-shop-what[data-image] { cursor: zoom-in; }
+.quest-shop-what .muted { font-size: 12px; }
+.quest-shop-have { font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.quest-shop-list .quest-deck-acts { justify-content: flex-end; flex-wrap: nowrap; }
+.quest-shop-list .quest-deck-acts > button { min-width: 150px; padding: 5px 12px; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.quest-shop-list .quest-deck-acts > button:disabled { opacity: .45; }
+.quest-shop-count { display: inline-flex; align-items: center; border: 1px solid var(--line-bright); border-radius: 8px; overflow: hidden; }
+.quest-shop-count button { border: 0; border-radius: 0; padding: 4px 10px; background: transparent; }
+.quest-shop-count output { min-width: 26px; text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; }
+.quest-rarity { font-size: 11.5px; font-weight: 700; }
+.quest-rarity.common { color: #c9ced6; } .quest-rarity.uncommon { color: #9fc3dd; } .quest-rarity.rare { color: #e8c65a; } .quest-rarity.mythicrare { color: #ff9a5c; }
+.quest-shop-more { justify-self: center; }
+.quest-shop-none { margin: 0; padding: 18px; text-align: center; border: 1px dashed var(--line-bright); border-radius: 10px; }
+@media (max-width: 700px) {
+  .quest-shop-list li { grid-template-columns: minmax(0, 1fr) auto; }
+  .quest-shop-list .quest-deck-acts { grid-column: 1 / -1; justify-content: space-between; }
+  .quest-shop-list .quest-deck-acts > button { flex: 1; min-width: 0; }
+  .quest-shop-tools .quest-name { max-width: none; flex-basis: 100%; }
+}

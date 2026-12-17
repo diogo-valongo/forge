@@ -287,6 +287,11 @@ public final class DeckWorkspace implements IHasForgeLog {
         work.execute(job);
     }
 
+    /** Whether the editor holds a quest's deck (Forja-Mágica). The quest's shop waits for it to close. */
+    public synchronized boolean editingQuestDeck() {
+        return editor != null && editor.target() instanceof DeckEditor.Quest;
+    }
+
     public synchronized String openPoolName() {
         return editor != null && editor.target() instanceof DeckEditor.Group ? editor.deck().getName() : null;
     }
