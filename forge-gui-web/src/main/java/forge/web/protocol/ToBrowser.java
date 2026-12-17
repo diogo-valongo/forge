@@ -233,10 +233,10 @@ public final class ToBrowser {
 
     /**
      * inBrowser says the deck is saved in a guest's browser, not in the host's decks. copyOf names a read-only deck that the first change will copy.
-     * commanderZone says the format has a commander. copyLimit is the most copies allowed of a card other than a basic land, or null for no limit.
+     * commanderZone says the format has a commander. anyPartner says any card may join the commander, as deck legality is off. copyLimit is the most copies allowed of a card other than a basic land, or null for no limit.
      */
     public record EditorState(String name, String check, GameType format, @Nullable String cardPool, boolean unrestricted,
-            boolean inBrowser, @Nullable String copyOf, List<EditorCard> commanders, boolean commanderZone, boolean commanderWanted,
+            boolean inBrowser, @Nullable String copyOf, List<EditorCard> commanders, boolean commanderZone, boolean commanderWanted, boolean anyPartner,
             @Nullable Integer copyLimit, String identity,
             List<EditorGroup> main, List<EditorCard> sideboard, List<EditorLand> lands, DeckStats stats,
             @Nullable String verdict, boolean canUndo, @Nullable String landed,
@@ -563,10 +563,10 @@ public final class ToBrowser {
     public record OrderAnswer(List<Integer> indices, boolean remember) {
     }
 
-    /** bottom is the label of the other end, for an order with a top and a bottom such as a library. */
+    /** bottom is the label of the other end, for an order with a top and a bottom such as a library. faceDown lists the options that are face-down cards shown by their face. */
     @Request("order")
     public record OrderRequest(@Nullable String title, @Nullable String top, @Nullable String bottom, int min, int max, List<RequestOption> options,
-            List<Integer> selected, boolean remember, @Nullable CardView card, @SerializedName("default") OrderAnswer defaultAnswer) {
+            List<Integer> faceDown, List<Integer> selected, boolean remember, @Nullable CardView card, @SerializedName("default") OrderAnswer defaultAnswer) {
     }
 
     /** Scry and surveil: the whole library, with only the top cards movable. secondPile is where the other pile goes, the library meaning its bottom. */
