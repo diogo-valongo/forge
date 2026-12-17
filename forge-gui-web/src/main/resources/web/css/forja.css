@@ -266,6 +266,8 @@ html[data-form="portrait"] .puzzle-list { max-height: 45vh; }
 .quest-rarity { font-size: 11.5px; font-weight: 700; }
 .quest-rarity.common { color: #c9ced6; } .quest-rarity.uncommon { color: #9fc3dd; } .quest-rarity.rare { color: #e8c65a; } .quest-rarity.mythicrare { color: #ff9a5c; }
 .quest-shop-more { justify-self: center; }
+.quest-shop-catalog-line { margin: 0; font-size: 12.5px; }
+.quest-shop-catalog li { padding-block: 7px; }
 .quest-shop-none { margin: 0; padding: 18px; text-align: center; border: 1px dashed var(--line-bright); border-radius: 10px; }
 @media (max-width: 700px) {
   .quest-shop-list li { grid-template-columns: minmax(0, 1fr) auto; }

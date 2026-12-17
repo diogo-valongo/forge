@@ -3,7 +3,7 @@
 
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { Actions } from '../actions';
-import type { QuestShop, QuestShopItem } from '../protocol';
+import type { QuestCatalogPage, QuestShop, QuestShopItem } from '../protocol';
 import { t } from '../text';
 import type { TextKey } from '../text.gen';
 
@@ -20,8 +20,10 @@ const groupOf = (item: QuestShopItem): Group => (item.kind === 'card' ? 'card' :
 /** A quest can own a few thousand cards. The list grows by this many rows at a time. */
 const PAGE = 60;
 
-export function Shop({ shop, actions, error }: { shop: QuestShop; actions: Actions; error: string | null }) {
+export function Shop({ shop, catalog, actions, error }: { shop: QuestShop; catalog: QuestCatalogPage | null; actions: Actions; error: string | null }) {
   const [selling, setSelling] = useState(false);
+  // The full catalog is a third view beside buying and selling, for reading only
+  const [browsing, setBrowsing] = useState(false);
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState<Group>('all');
   const [order, setOrder] = useState<Order>('name');
@@ -47,8 +49,9 @@ export function Shop({ shop, actions, error }: { shop: QuestShop; actions: Actio
     <div class="setup quest-body quest-shop">
       <div class="quest-shop-top">
         <span class="count" role="group" aria-label={t('lblWebQuestShop')}>
-          <button type="button" aria-pressed={!selling} onClick={() => setSelling(false)}>{t('lblWebQuestShopBuyTab', copies(shop.stock))}</button>
-          <button type="button" aria-pressed={selling} onClick={() => setSelling(true)}>{t('lblWebQuestShopSellTab', copies(shop.mine))}</button>
+          <button type="button" aria-pressed={!selling && !browsing} onClick={() => { setSelling(false); setBrowsing(false); }}>{t('lblWebQuestShopBuyTab', copies(shop.stock))}</button>
+          <button type="button" aria-pressed={selling && !browsing} onClick={() => { setSelling(true); setBrowsing(false); }}>{t('lblWebQuestShopSellTab', copies(shop.mine))}</button>
+          <button type="button" aria-pressed={browsing} onClick={() => setBrowsing(true)}>{t('lblWebQuestShopCatalogTab')}</button>
         </span>
         <b class="quest-shop-credits">{t('lblWebQuestShopCredits', shop.credits)}</b>
       </div>
@@ -63,6 +66,7 @@ export function Shop({ shop, actions, error }: { shop: QuestShop; actions: Actio
           <h3>{shop.sold > 0 ? t('lblWebQuestShopSold', shop.sold, shop.earned) : t('lblWebQuestShopNoExtras')}</h3>
         </section>
       )}
+      {browsing ? <FullCatalog catalog={catalog} actions={actions} /> : <>
       <div class="quest-shop-tools">
         <input class="quest-name" type="search" value={query} placeholder={t('lblWebQuestShopSearch')} aria-label={t('lblWebQuestShopSearch')}
           onInput={e => setQuery(e.currentTarget.value)} />
@@ -104,7 +108,57 @@ export function Shop({ shop, actions, error }: { shop: QuestShop; actions: Actio
       {rows.length > shown && (
         <button class="quest-shop-more" onClick={() => setShown(shown + PAGE)}>{t('lblWebQuestShopShowMore', Math.min(PAGE, rows.length - shown))}</button>
       )}
+      </>}
     </div>
+  );
+}
+
+/** How long the search waits after the last key before it asks the server. */
+const SEARCH_WAIT_MS = 300;
+
+/** Every card the quest may hold, as desktop's "See full catalog" lists them. The server searches and sends a page at a time. */
+function FullCatalog({ catalog, actions }: { catalog: QuestCatalogPage | null; actions: Actions }) {
+  const [query, setQuery] = useState('');
+  const words = query.trim().toLowerCase();
+  useEffect(() => {
+    const timer = setTimeout(() => actions.questCatalog(words, 0), catalog ? SEARCH_WAIT_MS : 0);
+    return () => clearTimeout(timer);
+  }, [words]);
+  // An answer to an earlier search is not shown under the words typed since
+  const page = catalog && catalog.query === words ? catalog : null;
+  return (
+    <>
+      <div class="quest-shop-tools">
+        <input class="quest-name" type="search" value={query} placeholder={t('lblWebQuestShopSearch')} aria-label={t('lblWebQuestShopSearch')}
+          onInput={e => setQuery(e.currentTarget.value)} />
+        {page && <span class="muted">{t('lblWebQuestShopCatalogCount', page.total)}</span>}
+      </div>
+      <p class="muted quest-shop-catalog-line">{t('lblWebQuestShopCatalogLine')}</p>
+      {!page
+        ? <p class="muted quest-shop-none">{t('lblWebQuestShopCatalogReading')}</p>
+        : page.rows.length === 0
+          ? <p class="muted quest-shop-none">{t('lblWebQuestShopCatalogNone')}</p>
+          : (
+            <ul class="quest-shop-list quest-shop-catalog">
+              {page.rows.map(c => (
+                <li key={c.image}>
+                  <span class="quest-shop-what" data-image={c.image}>
+                    <b>{c.name}</b>
+                    {RARITIES[c.rarity] && <span class={`quest-rarity ${c.rarity.toLowerCase()}`}>{t(RARITIES[c.rarity])}</span>}
+                    <span class="muted">{c.edition}</span>
+                    {c.stock > 0 && <span class="fact">{t('lblWebQuestShopCatalogOnSale')}</span>}
+                  </span>
+                  <span class={c.owned > 0 ? 'quest-shop-have' : 'quest-shop-have muted'}>{t('lblWebQuestShopOwned', c.owned)}</span>
+                  <span class="quest-shop-have muted">{t('lblWebQuestShopCatalogValue', c.value)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+      {page && page.total > page.rows.length && (
+        <button class="quest-shop-more" onClick={() => actions.questCatalog(words, page.rows.length)}>
+          {t('lblWebQuestShopShowMore', Math.min(PAGE, page.total - page.rows.length))}</button>
+      )}
+    </>
   );
 }
 

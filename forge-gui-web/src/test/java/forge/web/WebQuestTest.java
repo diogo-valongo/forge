@@ -398,6 +398,51 @@ public class WebQuestTest extends WebHubTest {
         }
     }
 
+    private JsonObject catalog(final TestBrowser host, final String query, final int offset) throws InterruptedException {
+        host.got.clear();
+        sessions.onMessage(host, message("questCatalog", "query", query, "offset", offset));
+        return host.awaitMatching("questCatalog", m -> true, "the catalog was never sent");
+    }
+
+    // Fails if the shop's full catalog is not paged, does not find a card by name, or does not say how many copies the quest owns
+    @Test(timeOut = 120_000)
+    public void theShopListsEveryCardTheQuestMayHold() throws Exception {
+        final TestBrowser host = host();
+        start(host, classic(name()));
+        final JsonObject first = catalog(host, "", 0);
+        final int total = first.get("total").getAsInt();
+        Assert.assertTrue(total > 10_000, "a quest without a format does not list every card: " + total);
+        Assert.assertEquals(first.getAsJsonArray("rows").size(), 60, "the catalog is not sent a page at a time");
+        final JsonObject second = catalog(host, "", 60);
+        Assert.assertEquals(second.get("offset").getAsInt(), 60);
+        Assert.assertNotEquals(second.getAsJsonArray("rows").get(0).getAsJsonObject().get("image").getAsString(),
+                first.getAsJsonArray("rows").get(0).getAsJsonObject().get("image").getAsString(), "the second page repeats the first");
+        // A card the quest owns is found by part of its name, with the copies owned of that printing
+        final PaperCard owned = ownedCard(0);
+        int copies = 0;
+        synchronized (QuestDecks.LOCK) {
+            for (final Map.Entry<PaperCard, Integer> e : FModel.getQuest().getAssets().getCardPool()) {
+                if (e.getKey().getName().equals(owned.getName()) && e.getKey().getEdition().equals(owned.getEdition())) {
+                    copies += e.getValue();
+                }
+            }
+        }
+        final JsonObject found = catalog(host, " " + owned.getName().toUpperCase() + " ", 0);
+        Assert.assertTrue(found.get("total").getAsInt() < total, "the search did not narrow the catalog");
+        boolean seen = false;
+        for (final JsonElement row : found.getAsJsonArray("rows")) {
+            final JsonObject card = row.getAsJsonObject();
+            Assert.assertTrue(card.get("name").getAsString().toLowerCase().contains(owned.getName().toLowerCase()), "a card that does not match was listed");
+            if (card.get("name").getAsString().equals(owned.getName()) && card.get("edition").getAsString().equals(owned.getEdition())) {
+                seen = true;
+                Assert.assertEquals(card.get("owned").getAsInt(), copies, "the copies the quest owns are wrong");
+                Assert.assertTrue(card.get("value").getAsInt() > 0, "the card has no value");
+            }
+        }
+        Assert.assertTrue(seen, "a card the quest owns is not in the catalog");
+        Assert.assertEquals(catalog(host, "no card has this name", 0).get("total").getAsInt(), 0);
+    }
+
     // Fails if the deck the duels use does not follow the decks that exist
     @Test(timeOut = 120_000)
     public void theUsedDeckFollowsTheDecks() throws Exception {

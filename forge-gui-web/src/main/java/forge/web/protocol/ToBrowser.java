@@ -814,6 +814,18 @@ public final class ToBrowser {
             @Nullable String note, int price, int count, int decks) {
     }
 
+    /**
+     * A page of every card the current quest may hold, for reading only (Forja-Mágica). total counts the cards that match query,
+     * and rows start at offset among them.
+     */
+    @Message("questCatalog")
+    public record QuestCatalogPage(String query, int total, int offset, List<QuestCatalogCard> rows) {
+    }
+
+    /** A card in one edition, whatever its art. value is what the shop asks for it, owned how many the quest has, and stock how many the shop sells now. */
+    public record QuestCatalogCard(String name, String rarity, String edition, String image, int value, int owned, int stock) {
+    }
+
     /** How the last duel ended and what it paid, for the Quest page to show once. left says the player walked out of the match, which counts as a loss. */
     public record QuestResult(String opponent, boolean won, boolean left, List<QuestReward> rewards) {
     }

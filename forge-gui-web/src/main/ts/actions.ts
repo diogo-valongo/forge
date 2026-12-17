@@ -108,6 +108,8 @@ export interface PageActions {
   questTrade(sell: boolean, index: number, name: string, count: number): void;
   /** Sells every copy the quest's decks cannot use. */
   questShopSellExtras(): void;
+  /** Asks for a page of every card the quest may hold. */
+  questCatalog(query: string, offset: number): void;
   /** Asks for a Fantasy quest's bazaar, or buys an item of one of its stalls. */
   questBazaar(): void;
   questBazaarBuy(stall: string, item: string): void;
@@ -293,6 +295,7 @@ export function createActions(send: Send): PageActions {
     questShop: () => send({ t: 'questShop' }),
     questTrade: (sell, index, name, count) => send({ t: 'questTrade', sell, index, name, count }),
     questShopSellExtras: () => send({ t: 'questShopSellExtras' }),
+    questCatalog: (query, offset) => send({ t: 'questCatalog', query, offset }),
     questBazaar: () => send({ t: 'questBazaar' }),
     questBazaarBuy: (stall, item) => send({ t: 'questBazaarBuy', stall, item }),
     questPrepare: (op, value) => send({ t: 'questPrepare', op, value }),

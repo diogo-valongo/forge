@@ -335,6 +335,13 @@ function apply(msg: ServerMessage): void {
     case 'puzzles': model.puzzles = msg; break;
     case 'quests': model.quests = msg; break;
     case 'questShop': model.questShop = msg; break;
+    case 'questCatalog': {
+      // A later page of the same search adds to the rows already shown
+      const held = model.questCatalog;
+      if (msg.offset === 0) model.questCatalog = msg;
+      else if (held && held.query === msg.query && held.rows.length === msg.offset) model.questCatalog = { ...msg, offset: 0, rows: [...held.rows, ...msg.rows] };
+      break;
+    }
     case 'questBazaar': model.questBazaar = msg; break;
     case 'questDrafts': model.questDrafts = msg; break;
     case 'limitedResult': model.limitedResult = msg; break;
