@@ -47,7 +47,8 @@ export function DeckHalf({ actions, state, handlers, check, adding, addTo }: {
       <h4><span class="hn" title={headingText(g.heading)}>{headingText(g.heading)}</span><span>{g.cards.reduce((n, c) => n + c.count, 0)}</span></h4>
       {g.cards.map(c => cards
         ? <Stack key={c.name} card={c} zone="Main" takeOut={() => takeOut(c.name, 'Main')} landed={state.landed === c.name} handlers={handlers} />
-        : <Line key={c.name} card={c} zone="Main" takeOut={() => takeOut(c.name, 'Main')} landed={state.landed === c.name} actions={actions} handlers={handlers} />)}
+        : <Line key={c.name} card={c} zone="Main" takeOut={() => takeOut(c.name, 'Main')} landed={state.landed === c.name} actions={actions} handlers={handlers}
+            reserve={!!state.reserve} />)}
     </div>
   );
   return (
@@ -57,7 +58,9 @@ export function DeckHalf({ actions, state, handlers, check, adding, addTo }: {
         {hasCommander && <Commanders actions={actions} state={state} handlers={handlers} />}
         <div class="deck-about">
           <h3>{state.name} <span class="pips"><Pips colors={state.identity} /></span></h3>
-          <p class="sizes">{state.limited
+          <p class="sizes">{state.reserve
+            ? t('lblWebQuestDeckSizes', state.stats.total, state.stats.lands, state.reserve.reduce((n, c) => n + c.count, 0), state.stats.sideboard)
+            : state.limited
             ? t('lblWebEditorSizesLimited', state.stats.total, state.stats.lands, state.stats.sideboard)
             : t('lblWebEditorSizes', state.stats.total, state.stats.sideboard, state.stats.lands)}</p>
           {state.verdict
@@ -109,6 +112,7 @@ export function DeckHalf({ actions, state, handlers, check, adding, addTo }: {
             </div>
           )}
       </div>}
+      {state.reserve && <ReserveZone reserve={state.reserve} cards={cards} landed={state.landed} actions={actions} />}
       {state.sections.length > 0 && (
         <div class="extras">
           <div class="extra-zones">
@@ -146,6 +150,41 @@ export function DeckHalf({ actions, state, handlers, check, adding, addTo }: {
       {hand && <SampleHand hand={hand} again={() => setHand(drawHand(state, HAND))}
         more={() => setHand(drawHand(state, hand.length + 1))} close={() => setHand(null)} />}
     </section>
+  );
+}
+
+/** A quest deck's own sideboard (Forja-Mágica). Its cards come from the quest's cards or the main deck, and go back to either. */
+function ReserveZone({ reserve, cards, landed, actions }: { reserve: EditorCard[]; cards: boolean; landed?: string | null; actions: Actions }) {
+  const back = (name: string) => actions.edit({ op: 'unreserve', name, to: 'Sideboard', count: 1 });
+  const toMain = (name: string) => actions.edit({ op: 'unreserve', name, to: 'Main', count: 1 });
+  return (
+    <div class="zone side-zone reserve-zone">
+      <h4><span class="zn">{t('lblSideboard')}</span><span class="count">{reserve.reduce((n, c) => n + c.count, 0)}</span></h4>
+      <div class={cards ? 'zone-body deck-cols' : 'zone-body cols'}>
+        {!reserve.length && <p class="none">{t('lblWebQuestReserveEmpty')}</p>}
+        {cards
+          ? <div class="group">{reserve.map(c => (
+              <div key={c.name} class={`deck-stack${c.problem ? ' bad' : ''}${landed === c.name ? ' landed' : ''}`} data-image={c.image} data-card={c.name}
+                title={c.problem ?? t('lblWebQuestReserveBackTip')} onDblClick={() => back(c.name)}>
+                <img alt={c.name} src={smallImage(imageUrl(c.image))} draggable={false} />
+                {c.count > 1 && <span class="deck-count">×{c.count}</span>}
+              </div>
+            ))}</div>
+          : reserve.map(c => (
+              <div key={c.name} class={`dk-line ed-line${c.problem ? ' bad' : ''}${landed === c.name ? ' landed' : ''}`} data-image={c.image} data-card={c.name}
+                onDblClick={e => { if (!(e.target as Element).closest('button')) back(c.name); }}>
+                <span class="n">{c.count}</span>
+                <span class="nm">{c.name}</span>
+                {c.problem && <span class="flag">! {c.problem}</span>}
+                <span class="cost"><SymbolText text={c.cost} /></span>
+                <span class="ra">
+                  <button aria-label={t('lblWebEditorOneFewer', c.name)} title={t('lblWebQuestReserveBackTip')} onClick={() => back(c.name)}>&minus;</button>
+                  <button class="wide" onClick={() => toMain(c.name)}>{t('lblMain')}</button>
+                </span>
+              </div>
+            ))}
+      </div>
+    </div>
   );
 }
 
@@ -259,8 +298,10 @@ function Stack({ card, zone, landed, handlers, takeOut }: {
   );
 }
 
-function Line({ card, zone, landed, actions, handlers, takeOut }: {
+function Line({ card, zone, landed, actions, handlers, takeOut, reserve }: {
   card: EditorCard; zone: 'Main' | 'Sideboard'; landed: boolean; actions: Actions; handlers: CardHandlers; takeOut: () => void;
+  /** The deck is a quest's, so the last button moves a copy to the deck's own sideboard. */
+  reserve?: boolean;
 }) {
   const other: DeckSection = zone === 'Main' ? 'Sideboard' : 'Main';
   return (
@@ -276,7 +317,9 @@ function Line({ card, zone, landed, actions, handlers, takeOut }: {
       <span class="ra">
         <button aria-label={t('lblWebEditorOneFewer', card.name)} onClick={() => actions.edit({ op: 'remove', name: card.name, from: zone, count: 1 })}>&minus;</button>
         <button aria-label={t('lblWebEditorOneMore', card.name)} onClick={() => actions.edit({ op: 'add', name: card.name, to: zone, count: 1 })}>+</button>
-        <button onClick={() => actions.edit({ op: 'move', name: card.name, from: zone, to: other, count: 1 })}>{other === 'Main' ? t('lblMain') : t('lblSide')}</button>
+        {reserve
+          ? <button class="wide" onClick={() => actions.edit({ op: 'reserve', name: card.name, from: zone, count: 1 })}>{t('lblSideboard')}</button>
+          : <button onClick={() => actions.edit({ op: 'move', name: card.name, from: zone, to: other, count: 1 })}>{other === 'Main' ? t('lblMain') : t('lblSide')}</button>}
       </span>
     </div>
   );

@@ -69,6 +69,17 @@ export function CardMenu({ at, state, actions, close, printings }: {
             </button>
           )}
         </>}
+        {/* A quest deck has its own sideboard, filled from the main deck or from the quest's unused cards */}
+        {state.reserve && zone === 'Main' && (
+          <button role="menuitem" onClick={act(() => actions.edit({ op: 'reserve', name: at.name, from: 'Main', count: 1 }))}>
+            {t('lblWebCardMenuMoveOneToSideboard')}
+          </button>
+        )}
+        {state.reserve && zone !== 'Main' && zone !== 'Commander' && state.sideboard.some(c => c.name === at.name) && (
+          <button role="menuitem" onClick={act(() => actions.edit({ op: 'reserve', name: at.name, from: 'Sideboard', count: 1 }))}>
+            {t('lblWebCardMenuAddToSideboard')}
+          </button>
+        )}
         {state.commanderZone && zone !== 'Commander' && (
           <button role="menuitem" onClick={act(() => actions.edit({ op: 'commander', name: at.name, from: zone ?? undefined, count: 1 }))}>
             {t('lblWebCardMenuMakeCommander')}

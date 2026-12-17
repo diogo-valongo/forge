@@ -178,7 +178,8 @@ public final class FromBrowser {
     public record EditorOpen(@Nullable String key, @Nullable GameType newFormat, @Nullable Integer seat, boolean copy) {
     }
 
-    public enum EditOp { add, remove, move, commander, partner, printings, lands, landSet, suggestLands, foil, randomPlanes }
+    /** reserve and unreserve move a quest's card into and out of the deck's own sideboard (Forja-Mágica). */
+    public enum EditOp { add, remove, move, commander, partner, printings, lands, landSet, suggestLands, foil, randomPlanes, reserve, unreserve }
 
     /** A name and a count. The name is a card printing's image key in a printings change, or a basic land's name in a lands change. */
     public record CountedName(String name, int count) {

@@ -292,6 +292,31 @@ public final class DeckEditor {
         });
     }
 
+    /** Moves copies of a quest's card into the deck's own sideboard (Forja-Mágica), from the main deck or from the quest's unused cards. */
+    String reserve(final String name, final DeckSection from, final int count) {
+        if (!(target instanceof Quest q) || (from != DeckSection.Main && from != DeckSection.Sideboard)) {
+            return Localizer.getInstance().getMessage("lblWebEditorNoneToMove", String.valueOf(name));
+        }
+        final CardPool pool = deck.get(from);
+        final int have = pool == null ? 0 : pool.countByName(name);
+        if (have == 0) {
+            return Localizer.getInstance().getMessage("lblWebEditorNoneToMove", String.valueOf(name));
+        }
+        return change(name, () -> q.side().addAll(take(pool, name, Math.min(count, have))));
+    }
+
+    /** Moves copies out of a quest deck's own sideboard (Forja-Mágica), to the main deck or back to the quest's unused cards. */
+    String unreserve(final String name, final DeckSection to, final int count) {
+        if (!(target instanceof Quest q) || (to != DeckSection.Main && to != DeckSection.Sideboard)) {
+            return Localizer.getInstance().getMessage("lblWebEditorNoneToMove", String.valueOf(name));
+        }
+        final int have = q.side().countByName(name);
+        if (have == 0) {
+            return Localizer.getInstance().getMessage("lblWebEditorNoneToMove", String.valueOf(name));
+        }
+        return change(name, () -> deck.getOrCreate(to).addAll(take(q.side(), name, Math.min(count, have))));
+    }
+
     /** Makes a card the commander, from a section of the deck or, when from is null, from the catalogue. A commander it replaces goes to the main deck, or back to the pool in Commander Draft. */
     String makeCommander(final String name, final DeckSection from) {
         return placeLeader(name, from, false);
@@ -466,6 +491,10 @@ public final class DeckEditor {
         }
         // Replace every section, because a limited deck's Attractions and Contraptions move there from the pool
         replaceCards(previous.deck(), List.of(DeckSection.values()));
+        if (target instanceof Quest q && previous.side() != null) {
+            q.side().clear();
+            q.side().addAll(previous.side());
+        }
         return save();
     }
 
@@ -573,7 +602,8 @@ public final class DeckEditor {
                 CardCatalog.groups(planar() ? deck.getOrCreate(DeckSection.Planes) : deck.getMain(), legality),
                 CardCatalog.cards(deck.get(DeckSection.Sideboard), legality), lands(),
                 DeckFacts.stats(deck), legality.verdict(), !undo.isEmpty(), landed,
-                limited(), landSet, LandSets.ALL, sections(legality));
+                limited(), landSet, LandSets.ALL, sections(legality),
+                target instanceof Quest q ? CardCatalog.cards(q.side(), legality) : null);
     }
 
     /** Every section beyond the main deck that a constructed deck can have, as desktop's editor offers them. A pool or a planar deck has none. */
@@ -589,7 +619,7 @@ public final class DeckEditor {
     }
 
     private String change(final String cardName, final Runnable op) {
-        final Snapshot before = new Snapshot(new Deck(deck, deck.getName()), check);
+        final Snapshot before = new Snapshot(new Deck(deck, deck.getName()), check, target instanceof Quest q ? copy(q.side()) : null);
         op.run();
         undo.push(before);
         if (undo.size() > MOST_UNDO) {
@@ -891,7 +921,7 @@ public final class DeckEditor {
     record Group(IStorage<DeckGroup> storage) implements Target {
     }
 
-    /** A deck of the quest with this name (Forja-Mágica). side is the deck's own sideboard, which the editor keeps as it was. */
+    /** A deck of the quest with this name (Forja-Mágica). side is the deck's own sideboard, which only reserve and unreserve change. */
     record Quest(String quest, CardPool side) implements Target {
     }
 
@@ -900,7 +930,14 @@ public final class DeckEditor {
         void deviceDeck(String id, String text, GameType format);
     }
 
-    private record Snapshot(Deck deck, LegalityScope check) {
+    /** side is a quest deck's own sideboard as it was (Forja-Mágica), or null for any other deck. */
+    private record Snapshot(Deck deck, LegalityScope check, CardPool side) {
+    }
+
+    private static CardPool copy(final CardPool pool) {
+        final CardPool copy = new CardPool();
+        copy.addAll(pool);
+        return copy;
     }
 
     /** Built once here. StaticData's sorted list is built lazily without a lock, so two editors opening at once could read it half sorted. */
