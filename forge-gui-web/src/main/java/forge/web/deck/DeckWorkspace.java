@@ -20,6 +20,7 @@ import forge.util.Localizer;
 import forge.util.storage.IStorage;
 import forge.web.WebGuiBase;
 import forge.web.deck.DeckCatalog.OnDevice;
+import forge.web.conquest.ConquestDecks;
 import forge.web.quest.QuestDecks;
 import forge.web.lobby.Lobby;
 import forge.web.protocol.BrowserChannel;
@@ -256,6 +257,25 @@ public final class DeckWorkspace implements IHasForgeLog {
         if (channel != null) {
             channel.send(new EditorMessage(editor.state()));
         }
+    }
+
+    /**
+     * Opens a commander's deck of the current conquest (Forja-Mágica). It is edited like a pool, with the conquest's other available
+     * cards as the pool, and saves back into the conquest.
+     */
+    public synchronized void openConquestDeck(final Deck saved, final String conquest, final String commander, final BrowserChannel channel) {
+        editor = new DeckEditor(ConquestDecks.view(saved), false, true, new DeckEditor.Conquest(conquest, commander),
+                LegalityScope.of(GameType.PlanarConquest, null), storages, false, this::sendDeviceDeck);
+        editorSeat = null;
+        editorPath = "";
+        if (channel != null) {
+            channel.send(new EditorMessage(editor.state()));
+        }
+    }
+
+    /** Whether the editor holds a conquest commander's deck (Forja-Mágica). Changes to the conquests wait for it to close. */
+    public synchronized boolean editingConquestDeck() {
+        return editor != null && editor.target() instanceof DeckEditor.Conquest;
     }
 
     /** A guest's event pool is stored in its browser. It is sent again on each reconnect until the browser confirms it stored it. */

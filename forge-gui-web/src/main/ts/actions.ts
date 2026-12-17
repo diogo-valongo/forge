@@ -2,7 +2,7 @@
 
 import type {
   AutoDecisionAction, CatalogueQuery, DeckOp, DeckQuery, DevAction, DeviceDeckText, EditorEdit, EventSetup, ImportCommit, PhaseType, SealedCreate, DraftStart, Send, SetSeat,
-  ConquestNew, EventFormat, GameType, PoolPlayMode, QuestDeckOp, QuestNew, QuestPrepareOp, YieldAction,
+  ConquestCommanderOp, ConquestNew, EventFormat, GameType, PoolPlayMode, QuestDeckOp, QuestNew, QuestPrepareOp, YieldAction,
 } from './protocol';
 
 /** The seat fields its owner can change. */
@@ -98,6 +98,7 @@ export interface PageActions {
   conquestLeave(): void;
   conquestChoices(plane: string, commander: string | null): void;
   conquestNew(conquest: Omit<ConquestNew, 't'>): void;
+  conquestCommander(op: ConquestCommanderOp, name: string): void;
   conquestLoad(name: string): void;
   conquestRename(name: string, to: string): void;
   conquestDelete(name: string): void;
@@ -299,6 +300,7 @@ export function createActions(send: Send): PageActions {
     conquestLeave: () => send({ t: 'conquestLeave' }),
     conquestChoices: (plane, commander) => send({ t: 'conquestChoices', plane, commander: commander ?? undefined }),
     conquestNew: conquest => send({ t: 'conquestNew', ...conquest }),
+    conquestCommander: (op, name) => send({ t: 'conquestCommander', op, name }),
     conquestLoad: name => send({ t: 'conquestLoad', name }),
     conquestRename: (name, to) => send({ t: 'conquestRename', name, to }),
     conquestDelete: name => send({ t: 'conquestDelete', name }),

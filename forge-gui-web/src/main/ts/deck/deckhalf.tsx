@@ -260,7 +260,8 @@ function Commanders({ actions, state, handlers }: { actions: Actions; state: Edi
             <img alt={c.name} src={smallImage(imageUrl(c.image))} draggable={false} />
             <span class="cmd-tag">{t('lblCommander')}</span>
           </div>
-          <button class="link" onClick={() => actions.edit({ op: 'move', name: c.name, from: 'Commander', to: 'Main', count: 1 })}>{t('lblWebMenuChange')}</button>
+          {/* A deck with a commander in a format without one is a conquest's, whose commander is fixed (Forja-Mágica) */}
+          {state.commanderZone && <button class="link" onClick={() => actions.edit({ op: 'move', name: c.name, from: 'Commander', to: 'Main', count: 1 })}>{t('lblWebMenuChange')}</button>}
         </div>
       ))}
     </div>

@@ -1,5 +1,7 @@
 package forge.web.conquest;
 
+import forge.deck.Deck;
+import forge.deck.DeckFormat;
 import forge.gamemodes.planarconquest.ConquestCommander;
 import forge.gamemodes.planarconquest.ConquestController;
 import forge.gamemodes.planarconquest.ConquestData;
@@ -19,9 +21,12 @@ import forge.web.WebSession;
 import forge.web.WebSession.ConquestPage;
 import forge.web.WebSession.Menu;
 import forge.web.WebSession.Stage;
+import forge.web.deck.DeckWorkspace;
 import forge.web.protocol.BrowserChannel;
 import forge.web.protocol.Commands;
 import forge.web.protocol.FromBrowser.ConquestChoicesAsk;
+import forge.web.protocol.FromBrowser.ConquestCommanderAsk;
+import forge.web.protocol.FromBrowser.ConquestCommanderOp;
 import forge.web.protocol.FromBrowser.ConquestDelete;
 import forge.web.protocol.FromBrowser.ConquestLoad;
 import forge.web.protocol.FromBrowser.ConquestNew;
@@ -29,6 +34,7 @@ import forge.web.protocol.FromBrowser.ConquestRename;
 import forge.web.protocol.FromBrowser.Plain;
 import forge.web.protocol.ToBrowser.ConquestCard;
 import forge.web.protocol.ToBrowser.ConquestChoices;
+import forge.web.protocol.ToBrowser.ConquestCommanderRow;
 import forge.web.protocol.ToBrowser.ConquestPlaneChoice;
 import forge.web.protocol.ToBrowser.ConquestRow;
 import forge.web.protocol.ToBrowser.ConquestStanding;
@@ -57,16 +63,19 @@ public final class WebConquest implements IHasForgeLog {
 
     private final WebSession session;
     private final WebGuiBase ui;
+    private final DeckWorkspace decks;
 
-    public WebConquest(final WebSession session, final WebGuiBase ui) {
+    public WebConquest(final WebSession session, final WebGuiBase ui, final DeckWorkspace decks) {
         this.session = session;
         this.ui = ui;
+        this.decks = decks;
     }
 
     public static final Commands<WebConquest> COMMANDS = new Commands<WebConquest>()
             .on(Plain.conquestOpen, (q, ch, c) -> q.open(ch))
             .on(Plain.conquestLeave, (q, ch, c) -> q.leavePage())
             .on(ConquestChoicesAsk.class, (q, ch, a) -> q.choices(ch, a))
+            .on(ConquestCommanderAsk.class, (q, ch, a) -> q.commander(ch, a))
             .on(ConquestNew.class, (q, ch, n) -> q.change(ch, () -> q.create(n)))
             .on(ConquestLoad.class, (q, ch, l) -> q.change(ch, () -> q.load(l.name())))
             .on(ConquestRename.class, (q, ch, r) -> q.change(ch, () -> q.rename(r.name(), r.to())))
@@ -106,6 +115,11 @@ public final class WebConquest implements IHasForgeLog {
     /** A change to the conquests, made only from the Conquest page. It answers with the page, or with what went wrong. */
     private void change(final BrowserChannel channel, final Change change) {
         if (!session.hosting() || !(session.stage() instanceof ConquestPage)) {
+            return;
+        }
+        // A deck open in the editor saves into the conquest it was opened from, which these changes replace, move or remove
+        if (decks.editingConquestDeck()) {
+            session.tell(WebSession.error(text("lblWebConquestEditing")));
             return;
         }
         ui.runBackgroundTask("Conquests", () -> {
@@ -262,7 +276,7 @@ public final class WebConquest implements IHasForgeLog {
             planes.add(new ConquestPlaneChoice(plane.getName(), plane.getName().replace('_', ' '), plane.getDescription().replace("\\n", "\n"),
                     plane.getEventCount(), picture == null ? null : picture.getImageKey(false)));
         }
-        return new Conquests(saved, current == null ? null : standing(current), planes, made);
+        return new Conquests(saved, current == null ? null : standing(current), current == null ? List.of() : commanders(current), planes, made);
     }
 
     /** The loaded conquest, when its save still exists. */
@@ -298,6 +312,67 @@ public final class WebConquest implements IHasForgeLog {
                 model.getAEtherShards(), model.getPlaneswalkEmblems(), model.getUnlockedCardCount(), commanders,
                 model.getUnlockedPlaneCount(), model.getAccessiblePlaneCount(), here.getConqueredCount(), plane.getEventCount(),
                 here.getTotalWins(), here.getTotalLosses());
+    }
+
+    /** The conquest's commanders, the one in use first and then by name, each with why its deck cannot be played, if it cannot. */
+    private static List<ConquestCommanderRow> commanders(final ConquestData model) {
+        final ConquestCommander selected = model.getSelectedCommander();
+        final List<ConquestCommanderRow> rows = new ArrayList<>();
+        for (final ConquestCommander commander : model.getCommanders()) {
+            final Deck deck = commander.getDeck();
+            final ConquestPlane origin = commander.getOriginPlane();
+            rows.add(new ConquestCommanderRow(commander.getCard().getName(), commander.getCard().getImageKey(false),
+                    origin == null ? null : origin.getName().replace('_', ' '), commander.getRecord().getWins(), commander.getRecord().getLosses(),
+                    deck.getMain().countAll(), deckProblem(commander), commander == selected));
+        }
+        rows.sort(Comparator.comparing((ConquestCommanderRow r) -> !r.selected()).thenComparing(ConquestCommanderRow::name, String.CASE_INSENSITIVE_ORDER));
+        return rows;
+    }
+
+    /** Why the commander's deck cannot be played, as the mobile app's commander screen says it, or null. */
+    private static String deckProblem(final ConquestCommander commander) {
+        final String problem = DeckFormat.PlanarConquest.getDeckConformanceProblem(commander.getDeck());
+        return problem == null ? null : text("lblCantSelectDeckBecause", commander.getName(), problem);
+    }
+
+    /** Puts a commander in use for the battles, or opens its deck in the deck editor. */
+    private void commander(final BrowserChannel channel, final ConquestCommanderAsk ask) {
+        if (!session.hosting() || !(session.stage() instanceof ConquestPage) || ask.op() == null) {
+            return;
+        }
+        ui.runBackgroundTask("Conquest commander", () -> {
+            Deck toEdit = null;
+            String conquest = null;
+            synchronized (LOCK) {
+                try {
+                    final ConquestData model = current();
+                    final ConquestCommander commander = model == null ? null : ConquestDecks.commander(model.getName(), ask.name());
+                    if (commander == null) {
+                        session.tell(WebSession.error(text("lblWebConquestDeckGone", String.valueOf(ask.name()))));
+                    } else if (ask.op() == ConquestCommanderOp.edit) {
+                        toEdit = commander.getDeck();
+                        conquest = model.getName();
+                    } else {
+                        // As in the mobile app, a commander whose deck cannot be played is not put in use
+                        final String problem = deckProblem(commander);
+                        if (problem != null) {
+                            session.tell(WebSession.error(problem));
+                        } else if (model.getSelectedCommander() != commander) {
+                            model.setSelectedCommander(commander);
+                            model.saveData();
+                        }
+                    }
+                    channel.send(page(false));
+                } catch (final RuntimeException ex) {
+                    netLog.error(ex, "Conquest commander change failed");
+                    session.tell(WebSession.error(text("lblWebConquestFailed", String.valueOf(ex.getMessage()))));
+                }
+            }
+            // Outside the lock: the editor takes its own lock first and the conquests' lock second, on every save
+            if (toEdit != null) {
+                decks.openConquestDeck(toEdit, conquest, ask.name(), channel);
+            }
+        });
     }
 
     private static void remember(final String name) {

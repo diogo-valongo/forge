@@ -220,7 +220,7 @@ public final class WebSession implements IHasForgeLog {
         this.gauntlet = new WebGauntlet(this, ui, local);
         this.puzzle = new WebPuzzle(this, ui, local);
         this.quest = new WebQuest(this, ui, decks, local);
-        this.conquest = new WebConquest(this, ui);
+        this.conquest = new WebConquest(this, ui, decks);
         this.eventSeat = new EventSeat(this, ui, lobby, decks, local, sessions::hostLobby, sessions::seatsChanged);
         this.table = new TableCommands(this, lobby, decks, limited, ui, sessions);
     }

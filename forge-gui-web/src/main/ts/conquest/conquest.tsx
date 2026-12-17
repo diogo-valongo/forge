@@ -9,7 +9,7 @@ import { changeUi } from '../ui';
 import { hideBroken, imageUrl } from '../images';
 import type { Actions } from '../actions';
 import type { Model } from '../model';
-import type { ConquestCard, ConquestChoices, ConquestStanding, Conquests } from '../protocol';
+import type { ConquestCard, ConquestChoices, ConquestCommanderRow, ConquestStanding, Conquests } from '../protocol';
 import { t } from '../text';
 
 const LONGEST_NAME = 40;
@@ -50,6 +50,7 @@ export function ConquestPage({ model, actions }: { model: Model; actions: Action
           : (
             <div class="setup quest-body">
               <Standing conquest={page.current} />
+              {page.current && <Commanders commanders={page.commanders} actions={actions} />}
               <h3 class="kicker">{t('lblWebConquestSaved')}</h3>
               <Shelf rows={page.saved} cls={c => (c.name === page.current?.name ? 'ev quest-current' : 'ev')}
                 create={{ title: t('lblWebConquestNew'), line: t('lblWebConquestNewLine'), go: () => setCreating(true) }}
@@ -117,6 +118,34 @@ function Standing({ conquest }: { conquest?: ConquestStanding | null }) {
         {stats.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}
       </dl>
       <p class="quest-soon">{t('lblWebConquestSoon')}</p>
+    </section>
+  );
+}
+
+/** The conquest's commanders. Each has a deck of its own, and the battles use the commander in use. */
+function Commanders({ commanders, actions }: { commanders: ConquestCommanderRow[]; actions: Actions }) {
+  return (
+    <section class="quest-decks conquest-commanders">
+      <h3 class="kicker">{t('lblWebConquestCommanders', commanders.length)}</h3>
+      <p class="muted conquest-start-line">{t('lblWebConquestCommandersLine')}</p>
+      <ul>
+        {commanders.map(c => (
+          <li key={c.name} class={c.selected ? 'used' : undefined}>
+            <span class="quest-deck-text" data-image={c.image}>
+              <b>{c.name}</b>
+              {c.origin && <span class="muted">{c.origin}</span>}
+              <span class="muted">{t('lblWebConquestCommanderRecord', c.cards, c.wins, c.losses)}</span>
+              {c.problem && <span class="quest-deck-no">{c.problem}</span>}
+            </span>
+            <span class="quest-deck-acts">
+              {c.selected
+                ? <span class="quest-is-current">✓ {t('lblWebConquestCommanderInUse')}</span>
+                : <button disabled={!!c.problem} title={c.problem ?? undefined} onClick={() => actions.conquestCommander('select', c.name)}>{t('lblWebConquestCommanderUse')}</button>}
+              <button class="primary" onClick={() => actions.conquestCommander('edit', c.name)}>{t('lblWebConquestCommanderEdit')}</button>
+            </span>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
