@@ -103,6 +103,8 @@ export interface PageActions {
   conquestRename(name: string, to: string): void;
   conquestDelete(name: string): void;
   conquestMove(region: number, row: number, col: number): void;
+  /** Asks about the Aether under these filters, or with pull buys a card from it. null asks for the starting filters. */
+  conquestAether(filters: { colors: string; type: string; rarity: string; cmc: string } | null, pull: boolean): void;
   conquestBattle(): void;
   conquestChaos(): void;
   conquestResultSeen(): void;
@@ -308,6 +310,7 @@ export function createActions(send: Send): PageActions {
     conquestLoad: name => send({ t: 'conquestLoad', name }),
     conquestRename: (name, to) => send({ t: 'conquestRename', name, to }),
     conquestDelete: name => send({ t: 'conquestDelete', name }),
+    conquestAether: (filters, pull) => send({ t: 'conquestAether', ...(filters ?? {}), pull }),
     conquestMove: (region, row, col) => send({ t: 'conquestMove', region, row, col }),
     conquestBattle: () => send({ t: 'conquestBattle' }),
     conquestChaos: () => send({ t: 'conquestChaos' }),
