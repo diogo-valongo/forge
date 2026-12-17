@@ -4,6 +4,20 @@ import forge.deck.Deck;
 import forge.gamemodes.quest.data.DeckConstructionRules;
 import forge.game.GameFormat;
 import forge.game.GameType;
+import forge.game.GameView;
+import forge.gamemodes.match.HostedMatch;
+import forge.gamemodes.net.server.FServerManager;
+import forge.gamemodes.net.server.ServerGameLobby;
+import forge.gamemodes.quest.QuestEventDuel;
+import forge.gamemodes.quest.QuestWinLoseController;
+import forge.gui.UiCommand;
+import forge.gui.interfaces.IButton;
+import forge.gui.interfaces.IWinLoseView;
+import forge.localinstance.properties.ForgePreferences.FPref;
+import forge.localinstance.skin.FSkinProp;
+import forge.player.GamePlayerUtil;
+import forge.web.match.NetplaySeat;
+import forge.web.match.WebGuiGame;
 import forge.gamemodes.quest.QuestController;
 import forge.gamemodes.quest.QuestMode;
 import forge.gamemodes.quest.QuestUtil;
@@ -21,6 +35,7 @@ import forge.util.Localizer;
 import forge.web.WebGuiBase;
 import forge.web.WebSession;
 import forge.web.WebSession.Menu;
+import forge.web.WebSession.Playing;
 import forge.web.WebSession.QuestPage;
 import forge.web.WebSession.Stage;
 import forge.web.deck.DeckFacts;
@@ -32,9 +47,13 @@ import forge.web.protocol.FromBrowser.Plain;
 import forge.web.protocol.FromBrowser.QuestDeck;
 import forge.web.protocol.FromBrowser.QuestDeckOp;
 import forge.web.protocol.FromBrowser.QuestDelete;
+import forge.web.protocol.FromBrowser.QuestDuel;
 import forge.web.protocol.FromBrowser.QuestLoad;
 import forge.web.protocol.FromBrowser.QuestNew;
 import forge.web.protocol.ToBrowser.QuestDeckRow;
+import forge.web.protocol.ToBrowser.QuestDuelRow;
+import forge.web.protocol.ToBrowser.QuestResult;
+import forge.web.protocol.ToBrowser.QuestReward;
 import forge.web.protocol.ToBrowser.QuestRow;
 import forge.web.protocol.ToBrowser.QuestStanding;
 import forge.web.protocol.ToBrowser.QuestWorldChoice;
@@ -61,17 +80,42 @@ public final class WebQuest implements IHasForgeLog {
     private static final String SAVE_SUFFIX = ".dat";
     private static final int LONGEST_NAME = 40;
     private static final int MOST_DIFFICULT = 3;
+    /** How long leaving a duel waits for the rewards of a game that has just ended. Longer than a question to the browser stays open. */
+    private static final long SETTLE_MILLIS = 6 * 60_000L;
     /** The quest files and FModel's current quest are shared by every session, so one session reads or changes them at a time. */
     private static final Object QUESTS = QuestDecks.LOCK;
 
     private final WebSession session;
     private final WebGuiBase ui;
     private final DeckWorkspace decks;
+    private final NetplaySeat local;
+    /** The duels the page was last sent, which a duel is started from by its place in this list. Read and written under the quests' lock. */
+    private List<QuestEventDuel> offered = List.of();
+    /** The duel being played, until its result is recorded. Read and written under the quests' lock. */
+    private Duel playing;
+    /** The last duel's result, until the page has shown it. Read and written under the quests' lock. */
+    private QuestResult result;
 
-    public WebQuest(final WebSession session, final WebGuiBase ui, final DeckWorkspace decks) {
+    public WebQuest(final WebSession session, final WebGuiBase ui, final DeckWorkspace decks, final NetplaySeat local) {
         this.session = session;
         this.ui = ui;
         this.decks = decks;
+        this.local = local;
+    }
+
+    /** A duel in progress. settle is the result screen's logic for the last game that ended, or null before a game has ended. */
+    private static final class Duel {
+        private final HostedMatch match;
+        private final String opponent;
+        private final List<QuestReward> rewards = new ArrayList<>();
+        private QuestWinLoseController settle;
+        /** Games that have ended and whose rewards are not worked out yet. Leaving the match waits for them, so a win is never taken for a walkout. */
+        private int ending;
+
+        Duel(final HostedMatch match, final String opponent) {
+            this.match = match;
+            this.opponent = opponent;
+        }
     }
 
     public static final Commands<WebQuest> COMMANDS = new Commands<WebQuest>()
@@ -80,7 +124,10 @@ public final class WebQuest implements IHasForgeLog {
             .on(QuestNew.class, (q, ch, n) -> q.change(ch, () -> q.create(n)))
             .on(QuestLoad.class, (q, ch, l) -> q.change(ch, () -> q.load(l.name())))
             .on(QuestDelete.class, (q, ch, d) -> q.change(ch, () -> q.delete(d.name())))
-            .on(QuestDeck.class, (q, ch, d) -> q.deck(ch, d));
+            .on(QuestDeck.class, (q, ch, d) -> q.deck(ch, d))
+            // A match is started on the host UI thread, like every other match
+            .on(QuestDuel.class, (q, ch, d) -> q.ui.invokeInEdtLater(() -> q.startDuel(d.index())))
+            .on(Plain.questResultSeen, (q, ch, c) -> q.resultSeen());
 
     private void open(final BrowserChannel channel) {
         final Stage now = session.stage();
@@ -196,7 +243,7 @@ public final class WebQuest implements IHasForgeLog {
         for (final QuestWorld world : FModel.getWorlds()) {
             worlds.add(new QuestWorldChoice(world.getName(), world.getFormat() != null));
         }
-        return new Quests(saved, standing(), formats, precons, worlds, made);
+        return new Quests(saved, standing(), result, formats, precons, worlds, made);
     }
 
     /** Desktop opens the quest last played when its quest screens open. The web does the same the first time the page is read. */
@@ -218,7 +265,7 @@ public final class WebQuest implements IHasForgeLog {
     }
 
     /** The loaded quest, when its save still exists. */
-    private static QuestStanding standing() {
+    private QuestStanding standing() {
         final QuestController quest = FModel.getQuest();
         if (quest.getAssets() == null || quest.getName() == null || !save(quest.getName()).isFile()) {
             return null;
@@ -228,8 +275,228 @@ public final class WebQuest implements IHasForgeLog {
                 quest.getDeckConstructionRules() == DeckConstructionRules.Commander, quest.getAchievements().getDifficulty(), quest.getLevel(),
                 quest.getAchievements().getWin(), quest.getAchievements().getLost(), quest.getAchievements().getWinStreakCurrent(),
                 quest.getAchievements().getWinStreakBest(), quest.getAssets().getCredits(), quest.getAssets().getLife(quest.getMode()),
-                quest.getAssets().getCardPool().countAll(), deckRows(quest), usedDeck(quest), world == null ? null : world.getName(),
+                quest.getAssets().getCardPool().countAll(), deckRows(quest), usedDeck(quest), duelRows(quest), quest.getMatchLength(),
+                world == null ? null : world.getName(),
                 quest.getFormat() == null ? null : quest.getFormat().getName());
+    }
+
+    /** The duels desktop's Duels screen would offer now. They are kept, so that a duel is started by its place in the list. */
+    private List<QuestDuelRow> duelRows(final QuestController quest) {
+        final List<QuestEventDuel> duels = quest.getDuelsManager() == null ? null : quest.getDuelsManager().generateDuels();
+        offered = duels == null ? List.of() : duels;
+        final List<QuestDuelRow> rows = new ArrayList<>();
+        for (final QuestEventDuel duel : offered) {
+            // The duel against an opponent picked at random hides who it is and how hard, as on desktop
+            rows.add(new QuestDuelRow(duel.getTitle(), duel.getDifficulty().name(), duel.getDescription(), duel.getIsRandomMatch() || !duel.showDifficulty()));
+        }
+        return rows;
+    }
+
+    private void resultSeen() {
+        synchronized (QUESTS) {
+            result = null;
+        }
+    }
+
+    /** Starts a duel as desktop's Duels screen does, on the browser's own table. */
+    private void startDuel(final int index) {
+        final Stage from = session.stage();
+        if (!session.hosting() || !(from instanceof QuestPage page)) {
+            return;
+        }
+        final QuestEventDuel duel;
+        synchronized (QUESTS) {
+            final QuestController quest = FModel.getQuest();
+            if (quest.getAssets() == null || index < 0 || index >= offered.size() || playing != null) {
+                return;
+            }
+            duel = offered.get(index);
+            final Deck deck = QuestUtil.getCurrentDeck();
+            if (deck == null) {
+                session.tell(WebSession.error(text("lblSelectAQuestDeck")));
+                return;
+            }
+            QuestUtil.setEvent(duel);
+            final String problem = FModel.getPreferences().getPrefBoolean(FPref.ENFORCE_DECK_LEGALITY)
+                    ? QuestUtil.getDeckConformanceProblemsBeforeGame(deck) : null;
+            if (problem != null) {
+                session.tell(WebSession.error(text("lblInvalidDeckDesc").replace("%n", problem)));
+                return;
+            }
+            result = null;
+        }
+        final Playing stage = new Playing(new WebGuiGame(session.settings()), false, false, page);
+        if (!session.move(from, stage)) {
+            stage.gui().close();
+            return;
+        }
+        session.attach(stage.gui());
+        try {
+            final ServerGameLobby table = local.openAlone(session.playerName(), stage.gui());
+            final int seat = local.webSeat();
+            ui.playSolo(new WebGuiBase.SoloTable(() -> FServerManager.getInstance().getGui(seat), (match, rules, players, human, begin) -> {
+                final Duel started = new Duel(match, duel.getOpponentName() == null ? duel.getTitle() : duel.getOpponentName());
+                synchronized (QUESTS) {
+                    playing = started;
+                }
+                // The quest's result screen runs after every game of the match, as on desktop
+                match.setEndGameHook(() -> gameEnded(started));
+                begin.run();
+                table.adopt(match, Map.of(human, table.getSlot(seat)));
+            }));
+            // Desktop's own start: the quest's life, pets and items, the opponent's deck, ante and the match length
+            QuestUtil.finishStartingGame();
+        } catch (final RuntimeException ex) {
+            netLog.error(ex, "Could not start the quest duel");
+            synchronized (QUESTS) {
+                playing = null;
+            }
+            local.endMatch();
+            session.move(stage, page);
+            session.tell(WebSession.error(text("lblWebSessionMatchFailed", String.valueOf(ex.getMessage()))));
+        } finally {
+            ui.playSolo(null);
+        }
+    }
+
+    /** A game of the duel ended. The rewards are worked out off the game's thread, because some ask the player to choose. */
+    private void gameEnded(final Duel duel) {
+        final GameView game = duel.match.getGameView();
+        if (game == null) {
+            return;
+        }
+        synchronized (QUESTS) {
+            duel.ending++;
+        }
+        ui.runBackgroundTask("Quest rewards", () -> {
+            synchronized (QUESTS) {
+                try {
+                    // The player left the match first, and that has settled the duel
+                    if (playing != duel) {
+                        return;
+                    }
+                    final QuestWinLoseController screen = new QuestWinLoseController(game, new Rewards(duel.rewards));
+                    duel.settle = screen;
+                    try {
+                        screen.showRewards();
+                    } catch (final RuntimeException ex) {
+                        // A reward that failed must not lose the win itself
+                        netLog.error(ex, "A quest reward failed");
+                    }
+                    if (game.isMatchOver()) {
+                        record(duel, game.isMatchWonBy(GamePlayerUtil.getQuestPlayer()), false);
+                    }
+                } finally {
+                    duel.ending--;
+                    QUESTS.notifyAll();
+                }
+            }
+        });
+    }
+
+    /** Records the duel's win or loss as desktop's result screen does when it is closed, and keeps what to show on the page. */
+    private void record(final Duel duel, final boolean won, final boolean left) {
+        try {
+            duel.settle.actionOnQuit();
+        } catch (final RuntimeException ex) {
+            netLog.error(ex, "Could not record the quest duel");
+        }
+        result = new QuestResult(duel.opponent, won, left, List.copyOf(duel.rewards));
+        playing = null;
+    }
+
+    /**
+     * The player left the duel's match. A duel that is not over counts as lost, as desktop's "Quit (pay credits)" does. The page is
+     * sent in the same step, so that it shows the result. channel is null when no browser is there to show it.
+     */
+    public void leftMatch(final BrowserChannel channel) {
+        ui.runBackgroundTask("Quests", () -> {
+            synchronized (QUESTS) {
+                Duel duel = playing;
+                // A game that has just ended is settled first. Its rewards may be waiting for the player to choose one
+                final long until = System.currentTimeMillis() + SETTLE_MILLIS;
+                while (duel != null && duel.ending > 0 && System.currentTimeMillis() < until) {
+                    try {
+                        QUESTS.wait(Math.max(1, until - System.currentTimeMillis()));
+                    } catch (final InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        break;
+                    }
+                    duel = playing;
+                }
+                if (duel != null) {
+                    final GameView game = duel.match.getGameView();
+                    if (duel.settle == null && game != null) {
+                        duel.settle = new QuestWinLoseController(game, new Rewards(duel.rewards));
+                    }
+                    if (duel.settle != null) {
+                        // Desktop's result screen says what a loss costs. A walkout pays the same
+                        duel.rewards.add(new QuestReward(null, text("lblYouHaveLostNCredits",
+                                String.valueOf(FModel.getQuestPreferences().getPrefInt(QPref.PENALTY_LOSS))), List.of()));
+                        record(duel, false, true);
+                    } else {
+                        // No game was ever started, so there is nothing to lose
+                        FModel.getQuest().setCurrentEvent(null);
+                        playing = null;
+                    }
+                }
+                if (channel != null) {
+                    channel.send(page(false));
+                }
+            }
+        });
+    }
+
+    /** Desktop's quest result screen, as a list of what it would show. Its buttons do nothing here: the web's own match screen has them. */
+    private static final class Rewards implements IWinLoseView<IButton> {
+        private final List<QuestReward> shown;
+        private final IButton button = new NoButton();
+
+        Rewards(final List<QuestReward> shown) {
+            this.shown = shown;
+        }
+
+        @Override public IButton getBtnContinue() { return button; }
+        @Override public IButton getBtnRestart() { return button; }
+        @Override public IButton getBtnQuit() { return button; }
+        @Override public void hide() { }
+        @Override public void showRewards(final Runnable runnable) { runnable.run(); }
+
+        @Override
+        public void showCards(final String title, final List<PaperCard> cards) {
+            final List<String> names = new ArrayList<>();
+            for (final PaperCard card : cards) {
+                names.add(card.getName());
+            }
+            shown.add(new QuestReward(plain(title), null, names));
+        }
+
+        @Override
+        public void showMessage(final String message, final String title, final FSkinProp icon) {
+            shown.add(new QuestReward(plain(title), plain(message), List.of()));
+        }
+
+        /** Desktop's texts carry a little HTML for Swing. */
+        private static String plain(final String text) {
+            return text == null ? null : text.replaceAll("(?i)<br\\s*/?>", "\n").replaceAll("<[^>]+>", "").trim();
+        }
+    }
+
+    private static final class NoButton implements IButton {
+        @Override public boolean isSelected() { return false; }
+        @Override public void setSelected(final boolean b0) { }
+        @Override public boolean requestFocusInWindow() { return false; }
+        @Override public void setCommand(final UiCommand command0) { }
+        @Override public void setImage(final FSkinProp color) { }
+        @Override public void setTextColor(final int r, final int g, final int b) { }
+        @Override public boolean isEnabled() { return false; }
+        @Override public void setEnabled(final boolean b0) { }
+        @Override public boolean isVisible() { return false; }
+        @Override public void setVisible(final boolean b0) { }
+        @Override public String getText() { return ""; }
+        @Override public void setText(final String text0) { }
+        @Override public void setToolTipText(final String s0) { }
+        @Override public String getToolTipText() { return ""; }
     }
 
     /** The quest's decks by name. Each is checked against the quest's deck rules, as desktop checks the deck before a duel. */

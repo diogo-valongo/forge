@@ -8,7 +8,7 @@ import { isPortrait } from '../form';
 import { changeUi } from '../ui';
 import type { Actions } from '../actions';
 import type { Model } from '../model';
-import type { QuestRow, QuestStanding, Quests } from '../protocol';
+import type { QuestResult, QuestRow, QuestStanding, Quests } from '../protocol';
 import { t } from '../text';
 import type { TextKey } from '../text.gen';
 
@@ -52,6 +52,7 @@ export function QuestPage({ model, actions }: { model: Model; actions: Actions }
           ? <NewQuest page={page} actions={actions} error={model.error} />
           : (
             <div class="setup quest-body">
+              {page.result && <Result result={page.result} actions={actions} />}
               <Standing quest={page.current} actions={actions} />
               <h3 class="kicker">{t('lblWebQuestSaved')}</h3>
               <Shelf rows={page.saved} cls={q => (q.name === page.current?.name ? 'ev quest-current' : 'ev')}
@@ -104,7 +105,64 @@ function Standing({ quest, actions }: { quest?: QuestStanding | null; actions: A
         {stats.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}
       </dl>
       <Decks quest={quest} actions={actions} />
+      <Duels quest={quest} actions={actions} />
       <p class="quest-soon">{t('lblWebQuestSoon')}</p>
+    </section>
+  );
+}
+
+const DUEL_LEVELS: Record<string, TextKey> = { EASY: 'lblWebQuestEasy', MEDIUM: 'lblWebQuestMedium', HARD: 'lblWebQuestHard', EXPERT: 'lblWebQuestExpert' };
+
+/** The opponents the quest offers now. A duel needs a deck that can be played. */
+function Duels({ quest, actions }: { quest: QuestStanding; actions: Actions }) {
+  const used = quest.decks.find(d => d.name === quest.deck);
+  const blocked = !used ? t('lblWebQuestDuelNoDeck') : used.problem ? t('lblWebQuestDuelBadDeck', used.name, used.problem) : null;
+  // The match takes a moment to open. Until the page changes, a second click would ask for a second duel
+  const [starting, setStarting] = useState<number | null>(null);
+  useEffect(() => setStarting(null), [quest]);
+  return (
+    <div class="quest-decks quest-duels">
+      <h4>{t('lblWebQuestDuelsTitle')} <span class="muted">{t('lblWebQuestDuelsLength', quest.matchLength)}</span></h4>
+      {blocked && <p class="quest-deck-no">{blocked}</p>}
+      <ul>
+        {quest.duels.map((d, i) => (
+          <li key={`${i}-${d.title}`}>
+            <span class="quest-deck-text">
+              <b>{d.random ? t('lblWebQuestDuelRandom') : d.title}</b>
+              {!d.random && <span class={`quest-level ${d.difficulty.toLowerCase()}`}>{DUEL_LEVELS[d.difficulty] ? t(DUEL_LEVELS[d.difficulty]) : d.difficulty}</span>}
+              {d.random ? <span class="muted quest-duel-about">{t('lblWebQuestDuelRandomLine')}</span>
+                : d.description && <span class="muted quest-duel-about">{d.description}</span>}
+            </span>
+            <span class="quest-deck-acts">
+              <button class="primary" disabled={!!blocked || starting !== null} onClick={() => { setStarting(i); actions.questDuel(i); }}>
+                {t(starting === i ? 'lblWebQuestDuelStarting' : 'lblWebQuestDuelPlay')}
+              </button>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** How the last duel ended and what it paid. It stays until it is closed or another duel starts. */
+function Result({ result, actions }: { result: QuestResult; actions: Actions }) {
+  const [closed, setClosed] = useState(false);
+  if (closed) return null;
+  const title = result.left ? t('lblWebQuestResultLeft', result.opponent) : t(result.won ? 'lblWebQuestResultWon' : 'lblWebQuestResultLost', result.opponent);
+  return (
+    <section class={`quest-result ${result.won ? 'won' : 'lost'}`}>
+      <header>
+        <h3>{title}</h3>
+        <button onClick={() => { setClosed(true); actions.questResultSeen(); }}>{t('lblOK')}</button>
+      </header>
+      {result.rewards.map((r, i) => (
+        <div class="quest-reward" key={i}>
+          {r.title && <b>{r.title}</b>}
+          {r.message && <p>{r.message}</p>}
+          {r.cards.length > 0 && <p class="quest-reward-cards">{r.cards.map((c, n) => <span key={n} class="fact">{c}</span>)}</p>}
+        </div>
+      ))}
     </section>
   );
 }

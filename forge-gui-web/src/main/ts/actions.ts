@@ -95,6 +95,10 @@ export interface PageActions {
   questDelete(name: string): void;
   /** Creates, opens, deletes or picks a deck of the current quest. */
   questDeck(op: QuestDeckOp, name: string): void;
+  /** Starts the duel at this place in the page's list. */
+  questDuel(index: number): void;
+  /** The page has shown the last duel's result. */
+  questResultSeen(): void;
 
   /** Opens a table others can join by link, then makes it a draft or sealed table. */
   openLimitedTable(kind: EventFormat): void;
@@ -252,6 +256,8 @@ export function createActions(send: Send): PageActions {
     questLoad: name => send({ t: 'questLoad', name }),
     questDelete: name => send({ t: 'questDelete', name }),
     questDeck: (op, name) => send({ t: 'questDeck', op, name }),
+    questDuel: index => send({ t: 'questDuel', index }),
+    questResultSeen: () => send({ t: 'questResultSeen' }),
     setFormat: format => send({ t: 'setFormat', format }),
     setVariant: (variant, on) => send({ t: 'setVariant', variant, on }),
     setArchenemy: index => send({ t: 'setArchenemy', index }),

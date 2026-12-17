@@ -1,23 +1,30 @@
 package forge.web;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import forge.deck.CardPool;
 import forge.deck.Deck;
 import forge.deck.DeckSection;
+import forge.game.Game;
+import forge.game.player.Player;
+import forge.gamemodes.quest.QuestController;
 import forge.gamemodes.quest.io.QuestDataIO;
 import forge.gui.GuiBase;
 import forge.item.PaperCard;
 import forge.localinstance.properties.ForgeConstants;
 import forge.model.FModel;
+import forge.player.PlayerControllerHuman;
 import forge.web.quest.QuestDecks;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /** Tests the Quest page driven from a browser (Forja-Mágica). A quest is started, picked, and deleted through the session's messages. */
@@ -309,5 +316,112 @@ public class WebQuestTest extends WebHubTest {
         host.got.clear();
         sessions.onMessage(host, message("questDeck", "op", "create", "name", "first"));
         host.awaitMatching("error", e -> true, "a taken deck name was not refused");
+    }
+
+    /** Starts a quest with a deck of forty basic lands chosen for its duels, and opens the first duel on offer. gamesPerMatch is 1 or 3. */
+    private Game duel(final TestBrowser host, final String gamesPerMatch) throws InterruptedException {
+        start(host, classic(name()));
+        synchronized (QuestDecks.LOCK) {
+            final Deck deck = new Deck("Lands");
+            deck.getMain().add(FModel.getMagicDb().getCommonCards().getCard("Forest"), 40);
+            FModel.getQuest().getMyDecks().add(deck);
+            FModel.getQuest().setCurrentDeck("Lands");
+            FModel.getQuest().setMatchLength(gamesPerMatch);
+        }
+        host.got.clear();
+        sessions.onMessage(host, TestBrowser.action("questOpen"));
+        final JsonObject page = host.awaitMatching("quests", q -> true, "the quests were never sent");
+        Assert.assertFalse(page.getAsJsonObject("current").getAsJsonArray("duels").isEmpty(), "the quest offers no duels");
+        host.got.clear();
+        sessions.onMessage(host, message("questDuel", "index", 0));
+        host.awaitMatching("hello", h -> "playing".equals(h.get("screen").getAsString()), "the duel never opened its match");
+        awaitPriority(host);
+        return sessions.hostLobby().getHostedMatch().getGame();
+    }
+
+    /** The Quest page sent once the duel's result is on it. Questions asked on the way, such as which booster to take, get their first answer. */
+    private JsonObject pageWithResult(final TestBrowser host) throws InterruptedException {
+        final Set<Integer> answered = new HashSet<>();
+        for (int i = 0; i < 600; i++) {
+            for (final JsonObject m : new ArrayList<>(host.got)) {
+                final String type = m.get("t").getAsString();
+                if ("hostChoice".equals(type) && answered.add(m.get("id").getAsInt())) {
+                    final JsonObject reply = message("hostChoice", "id", m.get("id").getAsInt());
+                    final JsonArray first = new JsonArray();
+                    first.add(0);
+                    reply.add("value", first);
+                    sessions.onMessage(host, reply);
+                }
+                if ("quests".equals(type) && m.has("result") && !m.get("result").isJsonNull()) {
+                    return m;
+                }
+            }
+            Thread.sleep(100);
+        }
+        throw new AssertionError("the duel's result never reached the Quest page");
+    }
+
+    private static int count(final java.util.function.ToIntFunction<QuestController> what) {
+        synchronized (QuestDecks.LOCK) {
+            return what.applyAsInt(FModel.getQuest());
+        }
+    }
+
+    // Fails if a lost duel is not recorded as a loss, or is recorded before the match is over
+    @Test(timeOut = 120_000)
+    public void aLostDuelIsRecorded() throws Exception {
+        final TestBrowser host = host();
+        duel(host, "1");
+        host.got.clear();
+        sessions.onMessage(host, TestBrowser.action("concede"));
+        host.awaitMatching("gameOver", g -> true, "the duel never ended");
+        awaitTrue(() -> count(q -> q.getAchievements().getLost()) == 1, () -> "the loss was never recorded");
+        sessions.onMessage(host, TestBrowser.action("leave"));
+        final JsonObject page = pageWithResult(host);
+        final JsonObject result = page.getAsJsonObject("result");
+        Assert.assertFalse(result.get("won").getAsBoolean());
+        Assert.assertFalse(result.get("left").getAsBoolean(), "a finished duel is shown as abandoned");
+        Assert.assertEquals(page.getAsJsonObject("current").get("losses").getAsInt(), 1);
+        Assert.assertEquals(count(q -> q.getAchievements().getLost()), 1, "leaving after the match recorded the loss twice");
+    }
+
+    // Fails if walking out of a duel costs nothing. Desktop's only way out of an unfinished match is to pay the loss
+    @Test(timeOut = 120_000)
+    public void leavingADuelCountsAsALoss() throws Exception {
+        final TestBrowser host = host();
+        duel(host, "3");
+        final long before = count(q -> (int) q.getAssets().getCredits());
+        host.got.clear();
+        sessions.onMessage(host, TestBrowser.action("leave"));
+        final JsonObject page = pageWithResult(host);
+        Assert.assertTrue(page.getAsJsonObject("result").get("left").getAsBoolean());
+        Assert.assertEquals(page.getAsJsonObject("current").get("losses").getAsInt(), 1);
+        Assert.assertTrue(page.getAsJsonObject("current").get("credits").getAsLong() < before, "leaving the duel cost no credits");
+        Assert.assertEquals(count(q -> q.getAchievements().getWin()), 0);
+    }
+
+    // Fails if a won duel pays nothing or is not recorded as a win
+    @Test(timeOut = 120_000)
+    public void aWonDuelPaysCredits() throws Exception {
+        final TestBrowser host = host();
+        final Game game = duel(host, "1");
+        final long before = count(q -> (int) q.getAssets().getCredits());
+        host.got.clear();
+        for (final Player p : game.getPlayers()) {
+            if (!(p.getController() instanceof PlayerControllerHuman)) {
+                p.concede();
+            }
+        }
+        // The game notices the opponent is gone the next time it checks, which passing priority makes it do
+        sessions.onMessage(host, TestBrowser.action("ok"));
+        host.awaitMatching("gameOver", g -> true, "the duel never ended");
+        // Leaving at once: the rewards are still being worked out, and may be asking which booster to take
+        sessions.onMessage(host, TestBrowser.action("leave"));
+        final JsonObject page = pageWithResult(host);
+        final JsonObject result = page.getAsJsonObject("result");
+        Assert.assertTrue(result.get("won").getAsBoolean());
+        Assert.assertFalse(result.getAsJsonArray("rewards").isEmpty(), "the win shows no rewards");
+        Assert.assertTrue(page.getAsJsonObject("current").get("credits").getAsLong() > before, "the win paid no credits");
+        Assert.assertEquals(page.getAsJsonObject("current").get("wins").getAsInt(), 1);
     }
 }
