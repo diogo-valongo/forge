@@ -95,6 +95,7 @@ export interface PageActions {
   questDelete(name: string): void;
   /** Creates, opens, deletes or picks a deck of the current quest. */
   questDeck(op: QuestDeckOp, name: string): void;
+  questDeckRename(name: string, to: string): void;
   /** Starts the duel at this place in the page's list. */
   questDuel(index: number): void;
   /** Starts the challenge at this place in the page's list. */
@@ -285,6 +286,7 @@ export function createActions(send: Send): PageActions {
     questLoad: name => send({ t: 'questLoad', name }),
     questDelete: name => send({ t: 'questDelete', name }),
     questDeck: (op, name) => send({ t: 'questDeck', op, name }),
+    questDeckRename: (name, to) => send({ t: 'questDeckRename', name, to }),
     questDuel: index => send({ t: 'questDuel', index }),
     questChallenge: index => send({ t: 'questChallenge', index }),
     questResultSeen: () => send({ t: 'questResultSeen' }),

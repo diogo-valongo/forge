@@ -438,6 +438,11 @@ public final class FromBrowser {
     public record QuestDeck(QuestDeckOp op, String name) {
     }
 
+    /** Gives a deck of the current quest another name. */
+    @Command("questDeckRename")
+    public record QuestDeckRename(String name, String to) {
+    }
+
     /** Buys from the current quest's shop, or with sell set, sells one of the quest's cards to it. index and name say which row of the list the page was last sent. */
     @Command("questTrade")
     public record QuestTrade(boolean sell, int index, String name, int count) {
