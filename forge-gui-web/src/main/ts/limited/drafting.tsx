@@ -107,6 +107,8 @@ export function Drafting({ model, actions }: { model: Model; actions: Actions })
   const [picksOpen, setPicksOpen] = useState(false);
   // An online draft belongs to the table and continues without this browser. So leaving only goes back to the table
   const online = model.screen === 'setup';
+  // A quest's tournament draft (Forja-Mágica) is kept by the server at its last pick, and leaving it gives the entry fee back
+  const quest = model.screen === 'quest';
   const faces = state ? seatFaces(model, state.seats) : [];
   return (
     <div class="drafting-page">
@@ -130,10 +132,11 @@ export function Drafting({ model, actions }: { model: Model; actions: Actions })
         </div>
       )}
       {picksOpen && isPortrait() && <div class="picks-scrim" onClick={() => setPicksOpen(false)} />}
-      {state?.done && <SaveDraft model={model} state={state} actions={actions} />}
+      {state?.done && !quest && <SaveDraft model={model} state={state} actions={actions} />}
       {leaving && <Confirm title={t('lblWebDraftLeaveTheDraftQ')} label={t('lblLeaveDraft')}
-        text={t('lblWebDraftPicksNotSaved')}
-        back={() => setLeaving(false)} backLabel={t('lblWebDraftKeepDrafting')} go={() => actions.draftDiscard()} goLabel={t('lblLeave')} danger />}
+        text={t(quest ? 'lblWebQuestDraftCancelLine' : 'lblWebDraftPicksNotSaved')}
+        back={() => setLeaving(false)} backLabel={t('lblWebDraftKeepDrafting')}
+        go={() => (quest ? actions.questDraftCancel() : actions.draftDiscard())} goLabel={t('lblLeave')} danger />}
     </div>
   );
 }

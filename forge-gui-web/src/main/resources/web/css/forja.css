@@ -193,6 +193,32 @@ html[data-form="portrait"] .puzzle-list { max-height: 45vh; }
 .quest-ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-radius: 10px; border: 1px solid color-mix(in srgb, #f0a08c 55%, var(--line)); font-size: 13.5px; }
 .quest-unlocks .quest-deck-acts { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
 .quest-unlocks .quest-deck-acts .muted { font-size: 13px; }
+.quest-ask.calm { border-color: var(--line-bright); }
+.quest-draft-about { margin: 0; font-size: 13.5px; }
+.quest-draft-finishes { display: flex; flex-wrap: wrap; gap: 6px; }
+.quest-drafts .quest-deck-acts { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+.quest-drafts .quest-deck-acts .muted { font-size: 13px; }
+.quest-draft-token .quest-deck-new, .quest-tournament .quest-deck-new { justify-content: space-between; }
+.quest-draft-line { margin: 0; font-size: 15px; }
+.quest-draft-acts { display: inline-flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.quest-draft-ask-text { display: grid; gap: 6px; }
+.quest-bracket { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+/* The round's name stays at the top, and its matches spread over the height of the first round, each beside the two it comes from */
+.quest-bracket-round { display: flex; flex-direction: column; gap: 10px; }
+.quest-bracket-round .quest-bracket-match { margin-block: auto; }
+.quest-bracket-round h4 { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.quest-bracket-match { display: grid; gap: 1px; border: 1px solid var(--line-bright); border-radius: 10px; overflow: hidden; background: var(--line); }
+.quest-bracket-seat { display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 5px 10px; background: var(--bg); font-size: 13.5px; }
+.quest-bracket-seat img, .quest-bracket-blank { flex: none; width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
+.quest-bracket-blank { border: 1px dashed var(--line-bright); }
+.quest-bracket-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quest-bracket-seat.you .quest-bracket-name { font-weight: 700; color: var(--accent-2); }
+.quest-bracket-seat.won { box-shadow: inset 3px 0 0 #7fd6a2; }
+.quest-bracket-seat.lost { opacity: .5; }
+@media (max-width: 760px) {
+  .quest-bracket { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .quest-draft-acts { margin-left: 0; }
+}
 /* Stalls differ a lot in height, so they flow down two columns instead of leaving a gap beside each short one */
 .quest-stalls { columns: 2; column-gap: 12px; }
 @media (max-width: 900px) { .quest-stalls { columns: 1; } }

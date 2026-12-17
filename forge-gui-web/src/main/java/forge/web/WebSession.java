@@ -402,6 +402,11 @@ public final class WebSession implements IHasForgeLog {
             puzzle.send(channel);
         } else if (now instanceof QuestPage) {
             quest.send(channel);
+            // A quest's tournament draft is picked over the Quest page (Forja-Mágica)
+            final OfflineDraft questDraft = quest.draft();
+            if (questDraft != null && questDraft.latest() != null) {
+                channel.send(questDraft.latest());
+            }
         } else if (now instanceof Menu) {
             // A guest that arrives while a game is open takes a seat without being asked, once it has a name
             joinHostGame();
@@ -753,7 +758,8 @@ public final class WebSession implements IHasForgeLog {
                 seatIndices(FPref.UI_AVATARS), seatIndices(FPref.UI_SLEEVES),
                 SkinSprites.avatarCount(), SkinSprites.sleeveCount(), DeckCatalog.savedSleeveArt(),
                 now instanceof Event e ? e.pool() : null, isHost ? FModel.getDecks().getSealed().size() : 0,
-                now instanceof Event e ? e.kind() : null, limited.draft() != null || (now instanceof Setup && eventSeat.drafting()),
+                now instanceof Event e ? e.kind() : null,
+                limited.draft() != null || (now instanceof QuestPage && quest.draft() != null) || (now instanceof Setup && eventSeat.drafting()),
                 isHost ? OfflinePools.storage(EventFormat.BOOSTER_DRAFT).size() : 0,
                 // The jar's manifest holds the version, so a server run from classes has none
                 WebSession.class.getPackage().getImplementationVersion(),
@@ -786,6 +792,9 @@ public final class WebSession implements IHasForgeLog {
     /** The draft this browser picks in: its own draft against the computer, or its seat's draft while the table drafts. */
     private Draft draft() {
         final OfflineDraft offline = limited.draft();
+        if (offline == null && stage instanceof QuestPage && quest.draft() != null) {
+            return quest.draft();
+        }
         return offline != null ? offline : stage instanceof Setup ? eventSeat.draft() : null;
     }
 

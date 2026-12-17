@@ -5,11 +5,12 @@ import { useEffect, useState } from 'preact/hooks';
 import { Shelf } from '../shelf';
 import { BackButton, backStep, HeadControls, PageHeader, PhoneHead, SetupHead } from '../header';
 import { isPortrait } from '../form';
-import { changeUi } from '../ui';
+import { changeUi, ui } from '../ui';
 import type { Actions } from '../actions';
 import type { Model } from '../model';
 import type { QuestPrepareOp, QuestResult, QuestRow, QuestStanding, QuestWorldChoice, Quests } from '../protocol';
 import { Bazaar } from './bazaar';
+import { Drafts } from './drafts';
 import { Shop } from './shop';
 import { Travel, Unlocked, Unlocks } from './world';
 import { t } from '../text';
@@ -28,7 +29,11 @@ export function QuestPage({ model, actions }: { model: Model; actions: Actions }
   const page = model.quests;
   // The answer to a new quest says it was made, and the form closes
   useEffect(() => { if (page?.made) setCreating(false); }, [page]);
-  const leave = () => { changeUi(u => { u.menuChoice = null; }); actions.questLeave(); };
+  const leave = () => { changeUi(u => { u.menuChoice = null; u.questDrafts = false; }); actions.questLeave(); };
+  // The tournaments stay open across the draft and the matches, which take this page down. So the choice is kept outside it
+  const inDrafts = ui.questDrafts && !!page?.current;
+  const openDrafts = () => { changeUi(u => { u.questDrafts = true; }); actions.questDrafts(); };
+  useEffect(() => { if (ui.questDrafts && !model.questDrafts) actions.questDrafts(); }, []);
   // The shop or the bazaar is shown once the server has answered this visit. before is what an earlier visit left in the model
   const [visit, setVisit] = useState<{ place: 'shop' | 'bazaar'; before: unknown } | null>(null);
   const shop = visit?.place === 'shop' && page?.current && model.questShop !== visit.before ? model.questShop : null;
@@ -36,15 +41,16 @@ export function QuestPage({ model, actions }: { model: Model; actions: Actions }
   const openShop = () => { setVisit({ place: 'shop', before: model.questShop }); actions.questShop(); };
   const openBazaar = () => { setVisit({ place: 'bazaar', before: model.questBazaar }); actions.questBazaar(); };
   // The quest's credits, cards and decks have changed with the trades, so the page is read again
-  const comeBack = () => { setVisit(null); actions.questOpen(); };
-  const place = visit ? t(visit.place === 'shop' ? 'lblWebQuestShop' : 'lblWebQuestBazaar') : null;
+  const comeBack = () => { setVisit(null); changeUi(u => { u.questDrafts = false; }); actions.questOpen(); };
+  const place = inDrafts ? t('lblWebQuestDraftTitle') : visit ? t(visit.place === 'shop' ? 'lblWebQuestShop' : 'lblWebQuestBazaar') : null;
   const trail = [
     { label: t('lblStart'), go: leave },
-    { label: t('lblWebQuestName'), go: creating ? () => setCreating(false) : visit ? comeBack : undefined },
+    { label: t('lblWebQuestName'), go: creating ? () => setCreating(false) : visit || inDrafts ? comeBack : undefined },
     ...(creating ? [{ label: t('lblWebQuestNew') }] : place ? [{ label: place }] : []),
   ];
   const title = creating ? t('lblWebQuestNew') : place ?? t('lblWebQuestTitle');
-  const sub = creating ? undefined : visit ? t(visit.place === 'shop' ? 'lblWebQuestShopLine' : 'lblWebQuestBazaarLine') : t('lblWebQuestIntro');
+  const sub = creating ? undefined : inDrafts ? t('lblWebQuestDraftLine')
+    : visit ? t(visit.place === 'shop' ? 'lblWebQuestShopLine' : 'lblWebQuestBazaarLine') : t('lblWebQuestIntro');
   return (
     <div class="limited-page quest-page">
       {isPortrait()
@@ -63,7 +69,9 @@ export function QuestPage({ model, actions }: { model: Model; actions: Actions }
         ? <p class="muted pools-wait">{t('lblWebQuestReading')}</p>
         : creating
           ? <NewQuest page={page} actions={actions} error={model.error} />
-          : visit?.place === 'shop'
+          : inDrafts
+            ? (model.questDrafts ? <Drafts drafts={model.questDrafts} actions={actions} error={model.error} /> : <p class="muted pools-wait">{t('lblWebQuestDraftReading')}</p>)
+            : visit?.place === 'shop'
             ? (shop ? <Shop shop={shop} actions={actions} error={model.error} /> : <p class="muted pools-wait">{t('lblWebQuestShopReading')}</p>)
             : visit
               ? (bazaar ? <Bazaar bazaar={bazaar} actions={actions} error={model.error} /> : <p class="muted pools-wait">{t('lblWebQuestBazaarReading')}</p>)
@@ -71,7 +79,7 @@ export function QuestPage({ model, actions }: { model: Model; actions: Actions }
                 <div class="setup quest-body">
                   {page.result && <Result result={page.result} actions={actions} />}
                   {page.unlocked && <Unlocked unlocked={page.unlocked} />}
-                  <Standing quest={page.current} worlds={page.worlds} actions={actions} openShop={openShop} openBazaar={openBazaar} />
+                  <Standing quest={page.current} worlds={page.worlds} actions={actions} openShop={openShop} openBazaar={openBazaar} openDrafts={openDrafts} />
                   <h3 class="kicker">{t('lblWebQuestSaved')}</h3>
                   <Shelf rows={page.saved} cls={q => (q.name === page.current?.name ? 'ev quest-current' : 'ev')}
                     create={{ title: t('lblWebQuestNew'), line: t('lblWebQuestNewLine'), go: () => setCreating(true) }}
@@ -99,8 +107,8 @@ function kindLine(q: QuestRow | QuestStanding): string {
 }
 
 /** The current quest as a row of figures. With no quest open, it says how to open one. */
-function Standing({ quest, worlds, actions, openShop, openBazaar }: {
-  quest?: QuestStanding | null; worlds: QuestWorldChoice[]; actions: Actions; openShop: () => void; openBazaar: () => void;
+function Standing({ quest, worlds, actions, openShop, openBazaar, openDrafts }: {
+  quest?: QuestStanding | null; worlds: QuestWorldChoice[]; actions: Actions; openShop: () => void; openBazaar: () => void; openDrafts: () => void;
 }) {
   if (!quest) {
     return <section class="quest-standing none"><b>{t('lblWebQuestNone')}</b><span class="muted">{t('lblWebQuestNoneLine')}</span></section>;
@@ -144,9 +152,15 @@ function Standing({ quest, worlds, actions, openShop, openBazaar }: {
           </div>
         </div>
       )}
+      <div class="quest-decks quest-shop-door">
+        <h4>{t('lblWebQuestDraftTitle')}</h4>
+        <div class="quest-deck-new">
+          <span class="muted">{t('lblWebQuestDraftLine')}</span>
+          <button class="primary" onClick={openDrafts}>{t('lblWebQuestDraftOpen')}</button>
+        </div>
+      </div>
       <Unlocks quest={quest} actions={actions} />
       <Travel quest={quest} worlds={worlds} actions={actions} />
-      <p class="quest-soon">{t('lblWebQuestSoon')}</p>
     </section>
   );
 }

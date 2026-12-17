@@ -45,14 +45,31 @@ public final class OfflineDraft implements Draft {
     /** make builds the draft on the draft's thread, because importing a cube waits for a web site. fail receives the reason when the draft cannot start. */
     public OfflineDraft(final Supplier<BoosterDraft> make, final String playerName, final Consumer<DraftState> publish,
             final Consumer<String> fail) {
+        this(make, null, true, playerName, publish, fail);
+    }
+
+    /**
+     * A draft whose packs are already dealt when make returns it, as a quest's tournament makes its draft (Forja-Mágica).
+     * named is what the page calls it.
+     */
+    public OfflineDraft(final Supplier<BoosterDraft> make, final String named, final String playerName, final Consumer<DraftState> publish,
+            final Consumer<String> fail) {
+        this(make, named, false, playerName, publish, fail);
+    }
+
+    private OfflineDraft(final Supplier<BoosterDraft> make, final String named, final boolean deal, final String playerName,
+            final Consumer<DraftState> publish, final Consumer<String> fail) {
         this.playerName = playerName;
         this.publish = publish;
         this.fail = fail;
         thread.execute(() -> {
             try {
                 draft = make.get();
-                product = draft.getProductName() == null ? Localizer.getInstance().getMessage("lblLimitedPoolFull") : draft.getProductName();
-                draft.initializeBoosters();
+                product = named != null ? named
+                        : draft.getProductName() == null ? Localizer.getInstance().getMessage("lblLimitedPoolFull") : draft.getProductName();
+                if (deal) {
+                    draft.initializeBoosters();
+                }
                 advance(false);
             } catch (final RuntimeException e) {
                 fail.accept(e.getMessage() == null ? Localizer.getInstance().getMessage("lblWebLobbyDraftSetUpFailed") : e.getMessage());
@@ -112,11 +129,11 @@ public final class OfflineDraft implements Draft {
     }
 
     /** Builds the finished draft as desktop does: the player's picks and each computer's deck, all under name. */
-    CompletableFuture<DeckGroup> save(final String name) {
+    public CompletableFuture<DeckGroup> save(final String name) {
         return CompletableFuture.supplyAsync(() -> draft.toDeckGroup(name), thread);
     }
 
-    void close() {
+    public void close() {
         thread.shutdownNow();
     }
 

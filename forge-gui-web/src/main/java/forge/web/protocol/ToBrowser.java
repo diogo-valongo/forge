@@ -728,6 +728,41 @@ public final class ToBrowser {
     public record QuestPrep(@Nullable Boolean plant, List<String> pets, @Nullable String pet, List<Integer> matchLengths, int zeppelin) {
     }
 
+    /** Where the current quest's draft tournaments stand: none on offer, some to pick from, a drafted deck to prepare, or a tournament being played. */
+    public enum QuestDraftMode { none, select, deck, active }
+
+    /**
+     * The current quest's draft tournaments, as desktop's Tournaments screen shows them. finishes counts the tournaments ended in
+     * first to fourth place. events are the tournaments on offer, entered by their place in this list. formats are what a token
+     * can make a tournament of, sent while the quest has a token. current is the tournament entered, once its draft is done.
+     * prizes is what the tournament just left paid, in the answer to leaving it.
+     */
+    @Message("questDrafts")
+    public record QuestDrafts(QuestDraftMode mode, long credits, int tokens, List<Integer> finishes, List<QuestDraftRow> events,
+            List<String> formats, @Nullable QuestTournament current, @Nullable QuestDraftPrizes prizes) {
+    }
+
+    /** A tournament on offer. boosters names the set of each pack, fee is in credits, and it stays on offer for wins more wins. */
+    public record QuestDraftRow(String title, List<String> boosters, int fee, int wins) {
+    }
+
+    /**
+     * The tournament the quest is in. bracket has its fifteen places as desktop keeps them: eight players, the four winners of
+     * the first round, the two of the second, and the champion. deckCards counts the main deck, and deckProblem says why it
+     * cannot be played. opponent names who the player meets next, when both are known. place is the player's finish so far, 1 to 4.
+     */
+    public record QuestTournament(String title, boolean started, List<QuestBracketSlot> bracket, boolean matchesLeft, int place, int deckCards,
+            @Nullable String deckProblem, @Nullable String opponent) {
+    }
+
+    /** A place of the bracket. name is null until its match has been played. */
+    public record QuestBracketSlot(@Nullable String name, boolean you, int avatar) {
+    }
+
+    /** What a tournament paid when it was left. place is 1 to 4, and 0 for a tournament left before it started. */
+    public record QuestDraftPrizes(String title, int place, List<QuestReward> rewards) {
+    }
+
     /** A Fantasy quest's bazaar: its stalls and what each sells now. bought names the item the last purchase bought. */
     @Message("questBazaar")
     public record QuestBazaar(long credits, int life, List<QuestStall> stalls, @Nullable String bought) {
