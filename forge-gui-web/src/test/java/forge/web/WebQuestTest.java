@@ -2,15 +2,22 @@ package forge.web;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import forge.deck.CardPool;
+import forge.deck.Deck;
+import forge.deck.DeckSection;
+import forge.gamemodes.quest.io.QuestDataIO;
 import forge.gui.GuiBase;
+import forge.item.PaperCard;
 import forge.localinstance.properties.ForgeConstants;
 import forge.model.FModel;
+import forge.web.quest.QuestDecks;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /** Tests the Quest page driven from a browser (Forja-Mágica). A quest is started, picked, and deleted through the session's messages. */
@@ -167,5 +174,140 @@ public class WebQuestTest extends WebHubTest {
         } finally {
             outside.delete();
         }
+    }
+
+    /** Starts a quest, makes a deck in it, and waits for the editor to open on that deck. */
+    private JsonObject newDeck(final TestBrowser host, final String deck) throws InterruptedException {
+        host.got.clear();
+        sessions.onMessage(host, message("questDeck", "op", "create", "name", deck));
+        return editorOn(host, deck);
+    }
+
+    private static JsonObject editorOn(final TestBrowser host, final String deck) throws InterruptedException {
+        return host.awaitMatching("editor", m -> m.has("state") && !m.get("state").isJsonNull()
+                && deck.equals(m.getAsJsonObject("state").get("name").getAsString()), "the editor never opened on the quest deck");
+    }
+
+    /** The quest's saved deck, once it holds this many cards outside its sideboard. */
+    private static Deck savedWith(final String deck, final int cards) throws InterruptedException {
+        for (int i = 0; i < 200; i++) {
+            synchronized (QuestDecks.LOCK) {
+                final Deck saved = FModel.getQuest().getMyDecks().get(deck);
+                if (saved != null && saved.getMain().countAll() == cards) {
+                    return saved;
+                }
+            }
+            Thread.sleep(50);
+        }
+        throw new AssertionError("the quest deck never had " + cards + " cards");
+    }
+
+    /** A card the quest owns that is not a basic land, and so cannot be made from nothing. */
+    private static PaperCard ownedCard(final int skip) {
+        synchronized (QuestDecks.LOCK) {
+            int seen = 0;
+            for (final Map.Entry<PaperCard, Integer> e : FModel.getQuest().getAssets().getCardPool()) {
+                if (!e.getKey().getRules().getType().isBasicLand() && seen++ == skip) {
+                    return e.getKey();
+                }
+            }
+        }
+        throw new AssertionError("the quest owns too few cards");
+    }
+
+    // Fails if a quest deck can hold a card the quest does not own, or if the quest's unused cards are saved as its sideboard
+    @Test(timeOut = 120_000)
+    public void aQuestDeckUsesOnlyTheQuestsCards() throws Exception {
+        final TestBrowser host = host();
+        final String name = name();
+        start(host, classic(name));
+        final JsonObject editor = newDeck(host, "Deck one").getAsJsonObject("state");
+        try {
+            Assert.assertTrue(editor.get("limited").getAsBoolean(), "the quest deck is not edited as a pool");
+            Assert.assertEquals(editor.get("format").getAsString(), "Quest");
+            final PaperCard owned = ownedCard(0);
+            int copies = 0;
+            synchronized (QuestDecks.LOCK) {
+                for (final Map.Entry<PaperCard, Integer> e : FModel.getQuest().getAssets().getCardPool()) {
+                    if (e.getKey().getName().equals(owned.getName())) {
+                        copies += e.getValue();
+                    }
+                }
+            }
+            sessions.onMessage(host, message("editorEdit", "op", "add", "name", owned.getName(), "to", "Main", "count", copies));
+            final Deck saved = savedWith("Deck one", copies);
+            Assert.assertTrue(saved.get(DeckSection.Sideboard) == null || saved.get(DeckSection.Sideboard).isEmpty(),
+                    "the quest's unused cards were saved as the deck's sideboard");
+            // Every copy is in the deck now, so one more would have to come from nowhere
+            host.got.clear();
+            sessions.onMessage(host, message("editorEdit", "op", "add", "name", owned.getName(), "to", "Main", "count", 1));
+            host.awaitMatching("notice", n -> true, "a card the quest has no more copies of was not refused");
+            Assert.assertEquals(savedWith("Deck one", copies).getMain().countAll(), copies);
+            // The save file holds the deck, so desktop finds it too
+            synchronized (QuestDecks.LOCK) {
+                Assert.assertTrue(QuestDataIO.loadData(save(name)).getAssets().getDeckStorage().contains("Deck one"), "the deck is not in the quest's save");
+            }
+        } finally {
+            sessions.onMessage(host, TestBrowser.action("editorClose"));
+        }
+    }
+
+    // Fails if editing a quest deck on the web loses the sideboard it was given on desktop
+    @Test(timeOut = 120_000)
+    public void aQuestDecksOwnSideboardIsKept() throws Exception {
+        final TestBrowser host = host();
+        final String name = name();
+        start(host, classic(name));
+        final PaperCard main = ownedCard(0);
+        final PaperCard side = ownedCard(1);
+        synchronized (QuestDecks.LOCK) {
+            final Deck deck = new Deck("Sided");
+            deck.getMain().add(main, 1);
+            deck.getOrCreate(DeckSection.Sideboard).add(side, 1);
+            FModel.getQuest().getMyDecks().add(deck);
+        }
+        host.got.clear();
+        sessions.onMessage(host, message("questDeck", "op", "open", "name", "Sided"));
+        final JsonObject editor = editorOn(host, "Sided").getAsJsonObject("state");
+        try {
+            for (final JsonElement card : editor.getAsJsonArray("sideboard")) {
+                Assert.assertNotEquals(card.getAsJsonObject().get("name").getAsString(), main.getName(), "a card in the deck is offered again");
+            }
+            sessions.onMessage(host, message("editorEdit", "op", "remove", "name", main.getName(), "from", "Main", "count", 1));
+            final CardPool kept = savedWith("Sided", 0).get(DeckSection.Sideboard);
+            Assert.assertEquals(kept.countAll(), 1, "the deck's own sideboard changed");
+            Assert.assertEquals(kept.count(side), 1, "the deck's own sideboard changed");
+        } finally {
+            sessions.onMessage(host, TestBrowser.action("editorClose"));
+        }
+    }
+
+    // Fails if the deck the duels use does not follow the decks that exist
+    @Test(timeOut = 120_000)
+    public void theUsedDeckFollowsTheDecks() throws Exception {
+        final TestBrowser host = host();
+        final String name = name();
+        start(host, classic(name));
+        newDeck(host, "First");
+        sessions.onMessage(host, TestBrowser.action("editorClose"));
+        newDeck(host, "Second");
+        sessions.onMessage(host, TestBrowser.action("editorClose"));
+        host.got.clear();
+        sessions.onMessage(host, TestBrowser.action("questOpen"));
+        JsonObject page = host.awaitMatching("quests", q -> true, "the quests were never sent");
+        Assert.assertEquals(page.getAsJsonObject("current").get("deck").getAsString(), "First", "the first deck made is not the one used");
+        Assert.assertEquals(page.getAsJsonObject("current").getAsJsonArray("decks").size(), 2);
+        host.got.clear();
+        sessions.onMessage(host, message("questDeck", "op", "use", "name", "Second"));
+        page = host.awaitMatching("quests", q -> true, "the quests were never sent");
+        Assert.assertEquals(page.getAsJsonObject("current").get("deck").getAsString(), "Second");
+        host.got.clear();
+        sessions.onMessage(host, message("questDeck", "op", "delete", "name", "Second"));
+        page = host.awaitMatching("quests", q -> true, "the quests were never sent");
+        Assert.assertEquals(page.getAsJsonObject("current").getAsJsonArray("decks").size(), 1);
+        Assert.assertEquals(page.getAsJsonObject("current").get("deck").getAsString(), "First", "the only deck left is not the one used");
+        host.got.clear();
+        sessions.onMessage(host, message("questDeck", "op", "create", "name", "first"));
+        host.awaitMatching("error", e -> true, "a taken deck name was not refused");
     }
 }

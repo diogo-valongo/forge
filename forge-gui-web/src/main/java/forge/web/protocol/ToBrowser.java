@@ -698,7 +698,12 @@ public final class ToBrowser {
 
     /** The current quest's standing, as desktop's quest screens show it. */
     public record QuestStanding(String name, boolean fantasy, boolean commander, int difficulty, int level, int wins, int losses, int streak,
-            int bestStreak, long credits, int life, int cards, int decks, @Nullable String world, @Nullable String format) {
+            int bestStreak, long credits, int life, int cards, List<QuestDeckRow> decks, @Nullable String deck, @Nullable String world,
+            @Nullable String format) {
+    }
+
+    /** A deck of the current quest. cards counts every section but the sideboard, and problem says why the deck cannot be played, or is null. */
+    public record QuestDeckRow(String name, int cards, @Nullable String problem) {
     }
 
     /** The Puzzle page: every puzzle Forge ships, and which ones this player has solved. */

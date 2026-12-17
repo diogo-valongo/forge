@@ -23,6 +23,7 @@ import forge.web.protocol.ToBrowser.Edition;
 import forge.web.protocol.ToBrowser.EditorLand;
 import forge.web.protocol.ToBrowser.EditorSection;
 import forge.web.protocol.ToBrowser.EditorState;
+import forge.web.quest.QuestDecks;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -42,6 +43,9 @@ public final class DeckEditor {
     private static final String GROUP_OWNS_IT = "lblWebEditorPoolOwnsDeck";
     /** The message key for the reply to making a pool's cards foil. */
     private static final String DECK_FIXED = "lblWebCollectionDeckFixed";
+    /** The message keys for the replies to changing a quest's deck in a way only the Quest page or the quest's own cards allow. */
+    private static final String QUEST_MANAGED = "lblWebQuestDeckManaged";
+    private static final String QUEST_OWN_CARDS = "lblWebQuestDeckOwnCards";
     /** The basics the land row offers, with the colour each makes. */
     private static final Map<String, MagicColor.Color> BASICS = new LinkedHashMap<>();
     private final DeckStore.Storages storages;
@@ -81,13 +85,33 @@ public final class DeckEditor {
         this.sink = sink;
         this.copyOf = readOnly ? deck.getName() : null;
         this.saved = saved && !readOnly;
-        this.owned = this.saved && target instanceof Stored ? deck.getName() : null;
-        this.landSet = DeckProxy.getDefaultLandSet(deck).getCode();
+        this.owned = this.saved && (target instanceof Stored || target instanceof Quest) ? deck.getName() : null;
+        this.landSet = target instanceof Quest ? QuestDecks.landSet() : DeckProxy.getDefaultLandSet(deck).getCode();
     }
 
     /** Whether this is a sealed or draft deck. The pool is the catalogue, and cards move between the pool and the deck instead of being created. */
     boolean limited() {
-        return !check.unrestricted() && (check.deckFormat() == DeckFormat.Limited || commanderDraft());
+        return quest() || !check.unrestricted() && (check.deckFormat() == DeckFormat.Limited || commanderDraft());
+    }
+
+    /** Whether this is a quest's deck (Forja-Mágica). It is edited like a pool: its Sideboard section holds the quest's cards that the deck does not use. */
+    private boolean quest() {
+        return target instanceof Quest;
+    }
+
+    /**
+     * Whether this is a Commander quest's deck that has no commander and whose quest owns no card that can be one. Its cards are
+     * all offered then, as in desktop's quest editor, instead of an empty list of commanders to pick from.
+     */
+    boolean leaderless() {
+        final DeckFormat df = check.deckFormat();
+        if (!quest() || !df.hasCommander() || !deck.getCommanders().isEmpty()) {
+            return false;
+        }
+        final CardPool side = deck.get(DeckSection.Sideboard);
+        final CardPool main = deck.getMain();
+        return (side == null || side.find(c -> df.isAllowedCommander(c.getRules(), Legality.enforced())) == null)
+                && main.find(c -> df.isAllowedCommander(c.getRules(), Legality.enforced())) == null;
     }
 
     /** Whether this is a Commander Draft pool. Its commander comes from the pool, or from the few that every player may use without drafting them. */
@@ -128,12 +152,12 @@ public final class DeckEditor {
                 byName.putIfAbsent(e.getKey().getName(), e.getKey());
             }
         }
-        if (commanderDraft()) {
+        if (commanderDraft() || quest()) {
             final CardPool commanders = deck.get(DeckSection.Commander);
             if (commanders != null) {
                 commanders.forEach(e -> byName.putIfAbsent(e.getKey().getName(), e.getKey()));
             }
-            for (final String name : freeCommanders()) {
+            for (final String name : commanderDraft() ? freeCommanders() : List.<String>of()) {
                 final PaperCard free = FModel.getMagicDb().getCommonCards().getCard(name);
                 if (free != null) {
                     byName.putIfAbsent(name, free);
@@ -233,6 +257,10 @@ public final class DeckEditor {
     }
 
     String remove(final String name, final DeckSection from, final int count) {
+        // The quest's unused cards stay the quest's. Only the shop takes them away
+        if (quest() && from == DeckSection.Sideboard) {
+            return Localizer.getInstance().getMessage("lblWebEditorNoneToRemove", String.valueOf(name));
+        }
         if (limited() && from != DeckSection.Sideboard) {
             return move(name, from, DeckSection.Sideboard, count);
         }
@@ -279,11 +307,13 @@ public final class DeckEditor {
         if (!df.hasCommander()) {
             return Localizer.getInstance().getMessage("lblWebCardMenuOnlyCommanderFormats");
         }
-        final CardPool source = from != null ? deck.get(from) : commanderDraft() ? holding(name) : null;
+        // A quest's commander comes from the quest's cards, as a Commander Draft's comes from the drafted pool
+        final boolean pooled = commanderDraft() || quest();
+        final CardPool source = from != null ? deck.get(from) : pooled ? holding(name) : null;
         final PaperCard card = source != null ? source.find(c -> c.getName().equals(name))
                 : commanderDraft() ? (isFreeCommander(name) ? FModel.getMagicDb().getCommonCards().getCard(name) : null)
-                : printingFor(name);
-        if (card == null && commanderDraft()) {
+                : quest() ? null : printingFor(name);
+        if (card == null && pooled) {
             return Localizer.getInstance().getMessage("lblWebEditorNoneInPool", String.valueOf(name));
         }
         if (card == null) {
@@ -300,7 +330,7 @@ public final class DeckEditor {
         if (partner && df.getPartnerableCommander(deck, card, Legality.enforced()) == null) {
             return Localizer.getInstance().getMessage("lblWebEditorCannotPartner", String.valueOf(name));
         }
-        if (source == null && !commanderDraft()) {
+        if (source == null && !pooled) {
             final String limit = overLimit(card, 1);
             if (limit != null) {
                 return limit;
@@ -320,6 +350,10 @@ public final class DeckEditor {
 
     /** Sets how many copies of each printing of one card a section holds. The total cannot change. */
     String setPrintings(final String name, final DeckSection in, final Map<String, Integer> countsByImageKey) {
+        // A quest's deck holds the printings the quest owns
+        if (quest()) {
+            return Localizer.getInstance().getMessage(QUEST_OWN_CARDS);
+        }
         final CardPool pool = deck.get(in);
         final int have = pool == null ? 0 : pool.countByName(name);
         final int total = countsByImageKey.values().stream().mapToInt(Integer::intValue).sum();
@@ -388,6 +422,9 @@ public final class DeckEditor {
     }
 
     String rename(final String wanted) {
+        if (quest()) {
+            return Localizer.getInstance().getMessage(QUEST_MANAGED);
+        }
         if (target instanceof Group) {
             return Localizer.getInstance().getMessage(GROUP_OWNS_IT);
         }
@@ -408,8 +445,8 @@ public final class DeckEditor {
 
     /** Changes what the deck is checked against. A change of format family moves the deck to that format's folder. */
     String setCheck(final LegalityScope wanted) {
-        // A planar deck is not a deck of any other format
-        if (planar()) {
+        // A planar deck is not a deck of any other format, and a quest's deck follows the quest's rules
+        if (planar() || quest()) {
             return null;
         }
         return change(null, () -> moveTo(wanted));
@@ -434,6 +471,9 @@ public final class DeckEditor {
 
     /** Saves a copy under a free name, and continues editing the copy. */
     String duplicate() {
+        if (quest()) {
+            return Localizer.getInstance().getMessage(QUEST_MANAGED);
+        }
         if (target instanceof Group) {
             return Localizer.getInstance().getMessage(GROUP_OWNS_IT);
         }
@@ -456,6 +496,9 @@ public final class DeckEditor {
     }
 
     String delete() {
+        if (quest()) {
+            return Localizer.getInstance().getMessage(QUEST_MANAGED);
+        }
         if (target instanceof Group) {
             return Localizer.getInstance().getMessage(GROUP_OWNS_IT);
         }
@@ -484,6 +527,9 @@ public final class DeckEditor {
 
     /** Adds another deck's cards, as far as the copy limit allows. */
     String addAll(final Deck other) {
+        if (quest()) {
+            return Localizer.getInstance().getMessage(QUEST_OWN_CARDS);
+        }
         return change(null, () -> addCards(other));
     }
 
@@ -504,14 +550,18 @@ public final class DeckEditor {
 
     /** Replaces the deck's cards with another deck's cards. The deck keeps its name and save location. */
     String replaceAll(final Deck other) {
+        if (quest()) {
+            return Localizer.getInstance().getMessage(QUEST_OWN_CARDS);
+        }
         return change(null, () -> replaceCards(other, List.of(DeckSection.Main, DeckSection.Sideboard, DeckSection.Commander)));
     }
 
     EditorState state() {
         final DeckFormat df = check.deckFormat();
         final List<PaperCard> leaders = Legality.commanders(deck, check);
-        final Legality.Result legality = Legality.check(deck, check);
-        final boolean wanted = df.hasCommander() && (leaders.isEmpty() || (df.hasSignatureSpell() && deck.getSignatureSpell() == null));
+        // A quest's deck is judged without the quest's other cards, which the editor keeps in its Sideboard section
+        final Legality.Result legality = Legality.check(target instanceof Quest q ? QuestDecks.real(deck, q.side()) : deck, check);
+        final boolean wanted = df.hasCommander() && (leaders.isEmpty() || (df.hasSignatureSpell() && deck.getSignatureSpell() == null)) && !leaderless();
         // Real partners already pair through makeCommander, so the partner action is only needed when legality is off
         final boolean anyPartner = !Legality.enforced() && df.hasCommander() && !df.hasSignatureSpell() && !deck.getCommanders().isEmpty();
         final int most = planar() ? 1 : df.getMaxCardCopies();
@@ -568,6 +618,11 @@ public final class DeckEditor {
                 sink.deviceDeck(d.id(), DeckWorkspace.text(deck), check.format());
                 saved = true;
                 return null;
+            }
+            if (target instanceof Quest q) {
+                final String problem = QuestDecks.store(q.quest(), deck, q.side());
+                saved = problem == null;
+                return problem;
             }
             if (target instanceof Group g) {
                 synchronized (DeckCatalog.DECKS) {
@@ -669,7 +724,7 @@ public final class DeckEditor {
                     // A Commander Draft also pairs two commanders that the draft rules allow as partners, such as two one-colour legends
                     || commanderDraft() && DeckFormat.CommanderDraft.getPartnerableCommander(deck, card, true) != null);
             if (!partner) {
-                final CardPool home = commanderDraft() ? deck.getOrCreate(DeckSection.Sideboard) : deck.getMain();
+                final CardPool home = commanderDraft() || quest() ? deck.getOrCreate(DeckSection.Sideboard) : deck.getMain();
                 for (final Map.Entry<PaperCard, Integer> e : commanders) {
                     if (!isFreeCommander(e.getKey().getName())) {
                         home.add(e.getKey(), e.getValue());
@@ -821,7 +876,7 @@ public final class DeckEditor {
                 newLand(name).getImageKey(false))).toList();
     }
 
-    sealed interface Target permits Stored, Device, Group {
+    sealed interface Target permits Stored, Device, Group, Quest {
     }
 
     /** A folder of the host's decks: a format's own, or a subfolder of it. */
@@ -834,6 +889,10 @@ public final class DeckEditor {
 
     /** A sealed or draft pool. The deck is the human deck of the group with its name, and the group's opponents stay unchanged. */
     record Group(IStorage<DeckGroup> storage) implements Target {
+    }
+
+    /** A deck of the quest with this name (Forja-Mágica). side is the deck's own sideboard, which the editor keeps as it was. */
+    record Quest(String quest, CardPool side) implements Target {
     }
 
     /** Tells a guest's browser that its deck changed. text is the deck as .dck text, or null when it was deleted. */
