@@ -103,6 +103,9 @@ export interface PageActions {
   conquestRename(name: string, to: string): void;
   conquestDelete(name: string): void;
   conquestMove(region: number, row: number, col: number): void;
+  conquestCollection(exiled: boolean, query: string, offset: number): void;
+  /** Exiles a listed card, or with retrieve takes it back from exile. The server asks the player before it does. */
+  conquestExile(retrieve: boolean, index: number, name: string, query: string): void;
   /** Asks about the Aether under these filters, or with pull buys a card from it. null asks for the starting filters. */
   conquestAether(filters: { colors: string; type: string; rarity: string; cmc: string } | null, pull: boolean): void;
   conquestBattle(): void;
@@ -311,6 +314,8 @@ export function createActions(send: Send): PageActions {
     conquestRename: (name, to) => send({ t: 'conquestRename', name, to }),
     conquestDelete: name => send({ t: 'conquestDelete', name }),
     conquestAether: (filters, pull) => send({ t: 'conquestAether', ...(filters ?? {}), pull }),
+    conquestCollection: (exiled, query, offset) => send({ t: 'conquestCollection', exiled, query, offset }),
+    conquestExile: (retrieve, index, name, query) => send({ t: 'conquestExile', retrieve, index, name, query }),
     conquestMove: (region, row, col) => send({ t: 'conquestMove', region, row, col }),
     conquestBattle: () => send({ t: 'conquestBattle' }),
     conquestChaos: () => send({ t: 'conquestChaos' }),

@@ -340,6 +340,13 @@ function apply(msg: ServerMessage): void {
     case 'conquests': model.conquests = msg; break;
     case 'conquestChoices': model.conquestChoices = msg; break;
     case 'conquestAether': model.conquestAether = msg; break;
+    case 'conquestCollection': {
+      // A later page of the same list adds to the rows already shown
+      const held = model.conquestCollection;
+      model.conquestCollection = msg.offset > 0 && held && held.exiled === msg.exiled && held.query === msg.query && held.rows.length === msg.offset
+        ? { ...msg, offset: 0, rows: [...held.rows, ...msg.rows] } : msg;
+      break;
+    }
     case 'questCatalog': {
       // A later page of the same search adds to the rows already shown
       const held = model.questCatalog;

@@ -28,6 +28,8 @@ import forge.web.protocol.BrowserChannel;
 import forge.web.protocol.Commands;
 import forge.web.protocol.FromBrowser.ConquestAetherAsk;
 import forge.web.protocol.FromBrowser.ConquestChoicesAsk;
+import forge.web.protocol.FromBrowser.ConquestCollectionAsk;
+import forge.web.protocol.FromBrowser.ConquestExile;
 import forge.web.protocol.FromBrowser.ConquestCommanderAsk;
 import forge.web.protocol.FromBrowser.ConquestCommanderOp;
 import forge.web.protocol.FromBrowser.ConquestDelete;
@@ -71,6 +73,8 @@ public final class WebConquest implements IHasForgeLog {
     private final DeckWorkspace decks;
     /** The current conquest's map and battles. Used under the conquests' lock. */
     private final ConquestBattles battles;
+    /** The current conquest's collection as the page was last sent it. Used under the conquests' lock. */
+    private final ConquestCollection cards = new ConquestCollection();
 
     public WebConquest(final WebSession session, final WebGuiBase ui, final DeckWorkspace decks, final NetplaySeat local) {
         this.session = session;
@@ -105,6 +109,8 @@ public final class WebConquest implements IHasForgeLog {
             .on(ConquestChoicesAsk.class, (q, ch, a) -> q.choices(ch, a))
             .on(ConquestCommanderAsk.class, (q, ch, a) -> q.commander(ch, a))
             .on(ConquestAetherAsk.class, (q, ch, a) -> q.aether(ch, a))
+            .on(ConquestCollectionAsk.class, (q, ch, a) -> q.collection(ch, a.exiled(), a.query(), a.offset(), null))
+            .on(ConquestExile.class, (q, ch, e) -> q.collection(ch, e.retrieve(), e.query(), 0, e))
             .on(ConquestMove.class, (q, ch, m) -> q.change(ch, () -> q.move(m)))
             .on(Plain.conquestBattle, (q, ch, c) -> q.ui.invokeInEdtLater(() -> q.battles.start(false)))
             .on(Plain.conquestChaos, (q, ch, c) -> q.ui.invokeInEdtLater(() -> q.battles.start(true)))
@@ -195,6 +201,38 @@ public final class WebConquest implements IHasForgeLog {
                     channel.send(answer);
                 } catch (final RuntimeException ex) {
                     netLog.error(ex, "Conquest Aether failed");
+                    session.tell(WebSession.error(text("lblWebConquestFailed", String.valueOf(ex.getMessage()))));
+                }
+            }
+        });
+    }
+
+    /** Sends a page of the collection or the exile, after the trade named, if any. A trade changes the conquest, so the page follows it. */
+    private void collection(final BrowserChannel channel, final boolean exiled, final String query, final int offset, final ConquestExile trade) {
+        if (!session.hosting() || !(session.stage() instanceof ConquestPage)) {
+            return;
+        }
+        // A deck open in the editor was opened with the cards the conquest had then
+        if (trade != null && decks.editingConquestDeck()) {
+            session.tell(WebSession.error(text("lblWebConquestEditing")));
+            return;
+        }
+        ui.runBackgroundTask("Conquest collection", () -> {
+            synchronized (LOCK) {
+                try {
+                    final ConquestData model = current();
+                    if (model == null) {
+                        return;
+                    }
+                    if (trade != null) {
+                        if (!cards.trade(model, trade.retrieve(), trade.index(), trade.name())) {
+                            session.tell(WebSession.error(text("lblWebConquestCollectionStale")));
+                        }
+                        channel.send(page(false));
+                    }
+                    channel.send(cards.page(model, exiled, query, offset));
+                } catch (final RuntimeException ex) {
+                    netLog.error(ex, "Conquest collection failed");
                     session.tell(WebSession.error(text("lblWebConquestFailed", String.valueOf(ex.getMessage()))));
                 }
             }
@@ -467,6 +505,7 @@ public final class WebConquest implements IHasForgeLog {
         }
         FModel.getConquest().setModel(data);
         battles.forget();
+        cards.forget();
         remember(data.getName());
         return Outcome.DONE;
     }
@@ -480,6 +519,7 @@ public final class WebConquest implements IHasForgeLog {
         if (conquest.getModel() != null && conquest.getModel().getDirectory().equals(folder)) {
             conquest.setModel(null);
             battles.forget();
+        cards.forget();
         }
         // As the mobile app does, the conquest's folder goes with its decks
         FileUtil.deleteDirectory(folder);
@@ -554,6 +594,7 @@ public final class WebConquest implements IHasForgeLog {
         final ConquestData data = new ConquestData(name, plane, planeswalker, commander);
         conquest.setModel(data);
         battles.forget();
+        cards.forget();
         // The starting deck is saved with the conquest
         conquest.getDecks().add(data.getSelectedCommander().getDeck());
         data.saveData();

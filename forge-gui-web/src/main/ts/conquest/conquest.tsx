@@ -12,7 +12,7 @@ import type { Model } from '../model';
 import { artUrl } from '../images';
 import { SymbolText } from '../symbols';
 import type {
-  ConquestAether, ConquestCard, ConquestCell, ConquestChoices, ConquestCommanderRow, ConquestMap, ConquestResult, ConquestStanding, Conquests,
+  ConquestAether, ConquestCard, ConquestCell, ConquestCollectionPage, ConquestChoices, ConquestCommanderRow, ConquestMap, ConquestResult, ConquestStanding, Conquests,
 } from '../protocol';
 import { t } from '../text';
 
@@ -21,7 +21,7 @@ const LONGEST_NAME = 40;
 export function ConquestPage({ model, actions }: { model: Model; actions: Actions }) {
   const [creating, setCreating] = useState(false);
   const [renaming, setRenaming] = useState<{ name: string; to: string } | null>(null);
-  const [tab, setTab] = useState<'map' | 'commanders' | 'aether'>('map');
+  const [tab, setTab] = useState<'map' | 'commanders' | 'aether' | 'collection'>('map');
   const page = model.conquests;
   // The answer to a new conquest says it was made, and the form closes
   useEffect(() => { if (page?.made) setCreating(false); }, [page]);
@@ -63,12 +63,16 @@ export function ConquestPage({ model, actions }: { model: Model; actions: Action
                     onClick={() => setTab('commanders')}>{t('lblWebConquestCommanders', page.commanders.length)}</button>
                   <button role="tab" aria-selected={tab === 'aether' && !page.result?.chaos} disabled={!!page.result?.chaos}
                     onClick={() => setTab('aether')}>{t('lblWebConquestTabAether')}</button>
+                  <button role="tab" aria-selected={tab === 'collection' && !page.result?.chaos} disabled={!!page.result?.chaos}
+                    onClick={() => setTab('collection')}>{t('lblCollection')}</button>
                 </div>
               )}
               {page.map && (tab === 'map' || page.result?.chaos) && <PlaneMap map={page.map} page={page} actions={actions} error={model.error} />}
               {page.current && tab === 'commanders' && !page.result?.chaos && <Commanders commanders={page.commanders} actions={actions} />}
               {page.current && tab === 'aether' && !page.result?.chaos
                 && <Aether key={page.current.name} aether={model.conquestAether} actions={actions} error={model.error} />}
+              {page.current && tab === 'collection' && !page.result?.chaos
+                && <Collection key={page.current.name} held={model.conquestCollection} actions={actions} />}
               <h3 class="kicker">{t('lblWebConquestSaved')}</h3>
               <Shelf rows={page.saved} cls={c => (c.name === page.current?.name ? 'ev quest-current' : 'ev')}
                 create={{ title: t('lblWebConquestNew'), line: t('lblWebConquestNewLine'), go: () => setCreating(true) }}
@@ -237,6 +241,66 @@ function PlaneMap({ map, page, actions, error }: { map: ConquestMap; page: Conqu
             onClick={() => { setBusy(true); actions.conquestBattle(); }}>{t(busy ? 'lblStartingBattle' : 'lblWebConquestFight')}</button>
         </aside>
       </div>
+    </section>
+  );
+}
+
+const RARITY_NAMES: Record<string, 'lblCommon' | 'lblUncommon' | 'lblRare' | 'lblMythic'> = {
+  Common: 'lblCommon', Uncommon: 'lblUncommon', Rare: 'lblRare', MythicRare: 'lblMythic',
+};
+const SEARCH_WAIT_MS = 300;
+const COLLECTION_PAGE = 60;
+
+/**
+ * The conquest's cards and its exile. A card the conquest does not need is exiled for shards, and an exiled card is taken back
+ * for more shards than it gave. The server asks before each trade and says why a card cannot be exiled.
+ */
+function Collection({ held, actions }: { held: ConquestCollectionPage | null; actions: Actions }) {
+  const [exiled, setExiled] = useState(false);
+  const [query, setQuery] = useState('');
+  const words = query.trim().toLowerCase();
+  useEffect(() => {
+    const timer = setTimeout(() => actions.conquestCollection(exiled, words, 0), held ? SEARCH_WAIT_MS : 0);
+    return () => clearTimeout(timer);
+  }, [words, exiled]);
+  // An answer to an earlier search or to the other list is not shown under this one
+  const page = held && held.query === words && held.exiled === exiled ? held : null;
+  return (
+    <section class="conquest-collection">
+      {held && <p class="muted conquest-start-line">{t('lblWebConquestCollectionLine', held.exilePercent, held.retrievePercent)}</p>}
+      <div class="quest-shop-tools">
+        <div class="conquest-tabs small" role="tablist">
+          <button role="tab" aria-selected={!exiled} onClick={() => setExiled(false)}>{t('lblCollection')}{held ? ` (${held.collection})` : ''}</button>
+          <button role="tab" aria-selected={exiled} onClick={() => setExiled(true)}>{t('lblExile')}{held ? ` (${held.exile})` : ''}</button>
+        </div>
+        <input class="quest-name" type="search" value={query} placeholder={t('lblWebQuestShopSearch')} aria-label={t('lblWebQuestShopSearch')}
+          onInput={e => setQuery(e.currentTarget.value)} />
+        {held && <span class="fact">{t('lblWebConquestAetherShards', held.shards)}</span>}
+      </div>
+      {!page
+        ? <p class="muted quest-shop-none">{t('lblWebConquestReadingChoices')}</p>
+        : page.rows.length === 0
+          ? <p class="muted quest-shop-none">{t(exiled && !words ? 'lblWebConquestExileEmpty' : 'lblWebQuestShopCatalogNone')}</p>
+          : (
+            <ul class="quest-shop-list quest-shop-catalog">
+              {page.rows.map(c => (
+                <li key={c.index}>
+                  <span class="quest-shop-what" data-image={c.image}>
+                    <b>{c.name}</b>
+                    {RARITY_NAMES[c.rarity] && <span class={`quest-rarity ${c.rarity.toLowerCase()}`}>{t(RARITY_NAMES[c.rarity])}</span>}
+                    <span class="muted">{c.edition}</span>
+                  </span>
+                  <button class={exiled ? 'primary' : undefined} disabled={exiled && page.shards < c.shards}
+                    onClick={() => actions.conquestExile(exiled, c.index, c.name, words)}>
+                    {t(exiled ? 'lblWebConquestRetrieveFor' : 'lblWebConquestExileFor', c.shards)}</button>
+                </li>
+              ))}
+            </ul>
+          )}
+      {page && page.total > page.rows.length && (
+        <button class="quest-shop-more" onClick={() => actions.conquestCollection(exiled, words, page.rows.length)}>
+          {t('lblWebQuestShopShowMore', Math.min(COLLECTION_PAGE, page.total - page.rows.length))}</button>
+      )}
     </section>
   );
 }
