@@ -9,7 +9,11 @@ import { changeUi } from '../ui';
 import { hideBroken, imageUrl } from '../images';
 import type { Actions } from '../actions';
 import type { Model } from '../model';
-import type { ConquestCard, ConquestChoices, ConquestCommanderRow, ConquestStanding, Conquests } from '../protocol';
+import { artUrl } from '../images';
+import { SymbolText } from '../symbols';
+import type {
+  ConquestCard, ConquestCell, ConquestChoices, ConquestCommanderRow, ConquestMap, ConquestResult, ConquestStanding, Conquests,
+} from '../protocol';
 import { t } from '../text';
 
 const LONGEST_NAME = 40;
@@ -50,6 +54,8 @@ export function ConquestPage({ model, actions }: { model: Model; actions: Action
           : (
             <div class="setup quest-body">
               <Standing conquest={page.current} />
+              {page.result && <Result result={page.result} actions={actions} />}
+              {page.map && <PlaneMap map={page.map} page={page} actions={actions} error={model.error} />}
               {page.current && <Commanders commanders={page.commanders} actions={actions} />}
               <h3 class="kicker">{t('lblWebConquestSaved')}</h3>
               <Shelf rows={page.saved} cls={c => (c.name === page.current?.name ? 'ev quest-current' : 'ev')}
@@ -118,6 +124,107 @@ function Standing({ conquest }: { conquest?: ConquestStanding | null }) {
         {stats.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}
       </dl>
       <p class="quest-soon">{t('lblWebConquestSoon')}</p>
+    </section>
+  );
+}
+
+/** How the last battle ended and what it gave. It stays until it is closed or another battle starts. A chaos battle the wheel called for is fought from here. */
+function Result({ result, actions }: { result: ConquestResult; actions: Actions }) {
+  const [closed, setClosed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  if (closed && !result.chaos) return null;
+  const title = result.left ? t('lblWebConquestResultLeft', result.event) : t(result.won ? 'lblWebConquestResultWon' : 'lblWebConquestResultLost', result.event);
+  return (
+    <section class={`quest-result conquest-result ${result.won ? 'won' : 'lost'}`}>
+      <header>
+        <h3>{title}</h3>
+        {result.chaos
+          ? <button class="primary" disabled={busy} onClick={() => { setBusy(true); actions.conquestChaos(); }}>{t(busy ? 'lblStartingBattle' : 'lblWebConquestChaosFight')}</button>
+          : <button onClick={() => { setClosed(true); actions.conquestResultSeen(); }}>{t('lblOK')}</button>}
+      </header>
+      {result.prizes.map((p, i) => (
+        <div class="quest-reward" key={i}>
+          <b>{p.title}</b>
+          {p.text && <p>{p.text}</p>}
+          {p.cards.length > 0 && (
+            <ul class="conquest-prize-cards">
+              {p.cards.map((c, n) => (
+                <li key={n} class={`rarity-${c.rarity}${c.shards ? ' dup' : ''}`} data-image={c.image}>
+                  <img alt="" loading="lazy" src={imageUrl(c.image)} onError={hideBroken} />
+                  <span class="name">{c.name}</span>
+                  {c.shards > 0 && <span class="muted">{t('lblWebConquestShardsInstead', c.shards)}</span>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ))}
+      {result.chaos && <p class="muted conquest-start-line">{t('lblWebConquestChaosLine')}</p>}
+    </section>
+  );
+}
+
+const TIERS = ['common', 'uncommon', 'rare', 'mythic'];
+
+/**
+ * The current plane as the mobile app's grid: its regions from the last down to the first, each a block of events. A click on an
+ * event that is conquered or beside a conquered one moves the planeswalker there, and the panel beside the map starts the battle
+ * against the event the planeswalker stands on.
+ */
+function PlaneMap({ map, page, actions, error }: { map: ConquestMap; page: Conquests; actions: Actions; error: string | null }) {
+  const [busy, setBusy] = useState(false);
+  useEffect(() => setBusy(false), [error, page]);
+  const here = map.here;
+  const commander = page.commanders.find(c => c.selected);
+  const chaos = !!page.result?.chaos;
+  const at = (c: ConquestCell) => c.region === here.region && c.row === here.row && c.col === here.col;
+  const rows = [...Array(map.rows).keys()].reverse();
+  return (
+    <section class="conquest-map">
+      <div class="conquest-map-head">
+        <h3 class="kicker">{t('lblWebConquestMap', map.plane)}</h3>
+        <p class="muted conquest-start-line">{t('lblWebConquestMapLine')}</p>
+        {map.notice && <p class="muted conquest-start-line">{map.notice}</p>}
+      </div>
+      <div class="conquest-map-body">
+        <div class="conquest-regions">
+          {map.regions.map((region, index) => ({ region, index })).reverse().map(({ region, index }) => (
+            <div class={`conquest-region${map.cells.some(c => c.region === index && c.open) ? '' : ' fogged'}`} key={region.name}>
+              <header><b>{region.name}</b><span class="pips"><SymbolText text={region.colors} /></span></header>
+              <div class="conquest-grid" style={{ gridTemplateColumns: `repeat(${map.cols}, 1fr)`, backgroundImage: region.art ? `url("${artUrl(region.art)}")` : undefined }}>
+                {rows.map(row => map.cells.filter(c => c.region === index && c.row === row).sort((a, b) => a.col - b.col).map(c => (
+                  <button key={`${c.row}-${c.col}`} type="button" disabled={!c.open || chaos || at(c)}
+                    class={`conquest-cell${at(c) ? ' here' : ''}${c.tier >= 0 ? ` won tier-${TIERS[Math.min(c.tier, 3)]}` : c.open ? ' open' : ' fog'}`}
+                    title={at(c) ? t('lblWebConquestHere') : c.open ? t('lblWebConquestCellMove', c.event ?? '') : t('lblWebConquestCellFog')}
+                    aria-label={at(c) ? `${c.event ?? ''} · ${t('lblWebConquestHere')}` : c.open ? t('lblWebConquestCellMove', c.event ?? '') : t('lblWebConquestCellFog')}
+                    onClick={() => actions.conquestMove(c.region, c.row, c.col)}>
+                    {c.tier >= 0 && <span class="badge" aria-hidden="true">★</span>}
+                    {at(c) && <span class="walker">{t('lblWebConquestHere')}</span>}
+                    {c.open && <span class="event">{c.event}</span>}
+                    {c.open && c.wins + c.losses > 0 && <span class="record">{c.wins}–{c.losses}</span>}
+                  </button>
+                )))}
+              </div>
+            </div>
+          ))}
+        </div>
+        <aside class="conquest-spot">
+          <span class="quest-kicker">{here.regionName}</span>
+          <h4>{here.event}</h4>
+          {here.opponent && <img class="conquest-card" alt={here.opponent.name} src={imageUrl(here.opponent.image)} data-image={here.opponent.image} onError={hideBroken} />}
+          <div class="facts">
+            <span class="fact">{t('lblWebConquestOpponentIs', here.opponentName)}</span>
+            {here.variants.map(v => <span class="fact" key={v}>{t('lblWebConquestVariant', v)}</span>)}
+            <span class="fact">{t(here.conquered ? 'lblWebConquestEventConquered' : 'lblWebConquestEventNotConquered')}</span>
+            <span class="fact">{t('lblWebConquestEventRecord', here.wins, here.losses)}</span>
+          </div>
+          {here.description && <p class="muted conquest-start-line">{here.description}</p>}
+          {commander && <span class="muted conquest-start-line" data-image={commander.image}>{t('lblWebConquestCommanderIs', commander.name)}</span>}
+          {commander?.problem && <span class="quest-deck-no">{commander.problem}</span>}
+          <button class="primary conquest-fight" disabled={busy || chaos || !!commander?.problem}
+            onClick={() => { setBusy(true); actions.conquestBattle(); }}>{t(busy ? 'lblStartingBattle' : 'lblWebConquestFight')}</button>
+        </aside>
+      </div>
     </section>
   );
 }

@@ -21,7 +21,7 @@ public final class FromBrowser {
     }
 
     /** Messages that are only a name. */
-    public enum Plain { decks, join, lobby, leaveLobby, addresses, cardSets, netDecks, leave, limitedLeave, poolClose, draftDiscard, gauntletNext, gauntletRestart, gauntletLeave, puzzleOpen, puzzleLeave, questOpen, questLeave, conquestOpen, conquestLeave, questResultSeen, questShop, questShopSellExtras, questBazaar, questDrafts, questDraftCancel, questDraftDeck, questDraftBegin, questDraftNext, eventStart, eventNew,
+    public enum Plain { decks, join, lobby, leaveLobby, addresses, cardSets, netDecks, leave, limitedLeave, poolClose, draftDiscard, gauntletNext, gauntletRestart, gauntletLeave, puzzleOpen, puzzleLeave, questOpen, questLeave, conquestOpen, conquestLeave, conquestBattle, conquestChaos, conquestResultSeen, questResultSeen, questShop, questShopSellExtras, questBazaar, questDrafts, questDraftCancel, questDraftDeck, questDraftBegin, questDraftNext, eventStart, eventNew,
         ok, cancel, endTurn, stopYield, autoPass, undo, concede, macroRepeat,
         editorClose, editorUndo }
 
@@ -471,6 +471,11 @@ public final class FromBrowser {
 
     @Command("conquestRename")
     public record ConquestRename(String name, String to) {
+    }
+
+    /** Moves the planeswalker to an event of the current plane, which must be conquered or beside a conquered one. */
+    @Command("conquestMove")
+    public record ConquestMove(int region, int row, int col) {
     }
 
     @Command("conquestDelete")

@@ -51,7 +51,7 @@ export function ConcedeQuestion({ model, actions }: { model: Model; actions: Act
 /** Asks before leaving a quest match between its games: the duel counts as lost, and a tournament match ends the tournament. */
 export function QuestLeaveQuestion({ model, actions }: { model: Model; actions: Actions }) {
   const close = () => changeUi(u => { u.questLeaveAsk = false; });
-  return <Confirm title={t('lblWebQuestLeaveTitle')} text={t(model.questMatch === 'tournament' ? 'lblWebQuestLeaveTournament' : 'lblWebQuestLeaveDuel')}
+  return <Confirm title={t('lblWebQuestLeaveTitle')} text={t(model.questMatch === 'tournament' ? 'lblWebQuestLeaveTournament' : model.questMatch === 'battle' ? 'lblWebConquestLeaveBattle' : 'lblWebQuestLeaveDuel')}
     back={close} backLabel={t('lblWebQuestLeaveStay')}
     go={() => { close(); actions.quitMatch(); actions.leave(); }} goLabel={t('btnQuitMatch')} danger cls="concede-ask" />;
 }

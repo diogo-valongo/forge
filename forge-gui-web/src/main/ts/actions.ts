@@ -102,6 +102,10 @@ export interface PageActions {
   conquestLoad(name: string): void;
   conquestRename(name: string, to: string): void;
   conquestDelete(name: string): void;
+  conquestMove(region: number, row: number, col: number): void;
+  conquestBattle(): void;
+  conquestChaos(): void;
+  conquestResultSeen(): void;
   /** Creates, opens, deletes or picks a deck of the current quest. */
   questDeck(op: QuestDeckOp, name: string): void;
   questDeckRename(name: string, to: string): void;
@@ -304,6 +308,10 @@ export function createActions(send: Send): PageActions {
     conquestLoad: name => send({ t: 'conquestLoad', name }),
     conquestRename: (name, to) => send({ t: 'conquestRename', name, to }),
     conquestDelete: name => send({ t: 'conquestDelete', name }),
+    conquestMove: (region, row, col) => send({ t: 'conquestMove', region, row, col }),
+    conquestBattle: () => send({ t: 'conquestBattle' }),
+    conquestChaos: () => send({ t: 'conquestChaos' }),
+    conquestResultSeen: () => send({ t: 'conquestResultSeen' }),
     questDeck: (op, name) => send({ t: 'questDeck', op, name }),
     questDeckRename: (name, to) => send({ t: 'questDeckRename', name, to }),
     questDuel: index => send({ t: 'questDuel', index }),

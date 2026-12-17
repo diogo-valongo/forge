@@ -5,6 +5,7 @@ import forge.deck.DeckFormat;
 import forge.gamemodes.planarconquest.ConquestCommander;
 import forge.gamemodes.planarconquest.ConquestController;
 import forge.gamemodes.planarconquest.ConquestData;
+import forge.gamemodes.planarconquest.ConquestEvent.ChaosWheelOutcome;
 import forge.gamemodes.planarconquest.ConquestPlane;
 import forge.gamemodes.planarconquest.ConquestPlaneData;
 import forge.gamemodes.planarconquest.ConquestPreferences.CQPref;
@@ -22,6 +23,7 @@ import forge.web.WebSession.ConquestPage;
 import forge.web.WebSession.Menu;
 import forge.web.WebSession.Stage;
 import forge.web.deck.DeckWorkspace;
+import forge.web.match.NetplaySeat;
 import forge.web.protocol.BrowserChannel;
 import forge.web.protocol.Commands;
 import forge.web.protocol.FromBrowser.ConquestChoicesAsk;
@@ -29,6 +31,7 @@ import forge.web.protocol.FromBrowser.ConquestCommanderAsk;
 import forge.web.protocol.FromBrowser.ConquestCommanderOp;
 import forge.web.protocol.FromBrowser.ConquestDelete;
 import forge.web.protocol.FromBrowser.ConquestLoad;
+import forge.web.protocol.FromBrowser.ConquestMove;
 import forge.web.protocol.FromBrowser.ConquestNew;
 import forge.web.protocol.FromBrowser.ConquestRename;
 import forge.web.protocol.FromBrowser.Plain;
@@ -64,11 +67,34 @@ public final class WebConquest implements IHasForgeLog {
     private final WebSession session;
     private final WebGuiBase ui;
     private final DeckWorkspace decks;
+    /** The current conquest's map and battles. Used under the conquests' lock. */
+    private final ConquestBattles battles;
 
-    public WebConquest(final WebSession session, final WebGuiBase ui, final DeckWorkspace decks) {
+    public WebConquest(final WebSession session, final WebGuiBase ui, final DeckWorkspace decks, final NetplaySeat local) {
         this.session = session;
         this.ui = ui;
         this.decks = decks;
+        this.battles = new ConquestBattles(this, session, ui, local);
+    }
+
+    /** Makes the Chaos Wheel stop at one outcome, for tests. null lets it spin again. */
+    public static void wheelStopsAt(final ChaosWheelOutcome outcome) {
+        ConquestBattles.wheel = outcome == null ? ConquestBattles::spin : () -> outcome;
+    }
+
+    /** The player is about to leave a battle's match. Called before the match is ended. */
+    public void leaving() {
+        battles.leaving();
+    }
+
+    /** The player left a battle's match. The page is sent with the battle's result. */
+    public void leftMatch(final BrowserChannel channel) {
+        battles.leftMatch(channel);
+    }
+
+    /** Sends the page from a task that already holds the conquests' lock. */
+    void sendPage(final BrowserChannel channel) {
+        channel.send(page(false));
     }
 
     public static final Commands<WebConquest> COMMANDS = new Commands<WebConquest>()
@@ -76,6 +102,10 @@ public final class WebConquest implements IHasForgeLog {
             .on(Plain.conquestLeave, (q, ch, c) -> q.leavePage())
             .on(ConquestChoicesAsk.class, (q, ch, a) -> q.choices(ch, a))
             .on(ConquestCommanderAsk.class, (q, ch, a) -> q.commander(ch, a))
+            .on(ConquestMove.class, (q, ch, m) -> q.change(ch, () -> q.move(m)))
+            .on(Plain.conquestBattle, (q, ch, c) -> q.ui.invokeInEdtLater(() -> q.battles.start(false)))
+            .on(Plain.conquestChaos, (q, ch, c) -> q.ui.invokeInEdtLater(() -> q.battles.start(true)))
+            .on(Plain.conquestResultSeen, (q, ch, c) -> q.resultSeen())
             .on(ConquestNew.class, (q, ch, n) -> q.change(ch, () -> q.create(n)))
             .on(ConquestLoad.class, (q, ch, l) -> q.change(ch, () -> q.load(l.name())))
             .on(ConquestRename.class, (q, ch, r) -> q.change(ch, () -> q.rename(r.name(), r.to())))
@@ -136,6 +166,18 @@ public final class WebConquest implements IHasForgeLog {
                 }
             }
         });
+    }
+
+    private void resultSeen() {
+        synchronized (LOCK) {
+            battles.resultSeen();
+        }
+    }
+
+    private Outcome move(final ConquestMove ask) {
+        final ConquestData model = current();
+        final String problem = model == null ? null : battles.move(model, ask.region(), ask.row(), ask.col());
+        return problem == null ? Outcome.DONE : Outcome.problem(problem);
     }
 
     private interface Change {
@@ -276,11 +318,12 @@ public final class WebConquest implements IHasForgeLog {
             planes.add(new ConquestPlaneChoice(plane.getName(), plane.getName().replace('_', ' '), plane.getDescription().replace("\\n", "\n"),
                     plane.getEventCount(), picture == null ? null : picture.getImageKey(false)));
         }
-        return new Conquests(saved, current == null ? null : standing(current), current == null ? List.of() : commanders(current), planes, made);
+        return new Conquests(saved, current == null ? null : standing(current), current == null ? List.of() : commanders(current), planes, made,
+                current == null ? null : battles.map(current), current == null ? null : battles.result());
     }
 
     /** The loaded conquest, when its save still exists. */
-    private static ConquestData current() {
+    static ConquestData current() {
         final ConquestData model = FModel.getConquest().getModel();
         return model == null || model.getCurrentLocation() == null || !new File(model.getDirectory(), SAVE_FILE).isFile() ? null : model;
     }
@@ -330,7 +373,7 @@ public final class WebConquest implements IHasForgeLog {
     }
 
     /** Why the commander's deck cannot be played, as the mobile app's commander screen says it, or null. */
-    private static String deckProblem(final ConquestCommander commander) {
+    static String deckProblem(final ConquestCommander commander) {
         final String problem = DeckFormat.PlanarConquest.getDeckConformanceProblem(commander.getDeck());
         return problem == null ? null : text("lblCantSelectDeckBecause", commander.getName(), problem);
     }
@@ -390,6 +433,7 @@ public final class WebConquest implements IHasForgeLog {
             return Outcome.problem(text("lblWebConquestFailed", name));
         }
         FModel.getConquest().setModel(data);
+        battles.forget();
         remember(data.getName());
         return Outcome.DONE;
     }
@@ -402,6 +446,7 @@ public final class WebConquest implements IHasForgeLog {
         final ConquestController conquest = FModel.getConquest();
         if (conquest.getModel() != null && conquest.getModel().getDirectory().equals(folder)) {
             conquest.setModel(null);
+            battles.forget();
         }
         // As the mobile app does, the conquest's folder goes with its decks
         FileUtil.deleteDirectory(folder);
@@ -475,6 +520,7 @@ public final class WebConquest implements IHasForgeLog {
         final ConquestController conquest = FModel.getConquest();
         final ConquestData data = new ConquestData(name, plane, planeswalker, commander);
         conquest.setModel(data);
+        battles.forget();
         // The starting deck is saved with the conquest
         conquest.getDecks().add(data.getSelectedCommander().getDeck());
         data.saveData();

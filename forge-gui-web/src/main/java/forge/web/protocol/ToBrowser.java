@@ -56,8 +56,8 @@ public final class ToBrowser {
             @Nullable String version, ServerSettings settings, int session, @Nullable QuestMatch questMatch) {
     }
 
-    /** The match being played belongs to the quest (Forja-Mágica): one of its duels or challenges, or a match of its draft tournament. */
-    public enum QuestMatch { duel, tournament }
+    /** The match being played belongs to the quest (Forja-Mágica): one of its duels or challenges, or a match of its draft tournament. battle is a Planar Conquest battle. */
+    public enum QuestMatch { duel, tournament, battle }
 
     public record SavedSleeveArt(String key, int offset) {
     }
@@ -821,7 +821,46 @@ public final class ToBrowser {
      */
     @Message("conquests")
     public record Conquests(List<ConquestRow> saved, @Nullable ConquestStanding current, List<ConquestCommanderRow> commanders,
-            List<ConquestPlaneChoice> planes, boolean made) {
+            List<ConquestPlaneChoice> planes, boolean made, @Nullable ConquestMap map, @Nullable ConquestResult result) {
+    }
+
+    /**
+     * The current plane as a grid of events. Each region is rows by cols events, and the regions go from the first, where a conquest
+     * starts, upwards. cells holds every event, region by region, row by row. here is the event the planeswalker stands on, which
+     * is the one a battle is fought against. notice says how the player's excluded sets change this plane's rewards, if they do.
+     */
+    public record ConquestMap(String plane, int rows, int cols, List<ConquestRegionRow> regions, List<ConquestCell> cells, ConquestSpot here,
+            @Nullable String notice) {
+    }
+
+    /** A region of the plane. colors holds the letters of its colours, and art the key of the card whose art stands for it, if any. */
+    public record ConquestRegionRow(String name, String colors, @Nullable String art) {
+    }
+
+    /**
+     * An event's square on the map. tier is the highest tier conquered, or -1. open says the planeswalker can go there: the square is
+     * conquered or beside a conquered one. event and art are null for a square that is not open, as the mobile app hides it in fog.
+     */
+    public record ConquestCell(int region, int row, int col, int tier, boolean open, @Nullable String event, @Nullable String art, int wins, int losses) {
+    }
+
+    /** The event the planeswalker stands on. variants names the game variants its battle uses, and opponent is the card that leads its deck, if any. */
+    public record ConquestSpot(int region, int row, int col, String event, String regionName, List<String> variants, String opponentName,
+            @Nullable ConquestCard opponent, @Nullable String description, boolean conquered, int wins, int losses) {
+    }
+
+    /**
+     * How the last battle ended and what it gave, for the page to show once. left says the player walked out, which counts as a loss.
+     * chaosBattle says it was a chaos battle, and chaos that the Chaos Wheel now calls for one.
+     */
+    public record ConquestResult(String event, String opponent, boolean won, boolean left, boolean chaosBattle, List<ConquestPrize> prizes, boolean chaos) {
+    }
+
+    /** One thing a won battle gave. cards holds the cards it unlocked, each with the shards given instead when it was already owned. */
+    public record ConquestPrize(String title, @Nullable String text, List<ConquestPrizeCard> cards) {
+    }
+
+    public record ConquestPrizeCard(String name, String image, String rarity, int shards) {
     }
 
     /**

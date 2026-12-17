@@ -272,6 +272,56 @@ html[data-form="portrait"] .puzzle-list { max-height: 45vh; }
 .conquest-card { width: 150px; border-radius: 8px; cursor: zoom-in; }
 .conquest-plane-about { white-space: pre-line; max-width: 70ch; font-size: 12.5px; }
 .conquest-start-line { margin: 0; font-size: 12.5px; }
+.conquest-map { display: grid; gap: 10px; }
+.conquest-map-head { display: grid; gap: 4px; }
+.conquest-map-head h3 { margin: 0; }
+.conquest-map-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); gap: 16px; align-items: start; }
+.conquest-regions { display: grid; gap: 10px; }
+.conquest-region { border: 1px solid var(--line-bright); border-radius: 12px; overflow: hidden; background: var(--surface); }
+.conquest-region > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 12px; font-size: 13.5px; }
+.conquest-region .pips .sym { width: 15px; height: 15px; vertical-align: -3px; }
+.conquest-grid { display: grid; gap: 2px; padding: 2px; background-color: #10141c; background-size: cover; background-position: center; }
+.conquest-cell { position: relative; display: grid; align-content: end; justify-items: start; gap: 2px; min-height: 60px; padding: 6px 8px; border: 0;
+  border-radius: 6px; color: #fff; font: inherit; font-size: 12px; text-align: left; cursor: pointer; background: rgba(10, 14, 22, .38); }
+.conquest-cell:disabled { opacity: 1; }
+.conquest-cell { padding-top: 22px; }
+.conquest-cell.open { background: rgba(44, 56, 80, .8); box-shadow: inset 0 0 0 1px var(--line-bright); }
+.conquest-cell.fog { background: rgba(8, 10, 16, .9); cursor: default; }
+.conquest-region.fogged .conquest-cell { min-height: 20px; padding-top: 0; }
+.conquest-region.fogged > header { color: var(--muted); }
+.conquest-cell.won { background: linear-gradient(to top, rgba(10, 14, 22, .75), rgba(46, 92, 70, .35) 75%); box-shadow: inset 0 0 0 1px rgba(127, 214, 162, .45); }
+.conquest-cell:not(:disabled):hover, .conquest-cell:not(:disabled):focus-visible { outline: 2px solid var(--accent-2); outline-offset: -2px; }
+.conquest-cell.here { outline: 3px solid var(--accent); outline-offset: -3px; cursor: default; }
+.conquest-cell .event { font-weight: 600; line-height: 1.2; text-shadow: 0 1px 3px #000; overflow-wrap: anywhere; }
+.conquest-cell .record { font-size: 11px; opacity: .85; text-shadow: 0 1px 3px #000; }
+.conquest-cell .badge { position: absolute; top: 4px; right: 6px; font-size: 16px; text-shadow: 0 1px 3px #000; }
+.conquest-cell.tier-common .badge { color: #e8e8e8; }
+.conquest-cell.tier-uncommon .badge { color: #b9cfe0; }
+.conquest-cell.tier-rare .badge { color: #e6c35c; }
+.conquest-cell.tier-mythic .badge { color: #f08a4b; }
+.conquest-cell .walker { position: absolute; top: 4px; left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--accent); color: #14161c;
+  font-size: 10.5px; font-weight: 700; }
+.conquest-spot { position: sticky; top: 12px; display: grid; gap: 10px; justify-items: start; padding: 16px 18px; border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--accent-2) 40%, var(--line)); background: var(--surface); }
+.conquest-spot h4 { margin: 0; font-size: 18px; }
+.conquest-spot .facts { display: flex; flex-wrap: wrap; gap: 6px; }
+.conquest-spot .conquest-card { width: 100%; max-width: 200px; }
+.conquest-fight { justify-self: stretch; padding: 12px 16px; font-size: 16px; }
+.conquest-prize-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; margin: 2px 0 0; padding: 0; list-style: none; }
+.conquest-prize-cards li { display: grid; gap: 3px; align-content: start; padding: 5px; border-radius: 8px; border: 1px solid var(--line); font-size: 11.5px;
+  cursor: zoom-in; }
+.conquest-prize-cards img { width: 100%; border-radius: 5px; }
+.conquest-prize-cards .name { font-weight: 600; overflow-wrap: anywhere; }
+.conquest-prize-cards li.dup { opacity: .7; }
+.conquest-prize-cards li.rarity-Rare, .conquest-prize-cards li.rarity-Special { border-color: #e6c35c; }
+.conquest-prize-cards li.rarity-MythicRare { border-color: #f08a4b; }
+.conquest-prize-cards li.rarity-Uncommon { border-color: #b9cfe0; }
+@media (max-width: 760px) {
+  .conquest-map-body { grid-template-columns: minmax(0, 1fr); }
+  .conquest-spot { position: static; order: -1; }
+  .conquest-spot .conquest-card { max-width: 120px; }
+  .conquest-cell { min-height: 62px; padding: 5px; font-size: 11px; }
+}
 .quest-shop-catalog-line { margin: 0; font-size: 12.5px; }
 .quest-shop-catalog li { padding-block: 7px; }
 .quest-shop-none { margin: 0; padding: 18px; text-align: center; border: 1px dashed var(--line-bright); border-radius: 10px; }
