@@ -15,6 +15,9 @@ const COMMANDER_ICON = <><rect x="14" y="16" width="20" height="26" rx="3" /><pa
 // A flag on a hill at the end of a winding path, for Quest mode
 const QUEST_ICON = <><path d="M30 8v18" /><path d="M30 9l11 4-11 5" /><path d="M8 40c6-2 5-9 12-9s8 5 14 3 5-8 5-8" /></>;
 
+// A ringed planet, for Planar Conquest
+const CONQUEST_ICON = <><circle cx="24" cy="24" r="10" /><path d="M8 30c-3 3 3 5 16 0s19-11 16-14" /></>;
+
 // A puzzle piece, for Puzzle mode
 const PUZZLE_ICON = <path d="M10 16h8a4 4 0 1 1 8 0h8v8a4 4 0 1 1 0 8v8H26a4 4 0 1 0-8 0h-8v-8a4 4 0 1 0 0-8z" />;
 
@@ -38,6 +41,7 @@ export function Hub({ model, actions }: { model: Model; actions: Actions }) {
           <Kind id="gauntlet" name={t('lblGauntlet')} blurb={t('lblWebMenuGauntletBlurb')} onClick={() => actions.gauntletOpen(false)} />
           <Kind id="puzzle" icon={PUZZLE_ICON} name={t('lblWebPuzzleName')} blurb={t('lblWebMenuPuzzleBlurb')} onClick={() => actions.puzzleOpen()} />
           <Kind id="quest" icon={QUEST_ICON} name={t('lblWebQuestName')} blurb={t('lblWebMenuQuestBlurb')} onClick={() => actions.questOpen()} />
+          <Kind id="conquest" icon={CONQUEST_ICON} name={t('lblPlanarConquest')} blurb={t('lblWebMenuConquestBlurb')} onClick={() => actions.conquestOpen()} />
         </div>
       </Group>
       <div class="hub-side">

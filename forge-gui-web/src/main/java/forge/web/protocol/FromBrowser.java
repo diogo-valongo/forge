@@ -21,7 +21,7 @@ public final class FromBrowser {
     }
 
     /** Messages that are only a name. */
-    public enum Plain { decks, join, lobby, leaveLobby, addresses, cardSets, netDecks, leave, limitedLeave, poolClose, draftDiscard, gauntletNext, gauntletRestart, gauntletLeave, puzzleOpen, puzzleLeave, questOpen, questLeave, questResultSeen, questShop, questShopSellExtras, questBazaar, questDrafts, questDraftCancel, questDraftDeck, questDraftBegin, questDraftNext, eventStart, eventNew,
+    public enum Plain { decks, join, lobby, leaveLobby, addresses, cardSets, netDecks, leave, limitedLeave, poolClose, draftDiscard, gauntletNext, gauntletRestart, gauntletLeave, puzzleOpen, puzzleLeave, questOpen, questLeave, conquestOpen, conquestLeave, questResultSeen, questShop, questShopSellExtras, questBazaar, questDrafts, questDraftCancel, questDraftDeck, questDraftBegin, questDraftNext, eventStart, eventNew,
         ok, cancel, endTurn, stopYield, autoPass, undo, concede, macroRepeat,
         editorClose, editorUndo }
 
@@ -442,6 +442,32 @@ public final class FromBrowser {
     /** Gives a deck of the current quest another name. */
     @Command("questDeckRename")
     public record QuestDeckRename(String name, String to) {
+    }
+
+    /**
+     * Asks what a new conquest on this plane can start with (forge.web.conquest): the plane's commanders, and with a commander
+     * named, the planeswalkers that go with it.
+     */
+    @Command("conquestChoices")
+    public record ConquestChoicesAsk(String plane, @Nullable String commander) {
+    }
+
+    /** Starts a new conquest. plane, commander and planeswalker are names among the choices the page was sent. */
+    @Command("conquestNew")
+    public record ConquestNew(String name, String plane, String commander, String planeswalker) {
+    }
+
+    /** Makes a saved conquest the current one. */
+    @Command("conquestLoad")
+    public record ConquestLoad(String name) {
+    }
+
+    @Command("conquestRename")
+    public record ConquestRename(String name, String to) {
+    }
+
+    @Command("conquestDelete")
+    public record ConquestDelete(String name) {
     }
 
     /** Asks for a page of every card the current quest may hold, as desktop's shop lists under "See full catalog". query is part of a name or an edition's code. */

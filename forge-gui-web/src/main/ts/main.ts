@@ -335,6 +335,8 @@ function apply(msg: ServerMessage): void {
     case 'puzzles': model.puzzles = msg; break;
     case 'quests': model.quests = msg; break;
     case 'questShop': model.questShop = msg; break;
+    case 'conquests': model.conquests = msg; break;
+    case 'conquestChoices': model.conquestChoices = msg; break;
     case 'questCatalog': {
       // A later page of the same search adds to the rows already shown
       const held = model.questCatalog;

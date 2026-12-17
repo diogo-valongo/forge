@@ -1,0 +1,409 @@
+package forge.web.conquest;
+
+import forge.gamemodes.planarconquest.ConquestCommander;
+import forge.gamemodes.planarconquest.ConquestController;
+import forge.gamemodes.planarconquest.ConquestData;
+import forge.gamemodes.planarconquest.ConquestPlane;
+import forge.gamemodes.planarconquest.ConquestPlaneData;
+import forge.gamemodes.planarconquest.ConquestPreferences.CQPref;
+import forge.gamemodes.planarconquest.ConquestUtil;
+import forge.gamemodes.quest.QuestUtil;
+import forge.item.PaperCard;
+import forge.localinstance.properties.ForgeConstants;
+import forge.model.FModel;
+import forge.util.FileUtil;
+import forge.util.IHasForgeLog;
+import forge.util.Localizer;
+import forge.web.WebGuiBase;
+import forge.web.WebSession;
+import forge.web.WebSession.ConquestPage;
+import forge.web.WebSession.Menu;
+import forge.web.WebSession.Stage;
+import forge.web.protocol.BrowserChannel;
+import forge.web.protocol.Commands;
+import forge.web.protocol.FromBrowser.ConquestChoicesAsk;
+import forge.web.protocol.FromBrowser.ConquestDelete;
+import forge.web.protocol.FromBrowser.ConquestLoad;
+import forge.web.protocol.FromBrowser.ConquestNew;
+import forge.web.protocol.FromBrowser.ConquestRename;
+import forge.web.protocol.FromBrowser.Plain;
+import forge.web.protocol.ToBrowser.ConquestCard;
+import forge.web.protocol.ToBrowser.ConquestChoices;
+import forge.web.protocol.ToBrowser.ConquestPlaneChoice;
+import forge.web.protocol.ToBrowser.ConquestRow;
+import forge.web.protocol.ToBrowser.ConquestStanding;
+import forge.web.protocol.ToBrowser.Conquests;
+
+import java.io.File;
+import java.nio.file.InvalidPathException;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+/**
+ * Planar Conquest on the web (Forja-Mágica): the port of the mobile app's conquest screens. This part starts a conquest, picks the
+ * current one among the saved conquests, renames or deletes one, and shows the current one's standing. The rules stay in
+ * forge.gamemodes.planarconquest.
+ *
+ * <p>The conquest files and FModel's current conquest are shared by every session, so one thread reads or changes them at a time,
+ * and only the host may. A name from the page only ever picks one of the saves that exist, and a new name is cleaned as the mobile
+ * app cleans it.
+ */
+public final class WebConquest implements IHasForgeLog {
+    /** Guards the conquest files and FModel's current conquest. */
+    public static final Object LOCK = new Object();
+    private static final String SAVE_FILE = "data.xml";
+    private static final int LONGEST_NAME = 50;
+
+    private final WebSession session;
+    private final WebGuiBase ui;
+
+    public WebConquest(final WebSession session, final WebGuiBase ui) {
+        this.session = session;
+        this.ui = ui;
+    }
+
+    public static final Commands<WebConquest> COMMANDS = new Commands<WebConquest>()
+            .on(Plain.conquestOpen, (q, ch, c) -> q.open(ch))
+            .on(Plain.conquestLeave, (q, ch, c) -> q.leavePage())
+            .on(ConquestChoicesAsk.class, (q, ch, a) -> q.choices(ch, a))
+            .on(ConquestNew.class, (q, ch, n) -> q.change(ch, () -> q.create(n)))
+            .on(ConquestLoad.class, (q, ch, l) -> q.change(ch, () -> q.load(l.name())))
+            .on(ConquestRename.class, (q, ch, r) -> q.change(ch, () -> q.rename(r.name(), r.to())))
+            .on(ConquestDelete.class, (q, ch, d) -> q.change(ch, () -> q.delete(d.name())));
+
+    private void open(final BrowserChannel channel) {
+        final Stage now = session.stage();
+        if (!session.hosting() || !(now instanceof Menu || now instanceof ConquestPage)) {
+            return;
+        }
+        if (now instanceof ConquestPage || session.move(now, new ConquestPage())) {
+            send(channel);
+        }
+    }
+
+    private void leavePage() {
+        final Stage now = session.stage();
+        if (now instanceof ConquestPage) {
+            session.move(now, new Menu());
+        }
+    }
+
+    /** Sends the page. Reading the saved conquests reads their files, so it runs as a background task. */
+    public void send(final BrowserChannel channel) {
+        ui.runBackgroundTask("Conquests", () -> {
+            synchronized (LOCK) {
+                try {
+                    channel.send(page(false));
+                } catch (final RuntimeException ex) {
+                    netLog.error(ex, "Conquest page failed");
+                    session.tell(WebSession.error(text("lblWebConquestFailed", String.valueOf(ex.getMessage()))));
+                }
+            }
+        });
+    }
+
+    /** A change to the conquests, made only from the Conquest page. It answers with the page, or with what went wrong. */
+    private void change(final BrowserChannel channel, final Change change) {
+        if (!session.hosting() || !(session.stage() instanceof ConquestPage)) {
+            return;
+        }
+        ui.runBackgroundTask("Conquests", () -> {
+            synchronized (LOCK) {
+                try {
+                    final Outcome outcome = change.run();
+                    if (outcome.problem() != null) {
+                        session.tell(WebSession.error(outcome.problem()));
+                    }
+                    channel.send(page(outcome.made()));
+                } catch (final RuntimeException ex) {
+                    netLog.error(ex, "Conquest change failed");
+                    session.tell(WebSession.error(text("lblWebConquestFailed", String.valueOf(ex.getMessage()))));
+                }
+            }
+        });
+    }
+
+    private interface Change {
+        Outcome run();
+    }
+
+    /** problem is what to tell the player, or null when the change was made. made says a new conquest now exists. */
+    private record Outcome(String problem, boolean made) {
+        static final Outcome DONE = new Outcome(null, false);
+
+        static Outcome problem(final String problem) {
+            return new Outcome(problem, false);
+        }
+    }
+
+    private static String text(final String key, final Object... args) {
+        return Localizer.getInstance().getMessage(key, args);
+    }
+
+    /** The folders of the saved conquests. A conquest is saved in a folder with its name, with "_" for each space. */
+    private static List<File> saves() {
+        final File[] folders = new File(ForgeConstants.CONQUEST_SAVE_DIR).listFiles(f -> f.isDirectory() && new File(f, SAVE_FILE).isFile());
+        return folders == null ? List.of() : List.of(folders);
+    }
+
+    private static String folderName(final String name) {
+        return name.replace(' ', '_');
+    }
+
+    /** A name the page sent is only ever used to pick one of the saves that exist, never to build a path of its own. */
+    private static File existing(final String name) {
+        if (name == null) {
+            return null;
+        }
+        for (final File folder : saves()) {
+            if (folder.getName().equals(folderName(name))) {
+                return folder;
+            }
+        }
+        return null;
+    }
+
+    private static boolean taken(final String name) {
+        for (final File folder : saves()) {
+            if (folder.getName().equalsIgnoreCase(folderName(name))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The planes a conquest can start on, which are the ones it can ever reach. */
+    private static List<ConquestPlane> startingPlanes() {
+        final List<ConquestPlane> planes = new ArrayList<>();
+        for (final ConquestPlane plane : FModel.getPlanes()) {
+            if (!plane.isUnreachable()) {
+                planes.add(plane);
+            }
+        }
+        return planes;
+    }
+
+    private static ConquestPlane startingPlane(final String name) {
+        for (final ConquestPlane plane : startingPlanes()) {
+            if (plane.getName().equals(name)) {
+                return plane;
+            }
+        }
+        return null;
+    }
+
+    private static PaperCard named(final List<PaperCard> cards, final String name) {
+        for (final PaperCard card : cards) {
+            if (card.getName().equals(name)) {
+                return card;
+            }
+        }
+        return null;
+    }
+
+    private static List<ConquestCard> cards(final List<PaperCard> cards) {
+        final List<ConquestCard> out = new ArrayList<>();
+        for (final PaperCard card : cards) {
+            out.add(card(card));
+        }
+        out.sort(Comparator.comparing(ConquestCard::name, String.CASE_INSENSITIVE_ORDER));
+        return out;
+    }
+
+    private static ConquestCard card(final PaperCard card) {
+        return new ConquestCard(card.getName(), card.getImageKey(false));
+    }
+
+    /** What a new conquest can start with: a plane's commanders, and with a commander named, the planeswalkers that go with it. */
+    private void choices(final BrowserChannel channel, final ConquestChoicesAsk ask) {
+        if (!session.hosting() || !(session.stage() instanceof ConquestPage)) {
+            return;
+        }
+        ui.runBackgroundTask("Conquest choices", () -> {
+            synchronized (LOCK) {
+                try {
+                    final ConquestPlane plane = startingPlane(ask.plane());
+                    if (plane == null) {
+                        session.tell(WebSession.error(text("lblWebConquestFailed", String.valueOf(ask.plane()))));
+                        return;
+                    }
+                    final List<PaperCard> commanders = plane.getAwardableCommanders();
+                    final PaperCard commander = ask.commander() == null ? null : named(commanders, ask.commander());
+                    channel.send(new ConquestChoices(plane.getName(), commander == null ? null : commander.getName(), cards(commanders),
+                            commander == null ? List.of() : cards(ConquestUtil.getStartingPlaneswalkerOptions(commander, plane))));
+                } catch (final RuntimeException ex) {
+                    netLog.error(ex, "Conquest choices failed");
+                    session.tell(WebSession.error(text("lblWebConquestFailed", String.valueOf(ex.getMessage()))));
+                }
+            }
+        });
+    }
+
+    private Conquests page(final boolean made) {
+        resume();
+        final ConquestData current = current();
+        final List<ConquestRow> saved = new ArrayList<>();
+        for (final File folder : saves()) {
+            // The current conquest is newer in memory than on disk
+            final ConquestData data = current != null && current.getDirectory().equals(folder) ? current : new ConquestData(folder);
+            // The reader leaves a save it cannot read without a location, and the mobile app cannot open it either
+            if (data.getCurrentLocation() == null || data.getPlaneswalker() == null) {
+                netLog.warn("Could not read the conquest {}", folder.getName());
+                continue;
+            }
+            saved.add(new ConquestRow(data.getName(), data.getProgress(), data.getCurrentPlane().getName(), data.getAEtherShards(),
+                    data.getUnlockedCardCount()));
+        }
+        saved.sort(Comparator.comparing(ConquestRow::name, String.CASE_INSENSITIVE_ORDER));
+        final List<ConquestPlaneChoice> planes = new ArrayList<>();
+        for (final ConquestPlane plane : startingPlanes()) {
+            final PaperCard picture = plane.getPlaneCards().isEmpty() ? null : plane.getPlaneCards().get(0);
+            planes.add(new ConquestPlaneChoice(plane.getName(), plane.getName().replace('_', ' '), plane.getDescription().replace("\\n", "\n"),
+                    plane.getEventCount(), picture == null ? null : picture.getImageKey(false)));
+        }
+        return new Conquests(saved, current == null ? null : standing(current), planes, made);
+    }
+
+    /** The loaded conquest, when its save still exists. */
+    private static ConquestData current() {
+        final ConquestData model = FModel.getConquest().getModel();
+        return model == null || model.getCurrentLocation() == null || !new File(model.getDirectory(), SAVE_FILE).isFile() ? null : model;
+    }
+
+    /** The mobile app opens the conquest last played when its conquest screens open. The web does the same the first time the page is read. */
+    private void resume() {
+        if (FModel.getConquest().getModel() != null) {
+            return;
+        }
+        final File folder = existing(FModel.getConquestPreferences().getPref(CQPref.CURRENT_CONQUEST));
+        if (folder != null) {
+            final ConquestData data = new ConquestData(folder);
+            if (data.getCurrentLocation() != null && data.getPlaneswalker() != null) {
+                FModel.getConquest().setModel(data);
+            }
+        }
+    }
+
+    private static ConquestStanding standing(final ConquestData model) {
+        final ConquestPlane plane = model.getCurrentPlane();
+        final ConquestPlaneData here = model.getCurrentPlaneData();
+        final ConquestCommander commander = model.getSelectedCommander();
+        int commanders = 0;
+        for (final ConquestCommander ignored : model.getCommanders()) {
+            commanders++;
+        }
+        return new ConquestStanding(model.getName(), model.getProgress(), plane.getName().replace('_', ' '),
+                model.getCurrentLocation().getRegion().getName(), card(commander.getCard()), card(model.getPlaneswalker()),
+                model.getAEtherShards(), model.getPlaneswalkEmblems(), model.getUnlockedCardCount(), commanders,
+                model.getUnlockedPlaneCount(), model.getAccessiblePlaneCount(), here.getConqueredCount(), plane.getEventCount(),
+                here.getTotalWins(), here.getTotalLosses());
+    }
+
+    private static void remember(final String name) {
+        FModel.getConquestPreferences().setPref(CQPref.CURRENT_CONQUEST, name);
+        FModel.getConquestPreferences().save();
+    }
+
+    private Outcome load(final String name) {
+        final File folder = existing(name);
+        if (folder == null) {
+            return Outcome.problem(text("lblWebConquestNotFound", String.valueOf(name)));
+        }
+        final ConquestData data = new ConquestData(folder);
+        if (data.getCurrentLocation() == null || data.getPlaneswalker() == null) {
+            return Outcome.problem(text("lblWebConquestFailed", name));
+        }
+        FModel.getConquest().setModel(data);
+        remember(data.getName());
+        return Outcome.DONE;
+    }
+
+    private Outcome delete(final String name) {
+        final File folder = existing(name);
+        if (folder == null) {
+            return Outcome.problem(text("lblWebConquestNotFound", String.valueOf(name)));
+        }
+        final ConquestController conquest = FModel.getConquest();
+        if (conquest.getModel() != null && conquest.getModel().getDirectory().equals(folder)) {
+            conquest.setModel(null);
+        }
+        // As the mobile app does, the conquest's folder goes with its decks
+        FileUtil.deleteDirectory(folder);
+        return folder.exists() ? Outcome.problem(text("lblWebConquestFailed", name)) : Outcome.DONE;
+    }
+
+    /** Why a new name cannot be used, or null. */
+    private static String nameProblem(final String name) {
+        if (name.isEmpty() || name.length() > LONGEST_NAME) {
+            return text("lblPleaseSpecifyConquestName");
+        }
+        try {
+            // Where the system's file names cannot hold the name's letters, say so instead of failing halfway through the save
+            new File(ForgeConstants.CONQUEST_SAVE_DIR, folderName(name)).toPath();
+        } catch (final InvalidPathException ex) {
+            return text("lblWebQuestBadName");
+        }
+        return taken(name) ? text("lblConquestNameExistsPleasePickAnotherName") : null;
+    }
+
+    private Outcome rename(final String name, final String to) {
+        final File folder = existing(name);
+        if (folder == null) {
+            return Outcome.problem(text("lblWebConquestNotFound", String.valueOf(name)));
+        }
+        final String wanted = to == null ? "" : QuestUtil.cleanString(to).trim();
+        if (wanted.equals(name)) {
+            return Outcome.DONE;
+        }
+        final String problem = nameProblem(wanted);
+        if (problem != null) {
+            return Outcome.problem(problem);
+        }
+        final ConquestData loaded = FModel.getConquest().getModel();
+        final boolean isCurrent = loaded != null && loaded.getDirectory().equals(folder);
+        final ConquestData data = isCurrent ? loaded : new ConquestData(folder);
+        data.rename(wanted);
+        if (!data.getDirectory().isDirectory()) {
+            return Outcome.problem(text("lblWebConquestFailed", name));
+        }
+        if (isCurrent) {
+            // The decks are kept in the conquest's folder, which has moved
+            FModel.getConquest().setModel(data);
+        }
+        if (name.equals(FModel.getConquestPreferences().getPref(CQPref.CURRENT_CONQUEST))) {
+            remember(wanted);
+        }
+        return Outcome.DONE;
+    }
+
+    /** Starts a conquest as the mobile app's New Conquest screens do. */
+    private Outcome create(final ConquestNew ask) {
+        final String name = ask.name() == null ? "" : QuestUtil.cleanString(ask.name()).trim();
+        final String problem = nameProblem(name);
+        if (problem != null) {
+            return Outcome.problem(problem);
+        }
+        final ConquestPlane plane = startingPlane(ask.plane());
+        if (plane == null) {
+            return Outcome.problem(text("lblWebConquestFailed", String.valueOf(ask.plane())));
+        }
+        final PaperCard commander = ask.commander() == null ? null : named(plane.getAwardableCommanders(), ask.commander());
+        if (commander == null) {
+            return Outcome.problem(text("lblWebConquestFailed", String.valueOf(ask.commander())));
+        }
+        final PaperCard planeswalker = ask.planeswalker() == null ? null
+                : named(ConquestUtil.getStartingPlaneswalkerOptions(commander, plane), ask.planeswalker());
+        if (planeswalker == null) {
+            return Outcome.problem(text("lblWebConquestFailed", String.valueOf(ask.planeswalker())));
+        }
+        final ConquestController conquest = FModel.getConquest();
+        final ConquestData data = new ConquestData(name, plane, planeswalker, commander);
+        conquest.setModel(data);
+        // The starting deck is saved with the conquest
+        conquest.getDecks().add(data.getSelectedCommander().getDeck());
+        data.saveData();
+        remember(name);
+        return new Outcome(null, true);
+    }
+}

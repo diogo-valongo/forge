@@ -1,6 +1,6 @@
 // The browser's copy of the game. Server messages update it here, and everything on the page is drawn from it
 
-import type { EventFormat, Screen, Format, DeckGenOptions, Edition, DeckMatches, DevState, MatchScore, Address, CataloguePage, EditorState, ImportResult, CardStateView, AutoDecisions, ChoicesRequest, CardView, Controls, DeckDetails, DrawOffer, DeckSummary, Detail, GameEvent, GameView, HostChoice, LobbyTable, Notice, Person, PlayerDetail, Playable, PlayerView, PlayerZone, Printing, Prompt, Ref, Refs, Request, SavedSleeveArt, ShownZone, StackMenu, StateMessage, TrackedObject, ZoneType, ExtraChoices, LimitedOptions, LimitedPools, DraftState, LimitedResult, Gauntlets, Puzzles, Quests, QuestBazaar, QuestDrafts, QuestCatalogPage, QuestMatch, QuestShop } from './protocol';
+import type { EventFormat, Screen, Format, DeckGenOptions, Edition, DeckMatches, DevState, MatchScore, Address, CataloguePage, EditorState, ImportResult, CardStateView, AutoDecisions, ChoicesRequest, CardView, Controls, DeckDetails, DrawOffer, DeckSummary, Detail, GameEvent, GameView, HostChoice, LobbyTable, Notice, Person, PlayerDetail, Playable, PlayerView, PlayerZone, Printing, Prompt, Ref, Refs, Request, SavedSleeveArt, ShownZone, StackMenu, StateMessage, TrackedObject, ZoneType, ExtraChoices, LimitedOptions, LimitedPools, DraftState, LimitedResult, Gauntlets, Puzzles, Quests, QuestBazaar, QuestDrafts, QuestCatalogPage, QuestMatch, QuestShop, Conquests, ConquestChoices } from './protocol';
 
 /** How many avatars and sleeves the skin's sprite sheets hold. */
 interface Looks {
@@ -111,6 +111,10 @@ export interface Model {
   /** The Quest page's lists and the current quest (quest/quest.tsx). */
   quests: Quests | null;
   /** The current quest's card shop as the server last sent it (quest/shop.tsx). */
+  /** The Planar Conquest page's lists and the current conquest (conquest/conquest.tsx). */
+  conquests: Conquests | null;
+  /** What a new conquest can start with, for the plane and commander last asked about. */
+  conquestChoices: ConquestChoices | null;
   questShop: QuestShop | null;
   /** The pages of the quest's full catalog read so far for one search. */
   questCatalog: QuestCatalogPage | null;
@@ -184,6 +188,8 @@ export function createModel(): Model {
     gauntlets: null,
     puzzles: null,
     quests: null,
+    conquests: null,
+    conquestChoices: null,
     questShop: null,
     questCatalog: null,
     questBazaar: null,

@@ -2,7 +2,7 @@
 
 import type {
   AutoDecisionAction, CatalogueQuery, DeckOp, DeckQuery, DevAction, DeviceDeckText, EditorEdit, EventSetup, ImportCommit, PhaseType, SealedCreate, DraftStart, Send, SetSeat,
-  EventFormat, GameType, PoolPlayMode, QuestDeckOp, QuestNew, QuestPrepareOp, YieldAction,
+  ConquestNew, EventFormat, GameType, PoolPlayMode, QuestDeckOp, QuestNew, QuestPrepareOp, YieldAction,
 } from './protocol';
 
 /** The seat fields its owner can change. */
@@ -93,6 +93,14 @@ export interface PageActions {
   questNew(quest: Omit<QuestNew, 't'>): void;
   questLoad(name: string): void;
   questDelete(name: string): void;
+  /** The Planar Conquest page (conquest/conquest.tsx). */
+  conquestOpen(): void;
+  conquestLeave(): void;
+  conquestChoices(plane: string, commander: string | null): void;
+  conquestNew(conquest: Omit<ConquestNew, 't'>): void;
+  conquestLoad(name: string): void;
+  conquestRename(name: string, to: string): void;
+  conquestDelete(name: string): void;
   /** Creates, opens, deletes or picks a deck of the current quest. */
   questDeck(op: QuestDeckOp, name: string): void;
   questDeckRename(name: string, to: string): void;
@@ -287,6 +295,13 @@ export function createActions(send: Send): PageActions {
     questNew: quest => send({ t: 'questNew', ...quest }),
     questLoad: name => send({ t: 'questLoad', name }),
     questDelete: name => send({ t: 'questDelete', name }),
+    conquestOpen: () => send({ t: 'conquestOpen' }),
+    conquestLeave: () => send({ t: 'conquestLeave' }),
+    conquestChoices: (plane, commander) => send({ t: 'conquestChoices', plane, commander: commander ?? undefined }),
+    conquestNew: conquest => send({ t: 'conquestNew', ...conquest }),
+    conquestLoad: name => send({ t: 'conquestLoad', name }),
+    conquestRename: (name, to) => send({ t: 'conquestRename', name, to }),
+    conquestDelete: name => send({ t: 'conquestDelete', name }),
     questDeck: (op, name) => send({ t: 'questDeck', op, name }),
     questDeckRename: (name, to) => send({ t: 'questDeckRename', name, to }),
     questDuel: index => send({ t: 'questDuel', index }),
