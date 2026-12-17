@@ -112,6 +112,10 @@ export interface PageActions {
   questBazaarBuy(stall: string, item: string): void;
   /** Changes what a Fantasy quest takes into its next match. */
   questPrepare(op: QuestPrepareOp, value?: string): void;
+  /** Moves the current quest to another world. */
+  questTravel(world: string): void;
+  /** Unlocks a set for the current quest's format, at the price the page showed. */
+  questUnlock(code: string, price: number): void;
 
   /** Opens a table others can join by link, then makes it a draft or sealed table. */
   openLimitedTable(kind: EventFormat): void;
@@ -278,6 +282,8 @@ export function createActions(send: Send): PageActions {
     questBazaar: () => send({ t: 'questBazaar' }),
     questBazaarBuy: (stall, item) => send({ t: 'questBazaarBuy', stall, item }),
     questPrepare: (op, value) => send({ t: 'questPrepare', op, value }),
+    questTravel: world => send({ t: 'questTravel', world }),
+    questUnlock: (code, price) => send({ t: 'questUnlock', code, price }),
     setFormat: format => send({ t: 'setFormat', format }),
     setVariant: (variant, on) => send({ t: 'setVariant', variant, on }),
     setArchenemy: index => send({ t: 'setArchenemy', index }),

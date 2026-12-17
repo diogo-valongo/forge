@@ -56,29 +56,7 @@ public class QuestUtilUnlockSets {
             return null;
         }
 
-        final ReadPriceList prices = new ReadPriceList();
-        final Map<String, Integer> mapPrices = prices.getPriceList();
-        final List<ImmutablePair<CardEdition, Integer>> setPrices = new ArrayList<>();
-
-        double multiplier = 1d;
-        int j = 0;
-        for (CardEdition ed : getUnlockableEditions(qData)) {
-            j++;
-            if (j > 5) {
-                multiplier = multiplier * Double.parseDouble(FModel.getQuestPreferences().getPref(QPref.UNLOCK_DISTANCE_MULTIPLIER));
-                // prevent overflow
-                if (multiplier >= 500) {
-                    multiplier = 500d;
-                }
-            }
-            int price = UNLOCK_COST;
-            if (mapPrices.containsKey(TextUtil.concatNoSpace(ed.getName(), " Booster Pack"))) {
-                price = Math.max(Double.valueOf(30 * Math.pow(Math.sqrt(mapPrices.get(TextUtil.concatNoSpace(ed.getName(),
-                     " Booster Pack"))), 1.70)).intValue(), UNLOCK_COST);
-            }
-            price = (int) ((double) price * multiplier);
-            setPrices.add(ImmutablePair.of(ed, price));
-        }
+        final List<ImmutablePair<CardEdition, Integer>> setPrices = unlockPrices(qData);
 
         final String setPrompt = "You have " + qData.getAssets().getCredits() + " credits. Unlock:";
         List<String> options = new ArrayList<>();
@@ -114,6 +92,37 @@ public class QuestUtilUnlockSets {
             return null;
         }
         return toBuy;
+    }
+
+    /**
+     * The sets the quest may unlock now, each with its price in credits. It asks nothing. Call it only for a quest
+     * that has an unlock to spend, see QuestController.getUnlocksTokens().
+     */
+    public static List<ImmutablePair<CardEdition, Integer>> unlockPrices(final QuestController qData) {
+        final ReadPriceList prices = new ReadPriceList();
+        final Map<String, Integer> mapPrices = prices.getPriceList();
+        final List<ImmutablePair<CardEdition, Integer>> setPrices = new ArrayList<>();
+
+        double multiplier = 1d;
+        int j = 0;
+        for (CardEdition ed : getUnlockableEditions(qData)) {
+            j++;
+            if (j > 5) {
+                multiplier = multiplier * Double.parseDouble(FModel.getQuestPreferences().getPref(QPref.UNLOCK_DISTANCE_MULTIPLIER));
+                // prevent overflow
+                if (multiplier >= 500) {
+                    multiplier = 500d;
+                }
+            }
+            int price = UNLOCK_COST;
+            if (mapPrices.containsKey(TextUtil.concatNoSpace(ed.getName(), " Booster Pack"))) {
+                price = Math.max(Double.valueOf(30 * Math.pow(Math.sqrt(mapPrices.get(TextUtil.concatNoSpace(ed.getName(),
+                     " Booster Pack"))), 1.70)).intValue(), UNLOCK_COST);
+            }
+            price = (int) ((double) price * multiplier);
+            setPrices.add(ImmutablePair.of(ed, price));
+        }
+        return setPrices;
     }
 
     /**
@@ -185,8 +194,9 @@ public class QuestUtilUnlockSets {
      * Unlock a set and get some free cards, if a tournament pack or boosters are available.
      * @param qData the quest controller
      * @param unlockedSet the edition to unlock
+     * @return the bonus cards the quest got
      */
-    public static void doUnlock(final QuestController qData, final CardEdition unlockedSet) {
+    public static List<PaperCard> doUnlock(final QuestController qData, final CardEdition unlockedSet) {
         IStorage<SealedTemplate> starters = FModel.getMagicDb().getTournamentPacks();
         IStorage<SealedTemplate> boosters = FModel.getMagicDb().getBoosters();
         qData.getFormat().unlockSet(unlockedSet.getCode());
@@ -215,5 +225,6 @@ public class QuestUtilUnlockSets {
         }
 
         qData.save();
+        return cardsWon;
     }
 }

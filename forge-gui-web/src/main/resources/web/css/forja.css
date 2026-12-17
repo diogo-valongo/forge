@@ -186,6 +186,13 @@ html[data-form="portrait"] .puzzle-list { max-height: 45vh; }
 .quest-prep-field select { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line-bright); background: var(--bg); color: var(--text); }
 .quest-prep .count button { padding: 5px 12px; font-size: 13px; }
 .quest-prep > p { margin: 0; font-size: 13px; }
+.quest-travel > p, .quest-unlocks > p { margin: 0; font-size: 13px; }
+.quest-travel .quest-deck-new { justify-content: space-between; }
+.quest-travel-pick { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.quest-travel-pick select { max-width: min(100%, 320px); padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line-bright); background: var(--bg); color: var(--text); }
+.quest-ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-radius: 10px; border: 1px solid color-mix(in srgb, #f0a08c 55%, var(--line)); font-size: 13.5px; }
+.quest-unlocks .quest-deck-acts { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+.quest-unlocks .quest-deck-acts .muted { font-size: 13px; }
 /* Stalls differ a lot in height, so they flow down two columns instead of leaving a gap beside each short one */
 .quest-stalls { columns: 2; column-gap: 12px; }
 @media (max-width: 900px) { .quest-stalls { columns: 1; } }

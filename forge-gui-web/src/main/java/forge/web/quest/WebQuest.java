@@ -1,5 +1,6 @@
 package forge.web.quest;
 
+import forge.card.CardEdition;
 import forge.deck.Deck;
 import forge.gamemodes.quest.data.DeckConstructionRules;
 import forge.game.GameFormat;
@@ -23,6 +24,7 @@ import forge.web.match.WebGuiGame;
 import forge.gamemodes.quest.QuestController;
 import forge.gamemodes.quest.QuestMode;
 import forge.gamemodes.quest.QuestUtil;
+import forge.gamemodes.quest.QuestUtilUnlockSets;
 import forge.gamemodes.quest.QuestWorld;
 import forge.gamemodes.quest.StartingPoolPreferences;
 import forge.gamemodes.quest.bazaar.IQuestBazaarItem;
@@ -62,6 +64,8 @@ import forge.web.protocol.FromBrowser.QuestLoad;
 import forge.web.protocol.FromBrowser.QuestNew;
 import forge.web.protocol.FromBrowser.QuestPrepare;
 import forge.web.protocol.FromBrowser.QuestTrade;
+import forge.web.protocol.FromBrowser.QuestTravel;
+import forge.web.protocol.FromBrowser.QuestUnlock;
 import forge.web.protocol.ToBrowser.QuestBazaar;
 import forge.web.protocol.ToBrowser.QuestBazaarItem;
 import forge.web.protocol.ToBrowser.QuestChallengeRow;
@@ -75,8 +79,13 @@ import forge.web.protocol.ToBrowser.QuestShop;
 import forge.web.protocol.ToBrowser.QuestShopItem;
 import forge.web.protocol.ToBrowser.QuestStall;
 import forge.web.protocol.ToBrowser.QuestStanding;
+import forge.web.protocol.ToBrowser.QuestUnlockOffer;
+import forge.web.protocol.ToBrowser.QuestUnlocked;
+import forge.web.protocol.ToBrowser.QuestUnlocks;
 import forge.web.protocol.ToBrowser.QuestWorldChoice;
 import forge.web.protocol.ToBrowser.Quests;
+
+import org.apache.commons.lang3.tuple.ImmutablePair;
 
 import java.io.File;
 import java.io.IOException;
@@ -159,7 +168,9 @@ public final class WebQuest implements IHasForgeLog {
             .on(QuestTrade.class, (q, ch, t) -> q.shop(ch, t))
             .on(Plain.questBazaar, (q, ch, c) -> q.bazaar(ch, null))
             .on(QuestBazaarBuy.class, (q, ch, b) -> q.bazaar(ch, b))
-            .on(QuestPrepare.class, (q, ch, p) -> q.prepare(ch, p));
+            .on(QuestPrepare.class, (q, ch, p) -> q.prepare(ch, p))
+            .on(QuestTravel.class, (q, ch, t) -> q.change(ch, () -> q.travel(t.world())))
+            .on(QuestUnlock.class, (q, ch, u) -> q.unlock(ch, u));
 
     private void open(final BrowserChannel channel) {
         final Stage now = session.stage();
@@ -199,7 +210,7 @@ public final class WebQuest implements IHasForgeLog {
                     if (outcome.problem() != null) {
                         session.tell(WebSession.error(outcome.problem()));
                     }
-                    channel.send(page(outcome.made()));
+                    channel.send(page(outcome.made(), outcome.unlocked()));
                 } catch (final RuntimeException | IOException ex) {
                     netLog.error(ex, "Quest change failed");
                     session.tell(WebSession.error(text("lblWebQuestFailed", String.valueOf(ex.getMessage()))));
@@ -212,12 +223,12 @@ public final class WebQuest implements IHasForgeLog {
         Outcome run() throws IOException;
     }
 
-    /** problem is what to tell the player, or null when the change was made. made says a new quest now exists. */
-    private record Outcome(String problem, boolean made) {
-        static final Outcome DONE = new Outcome(null, false);
+    /** problem is what to tell the player, or null when the change was made. made says a new quest now exists, and unlocked is the set the change unlocked. */
+    private record Outcome(String problem, boolean made, QuestUnlocked unlocked) {
+        static final Outcome DONE = new Outcome(null, false, null);
 
         static Outcome problem(final String problem) {
-            return new Outcome(problem, false);
+            return new Outcome(problem, false, null);
         }
     }
 
@@ -248,6 +259,10 @@ public final class WebQuest implements IHasForgeLog {
     }
 
     private Quests page(final boolean made) {
+        return page(made, null);
+    }
+
+    private Quests page(final boolean made, final QuestUnlocked unlocked) {
         resume();
         final List<QuestRow> saved = new ArrayList<>();
         for (final File file : saves()) {
@@ -275,7 +290,7 @@ public final class WebQuest implements IHasForgeLog {
         for (final QuestWorld world : FModel.getWorlds()) {
             worlds.add(new QuestWorldChoice(world.getName(), world.getFormat() != null));
         }
-        return new Quests(saved, standing(), result, formats, precons, worlds, made);
+        return new Quests(saved, standing(), result, formats, precons, worlds, made, unlocked);
     }
 
     /** Desktop opens the quest last played when its quest screens open. The web does the same the first time the page is read. */
@@ -310,7 +325,80 @@ public final class WebQuest implements IHasForgeLog {
                 quest.getAssets().getCardPool().countAll(), deckRows(quest), usedDeck(quest), duelRows(quest), challengeRows(quest),
                 QuestUtil.nextChallengeInWins(), quest.getMatchLength(), prep(quest),
                 world == null ? null : world.getName(),
-                quest.getFormat() == null ? null : quest.getFormat().getName());
+                quest.getFormat() == null ? null : quest.getFormat().getName(), QuestUtil.travelLosesChallenges(), unlocks(quest));
+    }
+
+    /** Desktop offers to unlock a set while the quest has an unlock to spend and is not in a world with cards of its own. */
+    private static QuestUnlocks unlocks(final QuestController quest) {
+        if (quest.getMainFormat() == null || !quest.getMainFormat().canUnlockSets() || quest.getWorldFormat() != null
+                || quest.getMainFormat().getLockedSets().isEmpty()) {
+            return null;
+        }
+        final int tokens = quest.getUnlocksTokens();
+        final List<QuestUnlockOffer> offers = new ArrayList<>();
+        if (tokens > 0) {
+            for (final ImmutablePair<CardEdition, Integer> offer : QuestUtilUnlockSets.unlockPrices(quest)) {
+                offers.add(new QuestUnlockOffer(offer.left.getCode(), offer.left.getName(), offer.right));
+            }
+        }
+        // An unlock is earned every so many wins, and each unlocked set spends one
+        final int each = Math.max(1, FModel.getQuestPreferences().getPrefInt(QPref.WINS_UNLOCK_SET));
+        final int nextIn = tokens > 0 ? 0 : Math.max(1, (quest.getMainFormat().getUnlocksUsed() + 1) * each - quest.getAchievements().getWin());
+        return new QuestUnlocks(tokens, nextIn, offers);
+    }
+
+    /** Desktop's travel between worlds, for one of the worlds that exist. The page has warned about the challenges it loses. */
+    private Outcome travel(final String name) {
+        final QuestController quest = FModel.getQuest();
+        if (quest.getAssets() == null || quest.getName() == null || playing != null) {
+            return Outcome.DONE;
+        }
+        final QuestWorld world = name == null ? null : FModel.getWorlds().get(name);
+        if (world == null) {
+            return Outcome.problem(text("lblWebQuestFailed", String.valueOf(name)));
+        }
+        if (quest.getWorld() != world) {
+            QuestUtil.travelTo(world);
+        }
+        return Outcome.DONE;
+    }
+
+    /** Unlocks a set at the price the page showed, and answers with the page and the bonus cards. */
+    private void unlock(final BrowserChannel channel, final QuestUnlock ask) {
+        // The bonus cards join the quest's cards, and a deck open in the editor was read before them
+        if (decks.editingQuestDeck()) {
+            session.tell(WebSession.error(text("lblWebQuestUnlockEditing")));
+            return;
+        }
+        change(channel, () -> {
+            final QuestController quest = FModel.getQuest();
+            if (quest.getAssets() == null || quest.getName() == null || playing != null) {
+                return Outcome.DONE;
+            }
+            final QuestUnlocks now = unlocks(quest);
+            CardEdition wanted = null;
+            if (now != null && now.tokens() > 0 && ask.code() != null) {
+                for (final ImmutablePair<CardEdition, Integer> offer : QuestUtilUnlockSets.unlockPrices(quest)) {
+                    if (offer.left.getCode().equals(ask.code()) && offer.right == ask.price()) {
+                        wanted = offer.left;
+                    }
+                }
+            }
+            if (wanted == null) {
+                return Outcome.problem(text("lblWebQuestUnlockStale"));
+            }
+            if (ask.price() > quest.getAssets().getCredits()) {
+                return Outcome.problem(text("lblWebQuestShopTooDear", String.valueOf(ask.price() - quest.getAssets().getCredits())));
+            }
+            // Desktop's unlock: it pays, adds the set to the format, gives the bonus cards and saves the quest
+            quest.getAssets().subtractCredits(ask.price());
+            final List<String> cards = new ArrayList<>();
+            for (final PaperCard card : QuestUtilUnlockSets.doUnlock(quest, wanted)) {
+                cards.add(card.getName());
+            }
+            cards.sort(String.CASE_INSENSITIVE_ORDER);
+            return new Outcome(null, false, new QuestUnlocked(wanted.getName(), cards));
+        });
     }
 
     /** The duels desktop's Duels screen would offer now. They are kept, so that a duel is started by its place in the list. */
@@ -975,7 +1063,7 @@ public final class WebQuest implements IHasForgeLog {
                 world == null ? null : world.getName(), pool, ask.commander() ? DeckConstructionRules.Commander : DeckConstructionRules.Default);
         quest.save();
         remember(name);
-        return new Outcome(null, true);
+        return new Outcome(null, true, null);
     }
 
     private static GameFormat sanctioned(final String name) {
