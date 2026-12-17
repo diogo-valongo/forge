@@ -15,7 +15,7 @@ import { DeckFinder } from './deck/deckfinder';
 import { Requests, StackMenu } from './match/questions';
 import { HostChoice } from './hostchoice';
 import { Options } from './options';
-import { AutoDecisionsDialog, AutoPassStops, ConcedeQuestion, DrawOfferQuestion, GameMenu } from './match/gamemenu';
+import { AutoDecisionsDialog, AutoPassStops, ConcedeQuestion, DrawOfferQuestion, GameMenu, QuestLeaveQuestion } from './match/gamemenu';
 import { DevSetupDialog } from './match/devmenu';
 import { Volume } from './volume';
 import { Notices } from './notices';
@@ -83,6 +83,7 @@ export function renderScreens(model: Model, actions: Actions): void {
         open={dialog => changeUi(u => { u.gameMenu = dialog; })} dev={ui.gameMenu === 'dev'} />
     )}
     {page === 'match' && ui.concedeAsk && <ConcedeQuestion model={model} actions={actions} />}
+    {page === 'match' && ui.questLeaveAsk && model.questMatch && <QuestLeaveQuestion model={model} actions={actions} />}
     {page === 'match' && ui.gameMenu === 'decisions' && (
       <AutoDecisionsDialog model={model} actions={actions} close={() => changeUi(u => { u.gameMenu = null; })} />
     )}

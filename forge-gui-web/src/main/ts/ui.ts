@@ -43,6 +43,8 @@ export interface UiState {
   optionsOpen: boolean;
   /** The concede confirmation is open, from the game menu or its shortcut. */
   concedeAsk: boolean;
+  /** Asking before leaving a quest match that is not over. */
+  questLeaveAsk: boolean;
   /** The game menu behind the prompt's ⋯ button, or a dialog opened from it. */
   gameMenu: 'menu' | 'stops' | 'decisions' | 'dev' | 'devSetup' | null;
   /** The volume control beside the options button is open. */
@@ -103,6 +105,7 @@ export const ui: UiState = {
   stopsOpen: false,
   optionsOpen: false,
   concedeAsk: false,
+  questLeaveAsk: false,
   gameMenu: null,
   volumeOpen: false,
   renaming: false,
@@ -211,6 +214,7 @@ export function resetMatchUi(): void {
   ui.stopsOpen = false;
   ui.optionsOpen = false;
   ui.concedeAsk = false;
+  ui.questLeaveAsk = false;
   ui.gameMenu = null;
   ui.volumeOpen = false;
   ui.menuSheet = null;

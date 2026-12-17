@@ -368,7 +368,9 @@ public class WebQuestTest extends WebHubTest {
         Assert.assertFalse(page.getAsJsonObject("current").getAsJsonArray("duels").isEmpty(), "the quest offers no duels");
         host.got.clear();
         sessions.onMessage(host, message("questDuel", "index", 0));
-        host.awaitMatching("hello", h -> "playing".equals(h.get("screen").getAsString()), "the duel never opened its match");
+        final JsonObject playing = host.awaitMatching("hello", h -> "playing".equals(h.get("screen").getAsString()), "the duel never opened its match");
+        // The browser asks before the player walks out of a duel, and words the question by this
+        Assert.assertEquals(playing.get("questMatch").getAsString(), "duel");
         awaitPriority(host);
         return sessions.hostLobby().getHostedMatch().getGame();
     }
@@ -1312,7 +1314,8 @@ public class WebQuestTest extends WebHubTest {
 
         host.got.clear();
         sessions.onMessage(host, TestBrowser.action("questDraftNext"));
-        host.awaitMatching("hello", h -> "playing".equals(h.get("screen").getAsString()), "the tournament match never opened");
+        final JsonObject playing = host.awaitMatching("hello", h -> "playing".equals(h.get("screen").getAsString()), "the tournament match never opened");
+        Assert.assertEquals(playing.get("questMatch").getAsString(), "tournament", "the browser is not told that walking out ends the tournament");
         awaitPriority(host);
         final Game game = sessions.hostLobby().getHostedMatch().getGame();
         Assert.assertEquals(game.getRules().getGamesPerMatch(), 3);
@@ -1320,7 +1323,8 @@ public class WebQuestTest extends WebHubTest {
                 "the match is not against the opponent the bracket named");
         host.got.clear();
         sessions.onMessage(host, TestBrowser.action("leave"));
-        host.awaitMatching("hello", h -> "quest".equals(h.get("screen").getAsString()), "leaving the match did not go back to the quest");
+        final JsonObject back = host.awaitMatching("hello", h -> "quest".equals(h.get("screen").getAsString()), "leaving the match did not go back to the quest");
+        Assert.assertTrue(absent(back, "questMatch"));
         final JsonObject out = host.awaitMatching("questDrafts", q -> true, "the tournaments were never sent");
         Assert.assertEquals(mode(out), "active");
         Assert.assertFalse(out.getAsJsonObject("current").get("matchesLeft").getAsBoolean(), "the player who walked out still has matches");

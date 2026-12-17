@@ -48,6 +48,14 @@ export function ConcedeQuestion({ model, actions }: { model: Model; actions: Act
     go={() => { close(); actions.concede(); }} goLabel={t('lblConcede')} danger cls="concede-ask" />;
 }
 
+/** Asks before leaving a quest match between its games: the duel counts as lost, and a tournament match ends the tournament. */
+export function QuestLeaveQuestion({ model, actions }: { model: Model; actions: Actions }) {
+  const close = () => changeUi(u => { u.questLeaveAsk = false; });
+  return <Confirm title={t('lblWebQuestLeaveTitle')} text={t(model.questMatch === 'tournament' ? 'lblWebQuestLeaveTournament' : 'lblWebQuestLeaveDuel')}
+    back={close} backLabel={t('lblWebQuestLeaveStay')}
+    go={() => { close(); actions.quitMatch(); actions.leave(); }} goLabel={t('btnQuitMatch')} danger cls="concede-ask" />;
+}
+
 /** The game menu. `dev` opens it at the dev items, for the shortcut that shows the dev panel. A desktop shows them beside the menu, and a phone in its place. */
 export function GameMenu({ model, actions, close, open, dev: atDev }: {
   model: Model; actions: Actions; close: () => void; open: (dialog: 'stops' | 'decisions' | 'devSetup') => void; dev?: boolean;

@@ -764,7 +764,9 @@ public final class WebSession implements IHasForgeLog {
                 // The jar's manifest holds the version, so a server run from classes has none
                 WebSession.class.getPackage().getImplementationVersion(),
                 // The menu's volume slider and music need the settings before any match sends them with its controls
-                Options.values(settings), number);
+                Options.values(settings), number,
+                // Leaving a quest match that is not over costs the match, so the browser asks first (Forja-Mágica)
+                now instanceof Playing p && p.back() instanceof QuestPage ? quest.matchKind() : null);
     }
 
     private static Screen screen(final Stage stage) {
