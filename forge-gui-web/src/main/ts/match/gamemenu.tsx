@@ -85,6 +85,7 @@ export function GameMenu({ model, actions, close, open, dev: atDev }: {
           else if (devBeside) hover.later(() => setDevBeside(false));
         }}>
         {dev ? <DevItems model={model} actions={actions} back={() => setDev(false)} close={close} setUp={() => open('devSetup')} /> : <>
+        <div class="card-menu-head">{t('lblWebMenuGroupTable')}</div>
         <button type="button" role="menuitem" class="card-menu-item" onClick={() => { close(); changeUi(u => { u.optionsOpen = true; }); }}>
           <MenuIcon d={ICONS.cog} />{tSentence('lblOptions')}
         </button>
@@ -94,7 +95,7 @@ export function GameMenu({ model, actions, close, open, dev: atDev }: {
         </button>}
         <button type="button" role="menuitem" class={mats ? 'card-menu-item on' : 'card-menu-item'} aria-expanded={mats}
           onClick={() => { setMats(!mats); setDevBeside(false); }}><MenuIcon d={ICONS.playmat} />{t('lblWebPlaymat')}<MenuIcon d={ICONS.next} end /></button>
-        <div class="card-menu-sep" role="separator" />
+        <div class="card-menu-head">{t('lblWebMenuGroupAuto')}</div>
         <button type="button" role="menuitem" class="card-menu-item" onClick={() => open('stops')}>
           <MenuIcon d={ICONS.interrupts} />{t('lblYieldSettings')}
         </button>
@@ -103,7 +104,7 @@ export function GameMenu({ model, actions, close, open, dev: atDev }: {
           actions.macroRepeat();
           close();
         }}><MenuIcon d={ICONS.repeat} />{t('lblRepeatActionsTooltip')}</button>
-        <div class="card-menu-sep" role="separator" />
+        <div class="card-menu-head">{t('lblWebMenuGroupMatch')}</div>
         <button type="button" role="menuitem" class="card-menu-item" disabled={!!offer || model.spectating}
           onClick={() => { actions.drawOffer('OFFER'); close(); }}>
           <MenuIcon d={ICONS.draw} />{offer?.mine ? t('lblWebGameMenuDrawOffered') : t('lblOfferDraw')}

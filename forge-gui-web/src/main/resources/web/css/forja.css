@@ -357,3 +357,18 @@ html[data-form="portrait"] .puzzle-list { max-height: 45vh; }
   .quest-shop-list .quest-deck-acts > button { flex: 1; min-width: 0; }
   .quest-shop-tools .quest-name { max-width: none; flex-basis: 100%; }
 }
+
+/* Match screen: the tools above the prompt are labelled buttons in one bar, so each one says what it does without hovering */
+html:not([data-form="portrait"]) #match .tools { display: flex; gap: 4px; margin: 0 0 2px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+html:not([data-form="portrait"]) #match .tools .tools-gap { display: none; }
+html:not([data-form="portrait"]) #match .tools button { flex: 1 1 auto; min-width: 0; width: auto; height: auto; min-height: 40px; padding: 5px 3px 4px; gap: 3px; align-content: center; justify-items: center; background: var(--surface-2); border: 1px solid var(--line); border-radius: 7px; }
+html:not([data-form="portrait"]) #match .tools button:hover { background: var(--surface-3); border-color: var(--line-bright); }
+html:not([data-form="portrait"]) #match .tools .on, html:not([data-form="portrait"]) #match .tools .on:hover { background: var(--brass); border-color: var(--brass); }
+html:not([data-form="portrait"]) #match .tools :is(.more, .volume).open { background: var(--surface-3); border-color: var(--accent-2); }
+#match .tools .tool-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 9.5px; font-weight: 600; letter-spacing: .02em; line-height: 1; }
+#match .tools button:hover .tool-label { color: var(--text); }
+#match .tools .on .tool-label, #match .tools .on:hover .tool-label { color: var(--on-brass); }
+html[data-form="portrait"] #match .tools .tool-label { display: none; }
+/* Game menu: each group of items has a name, in place of a bare dividing line */
+.card-menu-head { margin: 8px 4px 3px; padding: 0 6px 4px; border-bottom: 1px solid var(--line); color: var(--accent-2); font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.card-menu-head:first-child { margin-top: 3px; }

@@ -108,12 +108,12 @@ function drawPrompt(model: Model, actions: Actions): void {
   if (!built) {
     root.innerHTML = `
       <div class="tools">
-        <button class="end-turn">${iconSvg(ICONS.yields)}</button>
-        <button class="auto-pass">${iconSvg(ICONS.autoPass)}</button>
-        <button class="undo">${iconSvg(ICONS.undo)}</button>
+        <button class="end-turn">${iconSvg(ICONS.yields)}<span class="tool-label">${t('lblWebToolEndTurn')}</span></button>
+        <button class="auto-pass">${iconSvg(ICONS.autoPass)}<span class="tool-label">${t('lblWebToolAutoPass')}</span></button>
+        <button class="undo">${iconSvg(ICONS.undo)}<span class="tool-label">${t('lblWebToolUndo')}</span></button>
         <span class="tools-gap" aria-hidden="true"></span>
         <button class="volume"></button>
-        <button class="more">${iconSvg(ICONS.ellipsis)}</button>
+        <button class="more">${iconSvg(ICONS.ellipsis)}<span class="tool-label">${t('lblMenu')}</span></button>
       </div>
       <p class="step"></p>
       <div class="prompt-body">
@@ -172,7 +172,7 @@ function drawPrompt(model: Model, actions: Actions): void {
   const silent = String(isSilent());
   if (volume.dataset.silent !== silent) {
     volume.dataset.silent = silent;
-    volume.innerHTML = iconSvg(silent === 'true' ? ICONS.muted : ICONS.volume);
+    volume.innerHTML = `${iconSvg(silent === 'true' ? ICONS.muted : ICONS.volume)}<span class="tool-label">${t('lblWebToolSound')}</span>`;
   }
   volume.classList.toggle('open', ui.volumeOpen);
   if (model.spectating) {
