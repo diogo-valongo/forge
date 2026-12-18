@@ -372,3 +372,50 @@ html[data-form="portrait"] #match .tools .tool-label { display: none; }
 /* Game menu: each group of items has a name, in place of a bare dividing line */
 .card-menu-head { margin: 8px 4px 3px; padding: 0 6px 4px; border-bottom: 1px solid var(--line); color: var(--accent-2); font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 .card-menu-head:first-child { margin-top: 3px; }
+
+/* Rogue Commander page */
+.rogue-run { display: flex; gap: 16px; align-items: flex-start; }
+.rogue-face { width: 120px; border-radius: 8px; cursor: zoom-in; }
+.rogue-run-text { flex: 1; min-width: 0; display: grid; gap: 10px; }
+.rogue-face { flex: none; }
+.rogue-run .facts, .rogue-chosen .facts { display: flex; flex-wrap: wrap; gap: 6px; }
+.rogue-note { margin: 0; font-size: 12.5px; }
+.rogue-new { display: grid; gap: 10px; }
+.rogue-new-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); gap: 16px; align-items: start; }
+.rogue-roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.rogue-commander { display: grid; gap: 3px; align-content: start; justify-items: start; width: 100%; height: 100%; padding: 6px; text-align: left; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); font: inherit; color: inherit; cursor: pointer; }
+.rogue-commander img { width: 100%; aspect-ratio: 5 / 3; object-fit: cover; object-position: 50% 18%; border-radius: 6px; }
+.rogue-commander b { font-size: 13px; overflow-wrap: anywhere; }
+.rogue-commander .muted { font-size: 11.5px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.rogue-commander:hover:not(:disabled) { border-color: var(--line-bright); background: var(--surface-2); }
+.rogue-commander.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.rogue-commander.locked { cursor: default; opacity: .55; }
+.rogue-commander.locked img { filter: grayscale(1) brightness(.6); }
+.rogue-chosen { position: sticky; top: 12px; display: flex; align-items: flex-start; gap: 14px; padding: 16px; border-radius: 14px; border: 1px solid var(--line-bright); background: var(--surface); }
+.rogue-chosen .conquest-card { flex: none; }
+.rogue-chosen-text { flex: 1; min-width: 0; display: grid; gap: 8px; align-content: start; }
+.rogue-chosen h3, .rogue-chosen p { margin: 0; }
+.rogue-theme { font-weight: 600; font-size: 13px; }
+.rogue-about { font-size: 12.5px; white-space: pre-line; }
+.rogue-level { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.rogue-begin { justify-self: start; }
+.rogue-when { flex: none; font-size: 12px; white-space: nowrap; }
+.rogue-question { display: grid; gap: 14px; max-width: 860px; margin: 0 auto; padding: 22px 24px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--accent-2) 40%, var(--line)); background: var(--surface); }
+.rogue-question header { display: grid; gap: 2px; }
+.rogue-question h3 { margin: 0; font-size: 20px; }
+.rogue-says { margin: 0; white-space: pre-line; font-size: 14.5px; line-height: 1.5; max-width: 70ch; }
+.rogue-choices { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.rogue-choices button { display: grid; gap: 3px; width: 100%; padding: 12px 14px; text-align: left; border-radius: 10px; border: 1px solid var(--line-bright); background: var(--surface-2); font: inherit; color: inherit; cursor: pointer; }
+.rogue-choices button:hover:not(:disabled) { border-color: var(--accent); }
+.rogue-choices button:disabled { opacity: .5; cursor: default; }
+.rogue-choices .muted { font-size: 12.5px; white-space: pre-line; }
+.rogue-cards li.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.rogue-question footer { justify-content: flex-start; }
+@media (max-width: 900px) {
+  .rogue-new-body { grid-template-columns: minmax(0, 1fr); }
+  .rogue-chosen { position: static; order: -1; }
+  .rogue-chosen .conquest-card { width: 110px; }
+  .rogue-roster { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+  .rogue-face { width: 84px; }
+  .rogue-question { padding: 16px; }
+}

@@ -338,6 +338,7 @@ function apply(msg: ServerMessage): void {
     case 'quests': model.quests = msg; break;
     case 'questShop': model.questShop = msg; break;
     case 'conquests': model.conquests = msg; break;
+    case 'rogue': model.rogue = msg; break;
     case 'conquestChoices': model.conquestChoices = msg; break;
     case 'conquestAether': model.conquestAether = msg; break;
     case 'conquestCollection': {
