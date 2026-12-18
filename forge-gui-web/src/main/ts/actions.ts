@@ -101,6 +101,7 @@ export interface PageActions {
   rogueEnter(): void;
   rogueReroll(): void;
   rogueSelect(node: number): void;
+  rogueAether(op: 'build' | 'toggle' | 'upgrade' | 'reset', work?: string): void;
   rogueBegin(deck: string, descension: number): void;
   rogueAnswer(id: number, button: number, picks: number[]): void;
   conquestOpen(): void;
@@ -323,6 +324,7 @@ export function createActions(send: Send): PageActions {
     rogueEnter: () => send({ t: 'rogueEnter' }),
     rogueReroll: () => send({ t: 'rogueReroll' }),
     rogueSelect: node => send({ t: 'rogueSelect', node }),
+    rogueAether: (op, work) => send({ t: 'rogueAether', op, work }),
     rogueBegin: (deck, descension) => send({ t: 'rogueBegin', deck, descension }),
     rogueAnswer: (id, button, picks) => send({ t: 'rogueAnswer', id, button, picks }),
     conquestOpen: () => send({ t: 'conquestOpen' }),

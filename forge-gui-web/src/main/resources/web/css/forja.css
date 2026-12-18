@@ -446,3 +446,17 @@ html[data-form="portrait"] #match .tools .tool-label { display: none; }
 .rogue-price s { margin-right: 6px; font-weight: 400; color: var(--muted, inherit); opacity: .7; }
 .rogue-total { margin: 0; font-weight: 600; }
 .rogue-total.over { color: var(--danger, #e06c6c); }
+
+/* Rogue Commander Aether tab */
+.rogue-aether { display: grid; gap: 14px; }
+.rogue-aether > p { margin: 0; }
+.rogue-works { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.rogue-works li { display: grid; gap: 6px; align-content: start; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); }
+.rogue-works li.on { border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); }
+.rogue-works li.locked { opacity: .55; }
+.rogue-works header { display: flex; gap: 8px; justify-content: space-between; align-items: baseline; }
+.rogue-works p { margin: 0; font-size: 13px; line-height: 1.4; }
+.rogue-works .quest-deck-acts { justify-content: flex-start; margin-top: 4px; }
+.rogue-upgrade { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: 12px; border: 1px dashed var(--line); }
+.rogue-upgrade p { margin: 2px 0 0; }
+.rogue-aether > .quest-deck-acts { justify-content: flex-start; }

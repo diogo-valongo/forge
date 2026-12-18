@@ -23,6 +23,7 @@ import forge.web.match.NetplaySeat;
 import forge.web.protocol.BrowserChannel;
 import forge.web.protocol.Commands;
 import forge.web.protocol.FromBrowser.Plain;
+import forge.web.protocol.FromBrowser.RogueAether;
 import forge.web.protocol.FromBrowser.RogueAnswer;
 import forge.web.protocol.FromBrowser.RogueBegin;
 import forge.web.protocol.FromBrowser.RogueSelect;
@@ -85,6 +86,7 @@ public final class WebRogue implements IHasForgeLog {
             .on(Plain.rogueEnter, (r, ch, c) -> r.command(r.flow::enter))
             .on(Plain.rogueReroll, (r, ch, c) -> r.command(r.flow::rerollPlane))
             .on(RogueSelect.class, (r, ch, s) -> r.command(() -> r.flow.select(s.node())))
+            .on(RogueAether.class, (r, ch, a) -> r.command(() -> r.aether(a)))
             .on(RogueBegin.class, (r, ch, b) -> r.command(() -> r.begin(b)))
             .on(RogueAnswer.class, (r, ch, a) -> r.answer(a));
 
@@ -106,6 +108,14 @@ public final class WebRogue implements IHasForgeLog {
     void queue(final Runnable job) {
         jobs.incrementAndGet();
         execute(job);
+    }
+
+    /** On the flow thread: nothing else reads or writes the progress meanwhile. */
+    private void aether(final RogueAether ask) {
+        final String[] told = RogueAethers.act(RogueMetaProgress.getInstance(), ask);
+        if (told != null) {
+            decisions.showMessage(told[0], told[1]);
+        }
     }
 
     private boolean onPage() {
@@ -277,7 +287,7 @@ public final class WebRogue implements IHasForgeLog {
         final RogueRun run = flow.run();
         final WebRogueDecisions.Pending open = decisions.open();
         return new Rogues(standing, commanders, run == null ? null : runRow(run), history, open == null ? null : open.question(),
-                jobs.get() > 0 && open == null, run == null || run.getPath() == null ? null : RogueMaps.map(flow, run));
+                jobs.get() > 0 && open == null, run == null || run.getPath() == null ? null : RogueMaps.map(flow, run), RogueAethers.view(progress));
     }
 
     private static RogueRunRow runRow(final RogueRun run) {

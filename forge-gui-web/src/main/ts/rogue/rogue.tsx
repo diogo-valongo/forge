@@ -10,13 +10,14 @@ import { useTwoPress } from '../hooks';
 import { hideBroken, imageUrl } from '../images';
 import type { Actions } from '../actions';
 import type { Model } from '../model';
-import type { RogueCommanderRow, RogueHistoryRow, RogueMapView, RogueNode, RogueQuestion, RogueRunRow, RogueStanding, Rogues } from '../protocol';
+import type { RogueAetherView, RogueCommanderRow, RogueHistoryRow, RogueMapView, RogueNode, RogueQuestion, RogueRunRow, RogueStanding, Rogues } from '../protocol';
 import type { TextKey } from '../text';
 import { t } from '../text';
 
 export function RoguePage({ model, actions }: { model: Model; actions: Actions }) {
   const page = model.rogue;
   const leave = () => { changeUi(u => { u.menuChoice = null; }); actions.rogueLeave(); };
+  const [tab, setTab] = useState<'run' | 'aether' | 'history'>('run');
   const trail = [{ label: t('lblStart'), go: leave }, { label: t('lblRogueCommander') }];
   return (
     <div class="limited-page quest-page rogue-page">
@@ -39,11 +40,19 @@ export function RoguePage({ model, actions }: { model: Model; actions: Actions }
           : (
             <div class="setup quest-body">
               <Standing standing={page.standing} />
+              <div class="conquest-tabs" role="tablist">
+                <button role="tab" aria-selected={tab === 'run'} onClick={() => setTab('run')}>{t('lblWebRogueTabRun')}</button>
+                <button role="tab" aria-selected={tab === 'aether'} onClick={() => setTab('aether')}>{t('lblRogueAether')}</button>
+                <button role="tab" aria-selected={tab === 'history'} onClick={() => setTab('history')}>{t('lblWebRogueTabHistory')}</button>
+              </div>
               {page.busy && <p class="muted pools-wait">{t('lblWebRogueWorking')}</p>}
-              {page.run && <Run run={page.run} map={page.map ?? null} busy={page.busy} actions={actions} />}
-              {page.run && page.map && <PathMap map={page.map} busy={page.busy} actions={actions} />}
-              <NewRun page={page} actions={actions} />
-              {page.history.length > 0 && <History rows={page.history} />}
+              {tab === 'run' && <>
+                {page.run && <Run run={page.run} map={page.map ?? null} busy={page.busy} actions={actions} />}
+                {page.run && page.map && <PathMap map={page.map} busy={page.busy} actions={actions} />}
+                <NewRun page={page} actions={actions} />
+              </>}
+              {tab === 'aether' && <Aether aether={page.aether} busy={page.busy} actions={actions} />}
+              {tab === 'history' && (page.history.length > 0 ? <History rows={page.history} /> : <p class="muted">{t('lblWebRogueNoHistory')}</p>)}
             </div>
           )}
     </div>
@@ -130,6 +139,71 @@ function PathMap({ map, busy, actions }: { map: RogueMapView; busy: boolean; act
           </li>
         ))}
       </ol>
+    </section>
+  );
+}
+
+/**
+ * The Aether: Echoes build Aetherworks and raise their rank, and Aether Energy limits how many are switched on. What is built
+ * here counts for every run started afterwards.
+ */
+function Aether({ aether, busy, actions }: { aether: RogueAetherView; busy: boolean; actions: Actions }) {
+  const [armed, press] = useTwoPress();
+  const built = aether.works.some(w => w.rank > 0);
+  const next = aether.upgrade;
+  return (
+    <section class="rogue-aether">
+      <p class="muted">{t('lblWebRogueAetherIntro')}</p>
+      <div class="facts">
+        <span class="fact">{t('lblWebRogueAetherEchoes', aether.echoes)}</span>
+        <span class="fact">{t('lblWebRogueAetherSparks', aether.sparks)}</span>
+        <span class="fact">{t('lblRogueAetherEnergyLabel')}: {aether.energy}/{aether.slots}</span>
+        <span class="fact">{t('lblWebRogueAetherLevel', aether.level, aether.levels)}</span>
+      </div>
+      <ul class="rogue-works">
+        {aether.works.map(w => (
+          <li key={w.id} class={w.locked ? 'locked' : w.active ? 'on' : ''}>
+            <header>
+              <b>{w.name}</b>
+              {w.active && <span class="quest-is-current">{t('lblRogueActiveAetherwork')}</span>}
+            </header>
+            <span class="muted">{w.locked ? t('lblWebRogueAetherNeedsUpgrade') : t('lblRogueRank', w.rank, w.maxRank)}</span>
+            <p>{w.text}</p>
+            {!w.locked && (
+              <span class="quest-deck-acts">
+                <button class="primary" disabled={busy || w.cost == null || !w.affordable} onClick={() => actions.rogueAether('build', w.id)}>
+                  {w.cost == null ? t('lblRogueMaxRank') : w.rank === 0 ? t('lblRogueBuildCost', w.cost) : t('lblRogueUpgradeCost', w.cost)}
+                </button>
+                {w.rank > 0 && (
+                  <button disabled={busy || !w.canToggle} onClick={() => actions.rogueAether('toggle', w.id)}>
+                    {w.active ? t('lblRogueSwitchOff') : t('lblRogueSwitchOn')}
+                  </button>
+                )}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+      {next
+        ? (
+          <div class="rogue-upgrade">
+            <div>
+              <b>{next.name}</b>
+              <p class="muted">{next.text}</p>
+            </div>
+            <button class="primary" disabled={busy || !next.affordable} onClick={() => actions.rogueAether('upgrade')}>
+              {t('lblWebRogueAetherUpgradeCost', next.sparks, next.echoes)}
+            </button>
+          </div>
+        )
+        : !aether.upgrades && <p class="muted">{t('lblWebRogueAetherUpgradesClosed')}</p>}
+      {built && (
+        <span class="quest-deck-acts">
+          <button class={armed ? 'danger' : ''} disabled={busy} title={t('lblWebRogueAetherResetHint')} onClick={press(() => actions.rogueAether('reset'))}>
+            {armed ? t('lblWebRogueAetherResetSure') : t('lblRogueResetAether')}
+          </button>
+        </span>
+      )}
     </section>
   );
 }
