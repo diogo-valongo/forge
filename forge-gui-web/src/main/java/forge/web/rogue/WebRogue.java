@@ -19,11 +19,13 @@ import forge.web.WebSession;
 import forge.web.WebSession.Menu;
 import forge.web.WebSession.RoguePage;
 import forge.web.WebSession.Stage;
+import forge.web.match.NetplaySeat;
 import forge.web.protocol.BrowserChannel;
 import forge.web.protocol.Commands;
 import forge.web.protocol.FromBrowser.Plain;
 import forge.web.protocol.FromBrowser.RogueAnswer;
 import forge.web.protocol.FromBrowser.RogueBegin;
+import forge.web.protocol.FromBrowser.RogueSelect;
 import forge.web.protocol.ToBrowser.RogueCommanderRow;
 import forge.web.protocol.ToBrowser.RogueHistoryRow;
 import forge.web.protocol.ToBrowser.RogueRunRow;
@@ -57,6 +59,7 @@ public final class WebRogue implements IHasForgeLog {
     private final WebGuiBase ui;
     private final WebRogueDecisions decisions;
     private final RogueFlow flow;
+    private final RogueBattles battles;
     private final ExecutorService executor = Executors.newSingleThreadExecutor(r -> {
         final Thread thread = new Thread(r, "Rogue flow");
         thread.setDaemon(true);
@@ -64,11 +67,12 @@ public final class WebRogue implements IHasForgeLog {
     });
     private final AtomicInteger jobs = new AtomicInteger();
 
-    public WebRogue(final WebSession session, final WebGuiBase ui) {
+    public WebRogue(final WebSession session, final WebGuiBase ui, final NetplaySeat local) {
         this.session = session;
         this.ui = ui;
         this.decisions = new WebRogueDecisions(this);
         this.flow = new RogueFlow(decisions);
+        this.battles = new RogueBattles(this, session, ui, local, decisions);
         synchronized (LIVE) {
             LIVE.add(this);
         }
@@ -78,11 +82,30 @@ public final class WebRogue implements IHasForgeLog {
             .on(Plain.rogueOpen, (r, ch, c) -> r.open(ch))
             .on(Plain.rogueLeave, (r, ch, c) -> r.leavePage())
             .on(Plain.rogueAbandon, (r, ch, c) -> r.command(r.flow::abandon))
+            .on(Plain.rogueEnter, (r, ch, c) -> r.command(r.flow::enter))
+            .on(Plain.rogueReroll, (r, ch, c) -> r.command(r.flow::rerollPlane))
+            .on(RogueSelect.class, (r, ch, s) -> r.command(() -> r.flow.select(s.node())))
             .on(RogueBegin.class, (r, ch, b) -> r.command(() -> r.begin(b)))
             .on(RogueAnswer.class, (r, ch, a) -> r.answer(a));
 
-    RogueFlow flow() {
-        return flow;
+    RogueBattles battles() {
+        return battles;
+    }
+
+    /** The player is about to leave a battle's match. Called before the match is ended. */
+    public void leaving() {
+        battles.leaving(flow);
+    }
+
+    /** The player left a battle's match. back says the page is open again. */
+    public void leftMatch(final boolean back) {
+        battles.leftMatch(flow);
+    }
+
+    /** Work that must follow what runs now, such as the step after a match: always runs, in order. */
+    void queue(final Runnable job) {
+        jobs.incrementAndGet();
+        execute(job);
     }
 
     private boolean onPage() {
@@ -150,6 +173,11 @@ public final class WebRogue implements IHasForgeLog {
         if (!jobs.compareAndSet(0, 1)) {
             return false;
         }
+        execute(job);
+        return true;
+    }
+
+    private void execute(final Runnable job) {
         executor.execute(() -> {
             try {
                 job.run();
@@ -160,7 +188,6 @@ public final class WebRogue implements IHasForgeLog {
                 push();
             }
         });
-        return true;
     }
 
     /** The run in memory may be half changed, so the last save replaces it. */
@@ -250,7 +277,7 @@ public final class WebRogue implements IHasForgeLog {
         final RogueRun run = flow.run();
         final WebRogueDecisions.Pending open = decisions.open();
         return new Rogues(standing, commanders, run == null ? null : runRow(run), history, open == null ? null : open.question(),
-                jobs.get() > 0 && open == null);
+                jobs.get() > 0 && open == null, run == null || run.getPath() == null ? null : RogueMaps.map(flow, run));
     }
 
     private static RogueRunRow runRow(final RogueRun run) {

@@ -1,14 +1,19 @@
 package forge.web;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import forge.game.Game;
+import forge.game.player.Player;
 import forge.gamemodes.rogue.RogueIO;
 import forge.gamemodes.rogue.RogueMetaProgress;
 import forge.gamemodes.rogue.RogueRun;
 import forge.gui.GuiBase;
+import forge.player.PlayerControllerHuman;
 import forge.util.FileUtil;
 import forge.web.rogue.WebRogue;
 import org.testng.Assert;
+import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
@@ -16,7 +21,9 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Tests the Rogue Commander page driven from a browser (Forja-Mágica). A run is started, replaced and abandoned through the
@@ -25,6 +32,8 @@ import java.util.List;
  */
 public class WebRogueTest extends WebHubTest {
     private File kept;
+    /** The node the last battle started was fought at. */
+    private int fought;
 
     /** The page is built as one of the installed GUI's background tasks. */
     @Override
@@ -36,6 +45,20 @@ public class WebRogueTest extends WebHubTest {
     public void keepSaves() throws IOException {
         kept = Files.createTempDirectory("rogue-kept").toFile();
         copy(saves(), kept);
+    }
+
+    /** A test that failed inside a battle must not leave its match open for the next one: the session outlives a test. */
+    @Override
+    @AfterMethod(alwaysRun = true)
+    public void disconnectBrowsers() {
+        for (final TestBrowser browser : browsers) {
+            sessions.onMessage(browser, TestBrowser.action("leave"));
+            // A browser that comes back to the page is sent it at once, before what the next test asks of it
+            sessions.onMessage(browser, TestBrowser.action("rogueLeave"));
+        }
+        // Leaving runs on the host UI thread, after whatever that thread was asked before
+        onUi(() -> { });
+        super.disconnectBrowsers();
     }
 
     @Override
@@ -88,14 +111,75 @@ public class WebRogueTest extends WebHubTest {
     /** The page once no step runs. A question on the way is answered with its first choice, or else its first button. */
     private JsonObject settled(final TestBrowser host) throws InterruptedException {
         for (int i = 0; i < 40; i++) {
-            final JsonObject page = host.awaitMatching("rogue", p -> !p.get("busy").getAsBoolean(), "the Rogue Commander page never settled");
+            final JsonObject page;
+            try {
+                page = host.awaitMatching("rogue", p -> !p.get("busy").getAsBoolean(), "the Rogue Commander page never settled");
+            } catch (final AssertionError ex) {
+                throw new AssertionError(ex.getMessage() + "; last page: " + host.last("rogue"), ex);
+            }
             if (absent(page, "question")) {
                 return page;
             }
             host.got.clear();
-            sessions.onMessage(host, message("rogueAnswer", "id", page.getAsJsonObject("question").get("id").getAsInt(), "button", 0));
+            sessions.onMessage(host, answer(page.getAsJsonObject("question")));
         }
         throw new AssertionError("Rogue Commander kept asking");
+    }
+
+    /** A question's first answer that is open, with as few of its cards as it takes. */
+    private static JsonObject answer(final JsonObject question) {
+        int button = 0;
+        final JsonArray choices = question.getAsJsonArray("choices");
+        while (button < choices.size() && !choices.get(button).getAsJsonObject().get("enabled").getAsBoolean()) {
+            button++;
+        }
+        final JsonObject answer = message("rogueAnswer", "id", question.get("id").getAsInt(), "button", button);
+        final JsonArray picks = new JsonArray();
+        for (int i = 0; i < question.get("min").getAsInt(); i++) {
+            picks.add(i);
+        }
+        answer.add("picks", picks);
+        return answer;
+    }
+
+    private static JsonObject here(final JsonObject page) {
+        for (final JsonElement node : page.getAsJsonObject("map").getAsJsonArray("nodes")) {
+            if (node.getAsJsonObject().get("here").getAsBoolean()) {
+                return node.getAsJsonObject();
+            }
+        }
+        throw new AssertionError("the map does not say where the player is");
+    }
+
+    /** Starts a run and enters its first node, a battle. What the node asks on the way is answered. */
+    private Game battle(final TestBrowser host) throws InterruptedException {
+        final JsonObject page = begin(host, commander(roster(host), true, 0));
+        fought = here(page).get("index").getAsInt();
+        Assert.assertTrue(Set.of("NORMAL", "ELITE", "BOSS").contains(here(page).get("kind").getAsString()), "the run does not open with a battle");
+        host.got.clear();
+        sessions.onMessage(host, TestBrowser.action("rogueEnter"));
+        final Set<Integer> answered = new HashSet<>();
+        JsonObject playing = null;
+        for (int i = 0; i < 6000 && playing == null; i++) {
+            for (final JsonObject m : host.got) {
+                final String type = m.get("t").getAsString();
+                if ("hello".equals(type) && "playing".equals(m.get("screen").getAsString())) {
+                    playing = m;
+                } else if ("rogue".equals(type) && !absent(m, "question") && answered.add(m.getAsJsonObject("question").get("id").getAsInt())) {
+                    sessions.onMessage(host, answer(m.getAsJsonObject("question")));
+                }
+            }
+            Thread.sleep(10);
+        }
+        Assert.assertNotNull(playing, "the battle never opened its match");
+        // The browser asks before the player walks out of a battle, and words the question by this
+        Assert.assertEquals(playing.get("questMatch").getAsString(), "battle");
+        awaitPriority(host);
+        return sessions.hostLobby().getHostedMatch().getGame();
+    }
+
+    private static int standing(final JsonObject page, final String name) {
+        return page.getAsJsonObject("standing").get(name).getAsInt();
     }
 
     /** Connects the host and opens the Rogue Commander page, with no run in progress. */
@@ -210,5 +294,91 @@ public class WebRogueTest extends WebHubTest {
         final JsonObject page = host.awaitMatching("rogue", p -> !p.get("busy").getAsBoolean() && absent(p, "run"), "the run was not abandoned");
         Assert.assertEquals(page.getAsJsonArray("history").size(), past + 1);
         Assert.assertTrue(RogueIO.loadContinuableRuns().isEmpty(), "the abandoned run is still saved");
+    }
+
+    // Fails if a run comes without its path, the path does not say where the player is, or a node out of reach can be taken
+    @Test(timeOut = 180_000)
+    public void theMapShowsThePathAndRefusesNodesOutOfReach() throws Exception {
+        final TestBrowser host = host();
+        Assert.assertTrue(absent(roster(host), "map"), "a map is shown with no run");
+        final JsonObject page = begin(host, commander(roster(host), true, 0));
+        final JsonObject map = page.getAsJsonObject("map");
+        final JsonArray nodes = map.getAsJsonArray("nodes");
+        Assert.assertEquals(nodes.size(), page.getAsJsonObject("run").get("nodes").getAsInt());
+        Assert.assertFalse(map.get("enter").getAsString().isBlank(), "the button that enters the node has no text");
+        final JsonObject here = here(page);
+        Assert.assertFalse(here.get("done").getAsBoolean());
+        int last = -1;
+        for (final JsonElement e : nodes) {
+            final JsonObject node = e.getAsJsonObject();
+            Assert.assertTrue(node.get("row").getAsInt() < map.get("rows").getAsInt());
+            if (node.get("row").getAsInt() != here.get("row").getAsInt()) {
+                Assert.assertFalse(node.get("open").getAsBoolean(), "a node of another stage is open");
+                last = node.get("index").getAsInt();
+            }
+            if (node.get("hidden").getAsBoolean()) {
+                Assert.assertTrue(absent(node, "name") && absent(node, "foe"), "a hidden plane is named");
+            }
+        }
+        Assert.assertTrue(last >= 0, "the path has a single stage");
+        for (final int node : new int[] { last, -1, 9999 }) {
+            host.got.clear();
+            sessions.onMessage(host, message("rogueSelect", "node", node));
+            final JsonObject after = settled(host);
+            Assert.assertEquals(here(after).get("index").getAsInt(), here.get("index").getAsInt(), "the player went to a node out of reach");
+        }
+    }
+
+    // Fails if a battle walked out of is not lost, leaves its match open, or the run is neither carried on nor ended
+    @Test(timeOut = 180_000)
+    public void aBattleWalkedOutOfIsLost() throws Exception {
+        final TestBrowser host = host();
+        final int lost = standing(roster(host), "matchesLost");
+        battle(host);
+        host.got.clear();
+        sessions.onMessage(host, TestBrowser.action("leave"));
+        host.awaitMatching("hello", h -> "rogue".equals(h.get("screen").getAsString()), "leaving the battle did not open the page again");
+        final JsonObject page = settled(host);
+        Assert.assertEquals(standing(page, "matchesLost"), lost + 1, "the battle walked out of was not lost");
+        if (absent(page, "run")) {
+            Assert.assertTrue(RogueIO.loadContinuableRuns().isEmpty(), "the run ended and is still saved");
+        } else {
+            Assert.assertFalse(here(page).get("done").getAsBoolean(), "a lost battle cleared its node");
+        }
+        Assert.assertNull(sessions.hostLobby() == null ? null : sessions.hostLobby().getHostedMatch(), "the match is still open");
+    }
+
+    // Fails if a won battle does not clear its node, move the player on along the path, or count as a win
+    @Test(timeOut = 180_000)
+    public void aWonBattleMovesThePlayerOn() throws Exception {
+        final TestBrowser host = host();
+        final int won = standing(roster(host), "matchesWon");
+        final Game game = battle(host);
+        final int from = fought;
+        host.got.clear();
+        for (final Player p : game.getPlayers()) {
+            if (!(p.getController() instanceof PlayerControllerHuman)) {
+                p.concede();
+            }
+        }
+        // The game notices the opponent is gone the next time it checks, which passing priority makes it do
+        sessions.onMessage(host, TestBrowser.action("ok"));
+        host.awaitMatching("gameOver", g -> true, "the battle never ended");
+        host.got.clear();
+        sessions.onMessage(host, TestBrowser.action("leave"));
+        final JsonObject page = settled(host);
+        Assert.assertEquals(standing(page, "matchesWon"), won + 1, "the won battle does not count");
+        Assert.assertFalse(absent(page, "run"), "the run ended with its first battle");
+        final JsonObject now = here(page);
+        Assert.assertNotEquals(now.get("index").getAsInt(), from, "the player did not move on");
+        for (final JsonElement e : page.getAsJsonObject("map").getAsJsonArray("nodes")) {
+            if (e.getAsJsonObject().get("index").getAsInt() == from) {
+                Assert.assertTrue(e.getAsJsonObject().get("done").getAsBoolean(), "the won battle did not clear its node");
+            }
+        }
+        // The run goes on where it stopped for whoever opens it next
+        final List<RogueRun> saved = RogueIO.loadContinuableRuns();
+        Assert.assertEquals(saved.size(), 1);
+        Assert.assertEquals(saved.get(0).getCurrentNode().getRowIndex(), now.get("row").getAsInt());
     }
 }
