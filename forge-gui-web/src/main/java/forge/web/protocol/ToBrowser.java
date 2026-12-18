@@ -1014,16 +1014,20 @@ public final class ToBrowser {
 
     /**
      * What Rogue Commander asks the player. The answer is one of the choices or buttons, with min to max of the cards picked when
-     * it has cards. speaker is who says the text, if someone does.
+     * it has cards. speaker is who says the text, if someone does. gold is what the player may spend on cards that have a price.
      */
     public record RogueQuestion(int id, String title, @Nullable String speaker, String text, List<RogueChoice> choices, List<RogueCard> cards,
-            int min, int max, List<String> buttons) {
+            int min, int max, List<String> buttons, @Nullable Integer gold) {
     }
 
     public record RogueChoice(String label, @Nullable String text, boolean enabled) {
     }
 
-    public record RogueCard(String name, String image) {
+    /**
+     * A card of a question. In a shop it has a price, and the cards picked may cost no more than the question's gold: was is the
+     * price before a discount, tag what kind of thing is sold when it is not a card for the deck, and text what it does.
+     */
+    public record RogueCard(String name, String image, @Nullable Integer price, @Nullable Integer was, @Nullable String tag, @Nullable String text) {
     }
 
     /** Every message record. The TypeScript is generated from these. */

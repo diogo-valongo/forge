@@ -5,6 +5,7 @@ import forge.gamemodes.rogue.RogueMetaProgress;
 import forge.gamemodes.rogue.RogueRun;
 import forge.gamemodes.rogue.RogueTutorial;
 import forge.gamemodes.rogue.TextHelper;
+import forge.gamemodes.rogue.effect.BazaarItem;
 import forge.gamemodes.rogue.effect.ChestEffect;
 import forge.gamemodes.rogue.effect.ChoiceRerollContext;
 import forge.gamemodes.rogue.effect.CursedEffect;
@@ -22,7 +23,9 @@ import forge.web.protocol.ToBrowser.RogueQuestion;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -77,10 +80,13 @@ final class WebRogueDecisions implements RogueDecisions {
             final int min, final int max, final List<String> buttons) {
         final List<RogueCard> shown = new ArrayList<>();
         for (final PaperCard card : cards) {
-            shown.add(new RogueCard(card.getName(), card.getImageKey(false)));
+            shown.add(new RogueCard(card.getName(), card.getImageKey(false), null, null, null, null));
         }
-        final Pending pending = new Pending(new RogueQuestion(ids.incrementAndGet(), title == null ? "" : title, speaker, plain(text), choices, shown,
-                min, max, buttons), new CompletableFuture<>());
+        return ask(new RogueQuestion(ids.incrementAndGet(), title == null ? "" : title, speaker, plain(text), choices, shown, min, max, buttons, null));
+    }
+
+    private RogueAnswer ask(final RogueQuestion question) {
+        final Pending pending = new Pending(question, new CompletableFuture<>());
         open = pending;
         rogue.push();
         try {
@@ -302,8 +308,38 @@ final class WebRogueDecisions implements RogueDecisions {
     /** The bazaar's stalls are not on the web yet: the player is told so and leaves without buying. */
     @Override
     public ShopAnswer shop(final ShopOffer offer) {
-        showMessage(offer.title(), WebRogue.text("lblWebRogueBazaarSoon"));
-        return new ShopAnswer(false, java.util.Set.of(), offer.tab());
+        final List<BazaarItem> items = offer.items();
+        final List<RogueCard> shown = new ArrayList<>();
+        for (final BazaarItem item : items) {
+            final PaperCard card = item.card();
+            final String tag = switch (item.type()) {
+                case CARD -> null;
+                case CURIO -> WebRogue.text("lblWebRogueCurio");
+                case TRAIT -> WebRogue.text("lblRogueTrait");
+                case CARRY_CARD -> item.carryCardType() == null ? null : item.carryCardType().label();
+            };
+            final String does = item.traitEffect() == null ? null : WebRogue.blankToNull(item.traitEffect().getDescription());
+            shown.add(new RogueCard(card.getName(), card.getImageKey(false), item.getPrice(), item.isDiscounted() ? item.getBasePrice() : null, tag, does));
+        }
+        final List<String> buttons = new ArrayList<>(List.of(WebRogue.text("lblWebRogueBazaarBuy")));
+        if (offer.rerollLabel() != null && offer.rerollEnabled()) {
+            buttons.add(plain(offer.rerollLabel()));
+        }
+        // Asked again while the answer is not one the bazaar takes, such as more than the gold pays for
+        while (true) {
+            final RogueAnswer answer = ask(new RogueQuestion(ids.incrementAndGet(), offer.title() == null ? "" : offer.title(), null,
+                    WebRogue.text("lblWebRogueBazaarText", offer.gold()), List.of(), shown, 0, items.size(), buttons, offer.gold()));
+            final Set<BazaarItem> bought = new LinkedHashSet<>();
+            if (answer.button() == 0) {
+                for (final int i : answer.picks()) {
+                    bought.add(items.get(i));
+                }
+            }
+            final ShopAnswer reply = new ShopAnswer(answer.button() == 1, bought, offer.tab());
+            if (offer.accepts(reply)) {
+                return reply;
+            }
+        }
     }
 
     @Override

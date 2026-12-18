@@ -311,7 +311,7 @@ public final class WebRogue implements IHasForgeLog {
         };
     }
 
-    private static String blankToNull(final String text) {
+    static String blankToNull(final String text) {
         return text == null || text.isBlank() ? null : text;
     }
 

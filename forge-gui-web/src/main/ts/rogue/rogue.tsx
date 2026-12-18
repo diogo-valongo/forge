@@ -245,9 +245,13 @@ function Question({ question, actions }: { question: RogueQuestion; actions: Act
   const [picks, setPicks] = useState<number[]>([]);
   const [sent, setSent] = useState(false);
   const picking = question.max > 0;
-  const enough = !picking || (picks.length >= question.min && picks.length <= question.max);
+  // A shop: the cards picked are paid for with the run's gold
+  const gold = question.gold ?? null;
+  const total = picks.reduce((sum, i) => sum + (question.cards[i]?.price ?? 0), 0);
+  const enough = !picking || (picks.length >= question.min && picks.length <= question.max && (gold === null || total <= gold));
   const answer = (button: number) => { setSent(true); actions.rogueAnswer(question.id, button, picks); };
-  const toggle = (i: number) => setPicks(picks.includes(i) ? picks.filter(p => p !== i) : picks.length < question.max ? [...picks, i] : picks);
+  const affords = (i: number) => gold === null || total + (question.cards[i]?.price ?? 0) <= gold;
+  const toggle = (i: number) => setPicks(picks.includes(i) ? picks.filter(p => p !== i) : picks.length < question.max && affords(i) ? [...picks, i] : picks);
   return (
     <section class="rogue-question" role="dialog" aria-label={question.title}>
       <header>
@@ -256,11 +260,19 @@ function Question({ question, actions }: { question: RogueQuestion; actions: Act
       </header>
       {question.text && <p class="rogue-says">{question.text}</p>}
       {question.cards.length > 0 && (
-        <ul class="conquest-prize-cards rogue-cards">
+        <ul class={gold === null ? 'conquest-prize-cards rogue-cards' : 'conquest-prize-cards rogue-cards rogue-shop'}>
           {question.cards.map((c, i) => (
-            <li key={i} class={picks.includes(i) ? 'on' : ''} data-image={c.image} onClick={picking ? () => toggle(i) : undefined}>
+            <li key={i} class={picks.includes(i) ? 'on' : picking && !affords(i) ? 'dear' : ''} data-image={c.image} title={c.text ?? undefined}
+              onClick={picking ? () => toggle(i) : undefined}>
               <img alt="" loading="lazy" src={imageUrl(c.image)} onError={hideBroken} />
+              {c.tag && <span class="quest-kicker">{c.tag}</span>}
               <span>{c.name}</span>
+              {c.text && <span class="muted rogue-card-text">{c.text}</span>}
+              {c.price != null && (
+                <span class="rogue-price">
+                  {c.was != null && <s>{c.was}</s>}{t('lblRogueBazaarCost', c.price)}
+                </span>
+              )}
             </li>
           ))}
         </ul>
@@ -277,6 +289,7 @@ function Question({ question, actions }: { question: RogueQuestion; actions: Act
           ))}
         </ul>
       )}
+      {gold !== null && <p class={total > gold ? 'rogue-total over' : 'rogue-total'}>{t('lblWebRogueBazaarTotal', total, gold)}</p>}
       <footer class="quest-deck-acts">
         {question.buttons.map((label, i) => (
           <button key={i} type="button" class={i === 0 ? 'primary' : ''} disabled={sent || (i === 0 && !enough)}
