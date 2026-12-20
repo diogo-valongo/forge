@@ -26,6 +26,8 @@ import forge.web.gauntlet.WebGauntlet;
 import forge.web.puzzle.WebPuzzle;
 import forge.web.conquest.WebConquest;
 import forge.web.rogue.WebRogue;
+import forge.web.accounts.Logins;
+import forge.web.accounts.WebAccounts;
 import forge.web.quest.WebQuest;
 import forge.web.lobby.Lobby;
 import forge.web.lobby.LobbyFormats;
@@ -151,6 +153,9 @@ public final class WebSession implements IHasForgeLog {
     private final WebQuest quest;
     private final WebConquest conquest;
     private final WebRogue rogue;
+    /** The account this browser is logged in to, or null for a browser let in by the link's token (Forja-Mágica). */
+    private volatile Logins.Who who;
+    private final WebAccounts accounts;
     private final EventSeat eventSeat;
     private final TableCommands table;
     /**
@@ -227,8 +232,22 @@ public final class WebSession implements IHasForgeLog {
         this.quest = new WebQuest(this, ui, decks, local);
         this.conquest = new WebConquest(this, ui, decks, local);
         this.rogue = new WebRogue(this, ui, local);
+        this.accounts = new WebAccounts(sessions.logins(), onThisMachine, () -> who);
         this.eventSeat = new EventSeat(this, ui, lobby, decks, local, sessions::hostLobby, sessions::seatsChanged);
         this.table = new TableCommands(this, lobby, decks, limited, ui, sessions);
+    }
+
+    /** The account the browser arrived logged in to. A logged-in player plays under the account's name (Forja-Mágica). */
+    void loggedIn(final Logins.Who login) {
+        who = login;
+        if (login != null) {
+            name = login.account().name();
+        }
+    }
+
+    /** The account this browser is logged in to, as it is now, or null. */
+    public forge.web.accounts.Accounts.Account account() {
+        return accounts.current();
     }
 
     /** Takes the host's seat. Host dialogs go to whoever holds the seat, so they are sent to this session. */
@@ -251,7 +270,8 @@ public final class WebSession implements IHasForgeLog {
     }
 
     private boolean needsHostPassword() {
-        return !onThisMachine && ServerControl.hostPasswordSet();
+        // An admin account may manage the accounts, so it may hold the host's seat as well (Forja-Mágica)
+        return !onThisMachine && !accounts.manages() && ServerControl.hostPasswordSet();
     }
 
     /** Where the browser is. Only {@link #move} changes it, apart from the session closing. */
@@ -455,7 +475,7 @@ public final class WebSession implements IHasForgeLog {
         if (command == null) {
             netLog.warn("Unknown browser message {}", LogSafe.forLog(msg.toString(), 200));
         } else if (gauntletRound(command) || WebGauntlet.COMMANDS.run(gauntlet, channel, command)
-                || WebPuzzle.COMMANDS.run(puzzle, channel, command) || WebQuest.COMMANDS.run(quest, channel, command) || WebConquest.COMMANDS.run(conquest, channel, command) || WebRogue.COMMANDS.run(rogue, channel, command)
+                || WebPuzzle.COMMANDS.run(puzzle, channel, command) || WebQuest.COMMANDS.run(quest, channel, command) || WebConquest.COMMANDS.run(conquest, channel, command) || WebRogue.COMMANDS.run(rogue, channel, command) || WebAccounts.COMMANDS.run(accounts, channel, command)
                 || COMMANDS.run(this, channel, command) || TableCommands.COMMANDS.run(table, channel, command)
                 || OfflineLimited.COMMANDS.run(limited, channel, command)) {
             return;
@@ -718,6 +738,14 @@ public final class WebSession implements IHasForgeLog {
         if (trimmed.isEmpty()) {
             return Localizer.getInstance().getMessage("lblWebSessionNameEmpty");
         }
+        // A logged-in player plays under the account's name, and nobody else may take an account's name (Forja-Mágica)
+        final Logins.Who login = who;
+        if (login != null && !trimmed.equalsIgnoreCase(login.account().name())) {
+            return Localizer.getInstance().getMessage("lblWebAccountNameFixed", login.account().name());
+        }
+        if (login == null && sessions.logins().accounts().byName(trimmed) != null) {
+            return Localizer.getInstance().getMessage("lblWebAccountNameReserved", trimmed);
+        }
         if (trimmed.length() > MAX_NAME_LENGTH) {
             return Localizer.getInstance().getMessage("lblWebDeckStoreNameTooLong", MAX_NAME_LENGTH);
         }
@@ -785,7 +813,9 @@ public final class WebSession implements IHasForgeLog {
                 // Leaving a quest match that is not over costs the match, so the browser asks first (Forja-Mágica)
                 now instanceof Playing p0 && p0.back() instanceof RoguePage ? QuestMatch.battle
                         : now instanceof Playing p && p.back() instanceof QuestPage ? quest.matchKind()
-                        : now instanceof Playing p2 && p2.back() instanceof ConquestPage ? QuestMatch.battle : null);
+                        : now instanceof Playing p2 && p2.back() instanceof ConquestPage ? QuestMatch.battle : null,
+                // The account's name as it is now, and whether this browser may manage the accounts (Forja-Mágica)
+                account() == null ? null : account().name(), accounts.manages());
     }
 
     private static Screen screen(final Stage stage) {

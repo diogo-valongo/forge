@@ -1,5 +1,6 @@
 package forge.web;
 
+import forge.web.accounts.Logins;
 import com.google.gson.JsonObject;
 import forge.gamemodes.match.LobbySlot;
 import forge.gamemodes.match.LobbySlotType;
@@ -74,7 +75,12 @@ final class WebHub implements WebServer.Endpoint, IHasForgeLog {
 
     @Override
     public void connected(final BrowserChannel channel, final String clientId, final boolean local) {
-        final WebSession session = sessionFor(channel, clientId, local);
+        connected(channel, clientId, local, null);
+    }
+
+    @Override
+    public void connected(final BrowserChannel channel, final String clientId, final boolean local, final Logins.Who who) {
+        final WebSession session = sessionFor(channel, clientId, local, who);
         if (session == null) {
             netLog.warn("Turned a browser away: {} are already here.", MOST_SESSIONS);
             channel.close();
@@ -95,6 +101,18 @@ final class WebHub implements WebServer.Endpoint, IHasForgeLog {
         greet(session);
         // If this browser holds a seat, the others were told that it had left
         announcePresence();
+    }
+
+    /** The accounts' logins (Forja-Mágica). A test sets its own, so it never touches the user folder's accounts. */
+    private volatile Logins logins;
+
+    Logins logins() {
+        final Logins l = logins;
+        return l != null ? l : Logins.shared();
+    }
+
+    void useLogins(final Logins l) {
+        logins = l;
     }
 
     /** Stops the process from quitting before anyone connects. Used when the console shows that Forge is running. */
@@ -171,11 +189,13 @@ final class WebHub implements WebServer.Endpoint, IHasForgeLog {
     }
 
     /** The session a browser returns to, or a new one, or null when full. The key includes where the browser is, so another machine never reaches this machine's session. */
-    private synchronized WebSession sessionFor(final BrowserChannel channel, final String clientId, final boolean local) {
+    private synchronized WebSession sessionFor(final BrowserChannel channel, final String clientId, final boolean local, final Logins.Who who) {
         final String id = clientId.isEmpty() ? String.valueOf(System.identityHashCode(channel)) : clientId;
-        final String key = (local ? "local:" : "remote:") + id;
+        // A browser that logs in to another account gets another session, so it never continues as the account before (Forja-Mágica)
+        final String key = (local ? "local:" : "remote:") + (who == null ? "" : "account:" + who.account().id() + ":") + id;
         final WebSession known = byId.get(key);
         if (known != null) {
+            known.loggedIn(who);
             return known;
         }
         if (byId.size() >= MOST_SESSIONS) {
@@ -186,6 +206,7 @@ final class WebHub implements WebServer.Endpoint, IHasForgeLog {
         }
         // Nobody becomes host by arriving. A browser asks for the seat, and the first to ask while it is free gets it
         final WebSession session = new WebSession(ui, this, local);
+        session.loggedIn(who);
         byId.put(key, session);
         return session;
     }

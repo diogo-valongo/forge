@@ -47,13 +47,26 @@ public final class ToBrowser {
     /**
      * eventKind is set on the event screen.
      * hostPassword says the host's seat needs the password from this browser.
+     * account is the account this browser is logged in to (Forja-Mágica), and manageAccounts says it may manage the accounts.
      */
     @Message("hello")
     public record Hello(Screen screen, boolean spectating, boolean host,
             boolean canClaimHost, boolean hostPassword, boolean networked, @Nullable String playerName, List<Integer> avatars, List<Integer> sleeves, int avatarCount,
             int sleeveCount, List<SavedSleeveArt> sleeveArt, @Nullable String eventPool, int sealedPools,
             @Nullable EventFormat eventKind, boolean drafting, int draftPools,
-            @Nullable String version, ServerSettings settings, int session, @Nullable QuestMatch questMatch) {
+            @Nullable String version, ServerSettings settings, int session, @Nullable QuestMatch questMatch,
+            @Nullable String account, boolean manageAccounts) {
+    }
+
+    /**
+     * The accounts (Forja-Mágica), for the browser that manages them. you marks the account this browser is logged in to. created is
+     * in milliseconds since 1970.
+     */
+    @Message("accounts")
+    public record AccountList(List<AccountRow> accounts) {
+    }
+
+    public record AccountRow(String name, boolean admin, long created, boolean you) {
     }
 
     /** The match being played belongs to the quest (Forja-Mágica): one of its duels or challenges, or a match of its draft tournament. battle is a Planar Conquest battle. */

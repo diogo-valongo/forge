@@ -21,7 +21,7 @@ public final class FromBrowser {
     }
 
     /** Messages that are only a name. */
-    public enum Plain { decks, join, lobby, leaveLobby, addresses, cardSets, netDecks, leave, limitedLeave, poolClose, draftDiscard, gauntletNext, gauntletRestart, gauntletLeave, puzzleOpen, puzzleLeave, questOpen, questLeave, conquestOpen, conquestLeave, conquestBattle, conquestChaos, conquestResultSeen, rogueOpen, rogueLeave, rogueAbandon, rogueEnter, rogueReroll, questResultSeen, questShop, questShopSellExtras, questBazaar, questDrafts, questDraftCancel, questDraftDeck, questDraftBegin, questDraftNext, eventStart, eventNew,
+    public enum Plain { decks, join, lobby, leaveLobby, addresses, cardSets, netDecks, leave, limitedLeave, poolClose, draftDiscard, gauntletNext, gauntletRestart, gauntletLeave, puzzleOpen, puzzleLeave, questOpen, questLeave, conquestOpen, conquestLeave, conquestBattle, conquestChaos, conquestResultSeen, rogueOpen, rogueLeave, rogueAbandon, rogueEnter, rogueReroll, accountsList, questResultSeen, questShop, questShopSellExtras, questBazaar, questDrafts, questDraftCancel, questDraftDeck, questDraftBegin, questDraftNext, eventStart, eventNew,
         ok, cancel, endTurn, stopYield, autoPass, undo, concede, macroRepeat,
         editorClose, editorUndo }
 
@@ -632,6 +632,31 @@ public final class FromBrowser {
      */
     @Command("rogueAnswer")
     public record RogueAnswer(int id, int button, @Nullable List<Integer> picks) {
+    }
+
+    /** Makes a friend's account (Forja-Mágica). Only the machine's own browser or an admin account may manage accounts. */
+    @Command("accountCreate")
+    public record AccountCreate(String name, String password, boolean admin) {
+    }
+
+    /** Gives an account a new password, for a friend who forgot theirs. Every login of that account ends. */
+    @Command("accountReset")
+    public record AccountReset(String name, String password) {
+    }
+
+    /** Takes an account off the list. Its saved data is kept on disk. */
+    @Command("accountRemove")
+    public record AccountRemove(String name) {
+    }
+
+    /** Lets an account manage the others, or takes that away. */
+    @Command("accountAdmin")
+    public record AccountAdmin(String name, boolean admin) {
+    }
+
+    /** Changes the password of the account this browser is logged in to. Its other logins end. */
+    @Command("accountPassword")
+    public record AccountPassword(String current, String password) {
     }
 
     /** Every command record. MessageJson decodes commands by these, and the TypeScript is generated from them. */
