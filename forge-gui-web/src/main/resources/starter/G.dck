@@ -1,0 +1,25 @@
+[metadata]
+Name=Large and in Charge
+# MTG Arena color deck (Arena Beginner Set, 2020), list from github.com/taw/magic-search-engine data/decks.json (MIT)
+[Main]
+3 Jungle Delver|ANB
+4 Ilysian Caryatid|ANB
+2 Woodland Mystic|ANB
+2 Wildwood Patrol|ANB
+4 Baloth Packhunter|ANB
+1 Prized Unicorn|ANB
+2 Rumbling Baloth|ANB
+1 World Shaper|ANB
+2 Gigantosaurus|ANB
+2 Sentinel Spider|ANB
+2 Affectionate Indrik|ANB
+2 Rampaging Brontodon|ANB
+2 Colossal Majesty|ANB
+1 Epic Proportions|ANB
+2 Stony Strength|ANB
+3 Rabid Bite|ANB
+25 Forest|ANB
+[Sideboard]
+2 Feral Roar|ANB
+4 Treetop Warden|ANB
+3 Generous Stray|ANB

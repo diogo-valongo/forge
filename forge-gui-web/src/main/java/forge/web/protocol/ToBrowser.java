@@ -74,11 +74,16 @@ public final class ToBrowser {
      * and the decks of its collection folder.
      */
     @Message("collection")
-    public record CollectionPage(String account, int cards, int unique, List<PackRow> packs, List<CollectionDeckRow> decks) {
+    public record CollectionPage(String account, int cards, int unique, List<PackRow> packs, List<CollectionDeckRow> decks,
+            List<StarterRow> starters) {
     }
 
     /** Unopened packs of one kind. kind identifies it to the server, and name is what the page shows. */
     public record PackRow(String kind, String name, int count) {
+    }
+
+    /** A starting deck the account may still choose (Forja-Mágica): MTG Arena's deck of one colour. Empty once one was chosen. */
+    public record StarterRow(String color, String name) {
     }
 
     /** A deck of the collection. size counts the main deck. */

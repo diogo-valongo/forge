@@ -519,3 +519,11 @@ html[data-form="portrait"] #match .tools .tool-label { display: none; }
 #game-over .pack-reward { margin: 10px 0 0; padding: 8px 14px; border-radius: 10px; background: rgba(243, 199, 78, .12); border: 1px solid rgba(243, 199, 78, .45);
   color: #f3d77e; font-size: 14px; max-width: 460px; text-align: center; }
 #game-over .pack-reward.none { background: none; border-color: var(--line); color: #aeb8c6; }
+
+/* Choosing the account's starting deck (accounts/collection.tsx) */
+.collection-starters ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.collection-starters .starter { width: 100%; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; text-align: left;
+  border: 1px solid var(--line); background: var(--surface-2); font-weight: 600; }
+.collection-starters .starter:hover { border-color: #f3c74e; }
+.starter-W { box-shadow: inset 4px 0 0 #f4ecd0; } .starter-U { box-shadow: inset 4px 0 0 #4f8fd8; } .starter-B { box-shadow: inset 4px 0 0 #8a7b8f; }
+.starter-R { box-shadow: inset 4px 0 0 #e0563b; } .starter-G { box-shadow: inset 4px 0 0 #3fa35b; }
