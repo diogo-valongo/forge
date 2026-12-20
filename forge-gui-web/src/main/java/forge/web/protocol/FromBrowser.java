@@ -444,6 +444,11 @@ public final class FromBrowser {
     public record QuestDeckRename(String name, String to) {
     }
 
+    /** Asks for a page of every card the current quest may hold, as desktop's shop lists under "See full catalog". query is part of a name or an edition's code. */
+    @Command("questCatalog")
+    public record QuestCatalog(String query, int offset) {
+    }
+
     /** Buys from the current quest's shop, or with sell set, sells one of the quest's cards to it. index and name say which row of the list the page was last sent. */
     @Command("questTrade")
     public record QuestTrade(boolean sell, int index, String name, int count) {

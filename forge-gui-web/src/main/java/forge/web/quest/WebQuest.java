@@ -57,6 +57,7 @@ import forge.web.protocol.Commands;
 import forge.web.protocol.FromBrowser.Plain;
 import forge.web.protocol.FromBrowser.QuestDeck;
 import forge.web.protocol.FromBrowser.QuestDeckOp;
+import forge.web.protocol.FromBrowser.QuestCatalog;
 import forge.web.protocol.FromBrowser.QuestDeckRename;
 import forge.web.protocol.FromBrowser.QuestDelete;
 import forge.web.protocol.FromBrowser.QuestBazaarBuy;
@@ -181,6 +182,7 @@ public final class WebQuest implements IHasForgeLog {
             .on(Plain.questShop, (q, ch, c) -> q.shop(ch, null))
             .on(Plain.questShopSellExtras, (q, ch, c) -> q.shop(ch, new QuestTrade(true, -1, "", 0)))
             .on(QuestTrade.class, (q, ch, t) -> q.shop(ch, t))
+            .on(QuestCatalog.class, (q, ch, c) -> q.catalog(ch, c))
             .on(Plain.questBazaar, (q, ch, c) -> q.bazaar(ch, null))
             .on(QuestBazaarBuy.class, (q, ch, b) -> q.bazaar(ch, b))
             .on(QuestPrepare.class, (q, ch, p) -> q.prepare(ch, p))
@@ -601,6 +603,28 @@ public final class WebQuest implements IHasForgeLog {
                     channel.send(new QuestBazaar(assets.getCredits(), assets.getLife(quest.getMode()), stalls, bought));
                 } catch (final RuntimeException ex) {
                     netLog.error(ex, "Quest bazaar failed");
+                    session.tell(WebSession.error(text("lblWebQuestFailed", String.valueOf(ex.getMessage()))));
+                }
+            }
+        });
+    }
+
+    /** Sends a page of every card the current quest may hold. Nothing is bought from it. */
+    private void catalog(final BrowserChannel channel, final QuestCatalog ask) {
+        if (!session.hosting() || !(session.stage() instanceof QuestPage)) {
+            return;
+        }
+        ui.runBackgroundTask("Quest catalog", () -> {
+            synchronized (QUESTS) {
+                try {
+                    final QuestController quest = FModel.getQuest();
+                    if (quest.getAssets() == null || quest.getName() == null) {
+                        session.tell(WebSession.error(text("lblWebQuestNone")));
+                        return;
+                    }
+                    channel.send(shop.catalog(quest, ask.query(), ask.offset()));
+                } catch (final RuntimeException ex) {
+                    netLog.error(ex, "Quest catalog failed");
                     session.tell(WebSession.error(text("lblWebQuestFailed", String.valueOf(ex.getMessage()))));
                 }
             }

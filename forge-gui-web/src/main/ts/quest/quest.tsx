@@ -72,7 +72,7 @@ export function QuestPage({ model, actions }: { model: Model; actions: Actions }
           : inDrafts
             ? (model.questDrafts ? <Drafts drafts={model.questDrafts} actions={actions} error={model.error} /> : <p class="muted pools-wait">{t('lblWebQuestDraftReading')}</p>)
             : visit?.place === 'shop'
-            ? (shop ? <Shop shop={shop} actions={actions} error={model.error} /> : <p class="muted pools-wait">{t('lblWebQuestShopReading')}</p>)
+            ? (shop ? <Shop shop={shop} catalog={model.questCatalog} actions={actions} error={model.error} /> : <p class="muted pools-wait">{t('lblWebQuestShopReading')}</p>)
             : visit
               ? (bazaar ? <Bazaar bazaar={bazaar} actions={actions} error={model.error} /> : <p class="muted pools-wait">{t('lblWebQuestBazaarReading')}</p>)
               : (

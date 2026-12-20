@@ -16,6 +16,8 @@ import forge.item.TournamentPack;
 import forge.itemmanager.IItemManager;
 import forge.util.ItemPool;
 import forge.util.Localizer;
+import forge.web.protocol.ToBrowser.QuestCatalogCard;
+import forge.web.protocol.ToBrowser.QuestCatalogPage;
 import forge.web.protocol.ToBrowser.QuestShopItem;
 
 import java.lang.reflect.Proxy;
@@ -23,7 +25,9 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.function.Predicate;
 
 /**
  * The current quest's card shop for the web GUI (Forja-Mágica). Buying and selling run desktop's own shop logic
@@ -34,6 +38,58 @@ final class QuestCardShop {
     /** What the page was last sent, so that the page names an item by its place in these lists. */
     private List<Map.Entry<InventoryItem, Integer>> stock = List.of();
     private List<Map.Entry<InventoryItem, Integer>> mine = List.of();
+
+    /** How many cards a page of the full catalog holds. */
+    static final int CATALOG_PAGE = 60;
+    /**
+     * Every card a quest may hold, by name and edition. It is the same for every quest, so it is sorted once. An entry holds the
+     * printings of one card in one edition, which differ only in their art.
+     */
+    private static List<List<PaperCard>> everyCard;
+
+    /**
+     * A page of the full catalog, as desktop's shop lists under "See full catalog": every card, for reading only. A quest with a
+     * format lists only that format's cards, because its shop sells no others.
+     */
+    QuestCatalogPage catalog(final QuestController quest, final String query, final int offset) {
+        if (everyCard == null) {
+            final List<List<PaperCard>> all = new ArrayList<>();
+            PaperCard last = null;
+            for (final PaperCard card : quest.getAllAllowedCards().sorted(Comparator.comparing(PaperCard::getName, String.CASE_INSENSITIVE_ORDER)
+                    .thenComparing(PaperCard::getEdition).thenComparing(PaperCard::getArtIndex)).toList()) {
+                if (last == null || !last.getName().equals(card.getName()) || !last.getEdition().equals(card.getEdition())) {
+                    all.add(new ArrayList<>());
+                }
+                all.get(all.size() - 1).add(card);
+                last = card;
+            }
+            everyCard = all;
+        }
+        final String words = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
+        final Predicate<PaperCard> allowed = quest.getFormat() == null ? c -> true : quest.getFormat().getFilterPrinted();
+        final int from = Math.max(0, offset);
+        final List<QuestCatalogCard> rows = new ArrayList<>();
+        int total = 0;
+        for (final List<PaperCard> arts : everyCard) {
+            final PaperCard card = arts.get(0);
+            if (!(words.isEmpty() || card.getName().toLowerCase(Locale.ROOT).contains(words) || card.getEdition().equalsIgnoreCase(words))
+                    || !allowed.test(card)) {
+                continue;
+            }
+            if (total >= from && rows.size() < CATALOG_PAGE) {
+                int owned = 0;
+                int stock = 0;
+                for (final PaperCard art : arts) {
+                    owned += quest.getCards().getCardpool().count(art);
+                    stock += quest.getCards().getShopList().count(art);
+                }
+                rows.add(new QuestCatalogCard(card.getName(), card.getRarity().name(), card.getEdition(), card.getImageKey(false),
+                        QuestSpellShop.getCardValue(card), owned, stock));
+            }
+            total++;
+        }
+        return new QuestCatalogPage(words, total, from, rows);
+    }
 
     /** The shop's stock: packs and decks first, then cards by name. */
     List<QuestShopItem> stock(final QuestController quest) {
