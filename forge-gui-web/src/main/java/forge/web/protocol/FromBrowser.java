@@ -21,7 +21,7 @@ public final class FromBrowser {
     }
 
     /** Messages that are only a name. */
-    public enum Plain { decks, join, lobby, leaveLobby, addresses, cardSets, netDecks, leave, limitedLeave, poolClose, draftDiscard, gauntletNext, gauntletRestart, gauntletLeave, puzzleOpen, puzzleLeave, questOpen, questLeave, questResultSeen, eventStart, eventNew,
+    public enum Plain { decks, join, lobby, leaveLobby, addresses, cardSets, netDecks, leave, limitedLeave, poolClose, draftDiscard, gauntletNext, gauntletRestart, gauntletLeave, puzzleOpen, puzzleLeave, questOpen, questLeave, questResultSeen, questShop, questShopSellExtras, eventStart, eventNew,
         ok, cancel, endTurn, stopYield, autoPass, undo, concede, macroRepeat,
         editorClose, editorUndo }
 
@@ -436,6 +436,11 @@ public final class FromBrowser {
 
     @Command("questDeck")
     public record QuestDeck(QuestDeckOp op, String name) {
+    }
+
+    /** Buys from the current quest's shop, or with sell set, sells one of the quest's cards to it. index and name say which row of the list the page was last sent. */
+    @Command("questTrade")
+    public record QuestTrade(boolean sell, int index, String name, int count) {
     }
 
     /** Starts a duel of the current quest. index is the duel's place in the list the Quest page was last sent. */

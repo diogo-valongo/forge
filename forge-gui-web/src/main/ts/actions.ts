@@ -99,6 +99,12 @@ export interface PageActions {
   questDuel(index: number): void;
   /** The page has shown the last duel's result. */
   questResultSeen(): void;
+  /** Asks for the current quest's card shop. */
+  questShop(): void;
+  /** Buys, or sells, copies of the row at this place in the shop's list. */
+  questTrade(sell: boolean, index: number, name: string, count: number): void;
+  /** Sells every copy the quest's decks cannot use. */
+  questShopSellExtras(): void;
 
   /** Opens a table others can join by link, then makes it a draft or sealed table. */
   openLimitedTable(kind: EventFormat): void;
@@ -258,6 +264,9 @@ export function createActions(send: Send): PageActions {
     questDeck: (op, name) => send({ t: 'questDeck', op, name }),
     questDuel: index => send({ t: 'questDuel', index }),
     questResultSeen: () => send({ t: 'questResultSeen' }),
+    questShop: () => send({ t: 'questShop' }),
+    questTrade: (sell, index, name, count) => send({ t: 'questTrade', sell, index, name, count }),
+    questShopSellExtras: () => send({ t: 'questShopSellExtras' }),
     setFormat: format => send({ t: 'setFormat', format }),
     setVariant: (variant, on) => send({ t: 'setVariant', variant, on }),
     setArchenemy: index => send({ t: 'setArchenemy', index }),

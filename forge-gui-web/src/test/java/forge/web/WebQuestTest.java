@@ -11,10 +11,12 @@ import forge.game.player.Player;
 import forge.gamemodes.quest.QuestController;
 import forge.gamemodes.quest.io.QuestDataIO;
 import forge.gui.GuiBase;
+import forge.item.InventoryItem;
 import forge.item.PaperCard;
 import forge.localinstance.properties.ForgeConstants;
 import forge.model.FModel;
 import forge.player.PlayerControllerHuman;
+import forge.util.ItemPool;
 import forge.web.quest.QuestDecks;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -423,5 +425,245 @@ public class WebQuestTest extends WebHubTest {
         Assert.assertFalse(result.getAsJsonArray("rewards").isEmpty(), "the win shows no rewards");
         Assert.assertTrue(page.getAsJsonObject("current").get("credits").getAsLong() > before, "the win paid no credits");
         Assert.assertEquals(page.getAsJsonObject("current").get("wins").getAsInt(), 1);
+    }
+
+    /** Asks for the current quest's shop and waits for it. */
+    private JsonObject shop(final TestBrowser host) throws InterruptedException {
+        host.got.clear();
+        sessions.onMessage(host, TestBrowser.action("questShop"));
+        return host.awaitMatching("questShop", m -> true, "the shop was never sent");
+    }
+
+    /** Buys or sells copies of a row of the shop and waits for the shop that answers. */
+    private JsonObject trade(final TestBrowser host, final boolean sell, final int index, final String name, final int count) throws InterruptedException {
+        host.got.clear();
+        sessions.onMessage(host, message("questTrade", "sell", sell, "index", index, "name", name, "count", count));
+        return host.awaitMatching("questShop", m -> true, "the trade was never answered");
+    }
+
+    /** The place of the first row of this kind that costs no more than this, or -1. */
+    private static int rowOf(final JsonArray rows, final String kind, final long atMost) {
+        for (int i = 0; i < rows.size(); i++) {
+            final JsonObject row = rows.get(i).getAsJsonObject();
+            if (kind.equals(row.get("kind").getAsString()) && row.get("price").getAsLong() <= atMost) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private static int owned(final String card) {
+        synchronized (QuestDecks.LOCK) {
+            int copies = 0;
+            for (final Map.Entry<PaperCard, Integer> e : FModel.getQuest().getAssets().getCardPool()) {
+                if (e.getKey().getName().equals(card)) {
+                    copies += e.getValue();
+                }
+            }
+            return copies;
+        }
+    }
+
+    private static void credits(final long credits) {
+        synchronized (QuestDecks.LOCK) {
+            FModel.getQuest().getAssets().setCredits(credits);
+        }
+    }
+
+    // Fails if a bought card is not paid for, not added to the quest, not taken from the stock, or not saved
+    @Test(timeOut = 120_000)
+    public void aBoughtCardIsPaidForAndJoinsTheQuest() throws Exception {
+        final TestBrowser host = host();
+        final String name = name();
+        start(host, classic(name));
+        credits(1000);
+        final JsonObject before = shop(host);
+        final JsonArray stock = before.getAsJsonArray("stock");
+        final int index = rowOf(stock, "card", 1000);
+        Assert.assertTrue(index >= 0, "the shop sells no card");
+        final JsonObject row = stock.get(index).getAsJsonObject();
+        final String card = row.get("name").getAsString();
+        final int had = owned(card);
+        final JsonObject after = trade(host, false, index, card, 1);
+        Assert.assertEquals(after.get("credits").getAsLong(), 1000 - row.get("price").getAsLong());
+        Assert.assertEquals(after.get("bought").getAsString(), card);
+        Assert.assertTrue(after.get("found") == null || after.get("found").isJsonNull(), "a single card is shown as an opened pack");
+        Assert.assertEquals(owned(card), had + 1);
+        int left = 0;
+        for (final JsonElement e : after.getAsJsonArray("stock")) {
+            left += e.getAsJsonObject().get("count").getAsInt();
+        }
+        int was = 0;
+        for (final JsonElement e : stock) {
+            was += e.getAsJsonObject().get("count").getAsInt();
+        }
+        Assert.assertEquals(left, was - 1, "the bought card is still for sale");
+        synchronized (QuestDecks.LOCK) {
+            Assert.assertEquals(QuestDataIO.loadData(save(name)).getAssets().getCredits(), after.get("credits").getAsLong(), "the purchase was not saved");
+        }
+    }
+
+    // Fails if the shop sells on credit, or trades a row that is no longer where the page says
+    @Test(timeOut = 120_000)
+    public void aPurchaseTheQuestCannotPayOrThatIsOutOfDateIsRefused() throws Exception {
+        final TestBrowser host = host();
+        start(host, classic(name()));
+        credits(1000);
+        final JsonArray stock = shop(host).getAsJsonArray("stock");
+        final int index = rowOf(stock, "card", 1000);
+        final String card = stock.get(index).getAsJsonObject().get("name").getAsString();
+        final int had = owned(card);
+        host.got.clear();
+        sessions.onMessage(host, message("questTrade", "sell", false, "index", index, "name", card + " (another)", "count", 1));
+        host.awaitMatching("error", e -> true, "a row that is not the one named was traded");
+        host.got.clear();
+        sessions.onMessage(host, message("questTrade", "sell", false, "index", index, "name", card, "count", 1000));
+        host.awaitMatching("error", e -> true, "more copies than the shop has were sold");
+        // The page's list is older than the shop: the quest was restocked, as after a duel, and no longer sells that card
+        synchronized (QuestDecks.LOCK) {
+            final ItemPool<InventoryItem> gone = new ItemPool<>(InventoryItem.class);
+            for (final Map.Entry<InventoryItem, Integer> e : FModel.getQuest().getCards().getShopList()) {
+                if (e.getKey() instanceof PaperCard c && c.getName().equals(card)) {
+                    gone.add(e.getKey(), e.getValue());
+                }
+            }
+            FModel.getQuest().getCards().removeFromShop(gone);
+        }
+        host.got.clear();
+        sessions.onMessage(host, message("questTrade", "sell", false, "index", index, "name", card, "count", 1));
+        host.awaitMatching("error", e -> true, "a card the shop no longer has was sold");
+        Assert.assertEquals(owned(card), had);
+        final JsonArray restocked = shop(host).getAsJsonArray("stock");
+        final int other = rowOf(restocked, "card", 1000);
+        final String otherCard = restocked.get(other).getAsJsonObject().get("name").getAsString();
+        final int hadOther = owned(otherCard);
+        credits(0);
+        host.got.clear();
+        sessions.onMessage(host, message("questTrade", "sell", false, "index", other, "name", otherCard, "count", 1));
+        host.awaitMatching("error", e -> true, "the shop sold on credit");
+        Assert.assertEquals(owned(otherCard), hadOther);
+        host.awaitMatching("questShop", m -> m.get("credits").getAsLong() == 0, "the refused purchase was not answered with the shop");
+        Assert.assertEquals(owned(card), had);
+        Assert.assertEquals(count(q -> (int) q.getAssets().getCredits()), 0);
+    }
+
+    // Fails if an opened pack does not say which cards it held, or holds none
+    @Test(timeOut = 120_000)
+    public void aBoughtBoosterShowsItsCards() throws Exception {
+        final TestBrowser host = host();
+        start(host, classic(name()));
+        credits(100_000);
+        final JsonArray stock = shop(host).getAsJsonArray("stock");
+        final int index = rowOf(stock, "booster", 100_000);
+        Assert.assertTrue(index >= 0, "the shop sells no booster");
+        final int cards = count(q -> q.getAssets().getCardPool().countAll());
+        final JsonObject after = trade(host, false, index, stock.get(index).getAsJsonObject().get("name").getAsString(), 1);
+        final JsonArray found = after.getAsJsonArray("found");
+        Assert.assertTrue(found != null && !found.isEmpty(), "the booster shows no cards");
+        Assert.assertEquals(count(q -> q.getAssets().getCardPool().countAll()), cards + found.size());
+        Assert.assertEquals(after.get("credits").getAsLong(), 100_000 - stock.get(index).getAsJsonObject().get("price").getAsLong());
+    }
+
+    // Fails if a bought deck is not added to the quest's decks with its cards. Desktop follows it with a message box, which must not reach the page
+    @Test(timeOut = 120_000)
+    public void aBoughtDeckJoinsTheQuestsDecks() throws Exception {
+        final TestBrowser host = host();
+        start(host, classic(name()));
+        credits(100_000);
+        final JsonArray stock = shop(host).getAsJsonArray("stock");
+        final int index = rowOf(stock, "deck", 100_000);
+        if (index < 0) {
+            throw new org.testng.SkipException("this shop sells no ready-made deck");
+        }
+        final String deck = stock.get(index).getAsJsonObject().get("name").getAsString();
+        final JsonObject after = trade(host, false, index, deck, 1);
+        Assert.assertFalse(after.getAsJsonArray("found").isEmpty(), "the deck shows no cards");
+        Assert.assertTrue(count(q -> q.getMyDecks().contains(deck) ? 1 : 0) == 1, "the deck is not among the quest's decks");
+        Assert.assertEquals(rowOf(after.getAsJsonArray("stock"), "deck", 100_000) == index
+                && deck.equals(after.getAsJsonArray("stock").get(index).getAsJsonObject().get("name").getAsString()), false, "the bought deck is still for sale");
+        for (final JsonObject m : host.got) {
+            Assert.assertNotEquals(m.get("t").getAsString(), "hostChoice", "desktop's message box reached the page");
+        }
+    }
+
+    // Fails if a sold card stays in the quest or in a deck that used it, or pays something other than the price shown
+    @Test(timeOut = 120_000)
+    public void aSoldCardPaysAndLeavesTheDecks() throws Exception {
+        final TestBrowser host = host();
+        start(host, classic(name()));
+        final PaperCard card = ownedCard(0);
+        final int copies;
+        synchronized (QuestDecks.LOCK) {
+            copies = FModel.getQuest().getAssets().getCardPool().count(card);
+            final Deck deck = new Deck("Deck shop");
+            deck.getMain().add(card, copies);
+            FModel.getQuest().getMyDecks().add(deck);
+        }
+        credits(0);
+        final JsonArray mine = shop(host).getAsJsonArray("mine");
+        int index = -1;
+        for (int i = 0; i < mine.size(); i++) {
+            final JsonObject row = mine.get(i).getAsJsonObject();
+            if (row.get("name").getAsString().equals(card.getName()) && row.get("count").getAsInt() == copies && row.get("decks").getAsInt() == 1) {
+                index = i;
+            }
+        }
+        Assert.assertTrue(index >= 0, "the card and the deck that uses it are not in the list of cards to sell");
+        final long price = mine.get(index).getAsJsonObject().get("price").getAsLong();
+        Assert.assertTrue(price >= 1);
+        final JsonObject after = trade(host, true, index, card.getName(), copies);
+        Assert.assertEquals(after.get("credits").getAsLong(), price * copies);
+        Assert.assertEquals(after.get("sold").getAsInt(), copies);
+        Assert.assertEquals(after.get("earned").getAsLong(), price * copies);
+        synchronized (QuestDecks.LOCK) {
+            Assert.assertEquals(FModel.getQuest().getAssets().getCardPool().count(card), 0);
+            Assert.assertEquals(FModel.getQuest().getMyDecks().get("Deck shop").getMain().count(card), 0, "the sold card is still in the deck");
+        }
+    }
+
+    // Fails if selling the extras takes a copy a deck can use, or leaves one it cannot
+    @Test(timeOut = 120_000)
+    public void sellingTheExtrasKeepsAPlayset() throws Exception {
+        final TestBrowser host = host();
+        start(host, classic(name()));
+        final PaperCard card = ownedCard(0);
+        final int playset;
+        synchronized (QuestDecks.LOCK) {
+            FModel.getQuest().getCards().addSingleCard(card, 9);
+            playset = FModel.getQuestPreferences().getPrefInt(forge.gamemodes.quest.data.QuestPreferences.QPref.PLAYSET_SIZE);
+        }
+        credits(0);
+        shop(host);
+        host.got.clear();
+        sessions.onMessage(host, TestBrowser.action("questShopSellExtras"));
+        final JsonObject after = host.awaitMatching("questShop", m -> true, "selling the extras was never answered");
+        Assert.assertTrue(after.get("credits").getAsLong() > 0, "the extras paid nothing");
+        Assert.assertTrue(after.get("sold").getAsInt() >= 9 - playset + 1, "the page is not told how many extras were sold");
+        // With the extras gone there is nothing left to sell, and the page is told so instead of being left as it was
+        host.got.clear();
+        sessions.onMessage(host, TestBrowser.action("questShopSellExtras"));
+        Assert.assertEquals(host.awaitMatching("questShop", m -> true, "selling no extras was never answered").get("sold").getAsInt(), 0);
+        synchronized (QuestDecks.LOCK) {
+            Assert.assertEquals(FModel.getQuest().getAssets().getCardPool().count(card), playset);
+        }
+    }
+
+    // Fails if the shop trades while a quest deck is open in the editor, which would save the deck with a card that was sold
+    @Test(timeOut = 120_000)
+    public void theShopWaitsForTheDeckEditorToClose() throws Exception {
+        final TestBrowser host = host();
+        start(host, classic(name()));
+        final JsonArray mine = shop(host).getAsJsonArray("mine");
+        final String card = mine.get(0).getAsJsonObject().get("name").getAsString();
+        final int had = owned(card);
+        newDeck(host, "Deck one");
+        try {
+            host.got.clear();
+            sessions.onMessage(host, message("questTrade", "sell", true, "index", 0, "name", card, "count", 1));
+            host.awaitMatching("error", e -> true, "a card was sold while a quest deck was being edited");
+            Assert.assertEquals(owned(card), had);
+        } finally {
+            sessions.onMessage(host, TestBrowser.action("editorClose"));
+        }
     }
 }

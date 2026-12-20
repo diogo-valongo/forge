@@ -333,6 +333,7 @@ function apply(msg: ServerMessage): void {
     case 'gauntlets': model.gauntlets = msg; break;
     case 'puzzles': model.puzzles = msg; break;
     case 'quests': model.quests = msg; break;
+    case 'questShop': model.questShop = msg; break;
     case 'limitedResult': model.limitedResult = msg; break;
     case 'draft':
       model.draft = msg;

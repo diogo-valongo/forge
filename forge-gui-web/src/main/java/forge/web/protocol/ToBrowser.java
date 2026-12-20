@@ -706,6 +706,26 @@ public final class ToBrowser {
     public record QuestDuelRow(String title, String difficulty, @Nullable String description, boolean random) {
     }
 
+    /**
+     * The current quest's card shop: what it sells and what the quest's cards sell for. sellPercent is the share of a card's value
+     * the shop pays, and sellLimit the most it pays for one card, or 0 for no limit. After a purchase, bought names the item, and
+     * found the cards it put into the quest when it was a pack or a deck. After a sale, sold is how many cards went, which is none
+     * when there were no extra copies to sell, and earned what they paid.
+     */
+    @Message("questShop")
+    public record QuestShop(long credits, int sellPercent, int sellLimit, List<QuestShopItem> stock, List<QuestShopItem> mine,
+            @Nullable String bought, @Nullable List<String> found, @Nullable Integer sold, long earned) {
+    }
+
+    /**
+     * A row of the shop. kind is card, booster, tournament, bundle, box, deck or other. A card has its rarity and edition. image
+     * is the key of the item's picture. note is what the player should know before buying. count is how many the shop has, or
+     * the quest for a card it owns, and decks how many of the quest's decks use that card.
+     */
+    public record QuestShopItem(String name, String kind, @Nullable String rarity, @Nullable String edition, boolean foil, String image,
+            @Nullable String note, int price, int count, int decks) {
+    }
+
     /** How the last duel ended and what it paid, for the Quest page to show once. left says the player walked out of the match, which counts as a loss. */
     public record QuestResult(String opponent, boolean won, boolean left, List<QuestReward> rewards) {
     }

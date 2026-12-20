@@ -50,11 +50,14 @@ import forge.web.protocol.FromBrowser.QuestDelete;
 import forge.web.protocol.FromBrowser.QuestDuel;
 import forge.web.protocol.FromBrowser.QuestLoad;
 import forge.web.protocol.FromBrowser.QuestNew;
+import forge.web.protocol.FromBrowser.QuestTrade;
 import forge.web.protocol.ToBrowser.QuestDeckRow;
 import forge.web.protocol.ToBrowser.QuestDuelRow;
 import forge.web.protocol.ToBrowser.QuestResult;
 import forge.web.protocol.ToBrowser.QuestReward;
 import forge.web.protocol.ToBrowser.QuestRow;
+import forge.web.protocol.ToBrowser.QuestShop;
+import forge.web.protocol.ToBrowser.QuestShopItem;
 import forge.web.protocol.ToBrowser.QuestStanding;
 import forge.web.protocol.ToBrowser.QuestWorldChoice;
 import forge.web.protocol.ToBrowser.Quests;
@@ -95,6 +98,8 @@ public final class WebQuest implements IHasForgeLog {
     private Duel playing;
     /** The last duel's result, until the page has shown it. Read and written under the quests' lock. */
     private QuestResult result;
+    /** The current quest's shop as the page was last sent it. Used under the quests' lock. */
+    private final QuestCardShop shop = new QuestCardShop();
 
     public WebQuest(final WebSession session, final WebGuiBase ui, final DeckWorkspace decks, final NetplaySeat local) {
         this.session = session;
@@ -127,7 +132,10 @@ public final class WebQuest implements IHasForgeLog {
             .on(QuestDeck.class, (q, ch, d) -> q.deck(ch, d))
             // A match is started on the host UI thread, like every other match
             .on(QuestDuel.class, (q, ch, d) -> q.ui.invokeInEdtLater(() -> q.startDuel(d.index())))
-            .on(Plain.questResultSeen, (q, ch, c) -> q.resultSeen());
+            .on(Plain.questResultSeen, (q, ch, c) -> q.resultSeen())
+            .on(Plain.questShop, (q, ch, c) -> q.shop(ch, null))
+            .on(Plain.questShopSellExtras, (q, ch, c) -> q.shop(ch, new QuestTrade(true, -1, "", 0)))
+            .on(QuestTrade.class, (q, ch, t) -> q.shop(ch, t));
 
     private void open(final BrowserChannel channel) {
         final Stage now = session.stage();
@@ -290,6 +298,68 @@ public final class WebQuest implements IHasForgeLog {
             rows.add(new QuestDuelRow(duel.getTitle(), duel.getDifficulty().name(), duel.getDescription(), duel.getIsRandomMatch() || !duel.showDifficulty()));
         }
         return rows;
+    }
+
+    /** Sends the shop, after the trade if there is one. A trade's index of -1 sells every extra copy. */
+    private void shop(final BrowserChannel channel, final QuestTrade trade) {
+        if (!session.hosting() || !(session.stage() instanceof QuestPage)) {
+            return;
+        }
+        // A deck open in the editor was read before the trade, and saving it would bring a sold card back into the deck
+        if (trade != null && decks.editingQuestDeck()) {
+            session.tell(WebSession.error(text("lblWebQuestShopEditing")));
+            return;
+        }
+        ui.runBackgroundTask("Quest shop", () -> {
+            synchronized (QUESTS) {
+                try {
+                    final QuestController quest = FModel.getQuest();
+                    if (quest.getAssets() == null || quest.getName() == null) {
+                        session.tell(WebSession.error(text("lblWebQuestNone")));
+                        return;
+                    }
+                    if (playing != null) {
+                        return;
+                    }
+                    String bought = null;
+                    List<String> found = null;
+                    String problem = null;
+                    final int cardsBefore = quest.getAssets().getCardPool().countAll();
+                    final long creditsBefore = quest.getAssets().getCredits();
+                    if (trade != null && trade.sell() && trade.index() == -1) {
+                        shop.sellExtras(quest);
+                    } else if (trade != null && trade.sell()) {
+                        problem = shop.sell(quest, trade.index(), trade.name(), trade.count()) ? null : text("lblWebQuestShopStale");
+                    } else if (trade != null) {
+                        final long cost = shop.cost(quest, trade.index(), trade.name(), trade.count());
+                        if (cost < 0) {
+                            problem = text("lblWebQuestShopStale");
+                        } else if (cost > quest.getAssets().getCredits()) {
+                            problem = text("lblWebQuestShopTooDear", String.valueOf(cost - quest.getAssets().getCredits()));
+                        } else {
+                            found = shop.buy(quest, trade.index(), trade.name(), trade.count());
+                            bought = trade.name();
+                        }
+                    }
+                    final List<QuestShopItem> stock = shop.stock(quest);
+                    if (problem != null) {
+                        session.tell(WebSession.error(problem));
+                    } else {
+                        // Also on a visit without a trade: a first visit stocks the shop, and desktop saves when its shop closes
+                        quest.save();
+                    }
+                    final int limit = quest.getCards().getSellPriceLimit();
+                    channel.send(new QuestShop(quest.getAssets().getCredits(), (int) Math.round(quest.getCards().getSellMultiplier() * 100),
+                            limit == Integer.MAX_VALUE ? 0 : limit, stock, shop.mine(quest), bought,
+                            found == null || found.isEmpty() ? null : found,
+                            trade != null && trade.sell() && problem == null ? cardsBefore - quest.getAssets().getCardPool().countAll() : null,
+                            trade != null && trade.sell() ? quest.getAssets().getCredits() - creditsBefore : 0));
+                } catch (final RuntimeException ex) {
+                    netLog.error(ex, "Quest shop failed");
+                    session.tell(WebSession.error(text("lblWebQuestFailed", String.valueOf(ex.getMessage()))));
+                }
+            }
+        });
     }
 
     private void resultSeen() {
