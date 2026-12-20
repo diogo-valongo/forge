@@ -8,9 +8,10 @@ import { isPortrait } from '../form';
 import { changeUi } from '../ui';
 import type { Actions } from '../actions';
 import type { Model } from '../model';
-import type { QuestPrepareOp, QuestResult, QuestRow, QuestStanding, Quests } from '../protocol';
+import type { QuestPrepareOp, QuestResult, QuestRow, QuestStanding, QuestWorldChoice, Quests } from '../protocol';
 import { Bazaar } from './bazaar';
 import { Shop } from './shop';
+import { Travel, Unlocked, Unlocks } from './world';
 import { t } from '../text';
 import type { TextKey } from '../text.gen';
 
@@ -69,7 +70,8 @@ export function QuestPage({ model, actions }: { model: Model; actions: Actions }
               : (
                 <div class="setup quest-body">
                   {page.result && <Result result={page.result} actions={actions} />}
-                  <Standing quest={page.current} actions={actions} openShop={openShop} openBazaar={openBazaar} />
+                  {page.unlocked && <Unlocked unlocked={page.unlocked} />}
+                  <Standing quest={page.current} worlds={page.worlds} actions={actions} openShop={openShop} openBazaar={openBazaar} />
                   <h3 class="kicker">{t('lblWebQuestSaved')}</h3>
                   <Shelf rows={page.saved} cls={q => (q.name === page.current?.name ? 'ev quest-current' : 'ev')}
                     create={{ title: t('lblWebQuestNew'), line: t('lblWebQuestNewLine'), go: () => setCreating(true) }}
@@ -97,8 +99,8 @@ function kindLine(q: QuestRow | QuestStanding): string {
 }
 
 /** The current quest as a row of figures. With no quest open, it says how to open one. */
-function Standing({ quest, actions, openShop, openBazaar }: {
-  quest?: QuestStanding | null; actions: Actions; openShop: () => void; openBazaar: () => void;
+function Standing({ quest, worlds, actions, openShop, openBazaar }: {
+  quest?: QuestStanding | null; worlds: QuestWorldChoice[]; actions: Actions; openShop: () => void; openBazaar: () => void;
 }) {
   if (!quest) {
     return <section class="quest-standing none"><b>{t('lblWebQuestNone')}</b><span class="muted">{t('lblWebQuestNoneLine')}</span></section>;
@@ -142,6 +144,8 @@ function Standing({ quest, actions, openShop, openBazaar }: {
           </div>
         </div>
       )}
+      <Unlocks quest={quest} actions={actions} />
+      <Travel quest={quest} worlds={worlds} actions={actions} />
       <p class="quest-soon">{t('lblWebQuestSoon')}</p>
     </section>
   );

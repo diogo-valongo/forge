@@ -685,7 +685,11 @@ public final class ToBrowser {
      */
     @Message("quests")
     public record Quests(List<QuestRow> saved, @Nullable QuestStanding current, @Nullable QuestResult result, List<String> formats, List<String> precons, List<QuestWorldChoice> worlds,
-            boolean made) {
+            boolean made, @Nullable QuestUnlocked unlocked) {
+    }
+
+    /** The set the change before this page unlocked, and the bonus cards the quest got with it. */
+    public record QuestUnlocked(String name, List<String> cards) {
     }
 
     /** A world a quest can start in. ownCards means the world decides the starting cards, so the page's choice of them is not used. */
@@ -696,11 +700,23 @@ public final class ToBrowser {
     public record QuestRow(String name, boolean fantasy, boolean commander, int difficulty, int wins, int losses, long credits, @Nullable String world) {
     }
 
-    /** The current quest's standing, as desktop's quest screens show it. */
+    /** The current quest's standing, as desktop's quest screens show it. travelLoses says travelling to another world now loses the challenges on offer. */
     public record QuestStanding(String name, boolean fantasy, boolean commander, int difficulty, int level, int wins, int losses, int streak,
             int bestStreak, long credits, int life, int cards, List<QuestDeckRow> decks, @Nullable String deck, List<QuestDuelRow> duels,
             List<QuestChallengeRow> challenges, int challengeIn, int matchLength, @Nullable QuestPrep prep, @Nullable String world,
-            @Nullable String format) {
+            @Nullable String format, boolean travelLoses, @Nullable QuestUnlocks unlocks) {
+    }
+
+    /**
+     * The sets a quest can add to its format, or null for a quest that cannot: one without a format that unlocks sets, or one in
+     * a world with cards of its own. tokens counts the unlocks it may spend now, and offers are the sets one of them can pay for.
+     * Without a token, nextIn is how many wins earn the next one.
+     */
+    public record QuestUnlocks(int tokens, int nextIn, List<QuestUnlockOffer> offers) {
+    }
+
+    /** A set on offer. code is what an unlock names it by, and price is in credits. */
+    public record QuestUnlockOffer(String code, String name, int price) {
     }
 
     /**

@@ -463,6 +463,16 @@ public final class FromBrowser {
     public record QuestPrepare(QuestPrepareOp op, @Nullable String value) {
     }
 
+    /** Moves the current quest to another world. world is one of the names the Quest page was sent. */
+    @Command("questTravel")
+    public record QuestTravel(String world) {
+    }
+
+    /** Unlocks a set for the current quest's format. code and price are the offer's, as the Quest page was last sent them. */
+    @Command("questUnlock")
+    public record QuestUnlock(String code, int price) {
+    }
+
     /** Starts a challenge of the current quest. index is the challenge's place in the list the Quest page was last sent. */
     @Command("questChallenge")
     public record QuestChallenge(int index) {

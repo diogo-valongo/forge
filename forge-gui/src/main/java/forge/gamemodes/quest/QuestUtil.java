@@ -208,37 +208,48 @@ public class QuestUtil {
         }
 
         if (qCtrl.getWorld() != newWorld) {
-            boolean needRemove = false;
-            if (nextChallengeInWins() < 1 && !qCtrl.getAchievements().getCurrentChallenges().isEmpty()) {
-                needRemove = true;
-
-                if (!SOptionPane.showConfirmDialog(
-                        localizer.getMessage("lblUncompleteChallengesDesc"),
-                        localizer.getMessage("lblUncompleteChallengesWarning"))) {
-                    return;
-                }
+            if (travelLosesChallenges() && !SOptionPane.showConfirmDialog(
+                    localizer.getMessage("lblUncompleteChallengesDesc"),
+                    localizer.getMessage("lblUncompleteChallengesWarning"))) {
+                return;
             }
-
-            if (needRemove) {
-                // Remove current challenges.
-                while (nextChallengeInWins() == 0) {
-                    qCtrl.getAchievements().addChallengesPlayed();
-                }
-
-                qCtrl.getAchievements().getCurrentChallenges().clear();
-            }
-
-            qCtrl.setWorld(newWorld);
-            qCtrl.resetDuelsManager();
-            qCtrl.resetChallengesManager();
-            // Note that the following can be (ab)used to re-randomize your opponents by travelling to a different
-            // world and back. To prevent this, simply delete the following line that randomizes DuelsManager.
-            // (OTOH, you can 'swap' opponents even more easily  by simply selecting a different quest data file and
-            // then re-selecting your current quest data file.)
-            qCtrl.getDuelsManager().randomizeOpponents();
-            qCtrl.getCards().clearShopList();
-            qCtrl.save();
+            travelTo(newWorld);
         }
+    }
+
+    /**
+     * Whether travelling now loses challenges: the ones on offer in the current world that have not been played.
+     */
+    public static boolean travelLosesChallenges() {
+        return nextChallengeInWins() < 1 && !FModel.getQuest().getAchievements().getCurrentChallenges().isEmpty();
+    }
+
+    /**
+     * Moves the current quest to another world and saves it. The challenges on offer are lost, the world's own
+     * opponents and challenges are read, and the shop is emptied. It asks nothing, so the user interface warns
+     * about the lost challenges first.
+     */
+    public static void travelTo(final QuestWorld newWorld) {
+        final QuestController qCtrl = FModel.getQuest();
+        if (travelLosesChallenges()) {
+            // Remove current challenges.
+            while (nextChallengeInWins() == 0) {
+                qCtrl.getAchievements().addChallengesPlayed();
+            }
+
+            qCtrl.getAchievements().getCurrentChallenges().clear();
+        }
+
+        qCtrl.setWorld(newWorld);
+        qCtrl.resetDuelsManager();
+        qCtrl.resetChallengesManager();
+        // Note that the following can be (ab)used to re-randomize your opponents by travelling to a different
+        // world and back. To prevent this, simply delete the following line that randomizes DuelsManager.
+        // (OTOH, you can 'swap' opponents even more easily  by simply selecting a different quest data file and
+        // then re-selecting your current quest data file.)
+        qCtrl.getDuelsManager().randomizeOpponents();
+        qCtrl.getCards().clearShopList();
+        qCtrl.save();
     }
 
     private static QuestEvent event;

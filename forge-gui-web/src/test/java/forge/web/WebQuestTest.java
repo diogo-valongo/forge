@@ -11,6 +11,7 @@ import forge.game.player.Player;
 import forge.gamemodes.quest.QuestController;
 import forge.gamemodes.quest.QuestUtil;
 import forge.gamemodes.quest.bazaar.QuestItemType;
+import forge.gamemodes.quest.data.QuestPreferences.QPref;
 import forge.gamemodes.quest.io.QuestDataIO;
 import forge.gui.GuiBase;
 import forge.item.InventoryItem;
@@ -938,5 +939,163 @@ public class WebQuestTest extends WebHubTest {
         final JsonObject again = prepared(host, "zeppelin", null);
         Assert.assertEquals(again.getAsJsonArray("challenges").toString(), flown.getAsJsonArray("challenges").toString(), "the zeppelin flew twice");
         Assert.assertEquals(again.getAsJsonObject("prep").get("zeppelin").getAsInt(), 2);
+    }
+
+    /** Sends a change to the quests and waits for the page that answers it. */
+    private JsonObject changed(final TestBrowser host, final JsonObject ask) throws InterruptedException {
+        host.got.clear();
+        sessions.onMessage(host, ask);
+        return host.awaitMatching("quests", q -> true, "the quests were never sent");
+    }
+
+    /** Sends a change that must be refused, and waits for the refusal and the page that follows it. */
+    private JsonObject refused(final TestBrowser host, final JsonObject ask, final String otherwise) throws InterruptedException {
+        host.got.clear();
+        sessions.onMessage(host, ask);
+        host.awaitMatching("error", e -> true, otherwise);
+        return host.awaitMatching("quests", q -> true, "the quests were never sent");
+    }
+
+    // Fails if travelling does not move the quest to the world asked for, does not save it, or takes a world that does not exist
+    @Test(timeOut = 120_000)
+    public void travellingMovesTheQuestToAnotherWorld() throws Exception {
+        final TestBrowser host = host();
+        final String name = name();
+        final JsonObject fresh = start(host, classic(name)).getAsJsonObject("current");
+        Assert.assertTrue(absent(fresh, "world"));
+        Assert.assertFalse(fresh.get("travelLoses").getAsBoolean(), "a quest with no challenge would lose one by travelling");
+        final JsonObject there = changed(host, message("questTravel", "world", "Ravnica")).getAsJsonObject("current");
+        Assert.assertEquals(there.get("world").getAsString(), "Ravnica");
+        Assert.assertFalse(there.getAsJsonArray("duels").isEmpty(), "the new world offers no duel");
+        Assert.assertEquals(QuestDataIO.loadData(save(name)).getWorldId(), "Ravnica", "the journey was not saved");
+        final JsonObject still = refused(host, message("questTravel", "world", "../Ravnica"), "a world that does not exist was travelled to").getAsJsonObject("current");
+        Assert.assertEquals(still.get("world").getAsString(), "Ravnica");
+        // Back to a world without cards of its own
+        final JsonObject back = changed(host, message("questTravel", "world", "Main world")).getAsJsonObject("current");
+        Assert.assertEquals(back.get("world").getAsString(), "Main world");
+    }
+
+    // Fails if the challenges on offer survive a journey, or if the page does not warn that they are lost. Desktop asks before it travels
+    @Test(timeOut = 120_000)
+    public void travellingLosesTheChallengesOnOffer() throws Exception {
+        final TestBrowser host = host();
+        final JsonObject earned = pageWithChallenges(host).getAsJsonObject("current");
+        Assert.assertFalse(earned.getAsJsonArray("challenges").isEmpty());
+        Assert.assertTrue(earned.get("travelLoses").getAsBoolean(), "the page does not warn about the challenges a journey loses");
+        final JsonObject there = changed(host, message("questTravel", "world", "Ravnica")).getAsJsonObject("current");
+        Assert.assertEquals(there.get("world").getAsString(), "Ravnica");
+        Assert.assertTrue(there.getAsJsonArray("challenges").isEmpty(), "the challenges came along to the new world");
+        Assert.assertTrue(there.get("challengeIn").getAsInt() > 0);
+        Assert.assertFalse(there.get("travelLoses").getAsBoolean());
+    }
+
+    private static JsonObject inFormat(final String name) {
+        return message("questNew", "name", name, "difficulty", 1, "fantasy", false, "commander", false, "pool", "format",
+                "format", FModel.getFormats().getStandard().getName(), "duplicates", false);
+    }
+
+    private static boolean legal(final String set) {
+        synchronized (QuestDecks.LOCK) {
+            return FModel.getQuest().getMainFormat().isSetLegal(set);
+        }
+    }
+
+    /** Starts a quest in a format, gives it the wins that earn an unlock, and reads the sets it is offered. */
+    private JsonObject pageWithUnlock(final TestBrowser host, final String name) throws InterruptedException {
+        final JsonObject fresh = start(host, inFormat(name)).getAsJsonObject("current").getAsJsonObject("unlocks");
+        final int each = FModel.getQuestPreferences().getPrefInt(QPref.WINS_UNLOCK_SET);
+        Assert.assertEquals(fresh.get("tokens").getAsInt(), 0, "a quest with no wins can unlock a set");
+        Assert.assertEquals(fresh.get("nextIn").getAsInt(), each);
+        Assert.assertTrue(fresh.getAsJsonArray("offers").isEmpty());
+        synchronized (QuestDecks.LOCK) {
+            for (int i = 0; i < each; i++) {
+                FModel.getQuest().getAchievements().addWin();
+            }
+        }
+        return changed(host, TestBrowser.action("questOpen")).getAsJsonObject("current").getAsJsonObject("unlocks");
+    }
+
+    // Fails if a quest that owns every card offers to unlock sets, if wins do not earn an unlock, if a set is unlocked without
+    // its price being paid, or if the unlocked set does not join the format with its bonus cards
+    @Test(timeOut = 120_000)
+    public void winsUnlockASetForAQuestInAFormat() throws Exception {
+        final TestBrowser host = host();
+        Assert.assertTrue(absent(start(host, classic(name())).getAsJsonObject("current"), "unlocks"), "a quest with every card offers to unlock sets");
+        afterDisconnecting();
+        final String name = name();
+        final JsonObject earned = pageWithUnlock(host, name);
+        Assert.assertEquals(earned.get("tokens").getAsInt(), 1);
+        Assert.assertFalse(earned.getAsJsonArray("offers").isEmpty(), "the unlock has no set to spend it on");
+        final JsonObject offer = earned.getAsJsonArray("offers").get(0).getAsJsonObject();
+        final String set = offer.get("code").getAsString();
+        final int price = offer.get("price").getAsInt();
+        Assert.assertFalse(legal(set));
+
+        credits(price - 1);
+        final JsonObject poor = refused(host, message("questUnlock", "code", set, "price", price), "a set was unlocked for less than its price");
+        Assert.assertEquals(poor.getAsJsonObject("current").get("credits").getAsLong(), price - 1);
+        Assert.assertFalse(legal(set));
+        credits(price);
+        refused(host, message("questUnlock", "code", set, "price", price - 1), "a set was unlocked at a price it is not offered for");
+        refused(host, message("questUnlock", "code", "not a set", "price", price), "a set that is not on offer was unlocked");
+        Assert.assertFalse(legal(set));
+
+        final int cards = count(q -> q.getAssets().getCardPool().countAll());
+        final JsonObject done = changed(host, message("questUnlock", "code", set, "price", price));
+        final JsonObject unlocked = done.getAsJsonObject("unlocked");
+        Assert.assertEquals(unlocked.get("name").getAsString(), offer.get("name").getAsString());
+        Assert.assertTrue(legal(set), "the unlocked set did not join the format");
+        final JsonObject after = done.getAsJsonObject("current");
+        Assert.assertEquals(after.get("credits").getAsLong(), 0);
+        Assert.assertEquals(after.get("cards").getAsInt(), cards + unlocked.getAsJsonArray("cards").size(), "the bonus cards did not join the quest");
+        Assert.assertEquals(after.getAsJsonObject("unlocks").get("tokens").getAsInt(), 0, "the unlock was not spent");
+        Assert.assertTrue(QuestDataIO.loadData(save(name)).getFormat().isSetLegal(set), "the unlocked set was not saved");
+        // Its page has been read again, and the set is not announced twice
+        Assert.assertTrue(absent(changed(host, TestBrowser.action("questOpen")), "unlocked"));
+    }
+
+    // Fails if a set is unlocked while a quest deck is open in the editor, whose card list was read before the bonus cards
+    @Test(timeOut = 120_000)
+    public void unlockingWaitsForTheDeckEditorToClose() throws Exception {
+        final TestBrowser host = host();
+        final JsonObject offer = pageWithUnlock(host, name()).getAsJsonArray("offers").get(0).getAsJsonObject();
+        final String set = offer.get("code").getAsString();
+        credits(offer.get("price").getAsLong());
+        newDeck(host, "Deck one");
+        try {
+            host.got.clear();
+            sessions.onMessage(host, message("questUnlock", "code", set, "price", offer.get("price").getAsInt()));
+            host.awaitMatching("error", e -> true, "a set was unlocked while a quest deck was being edited");
+            Assert.assertFalse(legal(set));
+        } finally {
+            sessions.onMessage(host, TestBrowser.action("editorClose"));
+        }
+    }
+
+    // Fails if a set that has boosters is unlocked without its bonus cards, or if the page does not name them
+    @Test(timeOut = 120_000)
+    public void anUnlockedSetWithBoostersBringsBonusCards() throws Exception {
+        final TestBrowser host = host();
+        final String before = FModel.getQuestPreferences().getPref(QPref.UNLIMITED_UNLOCKING);
+        // Every locked set is on offer, so that one with boosters is among them whatever the nearest sets are
+        FModel.getQuestPreferences().setPref(QPref.UNLIMITED_UNLOCKING, "1");
+        try {
+            JsonObject offer = null;
+            for (final JsonElement e : pageWithUnlock(host, name()).getAsJsonArray("offers")) {
+                final String code = e.getAsJsonObject().get("code").getAsString();
+                if (offer == null && FModel.getMagicDb().getBoosters().contains(code)) {
+                    offer = e.getAsJsonObject();
+                }
+            }
+            Assert.assertNotNull(offer, "no set with boosters is on offer");
+            credits(offer.get("price").getAsLong());
+            final int cards = count(q -> q.getAssets().getCardPool().countAll());
+            final JsonObject done = changed(host, message("questUnlock", "code", offer.get("code").getAsString(), "price", offer.get("price").getAsInt()));
+            final JsonArray bonus = done.getAsJsonObject("unlocked").getAsJsonArray("cards");
+            Assert.assertFalse(bonus.isEmpty(), "the set brought no bonus cards");
+            Assert.assertEquals(done.getAsJsonObject("current").get("cards").getAsInt(), cards + bonus.size());
+        } finally {
+            FModel.getQuestPreferences().setPref(QPref.UNLIMITED_UNLOCKING, before);
+        }
     }
 }
