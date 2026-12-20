@@ -198,7 +198,7 @@ public final class WebCollection implements IHasForgeLog {
     public static PackReward reward(final Rewards.Prize prize) {
         final List<PackRow> rows = new ArrayList<>();
         prize.packs().forEach((kind, n) -> rows.add(new PackRow(kind, packName(kind), n)));
-        return new PackReward(rows, prize.count(), prize.won(), prize.pvp(), prize.tooShort(), Rewards.MIN_TURNS);
+        return new PackReward(rows, prize.count(), prize.won(), prize.pvp(), prize.tooShort(), prize.freeDeck(), Rewards.MIN_TURNS);
     }
 
     /** How many cards a deck plays with: every section but the sideboard. */
