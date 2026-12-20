@@ -18,6 +18,7 @@ import { Requests, StackMenu } from './match/questions';
 import { HostChoice } from './hostchoice';
 import { Options } from './options';
 import { AccountsDialog } from './accounts/accounts';
+import { CollectionDialog } from './accounts/collection';
 import { AutoDecisionsDialog, AutoPassStops, ConcedeQuestion, DrawOfferQuestion, GameMenu, QuestLeaveQuestion } from './match/gamemenu';
 import { DevSetupDialog } from './match/devmenu';
 import { Volume } from './volume';
@@ -83,6 +84,7 @@ export function renderScreens(model: Model, actions: Actions): void {
     {page === 'match' && ui.volumeOpen && <Volume anchor={isPortrait() ? '#match .tools .more' : '#match .tools .volume'} close={() => changeUi(u => { u.volumeOpen = false; })} />}
     {page !== 'match' && ui.volumeOpen && <Volume anchor=".page-head .volume, .ph-more" close={() => changeUi(u => { u.volumeOpen = false; })} />}
     {page !== 'name' && ui.optionsOpen && <Options close={() => changeUi(u => { u.optionsOpen = false; })} />}
+    {page === 'menu' && ui.collectionOpen && <CollectionDialog model={model} actions={actions} close={() => changeUi(u => { u.collectionOpen = false; })} />}
     {page !== 'match' && ui.accountsOpen && <AccountsDialog model={model} actions={actions} close={() => changeUi(u => { u.accountsOpen = false; })} />}
     {page === 'match' && (ui.gameMenu === 'menu' || ui.gameMenu === 'dev') && (
       <GameMenu model={model} actions={actions} close={() => changeUi(u => { u.gameMenu = null; })}

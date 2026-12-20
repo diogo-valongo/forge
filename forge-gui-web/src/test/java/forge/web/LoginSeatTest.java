@@ -5,6 +5,7 @@ import forge.web.accounts.Accounts;
 import forge.web.accounts.Accounts.Account;
 import forge.web.accounts.Logins;
 import org.testng.Assert;
+import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
@@ -13,6 +14,12 @@ import java.nio.file.Files;
 /** A player who logs in gets the start page's menu instead of waiting for a table (Forja-Mágica). */
 public class LoginSeatTest extends WebHubTest {
     private Logins logins;
+
+    /** A logged-in host plays with its account's decks, which must not be left in use for the tests after this class. */
+    @AfterClass(alwaysRun = true)
+    public void backToUsersDecks() {
+        forge.model.FModel.useDecks(null);
+    }
 
     @BeforeClass(dependsOnMethods = "startSessions")
     public void useOwnAccounts() throws Exception {

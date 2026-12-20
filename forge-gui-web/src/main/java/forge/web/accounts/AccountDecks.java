@@ -45,6 +45,12 @@ public final class AccountDecks implements IHasForgeLog {
                 netLog.error(e, "Could not set up the decks in {}", dir);
             }
         }
+        try {
+            // Forge reads a folder of decks only when it loads the decks, so the collection's folder must exist before then
+            Files.createDirectories(dir.resolve("constructed").resolve(CollectionDecks.FOLDER));
+        } catch (final IOException e) {
+            netLog.error(e, "Could not make the collection's deck folder in {}", dir);
+        }
         return new CardCollections(dir.toString());
     }
 

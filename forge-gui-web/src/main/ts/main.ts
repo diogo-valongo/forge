@@ -181,6 +181,7 @@ function runKey(command: KeyCommand): void {
   switch (command) {
     case 'closeOptions': changeUi(u => { u.optionsOpen = false; }); break;
     case 'closeAccounts': changeUi(u => { u.accountsOpen = false; }); break;
+    case 'closeCollection': changeUi(u => { u.collectionOpen = false; }); break;
     case 'closeConcede': changeUi(u => { u.concedeAsk = false; }); break;
     case 'closeGameMenu': changeUi(u => { u.gameMenu = null; }); break;
     case 'confirmRequest': {
@@ -339,6 +340,7 @@ function apply(msg: ServerMessage): void {
     case 'gauntlets': model.gauntlets = msg; break;
     case 'puzzles': model.puzzles = msg; break;
     case 'accounts': model.accountList = msg; break;
+    case 'collection': model.collection = msg; break;
     case 'quests': model.quests = msg; break;
     case 'questShop': model.questShop = msg; break;
     case 'conquests': model.conquests = msg; break;

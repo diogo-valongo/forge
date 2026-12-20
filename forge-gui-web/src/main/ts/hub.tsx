@@ -24,6 +24,9 @@ const CONQUEST_ICON = <><circle cx="24" cy="24" r="10" /><path d="M8 30c-3 3 3 5
 // A puzzle piece, for Puzzle mode
 const PUZZLE_ICON = <path d="M10 16h8a4 4 0 1 1 8 0h8v8a4 4 0 1 1 0 8v8H26a4 4 0 1 0-8 0h-8v-8a4 4 0 1 0 0-8z" />;
 
+// Three fanned cards, for the account's collection (Forja-Mágica)
+const COLLECTION_ICON = <><rect x="8" y="14" width="16" height="22" rx="2" transform="rotate(-12 16 25)" /><rect x="16" y="11" width="16" height="22" rx="2" /><rect x="24" y="14" width="16" height="22" rx="2" transform="rotate(12 32 25)" /></>;
+
 // A tray with an arrow coming down into it, for importing a deck list
 const IMPORT_ICON = <><path d="M24 8v20M16 20l8 8 8-8" /><path d="M10 30v8h28v-8" /></>;
 
@@ -57,6 +60,8 @@ export function Hub({ model, actions }: { model: Model; actions: Actions }) {
         <Group tone="decks" icon={MODE_ICONS.editor} title={t('lblWebMenuManageDecks')} caption={t('lblWebMenuDecksBlurb')}>
           <Row icon={KIND_ICONS.constructed} name={t('lblWebHubConstructedDecks')} blurb={t('lblWebHubConstructedDecksBlurb')} onClick={() => browse('Constructed')} />
           <Row icon={COMMANDER_ICON} name={t('lblWebHubCommanderDecks')} blurb={t('lblWebHubCommanderDecksBlurb')} onClick={() => browse('Commander')} />
+          {model.account && <Row icon={COLLECTION_ICON} name={t('lblWebHubCollection')} blurb={t('lblWebHubCollectionBlurb')}
+            onClick={() => changeUi(u => { u.collectionOpen = true; })} />}
           <Row icon={IMPORT_ICON} name={t('lblWebHubImportDeck')} blurb={t('lblWebHubImportDeckBlurb')} onClick={() => changeUi(u => { u.importer = { from: 'start' }; })} />
         </Group>
       </div>

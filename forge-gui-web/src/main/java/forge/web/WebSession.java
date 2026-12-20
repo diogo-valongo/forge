@@ -29,6 +29,7 @@ import forge.web.rogue.WebRogue;
 import forge.web.accounts.AccountDecks;
 import forge.web.accounts.Logins;
 import forge.web.accounts.WebAccounts;
+import forge.web.accounts.WebCollection;
 import forge.web.quest.WebQuest;
 import forge.web.lobby.Lobby;
 import forge.web.lobby.LobbyFormats;
@@ -157,6 +158,7 @@ public final class WebSession implements IHasForgeLog {
     /** The account this browser is logged in to, or null for a browser let in by the link's token (Forja-Mágica). */
     private volatile Logins.Who who;
     private final WebAccounts accounts;
+    private final WebCollection collection;
     private final EventSeat eventSeat;
     private final TableCommands table;
     /**
@@ -234,6 +236,8 @@ public final class WebSession implements IHasForgeLog {
         this.conquest = new WebConquest(this, ui, decks, local);
         this.rogue = new WebRogue(this, ui, local);
         this.accounts = new WebAccounts(sessions.logins(), onThisMachine, () -> who);
+        this.collection = new WebCollection(sessions.logins().accounts(), this::account, () -> isHost, decks);
+        decks.useCollection(collection::collection);
         this.eventSeat = new EventSeat(this, ui, lobby, decks, local, sessions::hostLobby, sessions::seatsChanged);
         this.table = new TableCommands(this, lobby, decks, limited, ui, sessions);
     }
@@ -484,7 +488,7 @@ public final class WebSession implements IHasForgeLog {
         if (command == null) {
             netLog.warn("Unknown browser message {}", LogSafe.forLog(msg.toString(), 200));
         } else if (gauntletRound(command) || WebGauntlet.COMMANDS.run(gauntlet, channel, command)
-                || WebPuzzle.COMMANDS.run(puzzle, channel, command) || WebQuest.COMMANDS.run(quest, channel, command) || WebConquest.COMMANDS.run(conquest, channel, command) || WebRogue.COMMANDS.run(rogue, channel, command) || WebAccounts.COMMANDS.run(accounts, channel, command)
+                || WebPuzzle.COMMANDS.run(puzzle, channel, command) || WebQuest.COMMANDS.run(quest, channel, command) || WebConquest.COMMANDS.run(conquest, channel, command) || WebRogue.COMMANDS.run(rogue, channel, command) || WebAccounts.COMMANDS.run(accounts, channel, command) || WebCollection.COMMANDS.run(collection, channel, command)
                 || COMMANDS.run(this, channel, command) || TableCommands.COMMANDS.run(table, channel, command)
                 || OfflineLimited.COMMANDS.run(limited, channel, command)) {
             return;
