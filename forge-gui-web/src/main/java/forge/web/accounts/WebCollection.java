@@ -1,13 +1,10 @@
 package forge.web.accounts;
 
-import forge.card.CardEdition;
 import forge.deck.CardPool;
-import forge.item.BoosterPack;
 import forge.item.PaperCard;
 import forge.web.images.Foil;
 import forge.deck.Deck;
 import forge.deck.DeckSection;
-import forge.model.FModel;
 import forge.util.IHasForgeLog;
 import forge.util.Localizer;
 import forge.util.storage.IStorage;
@@ -95,15 +92,9 @@ public final class WebCollection implements IHasForgeLog {
         return new CollectionPage(account.name(), cards.countAll(), cards.countDistinct(), packs, rows);
     }
 
-    /** What the page calls a kind of pack. A booster of an edition is named after the edition. */
+    /** What the page calls a kind of pack. */
     static String packName(final String kind) {
-        if (kind.startsWith("booster:")) {
-            final CardEdition edition = FModel.getMagicDb().getEditions().get(kind.substring("booster:".length()));
-            if (edition != null) {
-                return Localizer.getInstance().getMessage("lblWebCollectionBoosterOf", edition.getName());
-            }
-        }
-        return kind;
+        return PackKinds.name(kind);
     }
 
     private void deck(final BrowserChannel channel, final CollectionDeck command) {
@@ -175,12 +166,7 @@ public final class WebCollection implements IHasForgeLog {
 
     /** The cards of a new pack of a kind, or null when Forge cannot make that kind. */
     static List<PaperCard> packCards(final String kind) {
-        if (!kind.startsWith("booster:")) {
-            return null;
-        }
-        final CardEdition edition = FModel.getMagicDb().getEditions().get(kind.substring("booster:".length()));
-        final BoosterPack pack = edition == null ? null : BoosterPack.fromSet(edition);
-        return pack == null ? null : pack.getCards();
+        return PackKinds.cards(kind);
     }
 
     /** The pack's cards as the page shows them. A card is fresh at its first copy only, when the account had none before. */
