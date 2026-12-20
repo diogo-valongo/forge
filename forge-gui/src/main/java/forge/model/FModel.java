@@ -635,8 +635,17 @@ public final class FModel {
         return limitedMatch.get();
     }
 
+    /** The decks in use in place of the user's, or null (Forja-Mágica: a web account's own decks). */
+    private static volatile CardCollections accountDecks;
+
     public static CardCollections getDecks() {
-        return decks.get();
+        final CardCollections own = accountDecks;
+        return own != null ? own : decks.get();
+    }
+
+    /** Uses these decks in place of the user's, or the user's again when null (Forja-Mágica). */
+    public static void useDecks(final CardCollections own) {
+        accountDecks = own;
     }
 
     public static IStorage<ConquestPlane> getPlanes() {

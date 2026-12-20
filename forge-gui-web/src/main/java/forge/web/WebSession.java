@@ -26,6 +26,7 @@ import forge.web.gauntlet.WebGauntlet;
 import forge.web.puzzle.WebPuzzle;
 import forge.web.conquest.WebConquest;
 import forge.web.rogue.WebRogue;
+import forge.web.accounts.AccountDecks;
 import forge.web.accounts.Logins;
 import forge.web.accounts.WebAccounts;
 import forge.web.quest.WebQuest;
@@ -252,6 +253,8 @@ public final class WebSession implements IHasForgeLog {
 
     /** Takes the host's seat. Host dialogs go to whoever holds the seat, so they are sent to this session. */
     void becomeHost() {
+        // The host plays with Forge's decks, so a logged-in host gets their account's own decks (Forja-Mágica)
+        AccountDecks.use(sessions.logins().accounts(), account());
         isHost = true;
         settings = PlayerSettings.saved();
         ui.setNoticeSink(notice -> {
@@ -264,6 +267,7 @@ public final class WebSession implements IHasForgeLog {
 
     /** Gives up the host's seat, which another browser may then take. */
     void loseHost() {
+        AccountDecks.use(sessions.logins().accounts(), null);
         isHost = false;
         settings = PlayerSettings.fresh();
         local.disownServer();
