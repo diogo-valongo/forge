@@ -21,7 +21,7 @@ public final class FromBrowser {
     }
 
     /** Messages that are only a name. */
-    public enum Plain { decks, join, lobby, leaveLobby, addresses, cardSets, netDecks, leave, limitedLeave, poolClose, draftDiscard, gauntletNext, gauntletRestart, gauntletLeave, puzzleOpen, puzzleLeave, questOpen, questLeave, eventStart, eventNew,
+    public enum Plain { decks, join, lobby, leaveLobby, addresses, cardSets, netDecks, leave, limitedLeave, poolClose, draftDiscard, gauntletNext, gauntletRestart, gauntletLeave, puzzleOpen, puzzleLeave, questOpen, questLeave, questResultSeen, eventStart, eventNew,
         ok, cancel, endTurn, stopYield, autoPass, undo, concede, macroRepeat,
         editorClose, editorUndo }
 
@@ -436,6 +436,11 @@ public final class FromBrowser {
 
     @Command("questDeck")
     public record QuestDeck(QuestDeckOp op, String name) {
+    }
+
+    /** Starts a duel of the current quest. index is the duel's place in the list the Quest page was last sent. */
+    @Command("questDuel")
+    public record QuestDuel(int index) {
     }
 
     /** Starts the puzzle saved under this file name (forge.web.puzzle). */

@@ -163,3 +163,16 @@ html[data-form="portrait"] .puzzle-list { max-height: 45vh; }
 .quest-deck-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .quest-deck-new { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .quest-deck-new .quest-name { width: min(100%, 280px); }
+/* The quest's duels and the last duel's result */
+.quest-decks h4 .muted { font-weight: 400; letter-spacing: 0; text-transform: none; margin-left: 6px; }
+.quest-duel-about { flex-basis: 100%; font-size: 12.5px; }
+.quest-level { font-size: 11.5px; font-weight: 700; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line-bright); }
+.quest-level.easy { color: #7fd6a2; } .quest-level.medium { color: #e8c65a; } .quest-level.hard { color: #f0a08c; } .quest-level.expert { color: #e879a8; }
+.quest-result { display: grid; gap: 10px; padding: 16px 20px; border-radius: 14px; border: 1px solid var(--line-bright); background: var(--surface); }
+.quest-result.won { border-color: color-mix(in srgb, #7fd6a2 55%, var(--line)); }
+.quest-result.lost { border-color: color-mix(in srgb, #f0a08c 55%, var(--line)); }
+.quest-result header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.quest-result h3 { margin: 0; font-size: 18px; }
+.quest-reward { display: grid; gap: 4px; font-size: 13.5px; }
+.quest-reward p { margin: 0; white-space: pre-line; color: var(--muted); }
+.quest-reward-cards { display: flex; flex-wrap: wrap; gap: 6px; }

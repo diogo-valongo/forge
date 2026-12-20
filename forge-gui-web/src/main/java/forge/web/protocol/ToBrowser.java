@@ -684,7 +684,7 @@ public final class ToBrowser {
      * quest is loaded. made is set once, on the answer to a new quest, so the page leaves its form.
      */
     @Message("quests")
-    public record Quests(List<QuestRow> saved, @Nullable QuestStanding current, List<String> formats, List<String> precons, List<QuestWorldChoice> worlds,
+    public record Quests(List<QuestRow> saved, @Nullable QuestStanding current, @Nullable QuestResult result, List<String> formats, List<String> precons, List<QuestWorldChoice> worlds,
             boolean made) {
     }
 
@@ -698,8 +698,20 @@ public final class ToBrowser {
 
     /** The current quest's standing, as desktop's quest screens show it. */
     public record QuestStanding(String name, boolean fantasy, boolean commander, int difficulty, int level, int wins, int losses, int streak,
-            int bestStreak, long credits, int life, int cards, List<QuestDeckRow> decks, @Nullable String deck, @Nullable String world,
-            @Nullable String format) {
+            int bestStreak, long credits, int life, int cards, List<QuestDeckRow> decks, @Nullable String deck, List<QuestDuelRow> duels,
+            int matchLength, @Nullable String world, @Nullable String format) {
+    }
+
+    /** An opponent the current quest offers a duel against. difficulty is EASY, MEDIUM, HARD or EXPERT. random marks the duel against an opponent that is not named beforehand. */
+    public record QuestDuelRow(String title, String difficulty, @Nullable String description, boolean random) {
+    }
+
+    /** How the last duel ended and what it paid, for the Quest page to show once. left says the player walked out of the match, which counts as a loss. */
+    public record QuestResult(String opponent, boolean won, boolean left, List<QuestReward> rewards) {
+    }
+
+    /** One reward or penalty, as desktop's quest result screen words it. cards names the cards it gave or took. */
+    public record QuestReward(@Nullable String title, @Nullable String message, List<String> cards) {
     }
 
     /** A deck of the current quest. cards counts every section but the sideboard, and problem says why the deck cannot be played, or is null. */
