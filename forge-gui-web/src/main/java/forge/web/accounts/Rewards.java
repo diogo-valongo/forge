@@ -47,7 +47,7 @@ public final class Rewards implements IHasForgeLog {
         final Date now = new Date();
         final List<CardEdition> out = new ArrayList<>();
         for (final CardEdition e : FModel.getMagicDb().getEditions()) {
-            if ((e.getType() == CardEdition.Type.CORE || e.getType() == CardEdition.Type.EXPANSION) && e.getBoosterTemplate(PackKinds.DRAFT) != null
+            if ((e.getType() == CardEdition.Type.CORE || e.getType() == CardEdition.Type.EXPANSION) && !PackKinds.rewardTypes(e).isEmpty()
                     && e.getDate() != null && !e.getDate().after(now)) {
                 out.add(e);
             }
@@ -92,7 +92,9 @@ public final class Rewards implements IHasForgeLog {
             return new Prize(got, pvp, won, false, false);
         }
         for (int i = packsFor(won, pvp); i > 0; i--) {
-            got.merge(PackKinds.id(from.get(random.nextInt(from.size())), PackKinds.DRAFT), 1, Integer::sum);
+            final CardEdition edition = from.get(random.nextInt(from.size()));
+            final List<String> types = PackKinds.rewardTypes(edition);
+            got.merge(PackKinds.id(edition, types.get(random.nextInt(types.size()))), 1, Integer::sum);
         }
         for (final Map.Entry<String, Integer> e : got.entrySet()) {
             collection.addPacks(e.getKey(), e.getValue());

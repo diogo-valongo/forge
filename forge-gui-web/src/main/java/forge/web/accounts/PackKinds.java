@@ -7,7 +7,9 @@ import forge.item.SealedTemplate;
 import forge.model.FModel;
 import forge.util.Localizer;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 /**
  * The kinds of pack a collection keeps (Forja-Mágica). A kind is "booster:CODE" for an edition's draft or play booster, which Forge
@@ -15,6 +17,8 @@ import java.util.List;
  */
 public final class PackKinds {
     public static final String DRAFT = "Draft";
+    public static final String SET = "Set";
+    public static final String COLLECTOR = "Collector";
     private static final String PREFIX = "booster:";
 
     private PackKinds() {
@@ -40,13 +44,40 @@ public final class PackKinds {
         return colon < 0 ? DRAFT : rest.substring(colon + 1);
     }
 
+    /**
+     * Whether packs of an edition's booster type can be made: from a recipe ported from Wizards' published collation (BoosterRecipe),
+     * or else from Forge's own booster template.
+     */
+    public static boolean exists(final CardEdition edition, final String type) {
+        return BoosterRecipe.of(edition.getCode(), type) != null || edition.getBoosterTemplate(type) != null;
+    }
+
+    /** The booster types a match can pay of an edition: its draft or play booster, and its Set Booster where it had one. */
+    public static List<String> rewardTypes(final CardEdition edition) {
+        final List<String> out = new ArrayList<>();
+        for (final String type : List.of(DRAFT, SET)) {
+            if (exists(edition, type)) {
+                out.add(type);
+            }
+        }
+        return out;
+    }
+
     /** The cards of a new pack of a kind, or null when Forge cannot make that kind. */
     public static List<PaperCard> cards(final String kind) {
+        return cards(kind, new Random());
+    }
+
+    static List<PaperCard> cards(final String kind, final Random random) {
         final CardEdition edition = edition(kind);
         if (edition == null) {
             return null;
         }
         final String type = type(kind);
+        final BoosterRecipe recipe = BoosterRecipe.of(edition.getCode(), type);
+        if (recipe != null) {
+            return recipe.open(random);
+        }
         final SealedTemplate template = edition.getBoosterTemplate(type);
         return template == null ? null : new BoosterPack(edition.getName() + " " + type, template).getCards();
     }
@@ -59,8 +90,8 @@ public final class PackKinds {
         }
         final String key = switch (type(kind)) {
             case DRAFT -> "lblWebCollectionBoosterOf";
-            case "Set" -> "lblWebCollectionSetBoosterOf";
-            case "Collector" -> "lblWebCollectionCollectorBoosterOf";
+            case SET -> "lblWebCollectionSetBoosterOf";
+            case COLLECTOR -> "lblWebCollectionCollectorBoosterOf";
             default -> null;
         };
         return key == null ? type(kind) + " Booster " + edition.getName() : Localizer.getInstance().getMessage(key, edition.getName());

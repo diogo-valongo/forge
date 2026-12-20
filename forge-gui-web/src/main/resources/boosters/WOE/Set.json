@@ -1,0 +1,58 @@
+{
+  "_source": "data/boosters/woe/set.yaml of github.com/taw/magic-search-engine (MIT). WOT is Enchanting Tales (64-83 are its anime versions of 1-63), WOC the Commander decks, 308-322 the Jumpstart cards. taw weighs Kellan's Booster Fun version apart; here it shares the mythic rate.",
+  "pack": {
+    "land_slot": [ { "basic": 1, "chance": 4 }, { "foil_basic": 1, "chance": 1 } ],
+    "common": 3,
+    "uncommon": 3,
+    "wildcard": 2,
+    "enchanting_tales": 1,
+    "rare_mythic": 1,
+    "finale": [ { "foil_with_showcase": 1, "chance": 3 }, { "foil_with_showcase": 1, "the_list": 1, "chance": 1 } ]
+  },
+  "sheets": {
+    "wot_rare": "q:e:WOT r:r n:<=63",
+    "wot_mythic": "q:e:WOT r:m n:<=63",
+    "wot_anime": "q:e:WOT n:64-83",
+    "wot_rare_w": { "withTreatment": { "base": "wot_rare", "treatment": "wot_anime" } },
+    "wot_mythic_w": { "withTreatment": { "base": "wot_mythic", "treatment": "wot_anime" } },
+    "wildcard": {
+      "any": [
+        { "use": "common", "chance": 700 },
+        { "any": [ { "use": "uncommon", "rate": 1 }, { "cards": "q:e:WOT r:u", "rate": 1 }, { "cards": "q:e:WOE r:u n:308-322", "rate": 1 } ], "chance": 175 },
+        { "any": [
+          { "use": "rare_with_showcase", "chance": 120 },
+          { "cards": "q:e:WOE r:r n:308-322", "chance": 10 },
+          { "cards": "q:e:WOC r:r n:1-28", "chance": 44 },
+          { "use": "wot_rare_w", "chance": 60 },
+          { "use": "mythic_with_showcase", "chance": 20 },
+          { "cards": "q:e:WOC r:m n:1-28", "chance": 6 },
+          { "use": "wot_mythic_w", "chance": 15 }
+        ], "chance": 125 }
+      ]
+    },
+    "enchanting_tales": {
+      "any": [
+        { "cards": "q:e:WOT r:u n:<=63", "rate": 16 },
+        { "use": "wot_rare_w", "rate": 4 },
+        { "use": "wot_mythic_w", "rate": 2 }
+      ]
+    },
+    "the_list": { "any": [ { "cards": "sheet:PLST:WOE", "rate": 1 }, { "cards": "sheet:SLX:WOE", "rate": 2 } ] },
+    "foil_with_showcase": {
+      "foil": true,
+      "any": [
+        { "any": [ { "use": "common_with_showcase", "rate": 1 }, { "use": "basic", "rate": 3 } ], "chance": 12 },
+        { "any": [ { "use": "uncommon_with_showcase", "rate": 1 }, { "cards": "q:e:WOE r:u n:308-322", "rate": 1 }, { "cards": "q:e:WOT r:u n:<=63", "rate": 3 } ], "chance": 5 },
+        { "any": [
+          { "use": "rare_with_showcase", "rate": 8 },
+          { "cards": "q:e:WOE r:r n:308-322", "rate": 8 },
+          { "cards": "q:e:WOC n:21-28 r:r", "rate": 24 },
+          { "use": "wot_rare_w", "rate": 6 },
+          { "use": "wot_mythic_w", "rate": 3 },
+          { "use": "mythic_with_showcase", "rate": 4 },
+          { "cards": "q:e:WOC n:21-28 r:m", "rate": 12 }
+        ], "chance": 3 }
+      ]
+    }
+  }
+}

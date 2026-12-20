@@ -1,0 +1,48 @@
+{
+  "_source": "Shared sheets, ported from data/boosters/common.yaml of github.com/taw/magic-search-engine (MIT). Expressions are Forge print sheet expressions; {set} is the edition's code.",
+  "common": "Common:fromSheet(\"{set} cards\")",
+  "uncommon": "Uncommon:fromSheet(\"{set} cards\")",
+  "rare": "Rare:fromSheet(\"{set} cards\")",
+  "mythic": "Mythic:fromSheet(\"{set} cards\")",
+  "basic": "BasicLand:fromSheet(\"{set} cards\")",
+  "rare_mythic": { "any": [ { "use": "rare", "rate": 2 }, { "use": "mythic", "rate": 1 } ] },
+  "common_uncommon": { "any": [ { "use": "common", "rate": 2 }, { "use": "uncommon", "rate": 1 } ] },
+  "common_or_basic": { "any": [ { "use": "common", "rate": 1 }, { "use": "basic", "rate": 1 } ] },
+  "foil": { "foil": true, "any": [ { "use": "common_or_basic", "chance": 12 }, { "use": "uncommon", "chance": 5 }, { "use": "rare_mythic", "chance": 3 } ] },
+  "dedicated_foil": { "foil": true, "any": [ { "use": "common_or_basic", "chance": 10 }, { "use": "uncommon", "chance": 3 }, { "use": "rare_mythic", "chance": 1 } ] },
+  "foil_basic": { "foil": true, "use": "basic" },
+  "foil_common": { "foil": true, "use": "common" },
+  "foil_uncommon": { "foil": true, "use": "uncommon" },
+  "foil_rare": { "foil": true, "use": "rare" },
+  "foil_common_or_basic": { "foil": true, "use": "common_or_basic" },
+  "dfc_common": "Common:dfc:fromSheet(\"{set} cards\")",
+  "dfc_uncommon": "Uncommon:dfc:fromSheet(\"{set} cards\")",
+  "dfc_rare_mythic": "RareMythic:dfc:fromSheet(\"{set} cards\")",
+  "sfc_common": "Common:!dfc:fromSheet(\"{set} cards\")",
+  "sfc_uncommon": "Uncommon:!dfc:fromSheet(\"{set} cards\")",
+  "sfc_rare_mythic": "RareMythic:!dfc:fromSheet(\"{set} cards\")",
+
+  "_showcase": "Booster Fun versions (taw: promo:boosterfun without extended art) are the showcase and borderless sections of Forge's edition file.",
+  "common_showcase": "q:e:{set} in:showcase,borderless r:c",
+  "uncommon_showcase": "q:e:{set} in:showcase,borderless r:u",
+  "rare_showcase": "q:e:{set} in:showcase,borderless r:r",
+  "mythic_showcase": "q:e:{set} in:showcase,borderless r:m",
+  "common_with_showcase": { "withTreatment": { "base": "common", "treatment": "common_showcase" } },
+  "uncommon_with_showcase": { "withTreatment": { "base": "uncommon", "treatment": "uncommon_showcase" } },
+  "rare_with_showcase": { "withTreatment": { "base": "rare", "treatment": "rare_showcase" } },
+  "mythic_with_showcase": { "withTreatment": { "base": "mythic", "treatment": "mythic_showcase" } },
+  "rare_mythic_showcase": { "any": [ { "use": "rare_showcase", "rate": 2 }, { "use": "mythic_showcase", "rate": 1 } ] },
+  "common_uncommon_showcase": { "any": [ { "use": "common_showcase", "rate": 2 }, { "use": "uncommon_showcase", "rate": 1 } ] },
+  "foil_common_uncommon_showcase": { "foil": true, "use": "common_uncommon_showcase" },
+  "any_showcase": { "any": [ { "use": "common_showcase", "rate": 8 }, { "use": "uncommon_showcase", "rate": 4 }, { "use": "rare_showcase", "rate": 2 }, { "use": "mythic_showcase", "rate": 1 } ] },
+  "foil_with_showcase": {
+    "foil": true,
+    "any": [
+      { "any": [ { "use": "common_with_showcase", "rate": 1 }, { "use": "basic", "rate": 3 } ], "chance": 12 },
+      { "use": "uncommon_with_showcase", "chance": 5 },
+      { "any": [ { "use": "rare_with_showcase", "rate": 2 }, { "use": "mythic_with_showcase", "rate": 1 } ], "chance": 3 }
+    ]
+  },
+  "base_1248_by_rarity": { "any": [ { "use": "common", "rate": 8 }, { "use": "uncommon", "rate": 4 }, { "use": "rare", "rate": 2 }, { "use": "mythic", "rate": 1 } ] },
+  "the_list": "sheet:PLST:{set}"
+}

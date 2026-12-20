@@ -1,0 +1,42 @@
+{
+  "_source": "data/boosters/khm/set.yaml of github.com/taw/magic-search-engine (MIT). Forge has only the five precon product basics of Kaldheim. Snow-covered basics are commons 276-285; 374-393 are precon product cards. taw weighs the Vorinclex and Valki Booster Fun versions apart; here they share the mythic rate.",
+  "pack": {
+    "land_slot": [ { "snow_land": 1, "chance": 17 }, { "foil_snow_land": 1, "chance": 3 } ],
+    "common": 1,
+    "commons_and_uncommons": [
+      { "common": 5, "uncommon": 1, "chance": 350 },
+      { "common": 4, "uncommon": 2, "chance": 400 },
+      { "common": 3, "uncommon": 3, "chance": 125 },
+      { "common": 2, "uncommon": 4, "chance": 70 },
+      { "common": 1, "uncommon": 5, "chance": 35 },
+      { "uncommon": 6, "chance": 2 }
+    ],
+    "snow_showcase_theme": 1,
+    "wildcard": 1,
+    "rare_mythic_with_showcase": 1,
+    "foil_slot": [ { "foil_with_showcase": 1, "chance": 3 }, { "foil_with_showcase": 1, "the_list": 1, "chance": 1 } ]
+  },
+  "sheets": {
+    "basic": "q:e:KHM r:b",
+    "snow_land": { "any": [ { "cards": "q:e:KHM in:cards r:c t:snow t:basic", "rate": 5 }, { "use": "basic", "rate": 7 } ] },
+    "foil_snow_land": { "foil": true, "use": "snow_land" },
+    "snow_showcase_theme": {
+      "any": [
+        { "cards": "q:e:KHM in:cards r:c t:snow", "rate": 8 },
+        { "cards": "q:e:KHM in:cards r:u t:snow", "rate": 4 },
+        { "use": "uncommon_showcase", "rate": 4 },
+        { "cards": "q:e:KHM r:r n:374-393", "rate": 2 }
+      ]
+    },
+    "rare_mythic_with_showcase": { "any": [ { "use": "rare_with_showcase", "chance": 128 }, { "use": "mythic_with_showcase", "chance": 20 } ] },
+    "wildcard": { "any": [ { "use": "common", "chance": 700 }, { "use": "uncommon", "chance": 175 }, { "use": "rare_mythic_with_showcase", "chance": 125 } ] },
+    "foil_with_showcase": {
+      "foil": true,
+      "any": [
+        { "any": [ { "use": "common_with_showcase", "rate": 1 }, { "use": "basic", "rate": 3 } ], "chance": 12 },
+        { "use": "uncommon_with_showcase", "chance": 5 },
+        { "use": "rare_mythic_with_showcase", "chance": 3 }
+      ]
+    }
+  }
+}

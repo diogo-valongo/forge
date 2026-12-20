@@ -1,0 +1,37 @@
+{
+  "_source": "data/boosters/mid/set.yaml of github.com/taw/magic-search-engine (MIT). MIC is the Commander decks. taw also lists two Mystery Booster playtest cards in The List; Forge has no print sheet for them.",
+  "pack": {
+    "basic_slot": [ { "basic": 1, "chance": 17 }, { "foil_basic": 1, "chance": 3 } ],
+    "sfc_common": 3,
+    "sfc_uncommon": 2,
+    "equinox_common_uncommon": 2,
+    "wildcard": 2,
+    "rare_mythic": 1,
+    "finale": [ { "foil_with_showcase": 1, "chance": 3 }, { "foil_with_showcase": 1, "the_list": 1, "chance": 1 } ]
+  },
+  "sheets": {
+    "equinox_common_uncommon": {
+      "any": [ { "use": "common_showcase", "rate": 2 }, { "use": "uncommon_showcase", "rate": 1 }, { "use": "dfc_common", "rate": 2 }, { "use": "dfc_uncommon", "rate": 1 } ]
+    },
+    "wildcard": {
+      "any": [
+        { "use": "common", "chance": 700 },
+        { "use": "uncommon", "chance": 175 },
+        { "any": [
+          { "use": "rare_with_showcase", "chance": 128 },
+          { "use": "mythic_with_showcase", "chance": 20 },
+          { "cards": "q:e:MIC n:31-38 r:r", "chance": 12 },
+          { "cards": [ "q:e:MIC n:1-4 r:m", "q:e:MIC n:31-38 r:m" ], "chance": 6 }
+        ], "chance": 125 }
+      ]
+    },
+    "foil_with_showcase": {
+      "foil": true,
+      "any": [
+        { "use": "common_with_showcase", "chance": 12 },
+        { "use": "uncommon_with_showcase", "chance": 5 },
+        { "any": [ { "use": "rare_with_showcase", "rate": 2 }, { "use": "mythic_with_showcase", "rate": 1 } ], "chance": 3 }
+      ]
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "_source": "data/boosters/clb/set.yaml of github.com/taw/magic-search-engine (MIT). Booster Fun versions are the showcase and borderless sections; 646-685 are the precon product cards Wizards also put in Set Boosters.",
+  "pack": {
+    "land_slot": [ { "basic": 1, "chance": 4 }, { "foil_basic": 1, "chance": 1 } ],
+    "common": 3,
+    "uncommon": 3,
+    "common_uncommon_showcase": 1,
+    "wildcard": 2,
+    "background": 1,
+    "legendary_with_showcase": 1,
+    "rare_mythic": 1,
+    "foil_with_showcase": 1,
+    "finale": [ { "foil_etched_legend": 1, "chance": 3 }, { "foil_etched_legend": 1, "the_list": 1, "chance": 1 } ]
+  },
+  "sheets": {
+    "basic": "q:e:CLB r:b",
+    "common": "q:e:CLB in:cards r:c",
+    "uncommon": "q:e:CLB in:cards r:u",
+    "rare": "q:e:CLB in:cards r:r",
+    "mythic": "q:e:CLB in:cards r:m",
+    "background": {
+      "any": [
+        { "any": [ { "cards": "q:e:CLB in:cards t:background r:c", "rate": 2 }, { "cards": "q:e:CLB in:cards t:background r:u", "rate": 1 } ], "chance": 11 },
+        { "cards": "q:e:CLB in:cards t:background r:r", "chance": 1 }
+      ]
+    },
+    "legendary_uncommon": "q:e:CLB in:cards r:u t:legendary -t:background",
+    "legendary_uncommon_showcase": "q:e:CLB in:showcase,borderless r:u t:legendary -t:background",
+    "legendary_rare": "q:e:CLB in:cards r:r t:legendary -t:background -t:land",
+    "legendary_rare_showcase": "q:e:CLB in:showcase,borderless r:r t:legendary -t:background",
+    "legendary_mythic": "q:e:CLB in:cards r:m t:legendary -t:background",
+    "legendary_mythic_showcase": "q:e:CLB in:showcase,borderless r:m t:legendary -t:background",
+    "legendary_with_showcase": {
+      "any": [
+        { "withTreatment": { "base": "legendary_uncommon", "treatment": "legendary_uncommon_showcase" }, "chance": 1 },
+        { "any": [
+          { "withTreatment": { "base": "legendary_rare", "treatment": "legendary_rare_showcase" }, "rate": 2 },
+          { "withTreatment": { "base": "legendary_mythic", "treatment": "legendary_mythic_showcase" }, "rate": 1 }
+        ], "chance": 1 }
+      ]
+    },
+    "wildcard": {
+      "any": [
+        { "use": "common", "chance": 700 },
+        { "use": "uncommon", "chance": 175 },
+        { "any": [
+          { "use": "rare_with_showcase", "rate": 4 },
+          { "cards": "q:e:CLB n:646-685 r:r", "rate": 12 },
+          { "use": "mythic_with_showcase", "rate": 2 },
+          { "cards": "q:e:CLB n:646-685 r:m", "rate": 6 }
+        ], "chance": 125 }
+      ]
+    },
+    "foil_etched_legend": {
+      "foil": true,
+      "any": [ { "cards": "q:e:CLB in:etched n:<=552 r:cu", "chance": 2 }, { "cards": "q:e:CLB in:etched n:<=552 r:rm", "chance": 1 } ]
+    },
+    "foil_with_showcase": {
+      "foil": true,
+      "any": [
+        { "any": [ { "use": "common_with_showcase", "rate": 1 }, { "use": "basic", "rate": 3 }, { "cards": "q:e:CLB in:cards r:s", "rate": 3 } ], "chance": 12 },
+        { "use": "uncommon_with_showcase", "chance": 5 },
+        { "any": [ { "use": "rare_with_showcase", "rate": 4 }, { "use": "mythic_with_showcase", "rate": 2 } ], "chance": 3 }
+      ]
+    }
+  }
+}
