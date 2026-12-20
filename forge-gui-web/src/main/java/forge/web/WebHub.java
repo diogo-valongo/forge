@@ -90,6 +90,7 @@ final class WebHub implements WebServer.Endpoint, IHasForgeLog {
         byChannel.values().removeIf(s -> s == session);
         byChannel.put(channel, session);
         holdOpen();
+        seatLoggedIn(session, local);
         final long away = session.secondsAway();
         if (away < 0) {
             netLog.info("{} arrived from {}.", session.label(), local ? "this machine" : "another machine");
@@ -136,6 +137,31 @@ final class WebHub implements WebServer.Endpoint, IHasForgeLog {
         announceSeat();
         announcePresence();
         return true;
+    }
+
+    /**
+     * A player who logs in gets the start page with every way to play, instead of waiting for a table (Forja-Mágica). The seat is taken
+     * when it is free. On the machine running Forge it is also taken from a browser there that holds it without an account and is not
+     * playing, such as the window Forge opened at launch, so the owner can log in on the same machine.
+     */
+    private synchronized void seatLoggedIn(final WebSession session, final boolean local) {
+        if (session.account() == null || host == session) {
+            return;
+        }
+        final WebSession holder = host;
+        if (holder != null) {
+            if (!local || !holder.onThisMachine() || holder.account() != null || holder.hasGame()) {
+                return;
+            }
+            netLog.info("{} logged in on this machine and takes the host's seat from {}.", session.label(), holder.label());
+            holder.loseHost();
+            host = null;
+            final BrowserChannel b = holder.browser();
+            if (b != null) {
+                b.send(holder.hello());
+            }
+        }
+        claimHost(session);
     }
 
     /** Frees the host's seat once its browser has been gone for a while, unless the session holds a game. */

@@ -279,6 +279,11 @@ public final class WebSession implements IHasForgeLog {
         return stage;
     }
 
+    /** Whether this browser is on the machine running the server. */
+    boolean onThisMachine() {
+        return onThisMachine;
+    }
+
     /** Whether this session is holding a game open. This keeps the host's seat reserved. */
     boolean hasGame() {
         final Stage now = stage;
