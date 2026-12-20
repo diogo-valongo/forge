@@ -437,3 +437,12 @@ html[data-form="portrait"] #match .tools .tool-label { display: none; }
 .rogue-node.hidden b { color: var(--muted); font-style: italic; }
 .rogue-node button { margin-top: 4px; }
 @media (max-width: 900px) { .rogue-rows > li { grid-template-columns: minmax(0, 1fr); gap: 4px; } .rogue-row-nodes { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); } }
+
+/* Rogue Commander bazaar: priced cards in a question */
+.rogue-shop li { display: grid; gap: 3px; align-content: start; cursor: pointer; }
+.rogue-shop li.dear { opacity: .5; cursor: not-allowed; }
+.rogue-card-text { font-size: 12px; line-height: 1.35; }
+.rogue-price { font-weight: 700; color: var(--accent); }
+.rogue-price s { margin-right: 6px; font-weight: 400; color: var(--muted, inherit); opacity: .7; }
+.rogue-total { margin: 0; font-weight: 600; }
+.rogue-total.over { color: var(--danger, #e06c6c); }

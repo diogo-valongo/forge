@@ -381,4 +381,115 @@ public class WebRogueTest extends WebHubTest {
         Assert.assertEquals(saved.size(), 1);
         Assert.assertEquals(saved.get(0).getCurrentNode().getRowIndex(), now.get("row").getAsInt());
     }
+
+    /** The node of the player's stage that is a bazaar and can be gone to, or -1. */
+    private static int bazaar(final JsonObject page) {
+        for (final JsonElement e : page.getAsJsonObject("map").getAsJsonArray("nodes")) {
+            final JsonObject node = e.getAsJsonObject();
+            if ("BAZAAR".equals(node.get("kind").getAsString()) && (node.get("here").getAsBoolean() || node.get("open").getAsBoolean())) {
+                return node.get("index").getAsInt();
+            }
+        }
+        return -1;
+    }
+
+    /** Wins battles of new runs until the path then offers a bazaar, and goes to it. The path is drawn at random. */
+    private JsonObject atBazaar(final TestBrowser host) throws InterruptedException {
+        for (int run = 0; run < 12; run++) {
+            final Game game = battle(host);
+            host.got.clear();
+            for (final Player p : game.getPlayers()) {
+                if (!(p.getController() instanceof PlayerControllerHuman)) {
+                    p.concede();
+                }
+            }
+            sessions.onMessage(host, TestBrowser.action("ok"));
+            host.awaitMatching("gameOver", g -> true, "the battle never ended");
+            host.got.clear();
+            sessions.onMessage(host, TestBrowser.action("leave"));
+            JsonObject page = settled(host);
+            final int bazaar = absent(page, "run") ? -1 : bazaar(page);
+            if (bazaar >= 0) {
+                if (here(page).get("index").getAsInt() != bazaar) {
+                    host.got.clear();
+                    sessions.onMessage(host, message("rogueSelect", "node", bazaar));
+                    page = settled(host);
+                }
+                Assert.assertEquals(here(page).get("index").getAsInt(), bazaar, "the player could not go to the bazaar");
+                return page;
+            }
+            // Another run: the question about the one in progress is answered yes by settled
+        }
+        throw new AssertionError("no run offered a bazaar after its first battle");
+    }
+
+    /** Answers what is asked until the bazaar opens, and gives its question. */
+    private JsonObject shop(final TestBrowser host, final int after) throws InterruptedException {
+        int last = after;
+        for (int i = 0; i < 40; i++) {
+            final int from = last;
+            final JsonObject page = host.awaitMatching("rogue", p -> !absent(p, "question") && p.getAsJsonObject("question").get("id").getAsInt() > from,
+                    "the bazaar never opened");
+            final JsonObject question = page.getAsJsonObject("question");
+            if (!absent(question, "gold")) {
+                return question;
+            }
+            last = question.get("id").getAsInt();
+            sessions.onMessage(host, answer(question));
+        }
+        throw new AssertionError("the bazaar never opened");
+    }
+
+    // Fails if the bazaar does not price what it sells, sells for more gold than the player has, or does not charge for and
+    // hand over what is bought
+    @Test(timeOut = 300_000)
+    public void theBazaarSellsOnlyWhatTheGoldPaysFor() throws Exception {
+        final TestBrowser host = host();
+        roster(host);
+        final JsonObject before = atBazaar(host).getAsJsonObject("run");
+        host.got.clear();
+        sessions.onMessage(host, TestBrowser.action("rogueEnter"));
+        JsonObject question = shop(host, 0);
+        final int gold = question.get("gold").getAsInt();
+        Assert.assertEquals(gold, before.get("gold").getAsInt());
+        final JsonArray cards = question.getAsJsonArray("cards");
+        Assert.assertTrue(cards.size() > 0, "the bazaar sells nothing");
+        final JsonArray all = new JsonArray();
+        int total = 0;
+        int cheapest = 0;
+        for (int i = 0; i < cards.size(); i++) {
+            final JsonObject card = cards.get(i).getAsJsonObject();
+            Assert.assertFalse(absent(card, "price"), "a thing sold has no price");
+            total += card.get("price").getAsInt();
+            all.add(i);
+            if (card.get("price").getAsInt() < cards.get(cheapest).getAsJsonObject().get("price").getAsInt()) {
+                cheapest = i;
+            }
+        }
+        if (total > gold) {
+            // More than the gold pays for: nothing is sold, and the bazaar asks again
+            final JsonObject greedy = message("rogueAnswer", "id", question.get("id").getAsInt(), "button", 0);
+            greedy.add("picks", all);
+            sessions.onMessage(host, greedy);
+            question = shop(host, question.get("id").getAsInt());
+            Assert.assertEquals(question.get("gold").getAsInt(), gold, "gold was taken for a purchase the bazaar refused");
+        }
+        final JsonObject card = question.getAsJsonArray("cards").get(cheapest).getAsJsonObject();
+        final int price = card.get("price").getAsInt();
+        final boolean buys = price <= gold;
+        final JsonObject answer = message("rogueAnswer", "id", question.get("id").getAsInt(), "button", 0);
+        final JsonArray picks = new JsonArray();
+        if (buys) {
+            picks.add(cheapest);
+        }
+        answer.add("picks", picks);
+        host.got.clear();
+        sessions.onMessage(host, answer);
+        final JsonObject after = settled(host);
+        Assert.assertEquals(after.getAsJsonObject("run").get("gold").getAsInt(), buys ? gold - price : gold);
+        if (buys && absent(card, "tag")) {
+            Assert.assertEquals(after.getAsJsonObject("run").get("cards").getAsInt(), before.get("cards").getAsInt() + 1, "the card bought is not in the deck");
+        }
+        Assert.assertTrue(here(after).get("row").getAsInt() > 1, "the player is still at the bazaar");
+    }
 }
