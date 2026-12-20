@@ -53,8 +53,11 @@ public final class ToBrowser {
             boolean canClaimHost, boolean hostPassword, boolean networked, @Nullable String playerName, List<Integer> avatars, List<Integer> sleeves, int avatarCount,
             int sleeveCount, List<SavedSleeveArt> sleeveArt, @Nullable String eventPool, int sealedPools,
             @Nullable EventFormat eventKind, boolean drafting, int draftPools,
-            @Nullable String version, ServerSettings settings, int session) {
+            @Nullable String version, ServerSettings settings, int session, @Nullable QuestMatch questMatch) {
     }
+
+    /** The match being played belongs to the quest (Forja-Mágica): one of its duels or challenges, or a match of its draft tournament. */
+    public enum QuestMatch { duel, tournament }
 
     public record SavedSleeveArt(String key, int offset) {
     }

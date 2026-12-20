@@ -1,6 +1,6 @@
 // The browser's copy of the game. Server messages update it here, and everything on the page is drawn from it
 
-import type { EventFormat, Screen, Format, DeckGenOptions, Edition, DeckMatches, DevState, MatchScore, Address, CataloguePage, EditorState, ImportResult, CardStateView, AutoDecisions, ChoicesRequest, CardView, Controls, DeckDetails, DrawOffer, DeckSummary, Detail, GameEvent, GameView, HostChoice, LobbyTable, Notice, Person, PlayerDetail, Playable, PlayerView, PlayerZone, Printing, Prompt, Ref, Refs, Request, SavedSleeveArt, ShownZone, StackMenu, StateMessage, TrackedObject, ZoneType, ExtraChoices, LimitedOptions, LimitedPools, DraftState, LimitedResult, Gauntlets, Puzzles, Quests, QuestBazaar, QuestDrafts, QuestShop } from './protocol';
+import type { EventFormat, Screen, Format, DeckGenOptions, Edition, DeckMatches, DevState, MatchScore, Address, CataloguePage, EditorState, ImportResult, CardStateView, AutoDecisions, ChoicesRequest, CardView, Controls, DeckDetails, DrawOffer, DeckSummary, Detail, GameEvent, GameView, HostChoice, LobbyTable, Notice, Person, PlayerDetail, Playable, PlayerView, PlayerZone, Printing, Prompt, Ref, Refs, Request, SavedSleeveArt, ShownZone, StackMenu, StateMessage, TrackedObject, ZoneType, ExtraChoices, LimitedOptions, LimitedPools, DraftState, LimitedResult, Gauntlets, Puzzles, Quests, QuestBazaar, QuestDrafts, QuestMatch, QuestShop } from './protocol';
 
 /** How many avatars and sleeves the skin's sprite sheets hold. */
 interface Looks {
@@ -50,6 +50,8 @@ export interface Model {
   presence: Person[];
   /** Another person is at the table, so chat is useful. */
   networked: boolean;
+  /** The match is one of the quest's, where leaving before it is over costs the match. */
+  questMatch: QuestMatch | null;
   /** The host's deck generator settings. It is null for a guest, who cannot change them. */
   deckGen: DeckGenOptions | null;
   /** The card pool the lobby limits decks to. The deck finder pins it as a filter. */
@@ -147,6 +149,7 @@ export function createModel(): Model {
     chat: [],
     presence: [],
     networked: false,
+    questMatch: null,
     deckGen: null,
     deckCardPool: null,
     extraChoices: null,

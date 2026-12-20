@@ -5,6 +5,7 @@ import { cssUrl, playerAvatarUrl } from '../avatarsleeves';
 import { canShatter, shatter } from './shatter';
 import { byId, make, q } from '../dom';
 import { t } from '../text';
+import { changeUi } from '../ui';
 import type { Actions } from '../actions';
 import type { GameView, PlayerView } from '../protocol';
 
@@ -209,6 +210,8 @@ export function renderGameOver(model: Model, g: GameView, actions: Actions): voi
   add(t('lblReconnectViewBattlefield'), false, () => view(true));
   if (limited) add(t('btnRestartRound'), false, () => actions.gauntletRestart());
   add(t(limited ? 'lblQuit' : matchOver ? 'lblWebBoardReturnToLobby' : 'btnQuitMatch'), matchOver && !limited?.nextRound, () => {
+    // A quest match that is left before it is over is lost, so the player is asked first
+    if (!matchOver && model.questMatch) { changeUi(u => { u.questLeaveAsk = true; }); return; }
     if (!matchOver) actions.quitMatch();
     actions.leave();
   });

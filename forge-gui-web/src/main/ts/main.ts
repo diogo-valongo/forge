@@ -294,6 +294,7 @@ function apply(msg: ServerMessage): void {
         askedAddresses = false;
       }
       model.networked = msg.networked;
+      model.questMatch = msg.questMatch ?? null;
       // The server replays open requests after every hello
       model.requests.clear();
       if (msg.screen !== 'playing') {

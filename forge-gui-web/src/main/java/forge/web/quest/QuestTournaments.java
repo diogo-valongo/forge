@@ -77,6 +77,8 @@ final class QuestTournaments implements IHasForgeLog {
     private volatile OfflineDraft draft;
     /** The tournament match being played, or null. Written under the quests' lock, and read under it except by leaving(). */
     private volatile Bout playing;
+    /** The next match is being opened. The session tells the browser its stage before the match exists. */
+    private volatile boolean opening;
 
     QuestTournaments(final WebQuest owner, final WebSession session, final WebGuiBase ui, final DeckWorkspace decks, final NetplaySeat local) {
         this.owner = owner;
@@ -116,8 +118,9 @@ final class QuestTournaments implements IHasForgeLog {
         return draft;
     }
 
+    /** A tournament match is being played, or is being opened and has not reached its table yet. */
     boolean inMatch() {
-        return playing != null;
+        return playing != null || opening;
     }
 
     private static boolean open(final QuestController quest) {
@@ -539,7 +542,9 @@ final class QuestTournaments implements IHasForgeLog {
             icon = current.getAIIcons()[computer(rival)];
         }
         final Playing stage = new Playing(new WebGuiGame(session.settings()), false, false, page);
+        opening = true;
         if (!session.move(from, stage)) {
+            opening = false;
             stage.gui().close();
             return;
         }
@@ -572,6 +577,7 @@ final class QuestTournaments implements IHasForgeLog {
             session.move(stage, page);
             session.tell(WebSession.error(text("lblWebSessionMatchFailed", String.valueOf(ex.getMessage()))));
         } finally {
+            opening = false;
             ui.playSolo(null);
         }
     }

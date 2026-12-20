@@ -73,6 +73,7 @@ import forge.web.protocol.FromBrowser.QuestUnlock;
 import forge.web.protocol.ToBrowser.QuestBazaar;
 import forge.web.protocol.ToBrowser.QuestBazaarItem;
 import forge.web.protocol.ToBrowser.QuestChallengeRow;
+import forge.web.protocol.ToBrowser.QuestMatch;
 import forge.web.protocol.ToBrowser.QuestDeckRow;
 import forge.web.protocol.ToBrowser.QuestDuelRow;
 import forge.web.protocol.ToBrowser.QuestPrep;
@@ -788,6 +789,11 @@ public final class WebQuest implements IHasForgeLog {
      * not over as lost, whatever its length. It takes no lock, because the rewards of a game may hold the quests' lock for as long
      * as the player takes to choose one.
      */
+    /** Which kind of quest match is being played or opened. The browser words its warning about leaving by it. */
+    public QuestMatch matchKind() {
+        return tournaments.inMatch() ? QuestMatch.tournament : QuestMatch.duel;
+    }
+
     public void leaving() {
         if (tournaments.leaving()) {
             return;
