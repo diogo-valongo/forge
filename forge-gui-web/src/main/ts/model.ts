@@ -1,6 +1,6 @@
 // The browser's copy of the game. Server messages update it here, and everything on the page is drawn from it
 
-import type { EventFormat, Screen, Format, DeckGenOptions, Edition, DeckMatches, DevState, MatchScore, Address, CataloguePage, EditorState, ImportResult, CardStateView, AutoDecisions, ChoicesRequest, CardView, Controls, DeckDetails, DrawOffer, DeckSummary, Detail, GameEvent, GameView, HostChoice, LobbyTable, Notice, Person, PlayerDetail, Playable, PlayerView, PlayerZone, Printing, Prompt, Ref, Refs, Request, SavedSleeveArt, ShownZone, StackMenu, StateMessage, TrackedObject, ZoneType, ExtraChoices, LimitedOptions, LimitedPools, DraftState, LimitedResult, Gauntlets, Puzzles, Quests, QuestBazaar, QuestDrafts, QuestCatalogPage, QuestMatch, QuestShop, Conquests, ConquestChoices, ConquestAether, ConquestCollectionPage } from './protocol';
+import type { EventFormat, Rogues, Screen, Format, DeckGenOptions, Edition, DeckMatches, DevState, MatchScore, Address, CataloguePage, EditorState, ImportResult, CardStateView, AutoDecisions, ChoicesRequest, CardView, Controls, DeckDetails, DrawOffer, DeckSummary, Detail, GameEvent, GameView, HostChoice, LobbyTable, Notice, Person, PlayerDetail, Playable, PlayerView, PlayerZone, Printing, Prompt, Ref, Refs, Request, SavedSleeveArt, ShownZone, StackMenu, StateMessage, TrackedObject, ZoneType, ExtraChoices, LimitedOptions, LimitedPools, DraftState, LimitedResult, Gauntlets, Puzzles, Quests, QuestBazaar, QuestDrafts, QuestCatalogPage, QuestMatch, QuestShop, Conquests, ConquestChoices, ConquestAether, ConquestCollectionPage } from './protocol';
 
 /** How many avatars and sleeves the skin's sprite sheets hold. */
 interface Looks {
@@ -113,6 +113,8 @@ export interface Model {
   /** The current quest's card shop as the server last sent it (quest/shop.tsx). */
   /** The Planar Conquest page's lists and the current conquest (conquest/conquest.tsx). */
   conquests: Conquests | null;
+  /** The Rogue Commander page (rogue/rogue.tsx). */
+  rogue: Rogues | null;
   /** What a new conquest can start with, for the plane and commander last asked about. */
   conquestChoices: ConquestChoices | null;
   /** The current conquest's Aether under the filters last asked about. */
@@ -193,6 +195,7 @@ export function createModel(): Model {
     puzzles: null,
     quests: null,
     conquests: null,
+    rogue: null,
     conquestChoices: null,
     conquestAether: null,
     conquestCollection: null,

@@ -42,7 +42,7 @@ public final class ToBrowser {
     }
 
     /** The page the browser shows: the start page, a seat being taken, match setup, the Limited pages, or a match. */
-    public enum Screen { menu, opening, setup, event, playing, gauntlet, puzzle, quest, conquest }
+    public enum Screen { menu, opening, setup, event, playing, gauntlet, puzzle, quest, conquest, rogue }
 
     /**
      * eventKind is set on the event screen.
@@ -968,6 +968,47 @@ public final class ToBrowser {
     /** A gauntlet game's result. nextRound means the match was won and rounds are still left to play. */
     @Message("limitedResult")
     public record LimitedResult(int round, int rounds, int wins, int losses, boolean matchOver, boolean nextRound) {
+    }
+
+    /**
+     * The Rogue Commander page (Forja-Mágica): the player's progress, the commanders a run can start with, the run in progress and
+     * the past runs. question is what the mode waits on the player to answer. busy is set while a step runs and nothing is asked.
+     */
+    @Message("rogue")
+    public record Rogues(RogueStanding standing, List<RogueCommanderRow> roster, @Nullable RogueRunRow run, List<RogueHistoryRow> history,
+            @Nullable RogueQuestion question, boolean busy) {
+    }
+
+    /** descension says the mode is open, and levels how many levels it has. */
+    public record RogueStanding(int started, int completed, int won, int matchesWon, int matchesLost, int echoes, int sparks,
+            boolean descension, int levels, String playtime) {
+    }
+
+    /** A commander a run can start with. name is what the page sends back. unlock says how a locked one opens. descension is the highest level open to it. */
+    public record RogueCommanderRow(String name, String commander, @Nullable String image, @Nullable String description, @Nullable String theme,
+            boolean unlocked, @Nullable String unlock, int cards, int wins, int descension) {
+    }
+
+    /** The run in progress. node counts the nodes completed out of nodes. */
+    public record RogueRunRow(String commander, @Nullable String image, int life, int maxLife, int gold, int cards, int node, int nodes,
+            int descension, String time) {
+    }
+
+    public record RogueHistoryRow(String commander, String outcome, @Nullable String detail, @Nullable String when, String time, int descension) {
+    }
+
+    /**
+     * What Rogue Commander asks the player. The answer is one of the choices or buttons, with min to max of the cards picked when
+     * it has cards. speaker is who says the text, if someone does.
+     */
+    public record RogueQuestion(int id, String title, @Nullable String speaker, String text, List<RogueChoice> choices, List<RogueCard> cards,
+            int min, int max, List<String> buttons) {
+    }
+
+    public record RogueChoice(String label, @Nullable String text, boolean enabled) {
+    }
+
+    public record RogueCard(String name, String image) {
     }
 
     /** Every message record. The TypeScript is generated from these. */

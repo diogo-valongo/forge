@@ -21,7 +21,7 @@ public final class FromBrowser {
     }
 
     /** Messages that are only a name. */
-    public enum Plain { decks, join, lobby, leaveLobby, addresses, cardSets, netDecks, leave, limitedLeave, poolClose, draftDiscard, gauntletNext, gauntletRestart, gauntletLeave, puzzleOpen, puzzleLeave, questOpen, questLeave, conquestOpen, conquestLeave, conquestBattle, conquestChaos, conquestResultSeen, questResultSeen, questShop, questShopSellExtras, questBazaar, questDrafts, questDraftCancel, questDraftDeck, questDraftBegin, questDraftNext, eventStart, eventNew,
+    public enum Plain { decks, join, lobby, leaveLobby, addresses, cardSets, netDecks, leave, limitedLeave, poolClose, draftDiscard, gauntletNext, gauntletRestart, gauntletLeave, puzzleOpen, puzzleLeave, questOpen, questLeave, conquestOpen, conquestLeave, conquestBattle, conquestChaos, conquestResultSeen, rogueOpen, rogueLeave, rogueAbandon, questResultSeen, questShop, questShopSellExtras, questBazaar, questDrafts, questDraftCancel, questDraftDeck, questDraftBegin, questDraftNext, eventStart, eventNew,
         ok, cancel, endTurn, stopYield, autoPass, undo, concede, macroRepeat,
         editorClose, editorUndo }
 
@@ -605,6 +605,19 @@ public final class FromBrowser {
     /** Whether the deck finder lists only the event's decks. */
     @Command("eventDecksOnly")
     public record EventDecksOnly(boolean on) {
+    }
+
+    /** Starts a Rogue Commander run (forge.web.rogue). deck is a name among the commanders the page was sent. */
+    @Command("rogueBegin")
+    public record RogueBegin(String deck, int descension) {
+    }
+
+    /**
+     * Answers the open Rogue Commander question. button counts the question's choices first and then its buttons, and picks are
+     * positions among its cards.
+     */
+    @Command("rogueAnswer")
+    public record RogueAnswer(int id, int button, @Nullable List<Integer> picks) {
     }
 
     /** Every command record. MessageJson decodes commands by these, and the TypeScript is generated from them. */

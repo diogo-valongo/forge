@@ -94,6 +94,12 @@ export interface PageActions {
   questLoad(name: string): void;
   questDelete(name: string): void;
   /** The Planar Conquest page (conquest/conquest.tsx). */
+  /** The Rogue Commander page (rogue/rogue.tsx). */
+  rogueOpen(): void;
+  rogueLeave(): void;
+  rogueAbandon(): void;
+  rogueBegin(deck: string, descension: number): void;
+  rogueAnswer(id: number, button: number, picks: number[]): void;
   conquestOpen(): void;
   conquestLeave(): void;
   conquestChoices(plane: string, commander: string | null): void;
@@ -308,6 +314,11 @@ export function createActions(send: Send): PageActions {
     questNew: quest => send({ t: 'questNew', ...quest }),
     questLoad: name => send({ t: 'questLoad', name }),
     questDelete: name => send({ t: 'questDelete', name }),
+    rogueOpen: () => send({ t: 'rogueOpen' }),
+    rogueLeave: () => send({ t: 'rogueLeave' }),
+    rogueAbandon: () => send({ t: 'rogueAbandon' }),
+    rogueBegin: (deck, descension) => send({ t: 'rogueBegin', deck, descension }),
+    rogueAnswer: (id, button, picks) => send({ t: 'rogueAnswer', id, button, picks }),
     conquestOpen: () => send({ t: 'conquestOpen' }),
     conquestLeave: () => send({ t: 'conquestLeave' }),
     conquestChoices: (plane, commander) => send({ t: 'conquestChoices', plane, commander: commander ?? undefined }),
