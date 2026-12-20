@@ -35,7 +35,7 @@ public class RewardMatchTest {
         FModel.getPreferences().setPref(FPref.UI_MATCHES_PER_GAME, "1");
         try {
         TestMatch.play(red, red, gui -> TestBrowser.held(gui, 0), (local, gui, browser) -> {
-            final Rewards.MatchWatch watch = new Rewards.MatchWatch();
+            final Rewards.MatchWatch watch = new Rewards.MatchWatch(true);
             gui.onGameOver(() -> {
                 final Rewards.Prize prize = watch.gameOver(gui.getGameView(), gui.getLocalPlayers(), mine);
                 if (prize != null) {

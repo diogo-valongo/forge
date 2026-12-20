@@ -519,3 +519,36 @@ html[data-form="portrait"] #match .tools .tool-label { display: none; }
 #game-over .pack-reward { margin: 10px 0 0; padding: 8px 14px; border-radius: 10px; background: rgba(243, 199, 78, .12); border: 1px solid rgba(243, 199, 78, .45);
   color: #f3d77e; font-size: 14px; max-width: 460px; text-align: center; }
 #game-over .pack-reward.none { background: none; border-color: var(--line); color: #aeb8c6; }
+
+/* Choosing the account's starting deck (accounts/collection.tsx) */
+.collection-starters ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.collection-starters .starter { width: 100%; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; text-align: left;
+  border: 1px solid var(--line); background: var(--surface-2); font-weight: 600; }
+.collection-starters .starter:hover { border-color: #f3c74e; }
+.starter-W { box-shadow: inset 4px 0 0 #f4ecd0; } .starter-U { box-shadow: inset 4px 0 0 #4f8fd8; } .starter-B { box-shadow: inset 4px 0 0 #8a7b8f; }
+.starter-R { box-shadow: inset 4px 0 0 #e0563b; } .starter-G { box-shadow: inset 4px 0 0 #3fa35b; }
+
+/* Trades between accounts (accounts/trade.tsx) */
+.collection-trades > ul { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
+.collection-trades .trade { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.collection-trades .trade.incoming { border-color: rgba(243, 199, 78, .55); }
+.collection-trades .trade p { margin: 0 0 4px; }
+.trade-side span { color: var(--muted, #aeb8c6); margin-right: 4px; }
+.trade-buttons, .trade-start { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+.trade-start select { flex: 1; padding: 8px 10px; border-radius: 8px; background: var(--surface-2); color: inherit; border: 1px solid var(--line); font: inherit; }
+#options .options-dialog.trade-editor { width: min(1000px, 96vw); }
+.trade-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 720px) { .trade-columns { grid-template-columns: 1fr; } }
+.trade-picker input[type=search] { width: 100%; margin: 4px 0 6px; }
+.trade-cards, .trade-chosen { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.trade-cards { max-height: 46vh; overflow-y: auto; }
+.trade-chosen { margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.trade-cards li, .trade-chosen li { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 8px; background: var(--surface); border-left: 3px solid var(--line); }
+.trade-cards li.rarity-uncommon, .trade-chosen li.rarity-uncommon { border-left-color: #9fb2c4; }
+.trade-cards li.rarity-rare, .trade-chosen li.rarity-rare { border-left-color: #e2b84b; }
+.trade-cards li.rarity-mythicrare, .trade-chosen li.rarity-mythicrare { border-left-color: #f07a2c; }
+.trade-name { flex: 1; }
+.trade-name small { color: var(--muted, #aeb8c6); }
+.trade-cards li button, .trade-chosen li button { padding: 0 8px; }
+.trade-decks label { display: flex; gap: 8px; align-items: center; margin: 4px 0; }
+.wait-account { display: flex; gap: 8px; align-items: center; }

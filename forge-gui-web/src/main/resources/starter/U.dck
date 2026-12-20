@@ -1,0 +1,26 @@
+[metadata]
+Name=Aerial Domination
+# MTG Arena color deck (Arena Beginner Set, 2020), list from github.com/taw/magic-search-engine data/decks.json (MIT)
+[Main]
+2 Wall of Runes|ANB
+2 Sworn Guardian|ANB
+3 Waterkin Shaman|ANB
+3 Cloudkin Seer|ANB
+3 Warden of Evos Isle|ANB
+2 Octoprophet|ANB
+2 Soulblade Djinn|ANB
+2 Windstorm Drake|ANB
+1 Frilled Sea Serpent|ANB
+2 Riddlemaster Sphinx|ANB
+1 Windreader Sphinx|ANB
+3 Waterknot|ANB
+3 Unsummon|ANB
+2 Glint|ANB
+2 Winged Words|ANB
+1 Sleep|ANB
+1 Overflowing Insight|ANB
+25 Island|ANB
+[Sideboard]
+2 River's Favor|ANB
+4 Zephyr Gull|ANB
+3 Armored Whirl Turtle|ANB

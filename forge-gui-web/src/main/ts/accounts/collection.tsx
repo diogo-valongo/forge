@@ -8,6 +8,8 @@ import type { CollectionDeckRow, OpenedCard, PackOpened } from '../protocol';
 import { OptionsDialog } from '../options';
 import { hideBroken, imageUrl } from '../images';
 import { t } from '../text';
+import { Pips } from '../symbols';
+import { TradeEditor, TradeList } from './trade';
 
 export function CollectionDialog({ model, actions, close }: { model: Model; actions: Actions; close: () => void }) {
   // Asked for each time the dialog opens, which includes coming back from the editor, so a deck's new size shows
@@ -18,6 +20,10 @@ export function CollectionDialog({ model, actions, close }: { model: Model; acti
   const c = model.collection;
   const opened = model.packOpened && model.packOpened !== dismissed ? model.packOpened : null;
   const open = (k: string) => { setKind(k); actions.collectionOpenPack(k); };
+  const [trading, setTrading] = useState<string | null>(null);
+  if (trading) {
+    return <TradeEditor model={model} actions={actions} to={trading} back={() => setTrading(null)} close={close} />;
+  }
   if (opened) {
     const left = c?.packs.find(p => p.kind === kind)?.count ?? 0;
     return (
@@ -34,6 +40,21 @@ export function CollectionDialog({ model, actions, close }: { model: Model; acti
     <OptionsDialog title={t('lblWebCollectionTitle')} kind="collection" close={close}>
       {!c ? <p class="hint">…</p> : (
         <>
+          {c.starters.length > 0 && (
+            <section class="collection-starters">
+              <h4>{t('lblWebCollectionStarterTitle')}</h4>
+              <p class="hint">{t('lblWebCollectionStarterHint')}</p>
+              <ul>
+                {c.starters.map(s => (
+                  <li key={s.color}>
+                    <button class={`starter starter-${s.color}`} onClick={() => actions.collectionStarter(s.color)}>
+                      <Pips colors={s.color} /><span>{s.name}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <section class="collection-summary">
             <b>{t('lblWebCollectionCards', c.cards, c.unique)}</b>
             <p class="hint">{t('lblWebCollectionHint')}</p>
@@ -55,11 +76,14 @@ export function CollectionDialog({ model, actions, close }: { model: Model; acti
             <h4>{t('lblWebCollectionDecks')}</h4>
             {c.decks.length === 0 ? <p class="hint">{t('lblWebCollectionNoDecks')}</p> : (
               <ul class="collection-decks">
-                {c.decks.map(d => <DeckRow key={d.name} deck={d} actions={actions} />)}
+                {c.decks.map(d => <DeckRow key={d.name} deck={d} actions={actions} editable={c.editable} />)}
               </ul>
             )}
-            <button class="primary" onClick={() => actions.collectionDeck('create')}>{t('lblWebCollectionNewDeckButton')}</button>
+            {c.editable
+              ? <button class="primary" onClick={() => actions.collectionDeck('create')}>{t('lblWebCollectionNewDeckButton')}</button>
+              : <p class="hint">{t('lblWebCollectionDecksHostOnly')}</p>}
           </section>
+          <TradeList page={c} actions={actions} start={friend => { setTrading(friend); actions.tradeDraft(friend); }} />
         </>
       )}
     </OptionsDialog>
@@ -67,14 +91,14 @@ export function CollectionDialog({ model, actions, close }: { model: Model; acti
 }
 
 /** A deck of the collection. Deleting asks a second press. */
-function DeckRow({ deck, actions }: { deck: CollectionDeckRow; actions: Actions }) {
+function DeckRow({ deck, actions, editable }: { deck: CollectionDeckRow; actions: Actions; editable: boolean }) {
   const [deleting, setDeleting] = useState(false);
   return (
     <li class="collection-deck">
       <b>{deck.name}</b>
       <span class="hint">{t('lblWebCollectionDeckSize', deck.size)}</span>
       <span class="spacer" />
-      <button onClick={() => actions.collectionDeck('open', deck.name)}>{t('lblWebCollectionEdit')}</button>
+      {editable && <button onClick={() => actions.collectionDeck('open', deck.name)}>{t('lblWebCollectionEdit')}</button>}
       {deleting
         ? <button class="danger" onClick={() => { setDeleting(false); actions.collectionDeck('delete', deck.name); }}>{t('lblWebCollectionDeleteSure')}</button>
         : <button onClick={() => setDeleting(true)}>{t('lblWebCollectionDelete')}</button>}

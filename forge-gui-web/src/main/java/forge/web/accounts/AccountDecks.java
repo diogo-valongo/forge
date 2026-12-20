@@ -1,5 +1,8 @@
 package forge.web.accounts;
 
+import forge.deck.Deck;
+import forge.util.storage.IStorage;
+
 import forge.localinstance.properties.ForgeConstants;
 import forge.model.CardCollections;
 import forge.model.FModel;
@@ -27,7 +30,19 @@ public final class AccountDecks implements IHasForgeLog {
 
     /** Uses this account's decks, or the user's when account is null. */
     public static void use(final Accounts accounts, final Account account) {
-        FModel.useDecks(account == null ? null : BY_ACCOUNT.computeIfAbsent(account.id(), id -> open(dir(accounts, account), account.admin())));
+        FModel.useDecks(account == null ? null : decks(accounts, account));
+    }
+
+    /** An account's decks, whether or not it holds the host's seat. They are the same objects the host uses while it holds it. */
+    public static CardCollections decks(final Accounts accounts, final Account account) {
+        return BY_ACCOUNT.computeIfAbsent(account.id(), id -> open(dir(accounts, account), account.admin()));
+    }
+
+    /** The folder of an account's collection decks. */
+    public static IStorage<Deck> collectionFolder(final Accounts accounts, final Account account) {
+        final IStorage<Deck> constructed = decks(accounts, account).getConstructed();
+        final IStorage<Deck> found = constructed.tryGetFolder(CollectionDecks.FOLDER);
+        return found != null ? found : constructed.getFolderOrCreate(CollectionDecks.FOLDER);
     }
 
     public static Path dir(final Accounts accounts, final Account account) {

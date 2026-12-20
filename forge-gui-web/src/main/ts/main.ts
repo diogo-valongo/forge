@@ -343,6 +343,7 @@ function apply(msg: ServerMessage): void {
     case 'accounts': model.accountList = msg; break;
     case 'collection': model.collection = msg; break;
     case 'packReward': model.packReward = msg; break;
+    case 'tradeDraft': model.tradeDraft = msg; break;
     case 'packOpened': model.packOpened = msg; model.collection = msg.collection; break;
     case 'quests': model.quests = msg; break;
     case 'questShop': model.questShop = msg; break;

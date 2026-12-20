@@ -1,0 +1,25 @@
+[metadata]
+Name=Goblins Everywhere!
+# MTG Arena color deck (Arena Beginner Set, 2020), list from github.com/taw/magic-search-engine data/decks.json (MIT)
+[Main]
+3 Tin Street Cadet|ANB
+2 Goblin Tunneler|ANB
+4 Nest Robber|ANB
+2 Molten Ravager|ANB
+2 Goblin Gang Leader|ANB
+1 Goblin Trashmaster|ANB
+2 Ogre Battledriver|ANB
+1 Immortal Phoenix|ANB
+1 Volcanic Dragon|ANB
+2 Siege Dragon|ANB
+2 Raid Bombardment|ANB
+3 Shock|ANB
+2 Storm Strike|ANB
+2 Burn Bright|ANB
+2 Inescapable Blaze|ANB
+4 Goblin Gathering|ANB
+25 Mountain|ANB
+[Sideboard]
+2 Raging Goblin|ANB
+4 Hurloon Minotaur|ANB
+3 Reduce to Ashes|ANB

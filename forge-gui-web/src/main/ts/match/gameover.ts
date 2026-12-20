@@ -133,7 +133,7 @@ export function renderGameOver(model: Model, g: GameView, actions: Actions): voi
   // A gauntlet's result and the match's score arrive after the game's end. So a panel drawn before they arrive is drawn again
   const limited = model.limitedResult;
   const reward = model.packReward;
-  const drawnFor = `${!!limited}/${reward ? reward.count + (reward.tooShort ? 's' : '') : '-'}/${model.matchScore.map(s => `${s.player.ref}:${s.won}`).join(',')}`;
+  const drawnFor = `${!!limited}/${reward ? reward.count + (reward.tooShort ? 's' : '') + (reward.freeDeck ? 'f' : '') : '-'}/${model.matchScore.map(s => `${s.player.ref}:${s.won}`).join(',')}`;
   if (!root.hidden && root.dataset.drawnFor === drawnFor) return;
   root.dataset.drawnFor = drawnFor;
   root.hidden = false;
@@ -201,9 +201,9 @@ export function renderGameOver(model: Model, g: GameView, actions: Actions): voi
   const line = q(root, '.pack-reward');
   if (reward) {
     line.hidden = false;
-    line.textContent = reward.tooShort ? t('lblWebRewardTooShort', reward.minTurns)
+    line.textContent = reward.freeDeck ? t('lblWebRewardFreeDeck') : reward.tooShort ? t('lblWebRewardTooShort', reward.minTurns)
       : t(reward.count === 1 ? 'lblWebRewardOnePack' : 'lblWebRewardPacks', reward.count, reward.packs.map(p => p.count > 1 ? `${p.name} × ${p.count}` : p.name).join(', '));
-    line.classList.toggle('none', reward.tooShort);
+    line.classList.toggle('none', reward.tooShort || reward.freeDeck);
   }
   const buttons = q(root, '.actions');
   const add = (label: string, primary: boolean, onClick: () => void) => {

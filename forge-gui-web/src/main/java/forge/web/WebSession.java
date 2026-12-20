@@ -675,7 +675,7 @@ public final class WebSession implements IHasForgeLog {
             return;
         }
         final forge.web.accounts.Collection mine = forge.web.accounts.Collection.of(sessions.logins().accounts(), a);
-        final Rewards.MatchWatch watch = new Rewards.MatchWatch();
+        final Rewards.MatchWatch watch = new Rewards.MatchWatch(Rewards.ownedOnly(lobby.deckOf(local.webSeat()), mine));
         gui.onGameOver(() -> {
             final Rewards.Prize prize = watch.gameOver(gui.getGameView(), gui.getLocalPlayers(), mine);
             final BrowserChannel b = browser;
