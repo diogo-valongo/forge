@@ -492,4 +492,68 @@ public class WebRogueTest extends WebHubTest {
         }
         Assert.assertTrue(here(after).get("row").getAsInt() > 1, "the player is still at the bazaar");
     }
+
+    private static JsonObject work(final JsonObject page, final String id) {
+        for (final JsonElement e : page.getAsJsonObject("aether").getAsJsonArray("works")) {
+            if (id.equals(e.getAsJsonObject().get("id").getAsString())) {
+                return e.getAsJsonObject();
+            }
+        }
+        throw new AssertionError("the Aether has no such Aetherwork");
+    }
+
+    private JsonObject aether(final TestBrowser host, final String op, final String work) throws InterruptedException {
+        host.got.clear();
+        sessions.onMessage(host, message("rogueAether", "op", op, "work", work));
+        return settled(host);
+    }
+
+    // Fails if an Aetherwork is built without the Echoes for it, building does not charge or switch it on, switching does not
+    // follow the page, or a reset does not give the Echoes back
+    @Test(timeOut = 180_000)
+    public void echoesBuildAetherworksAndAResetGivesThemBack() throws Exception {
+        final TestBrowser host = host();
+        JsonObject page = roster(host);
+        JsonObject first = null;
+        for (final JsonElement e : page.getAsJsonObject("aether").getAsJsonArray("works")) {
+            if (!e.getAsJsonObject().get("locked").getAsBoolean()) {
+                first = e.getAsJsonObject();
+                break;
+            }
+        }
+        Assert.assertNotNull(first, "no Aetherwork is open to a new player");
+        final String id = first.get("id").getAsString();
+        final int cost = first.get("cost").getAsInt();
+        Assert.assertEquals(first.get("rank").getAsInt(), 0);
+        Assert.assertFalse(first.get("affordable").getAsBoolean(), "an Aetherwork is affordable with no Echoes");
+        page = aether(host, "build", id);
+        Assert.assertEquals(work(page, id).get("rank").getAsInt(), 0, "an Aetherwork was built with no Echoes");
+
+        RogueMetaProgress.getInstance().addEchoes(cost + 5);
+        page = aether(host, "build", id);
+        Assert.assertEquals(work(page, id).get("rank").getAsInt(), 1, "the Aetherwork was not built");
+        Assert.assertTrue(work(page, id).get("active").getAsBoolean(), "a new Aetherwork is not switched on");
+        Assert.assertEquals(page.getAsJsonObject("aether").get("echoes").getAsInt(), 5);
+        Assert.assertEquals(page.getAsJsonObject("aether").get("energy").getAsInt(), 1);
+
+        page = aether(host, "toggle", id);
+        Assert.assertFalse(work(page, id).get("active").getAsBoolean(), "the Aetherwork did not switch off");
+        Assert.assertEquals(page.getAsJsonObject("aether").get("energy").getAsInt(), 0);
+        page = aether(host, "toggle", "no such work");
+        Assert.assertFalse(work(page, id).get("active").getAsBoolean());
+        page = aether(host, "toggle", id);
+        Assert.assertTrue(work(page, id).get("active").getAsBoolean(), "the Aetherwork did not switch back on");
+        // The upgrades are closed to a new player
+        Assert.assertTrue(absent(page.getAsJsonObject("aether"), "upgrade"));
+        page = aether(host, "upgrade", null);
+        Assert.assertEquals(page.getAsJsonObject("aether").get("level").getAsInt(), 0);
+
+        // The refund is told in a question, which settled answers
+        page = aether(host, "reset", null);
+        Assert.assertEquals(work(page, id).get("rank").getAsInt(), 0, "the reset left an Aetherwork standing");
+        Assert.assertEquals(page.getAsJsonObject("aether").get("echoes").getAsInt(), cost + 5, "the reset did not give the Echoes back");
+        // It is the file every client reads
+        RogueMetaProgress.reload();
+        Assert.assertEquals(RogueMetaProgress.getInstance().getTotalEchoes(), cost + 5);
+    }
 }

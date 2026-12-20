@@ -976,7 +976,7 @@ public final class ToBrowser {
      */
     @Message("rogue")
     public record Rogues(RogueStanding standing, List<RogueCommanderRow> roster, @Nullable RogueRunRow run, List<RogueHistoryRow> history,
-            @Nullable RogueQuestion question, boolean busy, @Nullable RogueMapView map) {
+            @Nullable RogueQuestion question, boolean busy, @Nullable RogueMapView map, RogueAetherView aether) {
     }
 
     /** descension says the mode is open, and levels how many levels it has. */
@@ -995,6 +995,22 @@ public final class ToBrowser {
     }
 
     public record RogueHistoryRow(String commander, String outcome, @Nullable String detail, @Nullable String when, String time, int descension) {
+    }
+
+    /**
+     * The Aether: what Echoes and Sparks have built for every run to come. energy of slots Aetherworks are switched on. upgrade
+     * is the Aether's next upgrade, absent when there is none left or they are not open yet (upgrades says whether they are).
+     */
+    public record RogueAetherView(int echoes, int sparks, int energy, int slots, int level, int levels, List<RogueWork> works,
+            @Nullable RogueAetherUpgrade upgrade, boolean upgrades) {
+    }
+
+    /** An Aetherwork. rank 0 is not built. cost is the Echoes of the next rank, absent at the highest. locked needs an upgrade. */
+    public record RogueWork(String id, String name, String text, int rank, int maxRank, @Nullable Integer cost, boolean affordable, boolean active,
+            boolean canToggle, boolean locked) {
+    }
+
+    public record RogueAetherUpgrade(String name, String text, int sparks, int echoes, boolean affordable) {
     }
 
     /**

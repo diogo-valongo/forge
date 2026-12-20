@@ -612,6 +612,15 @@ public final class FromBrowser {
     public record RogueBegin(String deck, int descension) {
     }
 
+    /**
+     * Changes the Aether, the progress kept between runs. op is build (build an Aetherwork or raise its rank with Echoes), toggle
+     * (switch one on or off), upgrade (buy the Aether's next upgrade) or reset (take every Aetherwork down for its Echoes). work
+     * is the Aetherwork's id for build and toggle.
+     */
+    @Command("rogueAether")
+    public record RogueAether(String op, @Nullable String work) {
+    }
+
     /** Picks one of the nodes the run can go to next. node is its place on the path. */
     @Command("rogueSelect")
     public record RogueSelect(int node) {
