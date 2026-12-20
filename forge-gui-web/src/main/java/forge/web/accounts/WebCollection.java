@@ -24,6 +24,7 @@ import forge.web.protocol.ToBrowser.CollectionPage;
 import forge.web.protocol.ToBrowser.ErrorMessage;
 import forge.web.protocol.ToBrowser.OpenedCard;
 import forge.web.protocol.ToBrowser.PackOpened;
+import forge.web.protocol.ToBrowser.PackReward;
 import forge.web.protocol.ToBrowser.PackRow;
 
 import java.io.IOException;
@@ -191,6 +192,13 @@ public final class WebCollection implements IHasForgeLog {
             out.add(new OpenedCard(p.getName(), Foil.key(p), p.getEdition(), p.getRarity(), p.isFoil(), fresh));
         }
         return out;
+    }
+
+    /** The result's line about the packs a match paid. */
+    public static PackReward reward(final Rewards.Prize prize) {
+        final List<PackRow> rows = new ArrayList<>();
+        prize.packs().forEach((kind, n) -> rows.add(new PackRow(kind, packName(kind), n)));
+        return new PackReward(rows, prize.count(), prize.won(), prize.pvp(), prize.tooShort(), Rewards.MIN_TURNS);
     }
 
     /** How many cards a deck plays with: every section but the sideboard. */

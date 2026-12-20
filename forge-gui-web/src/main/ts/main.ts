@@ -272,6 +272,7 @@ function apply(msg: ServerMessage): void {
       model.draftPools = msg.draftPools;
       // A gauntlet result belongs to the game before it. Every new match starts with a hello, so the result is cleared here
       model.limitedResult = null;
+      model.packReward = null;
       model.eventKind = msg.eventKind ?? null;
       model.drafting = msg.drafting;
       if (!msg.drafting) {
@@ -341,6 +342,7 @@ function apply(msg: ServerMessage): void {
     case 'puzzles': model.puzzles = msg; break;
     case 'accounts': model.accountList = msg; break;
     case 'collection': model.collection = msg; break;
+    case 'packReward': model.packReward = msg; break;
     case 'packOpened': model.packOpened = msg; model.collection = msg.collection; break;
     case 'quests': model.quests = msg; break;
     case 'questShop': model.questShop = msg; break;

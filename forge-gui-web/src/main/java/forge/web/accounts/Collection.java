@@ -41,7 +41,7 @@ public final class Collection implements IHasForgeLog {
         return BY_ACCOUNT.computeIfAbsent(account.id(), id -> new Collection(accounts.dataDir(account)));
     }
 
-    Collection(final Path dir) {
+    public Collection(final Path dir) {
         this.dir = dir;
         CardPool read = new CardPool();
         final Path file = dir.resolve(CARDS);

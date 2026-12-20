@@ -28,6 +28,7 @@ import forge.web.conquest.WebConquest;
 import forge.web.rogue.WebRogue;
 import forge.web.accounts.AccountDecks;
 import forge.web.accounts.Logins;
+import forge.web.accounts.Rewards;
 import forge.web.accounts.WebAccounts;
 import forge.web.accounts.WebCollection;
 import forge.web.quest.WebQuest;
@@ -667,11 +668,29 @@ public final class WebSession implements IHasForgeLog {
         });
     }
 
+    /** Pays this session's account the packs of the table's match once it is over (Forja-Mágica). A session with no account gets none. */
+    private void payPacks(final WebGuiGame gui) {
+        final forge.web.accounts.Accounts.Account a = account();
+        if (a == null) {
+            return;
+        }
+        final forge.web.accounts.Collection mine = forge.web.accounts.Collection.of(sessions.logins().accounts(), a);
+        final Rewards.MatchWatch watch = new Rewards.MatchWatch();
+        gui.onGameOver(() -> {
+            final Rewards.Prize prize = watch.gameOver(gui.getGameView(), gui.getLocalPlayers(), mine);
+            final BrowserChannel b = browser;
+            if (prize != null && b != null) {
+                b.send(WebCollection.reward(prize));
+            }
+        });
+    }
+
     /** The host started the match, so this guest's browser follows its seat into the game. */
     private void guestMatchOpened(final WebGuiGame gui) {
         final Stage now = stage;
         if (now instanceof Setup s && s.gui() == gui && move(now, new Playing(gui, true, false, null))) {
             attach(gui);
+            payPacks(gui);
         }
     }
 
@@ -917,6 +936,9 @@ public final class WebSession implements IHasForgeLog {
             return;
         }
         attach(playing.gui());
+        if (!playing.spectating()) {
+            payPacks(playing.gui());
+        }
         try {
             begin.run();
             if (playing.spectating()) {

@@ -90,6 +90,14 @@ public final class ToBrowser {
     public record PackOpened(String name, List<OpenedCard> cards, CollectionPage collection) {
     }
 
+    /**
+     * The packs a match just paid the account (Forja-Mágica), shown on the result. tooShort is true when the match ended before its
+     * games added up to minTurns turns, so it paid nothing.
+     */
+    @Message("packReward")
+    public record PackReward(List<PackRow> packs, int count, boolean won, boolean pvp, boolean tooShort, int minTurns) {
+    }
+
     /** A card of an opened pack. fresh is true when the account had no copy of the card before this pack. */
     public record OpenedCard(String name, String image, String edition, CardRarity rarity, boolean foil, boolean fresh) {
     }

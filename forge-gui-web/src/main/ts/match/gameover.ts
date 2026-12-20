@@ -132,7 +132,8 @@ export function renderGameOver(model: Model, g: GameView, actions: Actions): voi
   }
   // A gauntlet's result and the match's score arrive after the game's end. So a panel drawn before they arrive is drawn again
   const limited = model.limitedResult;
-  const drawnFor = `${!!limited}/${model.matchScore.map(s => `${s.player.ref}:${s.won}`).join(',')}`;
+  const reward = model.packReward;
+  const drawnFor = `${!!limited}/${reward ? reward.count + (reward.tooShort ? 's' : '') : '-'}/${model.matchScore.map(s => `${s.player.ref}:${s.won}`).join(',')}`;
   if (!root.hidden && root.dataset.drawnFor === drawnFor) return;
   root.dataset.drawnFor = drawnFor;
   root.hidden = false;
@@ -165,7 +166,7 @@ export function renderGameOver(model: Model, g: GameView, actions: Actions): voi
     : won ? t('lblWebBoardLastOneStanding')
     : t('lblWebBoardPlayerWins', winner.Name ?? '');
   root.innerHTML = '<div class="panel"><p class="stage"></p><div class="face-wrap"><div class="face"></div></div><p class="word"></p><div class="rule"></div><p class="sub"></p>'
-    + '<div class="tally"></div><div class="actions"></div></div>'
+    + '<div class="tally"></div><p class="pack-reward" hidden></p><div class="actions"></div></div>'
     + '<div class="to-result"><span class="bar-word"></span><span class="bar-rule"></span><span class="bar-stage"></span><button class="primary"></button></div>';
   const stage = q(root, '.stage');
   stage.hidden = !inMatch;
@@ -197,6 +198,13 @@ export function renderGameOver(model: Model, g: GameView, actions: Actions): voi
   q(root, '.sub').textContent = limited
     ? t('lblWebBoardGauntletResult', sub, limited.round, limited.rounds, limited.wins, limited.losses)
     : sub;
+  const line = q(root, '.pack-reward');
+  if (reward) {
+    line.hidden = false;
+    line.textContent = reward.tooShort ? t('lblWebRewardTooShort', reward.minTurns)
+      : t(reward.count === 1 ? 'lblWebRewardOnePack' : 'lblWebRewardPacks', reward.count, reward.packs.map(p => p.count > 1 ? `${p.name} × ${p.count}` : p.name).join(', '));
+    line.classList.toggle('none', reward.tooShort);
+  }
   const buttons = q(root, '.actions');
   const add = (label: string, primary: boolean, onClick: () => void) => {
     const b = document.createElement('button');
