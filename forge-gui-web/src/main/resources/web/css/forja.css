@@ -278,6 +278,9 @@ html[data-form="portrait"] .puzzle-list { max-height: 45vh; }
 .conquest-tabs button[aria-selected=true] { background: var(--accent); color: #14161c; }
 .conquest-tabs button:disabled { opacity: .45; cursor: default; }
 .conquest-aether { display: grid; gap: 12px; }
+.conquest-collection { display: grid; gap: 10px; }
+.conquest-tabs.small { padding: 3px; }
+.conquest-tabs.small button { padding: 5px 12px; font-size: 13px; }
 .conquest-aether-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .conquest-aether-filters, .conquest-aether-pull { display: grid; gap: 12px; padding: 16px 18px; border-radius: 14px; border: 1px solid var(--line-bright); background: var(--surface); }
 .conquest-aether-filters .gauntlet-field { grid-template-columns: 130px minmax(0, 1fr); }

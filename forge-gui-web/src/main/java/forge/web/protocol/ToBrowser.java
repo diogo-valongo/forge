@@ -868,6 +868,20 @@ public final class ToBrowser {
      * are left of exactly the chosen rarity, of every rarity the filters let through, and on the whole plane. odds words each rarity
      * filter's odds, in the filters' order. pulled is the card a pull bought, and failed says a pull was asked and could not be made.
      */
+    /**
+     * A page of the current conquest's collection, or of its exile. total counts the cards that match query, and rows start at
+     * offset among them. collection and exile count every card of each. exilePercent and retrievePercent say what exiling gives
+     * and retrieving costs, against the shards a duplicate card is worth.
+     */
+    @Message("conquestCollection")
+    public record ConquestCollectionPage(boolean exiled, String query, int total, int offset, List<ConquestCollectionCard> rows, int shards,
+            int collection, int exile, int exilePercent, int retrievePercent) {
+    }
+
+    /** A card of the collection or the exile. shards is what exiling it gives, or what retrieving it costs. */
+    public record ConquestCollectionCard(int index, String name, String rarity, String edition, String image, int shards) {
+    }
+
     @Message("conquestAether")
     public record ConquestAether(String colors, String type, String rarity, String cmc, int shards, int cost, int exact, int matching, int pool,
             List<String> odds, @Nullable ConquestPrizeCard pulled, boolean failed) {

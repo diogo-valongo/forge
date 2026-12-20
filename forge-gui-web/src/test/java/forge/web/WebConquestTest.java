@@ -1,5 +1,6 @@
 package forge.web;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import forge.deck.Deck;
@@ -21,7 +22,9 @@ import org.testng.annotations.Test;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /** Tests the Planar Conquest page driven from a browser (Forja-Mágica). A conquest is started, picked, renamed and deleted through the session's messages. */
@@ -554,5 +557,95 @@ public class WebConquestTest extends WebHubTest {
         final JsonObject odd = aether(host, message("conquestAether", "colors", "", "type", "NOPE", "rarity", "COMMON", "cmc", "CMC_HIGH", "pull", false));
         Assert.assertEquals(odd.get("colors").getAsString(), "");
         Assert.assertEquals(odd.get("type").getAsString(), "CREATURE");
+    }
+
+    /** Sends the message and waits for the collection's page. A question asked on the way, such as whether to exile the card, gets its first answer. */
+    private JsonObject collection(final TestBrowser host, final JsonObject ask) throws InterruptedException {
+        host.got.clear();
+        sessions.onMessage(host, ask);
+        final Set<Integer> answered = new HashSet<>();
+        for (int i = 0; i < 600; i++) {
+            for (final JsonObject m : new ArrayList<>(host.got)) {
+                final String type = m.get("t").getAsString();
+                if ("hostChoice".equals(type) && answered.add(m.get("id").getAsInt())) {
+                    final JsonObject reply = message("hostChoice", "id", m.get("id").getAsInt());
+                    final JsonArray first = new JsonArray();
+                    first.add(0);
+                    reply.add("value", first);
+                    sessions.onMessage(host, reply);
+                }
+                if ("conquestCollection".equals(type)) {
+                    return m;
+                }
+            }
+            Thread.sleep(100);
+        }
+        throw new AssertionError("the collection never answered");
+    }
+
+    // Fails if exiling a card gives no shards, a card of a commander's deck can be exiled, or taking a card back costs nothing
+    @Test(timeOut = 180_000)
+    public void aCardIsExiledAndRetrievedForShards() throws Exception {
+        final TestBrowser host = host();
+        final JsonObject page = start(host, name());
+        final int cards = stat(page, "cards");
+        // A card that no deck uses: one bought from the Aether
+        final JsonObject bought = aether(host, message("conquestAether", "colors", "WUBRG", "type", "CREATURE", "rarity", "COMMON", "cmc", "CMC_LOW_MID", "pull", true));
+        final String name = bought.getAsJsonObject("pulled").get("name").getAsString();
+        final int shards = bought.get("shards").getAsInt();
+        JsonObject list = collection(host, message("conquestCollection", "exiled", false, "query", name.toLowerCase(), "offset", 0));
+        Assert.assertEquals(list.get("collection").getAsInt(), cards + 1);
+        Assert.assertEquals(list.get("exile").getAsInt(), 0);
+        JsonObject row = null;
+        for (final JsonElement e : list.getAsJsonArray("rows")) {
+            if (name.equals(e.getAsJsonObject().get("name").getAsString())) {
+                row = e.getAsJsonObject();
+            }
+        }
+        Assert.assertNotNull(row, "the card bought is not in the collection");
+        final int value = row.get("shards").getAsInt();
+        Assert.assertTrue(value > 0);
+        list = collection(host, message("conquestExile", "retrieve", false, "index", row.get("index").getAsInt(), "name", name, "query", name.toLowerCase()));
+        Assert.assertEquals(list.get("shards").getAsInt(), shards + value, "exiling the card did not pay its value");
+        Assert.assertEquals(list.get("exile").getAsInt(), 1);
+        Assert.assertEquals(list.get("collection").getAsInt(), cards);
+        // The same place in a list that has changed names another card or none, and is refused
+        // The refusal is followed by the list, which must not be taken for the next answer
+        list = collection(host, message("conquestExile", "retrieve", false, "index", 0, "name", "Black Lotus", "query", ""));
+        host.awaitMatching("error", e -> true, "a card that was not listed was exiled");
+        Assert.assertEquals(list.get("exile").getAsInt(), 1);
+        // Taking it back costs more than exiling it gave
+        list = collection(host, message("conquestCollection", "exiled", true, "query", "", "offset", 0));
+        Assert.assertEquals(list.getAsJsonArray("rows").size(), 1);
+        final JsonObject exiled = list.getAsJsonArray("rows").get(0).getAsJsonObject();
+        Assert.assertEquals(exiled.get("name").getAsString(), name);
+        final int cost = exiled.get("shards").getAsInt();
+        Assert.assertTrue(cost > value, "retrieving costs " + cost + " and exiling gave " + value);
+        list = collection(host, message("conquestExile", "retrieve", true, "index", 0, "name", name, "query", ""));
+        Assert.assertEquals(list.get("shards").getAsInt(), shards + value - cost);
+        Assert.assertEquals(list.get("exile").getAsInt(), 0);
+        // A card of the commander's deck stays where it is
+        String inDeck = null;
+        synchronized (WebConquest.LOCK) {
+            // Basic lands are free, so they are not among the conquest's cards
+            for (final PaperCard c : FModel.getConquest().getModel().getSelectedCommander().getDeck().getMain().toFlatList()) {
+                if (!c.getRules().getType().isBasicLand()) {
+                    inDeck = c.getName();
+                    break;
+                }
+            }
+        }
+        final String deckCard = inDeck;
+        list = collection(host, message("conquestCollection", "exiled", false, "query", deckCard.toLowerCase(), "offset", 0));
+        JsonObject used = null;
+        for (final JsonElement e : list.getAsJsonArray("rows")) {
+            if (deckCard.equals(e.getAsJsonObject().get("name").getAsString())) {
+                used = e.getAsJsonObject();
+            }
+        }
+        Assert.assertNotNull(used, "a card of the deck is not in the collection");
+        list = collection(host, message("conquestExile", "retrieve", false, "index", used.get("index").getAsInt(), "name", deckCard, "query", deckCard.toLowerCase()));
+        Assert.assertEquals(list.get("exile").getAsInt(), 0, "a card of the commander's deck was exiled");
+        Assert.assertEquals(list.get("shards").getAsInt(), shards + value - cost);
     }
 }

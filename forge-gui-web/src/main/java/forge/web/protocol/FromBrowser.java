@@ -486,6 +486,16 @@ public final class FromBrowser {
     public record ConquestAetherAsk(@Nullable String colors, @Nullable String type, @Nullable String rarity, @Nullable String cmc, boolean pull) {
     }
 
+    /** Asks for a page of the current conquest's collection, or of its exile: the cards whose name holds query, from offset on. */
+    @Command("conquestCollection")
+    public record ConquestCollectionAsk(boolean exiled, @Nullable String query, int offset) {
+    }
+
+    /** Exiles a card of the collection for shards, or with retrieve pays to take one back from exile. index and name are the card's in the page last sent. */
+    @Command("conquestExile")
+    public record ConquestExile(boolean retrieve, int index, String name, @Nullable String query) {
+    }
+
     @Command("conquestDelete")
     public record ConquestDelete(String name) {
     }
