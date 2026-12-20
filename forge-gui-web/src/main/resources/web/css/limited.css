@@ -142,3 +142,21 @@ button.outline:hover { background: var(--accent-soft); }
 .shelf-rename { display: flex; gap: 6px; }
 .shelf-rename input { flex: 1; min-width: 0; background: var(--surface-2); border: 1px solid var(--line-bright); border-radius: 6px; padding: 6px 9px; color: var(--text); font: inherit; font-weight: 650; }
 .shelf-rename button { padding: 6px 10px; font-size: 12.5px; }
+
+/* The Gauntlet page (Forja-Mágica: ts/gauntlet/gauntlet.tsx). It is drawn in the Limited page's place and reuses its shelf and setup styles. */
+.gauntlet-body { gap: 28px; }
+.gauntlet-contests { display: grid; gap: 12px; }
+.gauntlet-contests h3 { margin: 0; }
+.gauntlet-setup { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; gap: 16px; }
+.gauntlet-field { display: grid; grid-template-columns: 200px minmax(0, 1fr); align-items: center; gap: 14px; margin: 0; padding: 0; border: 0; font-size: 13.5px; }
+.gauntlet-field > span:first-child, .gauntlet-field > legend { color: var(--muted); font-weight: 600; }
+.gauntlet-field select { justify-self: start; min-width: min(100%, 360px); padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line-bright);
+  background: var(--surface-2); color: var(--text); font: inherit; }
+.gauntlet-field .stepper .step { width: 30px; height: 30px; font-size: 16px; }
+.gauntlet-kinds { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px 16px; }
+.gauntlet-kinds > legend { float: left; width: 100%; margin-bottom: 4px; }
+.gauntlet-kinds .check { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.gauntlet-kinds .check:has(input:checked) { border-color: color-mix(in srgb, var(--accent-2) 55%, var(--line)); background: var(--accent-soft); }
+.gauntlet-kinds input { accent-color: var(--accent-2); }
+.gauntlet-setup .opp-foot { margin: 0; padding: 14px 0 0; border-top: 1px dashed var(--line-bright); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+@media (max-width: 700px) { .gauntlet-field { grid-template-columns: 1fr; } }

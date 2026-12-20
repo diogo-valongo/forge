@@ -76,6 +76,13 @@ export interface PageActions {
   poolPlay(name: string, mode: PoolPlayMode, opponent: number, count: number, games: number): void;
   gauntletNext(): void;
   gauntletRestart(): void;
+  /** The Gauntlet page (gauntlet/gauntlet.tsx). commander picks Commander gauntlets. deck is a deck key from that page's list. */
+  gauntletOpen(commander: boolean): void;
+  gauntletLeave(): void;
+  gauntletQuick(deck: string, opponents: number, kinds: string[]): void;
+  gauntletResume(name: string): void;
+  gauntletDelete(name: string): void;
+  gauntletContest(name: string, deck?: string): void;
 
   /** Opens a table others can join by link, then makes it a draft or sealed table. */
   openLimitedTable(kind: EventFormat): void;
@@ -218,6 +225,12 @@ export function createActions(send: Send): PageActions {
     poolPlay: (name, mode, opponent, count, games) => send({ t: 'poolPlay', name, mode, opponent, count, games }),
     gauntletNext: () => send({ t: 'gauntletNext' }),
     gauntletRestart: () => send({ t: 'gauntletRestart' }),
+    gauntletOpen: commander => send({ t: 'gauntletOpen', commander }),
+    gauntletLeave: () => send({ t: 'gauntletLeave' }),
+    gauntletQuick: (deck, opponents, kinds) => send({ t: 'gauntletQuick', deck, opponents, kinds }),
+    gauntletResume: name => send({ t: 'gauntletResume', name }),
+    gauntletDelete: name => send({ t: 'gauntletDelete', name }),
+    gauntletContest: (name, deck) => send(deck ? { t: 'gauntletContest', name, deck } : { t: 'gauntletContest', name }),
     setFormat: format => send({ t: 'setFormat', format }),
     setVariant: (variant, on) => send({ t: 'setVariant', variant, on }),
     setArchenemy: index => send({ t: 'setArchenemy', index }),

@@ -21,7 +21,7 @@ public final class FromBrowser {
     }
 
     /** Messages that are only a name. */
-    public enum Plain { decks, join, lobby, leaveLobby, addresses, cardSets, netDecks, leave, limitedLeave, poolClose, draftDiscard, gauntletNext, gauntletRestart, eventStart, eventNew,
+    public enum Plain { decks, join, lobby, leaveLobby, addresses, cardSets, netDecks, leave, limitedLeave, poolClose, draftDiscard, gauntletNext, gauntletRestart, gauntletLeave, eventStart, eventNew,
         ok, cancel, endTurn, stopYield, autoPass, undo, concede, macroRepeat,
         editorClose, editorUndo }
 
@@ -387,6 +387,30 @@ public final class FromBrowser {
     /** Plays a pool's deck against one of its opponents. opponent is 0-based. games is the number of games in the match. */
     @Command("poolPlay")
     public record PoolPlay(String name, @Nullable PoolPlayMode mode, int opponent, int count, int games) {
+    }
+
+    /** Opens the Gauntlet page: the saved gauntlets, the contests and the form for a new one. commander picks Commander gauntlets. */
+    @Command("gauntletOpen")
+    public record GauntletOpen(boolean commander) {
+    }
+
+    /** Starts a new quick gauntlet with the deck behind the key, against opponents decks of the kinds named (DeckType constants). */
+    @Command("gauntletQuick")
+    public record GauntletQuick(String deck, int opponents, List<String> kinds) {
+    }
+
+    /** Continues a saved gauntlet, from the round after its last finished one. */
+    @Command("gauntletResume")
+    public record GauntletResume(String name) {
+    }
+
+    @Command("gauntletDelete")
+    public record GauntletDelete(String name) {
+    }
+
+    /** Starts one of Forge's contests. deck is used only when the contest has no deck of the player's own. */
+    @Command("gauntletContest")
+    public record GauntletContest(String name, @Nullable String deck) {
     }
 
     /** The table's Limited switch, which only the host sets. It is the kind of event, or null for Constructed. */

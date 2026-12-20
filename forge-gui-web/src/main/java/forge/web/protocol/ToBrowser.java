@@ -42,7 +42,7 @@ public final class ToBrowser {
     }
 
     /** The page the browser shows: the start page, a seat being taken, match setup, the Limited pages, or a match. */
-    public enum Screen { menu, opening, setup, event, playing }
+    public enum Screen { menu, opening, setup, event, playing, gauntlet }
 
     /**
      * eventKind is set on the event screen.
@@ -658,6 +658,25 @@ public final class ToBrowser {
     /** rank is desktop's draft score, up to 99, where higher is better. text is the rules text drawn when there is no picture. */
     public record DraftCard(String name, String image, String cost, int mv, String colors, String type, String text, @Nullable String pt,
             CardRarity rarity, @Nullable Integer rank, int pack, int pick, boolean sideboard) {
+    }
+
+    /** The Gauntlet page: saved gauntlets, Forge's contests, the decks the player can bring, and the kinds of opponent deck a new gauntlet draws from. */
+    @Message("gauntlets")
+    public record Gauntlets(boolean commander, List<GauntletRow> saved, List<GauntletRow> contests, List<DeckSummary> decks,
+            List<GauntletKind> kinds) {
+    }
+
+    /** One gauntlet. completed counts the opponents beaten. deck is the player's deck, or null for a contest that asks for one. */
+    public record GauntletRow(String name, String title, int opponents, int completed, @Nullable String deck, @Nullable String changed,
+            List<GauntletRound> rounds) {
+    }
+
+    /** An opponent in order, and the score against it so far, or an empty record before it is played. */
+    public record GauntletRound(String name, String record) {
+    }
+
+    /** A kind of opponent deck: a DeckType constant and its name in Forge's language. */
+    public record GauntletKind(String id, String name) {
     }
 
     /** A gauntlet game's result. nextRound means the match was won and rounds are still left to play. */
