@@ -209,7 +209,7 @@ export function renderGameOver(model: Model, g: GameView, actions: Actions): voi
   if (!matchOver) add(t('btnNextGame'), true, () => actions.nextGame());
   add(t('lblReconnectViewBattlefield'), false, () => view(true));
   if (limited) add(t('btnRestartRound'), false, () => actions.gauntletRestart());
-  add(t(limited ? 'lblQuit' : matchOver ? 'lblWebBoardReturnToLobby' : 'btnQuitMatch'), matchOver && !limited?.nextRound, () => {
+  add(t(limited ? 'lblQuit' : matchOver ? (model.questMatch === 'battle' ? 'lblWebConquestBackToMap' : 'lblWebBoardReturnToLobby') : 'btnQuitMatch'), matchOver && !limited?.nextRound, () => {
     // A quest match that is left before it is over is lost, so the player is asked first
     if (!matchOver && model.questMatch) { changeUi(u => { u.questLeaveAsk = true; }); return; }
     if (!matchOver) actions.quitMatch();

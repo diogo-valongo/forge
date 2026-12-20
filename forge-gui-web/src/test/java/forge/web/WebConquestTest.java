@@ -4,14 +4,19 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import forge.deck.Deck;
 import forge.deck.DeckSection;
+import forge.game.Game;
+import forge.game.player.Player;
 import forge.gamemodes.planarconquest.ConquestData;
+import forge.gamemodes.planarconquest.ConquestEvent.ChaosWheelOutcome;
 import forge.item.PaperCard;
 import forge.gui.GuiBase;
 import forge.localinstance.properties.ForgeConstants;
 import forge.model.FModel;
+import forge.player.PlayerControllerHuman;
 import forge.util.FileUtil;
 import forge.web.conquest.WebConquest;
 import org.testng.Assert;
+import org.testng.annotations.AfterMethod;
 import org.testng.annotations.Test;
 
 import java.io.File;
@@ -29,8 +34,21 @@ public class WebConquestTest extends WebHubTest {
         return (WebGuiBase) GuiBase.getInterface();
     }
 
+    /** A test that failed inside a battle must not leave its match open for the next one: the session outlives a test. */
+    @Override
+    @AfterMethod(alwaysRun = true)
+    public void disconnectBrowsers() {
+        for (final TestBrowser browser : browsers) {
+            sessions.onMessage(browser, TestBrowser.action("leave"));
+        }
+        // Leaving runs on the host UI thread, after whatever that thread was asked before
+        onUi(() -> { });
+        super.disconnectBrowsers();
+    }
+
     @Override
     void afterDisconnecting() {
+        WebConquest.wheelStopsAt(null);
         // Under the conquests' lock: a page the last test asked for may still be read
         synchronized (WebConquest.LOCK) {
             FModel.getConquest().setModel(null);
@@ -311,5 +329,177 @@ public class WebConquestTest extends WebHubTest {
         sessions.onMessage(host, message("conquestDelete", "name", "../" + second));
         host.awaitMatching("error", e -> true, "a name that is not a saved conquest was not refused");
         Assert.assertTrue(folder(second).exists());
+    }
+
+    private static JsonObject cell(final JsonObject page, final int region, final int row, final int col) {
+        for (final JsonElement e : page.getAsJsonObject("map").getAsJsonArray("cells")) {
+            final JsonObject c = e.getAsJsonObject();
+            if (c.get("region").getAsInt() == region && c.get("row").getAsInt() == row && c.get("col").getAsInt() == col) {
+                return c;
+            }
+        }
+        throw new AssertionError("the map has no such event");
+    }
+
+    /** Starts a conquest and the battle against its first event. */
+    private Game battle(final TestBrowser host) throws InterruptedException {
+        start(host, name());
+        host.got.clear();
+        sessions.onMessage(host, TestBrowser.action("conquestBattle"));
+        final JsonObject playing = host.awaitMatching("hello", h -> "playing".equals(h.get("screen").getAsString()), "the battle never opened its match");
+        // The browser asks before the player walks out of a battle, and words the question by this
+        Assert.assertEquals(playing.get("questMatch").getAsString(), "battle");
+        awaitPriority(host);
+        return sessions.hostLobby().getHostedMatch().getGame();
+    }
+
+    /** Makes the opponent concede, so the player wins the game being played. */
+    private void win(final TestBrowser host, final Game game) throws InterruptedException {
+        host.got.clear();
+        for (final Player p : game.getPlayers()) {
+            if (!(p.getController() instanceof PlayerControllerHuman)) {
+                p.concede();
+            }
+        }
+        // The game notices the opponent is gone the next time it checks, which passing priority makes it do
+        sessions.onMessage(host, TestBrowser.action("ok"));
+        host.awaitMatching("gameOver", g -> true, "the battle never ended");
+    }
+
+    private JsonObject pageWithResult(final TestBrowser host) throws InterruptedException {
+        return host.awaitMatching("conquests", q -> q.has("result") && !q.get("result").isJsonNull(), "the battle's result never reached the Conquest page");
+    }
+
+    private static int stat(final JsonObject page, final String name) {
+        return page.getAsJsonObject("current").get(name).getAsInt();
+    }
+
+    // Fails if the map does not hold every event of the plane, shows an event out of reach, or lets the planeswalker go to one
+    @Test(timeOut = 180_000)
+    public void theMapHidesAndRefusesEventsOutOfReach() throws Exception {
+        final TestBrowser host = host();
+        final JsonObject page = start(host, name());
+        final JsonObject map = page.getAsJsonObject("map");
+        Assert.assertEquals(map.getAsJsonArray("cells").size(), map.getAsJsonArray("regions").size() * map.get("rows").getAsInt() * map.get("cols").getAsInt());
+        Assert.assertEquals(map.getAsJsonArray("cells").size(), stat(page, "events"));
+        final JsonObject first = cell(page, 0, 0, 0);
+        Assert.assertTrue(first.get("open").getAsBoolean(), "the first event is not open");
+        Assert.assertEquals(first.get("event").getAsString(), map.getAsJsonObject("here").get("event").getAsString());
+        final JsonObject beside = cell(page, 0, 0, 1);
+        Assert.assertFalse(beside.get("open").getAsBoolean(), "an event beside an unconquered one is open");
+        Assert.assertFalse(beside.has("event"), "an event in the fog is named");
+        host.got.clear();
+        sessions.onMessage(host, message("conquestMove", "region", 0, "row", 0, "col", 1));
+        host.awaitMatching("error", e -> true, "the planeswalker went to an event out of reach");
+        final JsonObject after = host.awaitMatching("conquests", q -> true, "the conquests were never sent");
+        Assert.assertEquals(after.getAsJsonObject("map").getAsJsonObject("here").get("col").getAsInt(), 0);
+        host.got.clear();
+        sessions.onMessage(host, message("conquestMove", "region", 99, "row", 0, "col", 0));
+        host.awaitMatching("error", e -> true, "an event that does not exist was taken");
+    }
+
+    // Fails if a won battle does not conquer its event, give the first win's emblems and the wheel's booster, or open the events beside it
+    @Test(timeOut = 180_000)
+    public void aWonBattleConquersItsEventAndPaysTheWheel() throws Exception {
+        WebConquest.wheelStopsAt(ChaosWheelOutcome.BOOSTER);
+        final TestBrowser host = host();
+        final Game game = battle(host);
+        final int cardsBefore;
+        final int shardsBefore;
+        synchronized (WebConquest.LOCK) {
+            cardsBefore = FModel.getConquest().getModel().getUnlockedCardCount();
+            shardsBefore = FModel.getConquest().getModel().getAEtherShards();
+        }
+        win(host, game);
+        // Leaving at once: the result may still be on its way to the conquest's file
+        sessions.onMessage(host, TestBrowser.action("leave"));
+        JsonObject page = pageWithResult(host);
+        final JsonObject result = page.getAsJsonObject("result");
+        Assert.assertTrue(result.get("won").getAsBoolean());
+        Assert.assertFalse(result.get("left").getAsBoolean(), "a finished battle is shown as abandoned");
+        Assert.assertFalse(result.get("chaos").getAsBoolean());
+        // The first win, the wheel and its booster
+        Assert.assertTrue(result.getAsJsonArray("prizes").size() >= 3, "the win shows too few prizes: " + result);
+        int opened = 0;
+        for (final JsonElement prize : result.getAsJsonArray("prizes")) {
+            opened += prize.getAsJsonObject().getAsJsonArray("cards").size();
+        }
+        Assert.assertTrue(opened > 0, "the booster held no cards");
+        Assert.assertEquals(stat(page, "conquered"), 1);
+        Assert.assertEquals(stat(page, "wins"), 1);
+        Assert.assertEquals(stat(page, "losses"), 0);
+        Assert.assertTrue(stat(page, "emblems") > 0, "the first win gave no emblems");
+        Assert.assertTrue(stat(page, "cards") > cardsBefore || stat(page, "shards") > shardsBefore, "the booster gave neither cards nor shards");
+        Assert.assertEquals(cell(page, 0, 0, 0).get("tier").getAsInt(), 0);
+        Assert.assertTrue(cell(page, 0, 0, 1).get("open").getAsBoolean(), "the event beside the conquered one is still in the fog");
+        // The planeswalker can now go there, and the conquest's file keeps where it is
+        host.got.clear();
+        sessions.onMessage(host, message("conquestMove", "region", 0, "row", 0, "col", 1));
+        page = host.awaitMatching("conquests", q -> true, "the conquests were never sent");
+        Assert.assertEquals(page.getAsJsonObject("map").getAsJsonObject("here").get("col").getAsInt(), 1);
+        synchronized (WebConquest.LOCK) {
+            final ConquestData read = new ConquestData(FModel.getConquest().getModel().getDirectory());
+            Assert.assertEquals(read.getCurrentLocation().getCol(), 1);
+            Assert.assertEquals(read.getCurrentPlaneData().getConqueredCount(), 1);
+        }
+        // The result is shown once
+        host.got.clear();
+        sessions.onMessage(host, TestBrowser.action("conquestResultSeen"));
+        sessions.onMessage(host, TestBrowser.action("conquestOpen"));
+        Assert.assertFalse(host.awaitMatching("conquests", q -> true, "the conquests were never sent").has("result"), "the result is shown again");
+    }
+
+    // Fails if walking out of a battle is not a loss, or is recorded as a win. Ending the game in progress names a winner, who can be the player
+    @Test(timeOut = 180_000, invocationCount = 2)
+    public void leavingABattleCountsAsALoss() throws Exception {
+        final TestBrowser host = host();
+        battle(host);
+        host.got.clear();
+        sessions.onMessage(host, TestBrowser.action("leave"));
+        final JsonObject page = pageWithResult(host);
+        Assert.assertTrue(page.getAsJsonObject("result").get("left").getAsBoolean());
+        Assert.assertFalse(page.getAsJsonObject("result").get("won").getAsBoolean());
+        Assert.assertTrue(page.getAsJsonObject("result").getAsJsonArray("prizes").isEmpty());
+        Assert.assertEquals(stat(page, "losses"), 1);
+        Assert.assertEquals(stat(page, "wins"), 0);
+        Assert.assertEquals(stat(page, "conquered"), 0);
+        // Another battle can be fought at once
+        host.got.clear();
+        sessions.onMessage(host, TestBrowser.action("conquestBattle"));
+        host.awaitMatching("hello", h -> "playing".equals(h.get("screen").getAsString()), "a second battle never opened");
+    }
+
+    // Fails if the wheel's chaos outcome does not hold the conquest until its chaos battle is fought, or a chaos battle left is not a loss
+    @Test(timeOut = 180_000)
+    public void theWheelCanCallForAChaosBattle() throws Exception {
+        WebConquest.wheelStopsAt(ChaosWheelOutcome.CHAOS);
+        final TestBrowser host = host();
+        final Game game = battle(host);
+        win(host, game);
+        sessions.onMessage(host, TestBrowser.action("leave"));
+        JsonObject page = pageWithResult(host);
+        Assert.assertTrue(page.getAsJsonObject("result").get("chaos").getAsBoolean(), "the wheel did not call for a chaos battle");
+        // Until it is fought the planeswalker stays where it is
+        host.got.clear();
+        sessions.onMessage(host, message("conquestMove", "region", 0, "row", 0, "col", 1));
+        host.awaitMatching("error", e -> true, "the planeswalker moved away from a chaos battle");
+        host.got.clear();
+        sessions.onMessage(host, TestBrowser.action("conquestChaos"));
+        host.awaitMatching("hello", h -> "playing".equals(h.get("screen").getAsString()), "the chaos battle never opened its match");
+        awaitPriority(host);
+        host.got.clear();
+        sessions.onMessage(host, TestBrowser.action("leave"));
+        page = pageWithResult(host);
+        final JsonObject result = page.getAsJsonObject("result");
+        Assert.assertTrue(result.get("chaosBattle").getAsBoolean());
+        Assert.assertTrue(result.get("left").getAsBoolean());
+        Assert.assertFalse(result.get("chaos").getAsBoolean(), "a chaos battle that was left is still waiting");
+        synchronized (WebConquest.LOCK) {
+            Assert.assertEquals(FModel.getConquest().getModel().getChaosBattleRecord().getLosses(), 1);
+            Assert.assertEquals(FModel.getConquest().getModel().getChaosBattleRecord().getWins(), 0);
+        }
+        // The event's own record is untouched by the chaos battle
+        Assert.assertEquals(stat(page, "wins"), 1);
+        Assert.assertEquals(stat(page, "losses"), 0);
     }
 }

@@ -44,6 +44,11 @@ public class ConquestRegion {
         return name;
     }
 
+    /** The name of the card whose art stands for the region. */
+    public String getArtCardName() {
+        return artCardName;
+    }
+
     public void clearArt() {
         art = null;
     }
