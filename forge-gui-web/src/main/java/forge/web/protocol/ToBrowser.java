@@ -699,7 +699,17 @@ public final class ToBrowser {
     /** The current quest's standing, as desktop's quest screens show it. */
     public record QuestStanding(String name, boolean fantasy, boolean commander, int difficulty, int level, int wins, int losses, int streak,
             int bestStreak, long credits, int life, int cards, List<QuestDeckRow> decks, @Nullable String deck, List<QuestDuelRow> duels,
-            int matchLength, @Nullable String world, @Nullable String format) {
+            List<QuestChallengeRow> challenges, int challengeIn, int matchLength, @Nullable String world, @Nullable String format) {
+    }
+
+    /**
+     * A challenge the current quest offers: a duel under its own rules, for a bounty. difficulty is EASY, MEDIUM, HARD or EXPERT.
+     * reward is the bounty in credits, and cards how many cards come with it. life is the player's starting life when the
+     * challenge sets it, and opponentLife the opponent's. ownDeck is false when the challenge hands the player its deck. A
+     * challenge that is not repeatable is gone once it is played, won or lost, unless it is persistent, which stays until it is won.
+     */
+    public record QuestChallengeRow(String title, String difficulty, @Nullable String description, int reward, int cards, @Nullable Integer life,
+            int opponentLife, boolean ownDeck, boolean repeatable, boolean persistent) {
     }
 
     /** An opponent the current quest offers a duel against. difficulty is EASY, MEDIUM, HARD or EXPERT. random marks the duel against an opponent that is not named beforehand. */

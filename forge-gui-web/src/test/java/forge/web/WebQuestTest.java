@@ -9,6 +9,7 @@ import forge.deck.DeckSection;
 import forge.game.Game;
 import forge.game.player.Player;
 import forge.gamemodes.quest.QuestController;
+import forge.gamemodes.quest.QuestUtil;
 import forge.gamemodes.quest.io.QuestDataIO;
 import forge.gui.GuiBase;
 import forge.item.InventoryItem;
@@ -665,5 +666,111 @@ public class WebQuestTest extends WebHubTest {
         } finally {
             sessions.onMessage(host, TestBrowser.action("editorClose"));
         }
+    }
+
+    /**
+     * Starts a quest with a deck of forty basic lands and enough wins for its first challenge, and reads its page. Desktop offers the
+     * first challenge after twice the wins a later one takes.
+     */
+    private JsonObject pageWithChallenges(final TestBrowser host) throws InterruptedException {
+        start(host, classic(name()));
+        synchronized (QuestDecks.LOCK) {
+            final Deck deck = new Deck("Lands");
+            deck.getMain().add(FModel.getMagicDb().getCommonCards().getCard("Forest"), 40);
+            FModel.getQuest().getMyDecks().add(deck);
+            FModel.getQuest().setCurrentDeck("Lands");
+            FModel.getQuest().setMatchLength("1");
+            while (QuestUtil.nextChallengeInWins() > 0) {
+                FModel.getQuest().getAchievements().addWin();
+            }
+        }
+        host.got.clear();
+        sessions.onMessage(host, TestBrowser.action("questOpen"));
+        return host.awaitMatching("quests", q -> true, "the quests were never sent");
+    }
+
+    private static boolean offers(final JsonObject page, final String challenge) {
+        for (final JsonElement e : page.getAsJsonObject("current").getAsJsonArray("challenges")) {
+            if (e.getAsJsonObject().get("title").getAsString().equals(challenge)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Opens the first challenge on offer and waits for its match. */
+    private Game challenge(final TestBrowser host) throws InterruptedException {
+        host.got.clear();
+        sessions.onMessage(host, message("questChallenge", "index", 0));
+        host.awaitMatching("hello", h -> "playing".equals(h.get("screen").getAsString()), "the challenge never opened its match");
+        awaitPriority(host);
+        return sessions.hostLobby().getHostedMatch().getGame();
+    }
+
+    // Fails if a new quest is offered a challenge it has not earned, or if the wins that earn one bring none
+    @Test(timeOut = 120_000)
+    public void winsUnlockAChallenge() throws Exception {
+        final TestBrowser host = host();
+        final JsonObject fresh = start(host, classic(name())).getAsJsonObject("current");
+        Assert.assertTrue(fresh.getAsJsonArray("challenges").isEmpty(), "a quest with no wins is offered a challenge");
+        Assert.assertTrue(fresh.get("challengeIn").getAsInt() > 0);
+        afterDisconnecting();
+        final JsonObject earned = pageWithChallenges(host).getAsJsonObject("current");
+        Assert.assertEquals(earned.get("challengeIn").getAsInt(), 0);
+        final JsonArray challenges = earned.getAsJsonArray("challenges");
+        // Desktop's rule: one challenge for every so many wins, less the challenges already played
+        Assert.assertEquals(challenges.size(), count(q -> q.getAchievements().getWin() / q.getTurnsToUnlockChallenge()), "the wins did not bring the challenges they earn");
+        final JsonObject row = challenges.get(0).getAsJsonObject();
+        Assert.assertFalse(row.get("title").getAsString().isEmpty());
+        Assert.assertTrue(row.get("opponentLife").getAsInt() > 0);
+        // The quest remembers which challenge is on offer, so reading the page again does not draw another
+        host.got.clear();
+        sessions.onMessage(host, TestBrowser.action("questOpen"));
+        final JsonObject again = host.awaitMatching("quests", q -> true, "the quests were never sent").getAsJsonObject("current");
+        Assert.assertEquals(again.getAsJsonArray("challenges").get(0).getAsJsonObject().get("title").getAsString(), row.get("title").getAsString());
+    }
+
+    // Fails if a won challenge does not pay its bounty, or is offered again at once
+    @Test(timeOut = 120_000)
+    public void aWonChallengePaysItsBounty() throws Exception {
+        final TestBrowser host = host();
+        final JsonObject row = pageWithChallenges(host).getAsJsonObject("current").getAsJsonArray("challenges").get(0).getAsJsonObject();
+        final long before = count(q -> (int) q.getAssets().getCredits());
+        final int played = count(q -> q.getAchievements().getChallengesPlayed());
+        final Game game = challenge(host);
+        Player opponent = null;
+        for (final Player p : game.getPlayers()) {
+            if (!(p.getController() instanceof PlayerControllerHuman)) {
+                opponent = p;
+            }
+        }
+        Assert.assertNotNull(opponent);
+        Assert.assertEquals(opponent.getStartingLife(), row.get("opponentLife").getAsInt(), "the opponent does not start with the life the page showed");
+        host.got.clear();
+        opponent.concede();
+        sessions.onMessage(host, TestBrowser.action("ok"));
+        host.awaitMatching("gameOver", g -> true, "the challenge never ended");
+        sessions.onMessage(host, TestBrowser.action("leave"));
+        final JsonObject page = pageWithResult(host);
+        Assert.assertTrue(page.getAsJsonObject("result").get("won").getAsBoolean());
+        Assert.assertTrue(page.getAsJsonObject("current").get("credits").getAsLong() >= before + row.get("reward").getAsLong(), "the bounty was not paid");
+        Assert.assertEquals(count(q -> q.getAchievements().getChallengesPlayed()), played + 1);
+        Assert.assertFalse(offers(page, row.get("title").getAsString()), "the challenge that was won is still on offer");
+    }
+
+    // Fails if walking out of a challenge costs nothing, or takes away a challenge that stays until it is won
+    @Test(timeOut = 120_000)
+    public void leavingAChallengeCountsAsALoss() throws Exception {
+        final TestBrowser host = host();
+        final JsonObject row = pageWithChallenges(host).getAsJsonObject("current").getAsJsonArray("challenges").get(0).getAsJsonObject();
+        final int losses = count(q -> q.getAchievements().getLost());
+        challenge(host);
+        host.got.clear();
+        sessions.onMessage(host, TestBrowser.action("leave"));
+        final JsonObject page = pageWithResult(host);
+        Assert.assertTrue(page.getAsJsonObject("result").get("left").getAsBoolean());
+        Assert.assertEquals(count(q -> q.getAchievements().getLost()), losses + 1);
+        Assert.assertEquals(offers(page, row.get("title").getAsString()), row.get("persistent").getAsBoolean(),
+                "a lost challenge is kept or dropped against its own rule");
     }
 }
