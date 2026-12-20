@@ -43,7 +43,7 @@ public final class ImageIndex {
         cancelled = false;
         listener.accept(new State(true, -1, false));
         FThreads.invokeInBackgroundThread(() -> {
-            final int sets = ScryfallBulkDataSync.sync(ScryfallBulkDataSync.BULK_TYPE_DEFAULT_CARDS, null,
+            final int sets = ScryfallBulkDataSync.sync("en",
                     (message, fraction) -> listener.accept(new State(true, fraction < 0 ? -1 : (int) (fraction * 100), false)),
                     () -> cancelled);
             downloading = false;
