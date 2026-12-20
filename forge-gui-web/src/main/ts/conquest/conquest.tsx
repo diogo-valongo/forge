@@ -12,7 +12,7 @@ import type { Model } from '../model';
 import { artUrl } from '../images';
 import { SymbolText } from '../symbols';
 import type {
-  ConquestAether, ConquestCard, ConquestCell, ConquestCollectionPage, ConquestChoices, ConquestCommanderRow, ConquestMap, ConquestResult, ConquestStanding, Conquests,
+  ConquestAether, ConquestCard, ConquestCell, ConquestCollectionPage, ConquestChoices, ConquestCommanderRow, ConquestMap, ConquestResult, ConquestStanding, ConquestTravel, Conquests,
 } from '../protocol';
 import { t } from '../text';
 
@@ -21,7 +21,7 @@ const LONGEST_NAME = 40;
 export function ConquestPage({ model, actions }: { model: Model; actions: Actions }) {
   const [creating, setCreating] = useState(false);
   const [renaming, setRenaming] = useState<{ name: string; to: string } | null>(null);
-  const [tab, setTab] = useState<'map' | 'commanders' | 'aether' | 'collection'>('map');
+  const [tab, setTab] = useState<'map' | 'commanders' | 'aether' | 'collection' | 'planes'>('map');
   const page = model.conquests;
   // The answer to a new conquest says it was made, and the form closes
   useEffect(() => { if (page?.made) setCreating(false); }, [page]);
@@ -65,12 +65,16 @@ export function ConquestPage({ model, actions }: { model: Model; actions: Action
                     onClick={() => setTab('aether')}>{t('lblWebConquestTabAether')}</button>
                   <button role="tab" aria-selected={tab === 'collection' && !page.result?.chaos} disabled={!!page.result?.chaos}
                     onClick={() => setTab('collection')}>{t('lblCollection')}</button>
+                  <button role="tab" aria-selected={tab === 'planes' && !page.result?.chaos} disabled={!!page.result?.chaos}
+                    onClick={() => setTab('planes')}>{t('lblWebConquestTabPlanes')}</button>
                 </div>
               )}
               {page.map && (tab === 'map' || page.result?.chaos) && <PlaneMap map={page.map} page={page} actions={actions} error={model.error} />}
               {page.current && tab === 'commanders' && !page.result?.chaos && <Commanders commanders={page.commanders} actions={actions} />}
               {page.current && tab === 'aether' && !page.result?.chaos
                 && <Aether key={page.current.name} aether={model.conquestAether} actions={actions} error={model.error} />}
+              {page.current && page.travel && tab === 'planes' && !page.result?.chaos
+                && <Planes travel={page.travel} walker={page.current.planeswalker.name} actions={actions} toMap={() => setTab('map')} />}
               {page.current && tab === 'collection' && !page.result?.chaos
                 && <Collection key={page.current.name} held={model.conquestCollection} actions={actions} />}
               <h3 class="kicker">{t('lblWebConquestSaved')}</h3>
@@ -139,7 +143,6 @@ function Standing({ conquest }: { conquest?: ConquestStanding | null }) {
       <dl class="quest-stats">
         {stats.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}
       </dl>
-      <p class="quest-soon">{t('lblWebConquestSoon')}</p>
     </section>
   );
 }
@@ -241,6 +244,42 @@ function PlaneMap({ map, page, actions, error }: { map: ConquestMap; page: Conqu
             onClick={() => { setBusy(true); actions.conquestBattle(); }}>{t(busy ? 'lblStartingBattle' : 'lblWebConquestFight')}</button>
         </aside>
       </div>
+    </section>
+  );
+}
+
+/**
+ * The planes the conquest can reach. An unlocked plane is travelled to, and keeps the place the planeswalker left it at. A locked
+ * plane is unlocked with planeswalk emblems, and each plane costs more than the one before. The planeswalker card is chosen here too.
+ */
+function Planes({ travel, walker, actions, toMap }: { travel: ConquestTravel; walker: string; actions: Actions; toMap: () => void }) {
+  const poor = travel.emblems < travel.cost;
+  return (
+    <section class="conquest-planes">
+      <p class="muted conquest-start-line">{t('lblWebConquestPlanesLine', travel.cost, travel.emblems)}</p>
+      <label class="gauntlet-field conquest-walker">
+        <span>{t('lblPlaneswalker')}</span>
+        <select value={walker} onChange={e => actions.conquestPlaneswalker(e.currentTarget.value)}>
+          {travel.planeswalkers.map(c => <option key={c.name} value={c.name}>{c.name}</option>)}
+        </select>
+      </label>
+      <ul class="quest-shop-list conquest-worlds">
+        {travel.worlds.map(w => (
+          <li key={w.name} class={w.current ? 'used' : undefined}>
+            <span class="quest-shop-what" data-image={w.image ?? undefined}>
+              <b>{w.title}</b>
+              <span class="fact">{t('lblWebConquestWorldEvents', w.events)}</span>
+              <span class="muted conquest-world-about" title={w.description}>{w.description}</span>
+            </span>
+            {w.current
+              ? <span class="quest-is-current">✓ {t('lblWebConquestHere')}</span>
+              : w.unlocked
+                ? <button class="primary" onClick={() => { actions.conquestPlaneswalk(w.name); toMap(); }}>{t('lblWebConquestTravel')}</button>
+                : <button disabled={poor} title={poor ? t('lblWebConquestNoEmblems', travel.cost, travel.emblems) : undefined}
+                  onClick={() => actions.conquestPlaneswalk(w.name)}>{t('lblWebConquestUnlock', travel.cost)}</button>}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

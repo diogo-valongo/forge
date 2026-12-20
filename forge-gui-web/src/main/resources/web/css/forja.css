@@ -279,6 +279,13 @@ html[data-form="portrait"] .puzzle-list { max-height: 45vh; }
 .conquest-tabs button:disabled { opacity: .45; cursor: default; }
 .conquest-aether { display: grid; gap: 12px; }
 .conquest-collection { display: grid; gap: 10px; }
+.conquest-planes { display: grid; gap: 12px; }
+.conquest-walker { max-width: 520px; grid-template-columns: 130px minmax(0, 1fr); }
+.conquest-worlds .quest-shop-what { flex-wrap: wrap; }
+.conquest-world-about { flex-basis: 100%; font-size: 12.5px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.conquest-worlds li > button, .conquest-worlds li > .quest-is-current { flex: none; white-space: nowrap; }
+@media (max-width: 760px) { .conquest-worlds li { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px 12px; } .conquest-tabs button { padding: 7px 10px; } }
+.conquest-worlds li.used { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
 .conquest-tabs.small { padding: 3px; }
 .conquest-tabs.small button { padding: 5px 12px; font-size: 13px; }
 .conquest-aether-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }

@@ -496,6 +496,16 @@ public final class FromBrowser {
     public record ConquestExile(boolean retrieve, int index, String name, @Nullable String query) {
     }
 
+    /** Travels to a plane the conquest has unlocked, or unlocks the plane with planeswalk emblems. plane is a name among those the page was sent. */
+    @Command("conquestPlaneswalk")
+    public record ConquestPlaneswalk(String plane) {
+    }
+
+    /** Makes one of the conquest's planeswalker cards the one that walks the planes. */
+    @Command("conquestPlaneswalker")
+    public record ConquestPlaneswalkerAsk(String name) {
+    }
+
     @Command("conquestDelete")
     public record ConquestDelete(String name) {
     }

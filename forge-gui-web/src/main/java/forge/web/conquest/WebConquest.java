@@ -8,6 +8,7 @@ import forge.gamemodes.planarconquest.ConquestData;
 import forge.gamemodes.planarconquest.ConquestEvent.ChaosWheelOutcome;
 import forge.gamemodes.planarconquest.ConquestPlane;
 import forge.gamemodes.planarconquest.ConquestPlaneData;
+import forge.gamemodes.planarconquest.ConquestPreferences;
 import forge.gamemodes.planarconquest.ConquestPreferences.CQPref;
 import forge.gamemodes.planarconquest.ConquestUtil;
 import forge.gamemodes.quest.QuestUtil;
@@ -36,6 +37,8 @@ import forge.web.protocol.FromBrowser.ConquestDelete;
 import forge.web.protocol.FromBrowser.ConquestLoad;
 import forge.web.protocol.FromBrowser.ConquestMove;
 import forge.web.protocol.FromBrowser.ConquestNew;
+import forge.web.protocol.FromBrowser.ConquestPlaneswalk;
+import forge.web.protocol.FromBrowser.ConquestPlaneswalkerAsk;
 import forge.web.protocol.FromBrowser.ConquestRename;
 import forge.web.protocol.FromBrowser.Plain;
 import forge.web.protocol.ToBrowser.ConquestAether;
@@ -45,6 +48,8 @@ import forge.web.protocol.ToBrowser.ConquestCommanderRow;
 import forge.web.protocol.ToBrowser.ConquestPlaneChoice;
 import forge.web.protocol.ToBrowser.ConquestRow;
 import forge.web.protocol.ToBrowser.ConquestStanding;
+import forge.web.protocol.ToBrowser.ConquestTravel;
+import forge.web.protocol.ToBrowser.ConquestWorld;
 import forge.web.protocol.ToBrowser.Conquests;
 
 import java.io.File;
@@ -111,6 +116,8 @@ public final class WebConquest implements IHasForgeLog {
             .on(ConquestAetherAsk.class, (q, ch, a) -> q.aether(ch, a))
             .on(ConquestCollectionAsk.class, (q, ch, a) -> q.collection(ch, a.exiled(), a.query(), a.offset(), null))
             .on(ConquestExile.class, (q, ch, e) -> q.collection(ch, e.retrieve(), e.query(), 0, e))
+            .on(ConquestPlaneswalk.class, (q, ch, p) -> q.change(ch, () -> q.planeswalk(p.plane())))
+            .on(ConquestPlaneswalkerAsk.class, (q, ch, p) -> q.change(ch, () -> q.planeswalker(p.name())))
             .on(ConquestMove.class, (q, ch, m) -> q.change(ch, () -> q.move(m)))
             .on(Plain.conquestBattle, (q, ch, c) -> q.ui.invokeInEdtLater(() -> q.battles.start(false)))
             .on(Plain.conquestChaos, (q, ch, c) -> q.ui.invokeInEdtLater(() -> q.battles.start(true)))
@@ -237,6 +244,72 @@ public final class WebConquest implements IHasForgeLog {
                 }
             }
         });
+    }
+
+    /** What unlocking the conquest's next plane costs, as the mobile app counts it: more for each plane already unlocked. */
+    private static int unlockCost(final ConquestData model) {
+        final ConquestPreferences prefs = FModel.getConquestPreferences();
+        return prefs.getPrefInt(CQPref.PLANESWALK_FIRST_UNLOCK) + prefs.getPrefInt(CQPref.PLANESWALK_UNLOCK_INCREASE) * (model.getUnlockedPlaneCount() - 1);
+    }
+
+    private static ConquestTravel travel(final ConquestData model) {
+        final List<ConquestWorld> worlds = new ArrayList<>();
+        for (final ConquestPlane plane : startingPlanes()) {
+            final PaperCard picture = plane.getPlaneCards().isEmpty() ? null : plane.getPlaneCards().get(0);
+            worlds.add(new ConquestWorld(plane.getName(), plane.getName().replace('_', ' '), plane.getDescription().replace("\\n", "\n"),
+                    plane.getEventCount(), model.isPlaneUnlocked(plane), plane == model.getCurrentPlane(), picture == null ? null : picture.getImageKey(false)));
+        }
+        // The plane the conquest is on, then the ones it can travel to, then the rest
+        worlds.sort(Comparator.comparing((ConquestWorld w) -> !w.current()).thenComparing(w -> !w.unlocked())
+                .thenComparing(ConquestWorld::title, String.CASE_INSENSITIVE_ORDER));
+        final List<ConquestCard> walkers = new ArrayList<>();
+        for (final PaperCard card : model.getSortedPlaneswalkers()) {
+            walkers.add(card(card));
+        }
+        return new ConquestTravel(worlds, unlockCost(model), model.getPlaneswalkEmblems(), walkers);
+    }
+
+    /** Travels to an unlocked plane, or unlocks the plane with emblems, as the mobile app's Planeswalk button does. */
+    private Outcome planeswalk(final String name) {
+        final ConquestData model = current();
+        if (model == null) {
+            return Outcome.DONE;
+        }
+        final ConquestPlane plane = startingPlane(name);
+        if (plane == null || battles.chaosWaits()) {
+            return Outcome.problem(text("lblWebConquestCantMove"));
+        }
+        if (model.isPlaneUnlocked(plane)) {
+            if (plane != model.getCurrentPlane()) {
+                model.planeswalkTo(plane);
+                model.saveData();
+            }
+            return Outcome.DONE;
+        }
+        final int cost = unlockCost(model);
+        if (!model.spendPlaneswalkEmblems(cost)) {
+            return Outcome.problem(text("lblWebConquestNoEmblems", cost, model.getPlaneswalkEmblems()));
+        }
+        model.unlockPlane(plane);
+        model.saveData();
+        return Outcome.DONE;
+    }
+
+    private Outcome planeswalker(final String name) {
+        final ConquestData model = current();
+        if (model == null) {
+            return Outcome.DONE;
+        }
+        for (final PaperCard card : model.getSortedPlaneswalkers()) {
+            if (card.getName().equals(name)) {
+                if (model.getPlaneswalker() != card) {
+                    model.setPlaneswalker(card);
+                    model.saveData();
+                }
+                return Outcome.DONE;
+            }
+        }
+        return Outcome.problem(text("lblWebConquestFailed", String.valueOf(name)));
     }
 
     private void resultSeen() {
@@ -390,7 +463,7 @@ public final class WebConquest implements IHasForgeLog {
                     plane.getEventCount(), picture == null ? null : picture.getImageKey(false)));
         }
         return new Conquests(saved, current == null ? null : standing(current), current == null ? List.of() : commanders(current), planes, made,
-                current == null ? null : battles.map(current), current == null ? null : battles.result());
+                current == null ? null : battles.map(current), current == null ? null : battles.result(), current == null ? null : travel(current));
     }
 
     /** The loaded conquest, when its save still exists. */

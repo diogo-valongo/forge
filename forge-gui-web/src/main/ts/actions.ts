@@ -103,6 +103,9 @@ export interface PageActions {
   conquestRename(name: string, to: string): void;
   conquestDelete(name: string): void;
   conquestMove(region: number, row: number, col: number): void;
+  /** Travels to an unlocked plane, or unlocks it with planeswalk emblems. */
+  conquestPlaneswalk(plane: string): void;
+  conquestPlaneswalker(name: string): void;
   conquestCollection(exiled: boolean, query: string, offset: number): void;
   /** Exiles a listed card, or with retrieve takes it back from exile. The server asks the player before it does. */
   conquestExile(retrieve: boolean, index: number, name: string, query: string): void;
@@ -316,6 +319,8 @@ export function createActions(send: Send): PageActions {
     conquestAether: (filters, pull) => send({ t: 'conquestAether', ...(filters ?? {}), pull }),
     conquestCollection: (exiled, query, offset) => send({ t: 'conquestCollection', exiled, query, offset }),
     conquestExile: (retrieve, index, name, query) => send({ t: 'conquestExile', retrieve, index, name, query }),
+    conquestPlaneswalk: plane => send({ t: 'conquestPlaneswalk', plane }),
+    conquestPlaneswalker: name => send({ t: 'conquestPlaneswalker', name }),
     conquestMove: (region, row, col) => send({ t: 'conquestMove', region, row, col }),
     conquestBattle: () => send({ t: 'conquestBattle' }),
     conquestChaos: () => send({ t: 'conquestChaos' }),

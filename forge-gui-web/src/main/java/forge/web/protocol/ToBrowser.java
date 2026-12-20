@@ -821,7 +821,7 @@ public final class ToBrowser {
      */
     @Message("conquests")
     public record Conquests(List<ConquestRow> saved, @Nullable ConquestStanding current, List<ConquestCommanderRow> commanders,
-            List<ConquestPlaneChoice> planes, boolean made, @Nullable ConquestMap map, @Nullable ConquestResult result) {
+            List<ConquestPlaneChoice> planes, boolean made, @Nullable ConquestMap map, @Nullable ConquestResult result, @Nullable ConquestTravel travel) {
     }
 
     /**
@@ -880,6 +880,17 @@ public final class ToBrowser {
 
     /** A card of the collection or the exile. shards is what exiling it gives, or what retrieving it costs. */
     public record ConquestCollectionCard(int index, String name, String rarity, String edition, String image, int shards) {
+    }
+
+    /**
+     * Where the current conquest can go: every plane it can reach, what unlocking the next one costs in planeswalk emblems, and the
+     * planeswalker cards it can walk with.
+     */
+    public record ConquestTravel(List<ConquestWorld> worlds, int cost, int emblems, List<ConquestCard> planeswalkers) {
+    }
+
+    /** A plane the conquest can reach. name is what the page sends back, and image the key of one of the plane's cards, if it has any. */
+    public record ConquestWorld(String name, String title, String description, int events, boolean unlocked, boolean current, @Nullable String image) {
     }
 
     @Message("conquestAether")
