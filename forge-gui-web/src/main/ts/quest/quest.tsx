@@ -1,0 +1,202 @@
+// The Quest page: the current quest's standing, the saved quests, and the form that starts a new one.
+// It is drawn in the Limited page's place, like the Gauntlet and Puzzle pages. Kept in its own folder so syncing with upstream touches as little as possible.
+
+import { useEffect, useState } from 'preact/hooks';
+import { Shelf } from '../shelf';
+import { BackButton, backStep, HeadControls, PageHeader, PhoneHead, SetupHead } from '../header';
+import { isPortrait } from '../form';
+import { changeUi } from '../ui';
+import type { Actions } from '../actions';
+import type { Model } from '../model';
+import type { QuestRow, QuestStanding, Quests } from '../protocol';
+import { t } from '../text';
+import type { TextKey } from '../text.gen';
+
+const DIFFICULTIES: TextKey[] = ['lblWebQuestEasy', 'lblWebQuestMedium', 'lblWebQuestHard', 'lblWebQuestExpert'];
+const difficultyName = (d: number) => (DIFFICULTIES[d] ? t(DIFFICULTIES[d]) : String(d));
+/** Desktop starts a new quest in this world unless another is picked. */
+const MAIN_WORLD = 'Main world';
+const LONGEST_NAME = 40;
+/** The life a new quest starts its duels with, as QuestAssets.getLife works it out. */
+const startingLife = (fantasy: boolean, commander: boolean) => (fantasy ? 15 : 20) + (commander ? 20 : 0);
+
+export function QuestPage({ model, actions }: { model: Model; actions: Actions }) {
+  const [creating, setCreating] = useState(false);
+  const page = model.quests;
+  // The answer to a new quest says it was made, and the form closes
+  useEffect(() => { if (page?.made) setCreating(false); }, [page]);
+  const leave = () => { changeUi(u => { u.menuChoice = null; }); actions.questLeave(); };
+  const trail = [
+    { label: t('lblStart'), go: leave },
+    { label: t('lblWebQuestName'), go: creating ? () => setCreating(false) : undefined },
+    ...(creating ? [{ label: t('lblWebQuestNew') }] : []),
+  ];
+  const title = creating ? t('lblWebQuestNew') : t('lblWebQuestTitle');
+  return (
+    <div class="limited-page quest-page">
+      {isPortrait()
+        ? <PhoneHead back={backStep(trail)} title={title} />
+        : (
+          <PageHeader class="limited-head">
+            <div class="head-right">
+              <HeadControls />
+              <BackButton trail={trail} />
+            </div>
+          </PageHeader>
+        )}
+      <SetupHead trail={trail} title={title} sub={creating ? undefined : t('lblWebQuestIntro')} />
+      {model.error && <p class="limited-error">{model.error}</p>}
+      {!page
+        ? <p class="muted pools-wait">{t('lblWebQuestReading')}</p>
+        : creating
+          ? <NewQuest page={page} actions={actions} error={model.error} />
+          : (
+            <div class="setup quest-body">
+              <Standing quest={page.current} />
+              <h3 class="kicker">{t('lblWebQuestSaved')}</h3>
+              <Shelf rows={page.saved} cls={q => (q.name === page.current?.name ? 'ev quest-current' : 'ev')}
+                create={{ title: t('lblWebQuestNew'), line: t('lblWebQuestNewLine'), go: () => setCreating(true) }}
+                sub={q => <span class="sub">{kindLine(q)}</span>}
+                mid={q => (
+                  <>
+                    <span class="ev-line dim">{t('lblWebQuestRecord', q.wins, q.losses)}</span>
+                    <span class="ev-line dim">{t('lblWebQuestCreditsLine', q.credits)}</span>
+                    {q.world && <span class="ev-line dim">{q.world}</span>}
+                  </>
+                )}
+                foot={q => (q.name === page.current?.name
+                  ? <span class="quest-is-current">✓ {t('lblWebQuestIsCurrent')}</span>
+                  : <button class="primary" onClick={() => actions.questLoad(q.name)}>{t('lblWebQuestOpen')}</button>)}
+                remove={{ item: t('lblWebQuestDelete'), ask: () => t('lblWebQuestDeleteAsk'), keep: t('lblKeep'), go: q => actions.questDelete(q.name) }} />
+            </div>
+          )}
+    </div>
+  );
+}
+
+/** A quest's mode, rules and difficulty in one line. */
+function kindLine(q: QuestRow | QuestStanding): string {
+  return [t(q.fantasy ? 'lblFantasy' : 'lblClassic'), q.commander ? t('lblCommander') : null, difficultyName(q.difficulty)].filter(Boolean).join(' · ');
+}
+
+/** The current quest as a row of figures. With no quest open, it says how to open one. */
+function Standing({ quest }: { quest?: QuestStanding | null }) {
+  if (!quest) {
+    return <section class="quest-standing none"><b>{t('lblWebQuestNone')}</b><span class="muted">{t('lblWebQuestNoneLine')}</span></section>;
+  }
+  const stats: [string, string | number][] = [
+    [t('lblCredits'), quest.credits], [t('lblLife'), quest.life], [t('lblWebQuestLevel'), quest.level], [t('lblWins'), quest.wins],
+    [t('lblLosses'), quest.losses], [t('lblWebQuestStreak'), `${quest.streak} (${quest.bestStreak})`], [t('lblWebQuestCards'), quest.cards],
+    [t('lblWebQuestDecks'), quest.decks],
+  ];
+  return (
+    <section class="quest-standing">
+      <header>
+        <span class="quest-kicker">{t('lblWebQuestCurrent')}</span>
+        <h3>{quest.name}</h3>
+        <div class="facts">
+          <span class="fact">{kindLine(quest)}</span>
+          {quest.world && <span class="fact">{quest.world}</span>}
+          {quest.format && quest.format !== quest.world && <span class="fact">{quest.format}</span>}
+        </div>
+      </header>
+      <dl class="quest-stats">
+        {stats.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}
+      </dl>
+      <p class="quest-soon">{t('lblWebQuestSoon')}</p>
+    </section>
+  );
+}
+
+/** The new quest form. It offers desktop's main choices, and the rest take desktop's defaults. */
+function NewQuest({ page, actions, error }: { page: Quests; actions: Actions; error: string | null }) {
+  const [name, setName] = useState('');
+  const [difficulty, setDifficulty] = useState(0);
+  const [fantasy, setFantasy] = useState(false);
+  const [commander, setCommander] = useState(false);
+  const [world, setWorld] = useState(() => (page.worlds.some(w => w.name === MAIN_WORLD) ? MAIN_WORLD : ''));
+  const [pool, setPool] = useState<'complete' | 'format' | 'precon'>('complete');
+  const [format, setFormat] = useState(page.formats[0] ?? '');
+  const [precon, setPrecon] = useState(page.precons[0] ?? '');
+  const [duplicates, setDuplicates] = useState(false);
+  // Dealing the starting cards takes a moment. Until the answer or an error comes back, a second click would start a second quest
+  const [busy, setBusy] = useState(false);
+  useEffect(() => setBusy(false), [error, page]);
+  const worldCards = !!page.worlds.find(w => w.name === world)?.ownCards;
+  const taken = page.saved.some(q => q.name.toLowerCase() === name.trim().toLowerCase());
+  const ready = !!name.trim() && !taken && !busy && (worldCards || pool === 'complete' || (pool === 'format' ? !!format : !!precon));
+  const start = () => {
+    setBusy(true);
+    actions.questNew({ name: name.trim(), difficulty, fantasy, commander, pool, format: pool === 'format' ? format : undefined,
+      precon: pool === 'precon' ? precon : undefined, world: world || undefined, duplicates });
+  };
+  return (
+    <form class="setup gauntlet-setup quest-setup" onSubmit={e => { e.preventDefault(); if (ready) start(); }}>
+      <label class="gauntlet-field">
+        <span>{t('lblWebQuestFieldName')}</span>
+        <input class="quest-name" value={name} maxLength={LONGEST_NAME} autocomplete="off" onInput={e => setName(e.currentTarget.value)} />
+      </label>
+      {taken && <p class="limited-error">{t('lblQuestExists')}</p>}
+      <div class="gauntlet-field">
+        <span>{t('lblWebQuestDifficulty')}</span>
+        <span class="count" role="group" aria-label={t('lblWebQuestDifficulty')}>
+          {DIFFICULTIES.map((key, i) => <button type="button" key={key} aria-pressed={difficulty === i} onClick={() => setDifficulty(i)}>{t(key)}</button>)}
+        </span>
+      </div>
+      <div class="gauntlet-field">
+        <span>{t('lblWebQuestMode')}</span>
+        <div class="quest-choice">
+          <span class="count" role="group" aria-label={t('lblWebQuestMode')}>
+            <button type="button" aria-pressed={!fantasy} onClick={() => setFantasy(false)}>{t('lblClassic')}</button>
+            <button type="button" aria-pressed={fantasy} onClick={() => setFantasy(true)}>{t('lblFantasy')}</button>
+          </span>
+          <span class="muted">{t(fantasy ? 'lblWebQuestFantasyLine' : 'lblWebQuestClassicLine', startingLife(fantasy, commander))}</span>
+        </div>
+      </div>
+      <div class="gauntlet-field">
+        <span>{t('lblWebQuestRules')}</span>
+        <span class="count" role="group" aria-label={t('lblWebQuestRules')}>
+          <button type="button" aria-pressed={!commander} onClick={() => setCommander(false)}>{t('lblConstructed')}</button>
+          <button type="button" aria-pressed={commander} onClick={() => setCommander(true)}>{t('lblCommander')}</button>
+        </span>
+      </div>
+      <label class="gauntlet-field">
+        <span>{t('lblWebQuestWorld')}</span>
+        <select value={world} onChange={e => setWorld(e.currentTarget.value)}>
+          {page.worlds.map(w => <option key={w.name} value={w.name}>{w.name}</option>)}
+        </select>
+      </label>
+      <div class="gauntlet-field">
+        <span>{t('lblWebQuestPool')}</span>
+        {worldCards
+          ? <span class="muted">{t('lblWebQuestWorldCards')}</span>
+          : (
+            <div class="quest-choice">
+              <span class="count" role="group" aria-label={t('lblWebQuestPool')}>
+                <button type="button" aria-pressed={pool === 'complete'} onClick={() => setPool('complete')}>{t('lblWebQuestPoolComplete')}</button>
+                <button type="button" aria-pressed={pool === 'format'} onClick={() => setPool('format')}>{t('lblWebQuestPoolFormat')}</button>
+                <button type="button" aria-pressed={pool === 'precon'} onClick={() => setPool('precon')}>{t('lblWebQuestPoolPrecon')}</button>
+              </span>
+              {pool === 'format' && (
+                <select aria-label={t('lblWebQuestPoolFormat')} value={format} onChange={e => setFormat(e.currentTarget.value)}>
+                  {page.formats.map(f => <option key={f} value={f}>{f}</option>)}
+                </select>
+              )}
+              {pool === 'precon' && (
+                <select aria-label={t('lblWebQuestPoolPrecon')} value={precon} onChange={e => setPrecon(e.currentTarget.value)}>
+                  {page.precons.map(p => <option key={p} value={p}>{p}</option>)}
+                </select>
+              )}
+              {pool === 'complete' && <span class="muted">{t('lblWebQuestPoolCompleteLine')}</span>}
+            </div>
+          )}
+      </div>
+      {!worldCards && pool !== 'precon' && (
+        <label class="quest-check"><input type="checkbox" checked={duplicates} onChange={e => setDuplicates(e.currentTarget.checked)} />{t('lblWebQuestDuplicates')}</label>
+      )}
+      <div class="opp-foot">
+        <button type="submit" class="primary" disabled={!ready}>{t(busy ? 'lblWebQuestStarting' : 'lblWebQuestStart')}</button>
+      </div>
+    </form>
+  );
+}

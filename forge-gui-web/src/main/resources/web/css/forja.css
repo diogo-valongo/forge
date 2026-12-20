@@ -79,9 +79,8 @@ html[data-form="portrait"] .hub .hub-tiles .kind-card.plaque { min-height: 104px
 html[data-form="portrait"] .hub { gap: 12px; }
 html[data-form="portrait"] .hub-group { padding: 12px; }
 
-/* Five kinds for the computer: Constructed is the tall plaque on the left, the other four sit two by two beside it */
+/* Six kinds for the computer, three by two */
 html:not([data-form="portrait"]) .hub-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-html:not([data-form="portrait"]) .hub-tiles > .kind-card:first-child { grid-row: span 2; }
 
 /* The Puzzle page (puzzle/puzzle.tsx): filters across the top, then the list and the chosen puzzle side by side, filling the window */
 .puzzle-page { display: flex; flex-direction: column; height: 100dvh; min-height: 0; }
@@ -122,3 +121,31 @@ html:not([data-form="portrait"]) .hub-tiles > .kind-card:first-child { grid-row:
 .puzzle-go .muted { font-size: 12px; }
 html[data-form="portrait"] .puzzle-split { grid-template-columns: minmax(0, 1fr); }
 html[data-form="portrait"] .puzzle-list { max-height: 45vh; }
+
+/* The Quest page (quest/quest.tsx): the current quest's figures across the top, then the saved quests */
+.quest-body { display: grid; gap: 16px; }
+.quest-standing { display: grid; gap: 14px; padding: 18px 20px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--accent-2) 40%, var(--line));
+  background: linear-gradient(100deg, var(--accent-soft) 0%, var(--surface) 55%); }
+.quest-standing.none { border-style: dashed; border-color: var(--line-bright); background: var(--surface); gap: 4px; }
+.quest-standing header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.quest-standing h3 { margin: 0; font-size: 20px; }
+.quest-kicker { flex-basis: 100%; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2); }
+.quest-stats { margin: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 1000px) { .quest-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .quest-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.quest-stats > div { padding: 10px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); }
+.quest-stats dt { font-size: 11.5px; color: var(--muted); }
+.quest-stats dd { margin: 2px 0 0; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.quest-soon { margin: 0; font-size: 12.5px; color: var(--muted); }
+.ev.quest-current { border-color: var(--accent-2); }
+.quest-is-current { color: var(--accent-2); font-weight: 600; font-size: 13px; }
+.quest-name { justify-self: start; width: min(100%, 360px); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line-bright); background: var(--bg); color: var(--text); }
+.quest-choice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.quest-check { display: flex; align-items: center; gap: 8px; margin-left: 214px; font-size: 13.5px; cursor: pointer; }
+@media (max-width: 700px) { .quest-check { margin-left: 0; } }
+.quest-setup .count button { padding: 5px 12px; font-size: 13px; }
+@media (max-width: 700px) {
+  .quest-setup .gauntlet-field { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .quest-setup .count[role="group"] { width: auto; max-width: 100%; flex-wrap: wrap; justify-self: start; }
+  .quest-setup .gauntlet-field select, .quest-setup .quest-name { width: 100%; min-width: 0; box-sizing: border-box; }
+}

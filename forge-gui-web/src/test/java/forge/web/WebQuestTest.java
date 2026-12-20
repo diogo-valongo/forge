@@ -1,0 +1,171 @@
+package forge.web;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import forge.gui.GuiBase;
+import forge.localinstance.properties.ForgeConstants;
+import forge.model.FModel;
+import org.testng.Assert;
+import org.testng.annotations.Test;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+/** Tests the Quest page driven from a browser (Forja-Mágica). A quest is started, picked, and deleted through the session's messages. */
+public class WebQuestTest extends WebHubTest {
+    private final List<String> made = new ArrayList<>();
+
+    /** Quest reads and changes run as the installed GUI's background tasks. */
+    @Override
+    WebGuiBase gui() {
+        return (WebGuiBase) GuiBase.getInterface();
+    }
+
+    @Override
+    void afterDisconnecting() {
+        FModel.getQuest().load(null);
+        for (final String name : made) {
+            save(name).delete();
+            new File(save(name).getPath() + ".bak").delete();
+        }
+        made.clear();
+    }
+
+    private static File save(final String name) {
+        return new File(ForgeConstants.QUEST_SAVE_DIR, name + ".dat");
+    }
+
+    private String name() {
+        final String name = "Quest test " + UUID.randomUUID().toString().substring(0, 8);
+        made.add(name);
+        return name;
+    }
+
+    /** Connects the host and opens the Quest page. */
+    private TestBrowser host() throws InterruptedException {
+        final TestBrowser host = connect("host");
+        sessions.onMessage(host, TestBrowser.action("claimHost"));
+        Assert.assertNotNull(host.awaitMatching("hello", h -> h.get("host").getAsBoolean()));
+        sessions.onMessage(host, message("setName", "name", "Host"));
+        sessions.onMessage(host, TestBrowser.action("questOpen"));
+        host.awaitMatching("hello", h -> "quest".equals(h.get("screen").getAsString()), "the Quest page never opened");
+        host.awaitMatching("quests", q -> true, "the quests were never sent");
+        return host;
+    }
+
+    private static JsonObject classic(final String name) {
+        return message("questNew", "name", name, "difficulty", 1, "fantasy", false, "commander", false, "pool", "complete", "duplicates", false);
+    }
+
+    /** The name of the page's current quest, or null when it has none. */
+    private static String current(final JsonObject quests) {
+        final JsonElement current = quests.get("current");
+        return current == null || current.isJsonNull() ? null : current.getAsJsonObject().get("name").getAsString();
+    }
+
+    private static boolean lists(final JsonObject quests, final String name) {
+        for (final JsonElement row : quests.getAsJsonArray("saved")) {
+            if (name.equals(row.getAsJsonObject().get("name").getAsString())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Starts a quest and waits for the page that says it was made. */
+    private JsonObject start(final TestBrowser host, final JsonObject ask) throws InterruptedException {
+        host.got.clear();
+        sessions.onMessage(host, ask);
+        return host.awaitMatching("quests", q -> q.get("made").getAsBoolean(), "the new quest was never reported");
+    }
+
+    // Fails if a new quest is not saved, not listed, or not made the current quest. Desktop opens the quest it has just made
+    @Test(timeOut = 120_000)
+    public void aNewQuestIsSavedAndBecomesCurrent() throws Exception {
+        final TestBrowser host = host();
+        final String name = name();
+        final JsonObject page = start(host, classic(name));
+        Assert.assertEquals(current(page), name);
+        Assert.assertTrue(lists(page, name), "the new quest is not among the saved quests");
+        Assert.assertTrue(save(name).isFile(), "the new quest was not saved");
+        final JsonObject standing = page.getAsJsonObject("current");
+        Assert.assertEquals(standing.get("life").getAsInt(), 20);
+        Assert.assertEquals(standing.get("difficulty").getAsInt(), 1);
+        Assert.assertTrue(standing.get("cards").getAsInt() > 0, "the quest started with no cards");
+    }
+
+    // Fails if a Commander fantasy quest loses its rules or mode on the way. Commander adds 20 life to Fantasy's 15
+    @Test(timeOut = 120_000)
+    public void aCommanderFantasyQuestKeepsItsRules() throws Exception {
+        final TestBrowser host = host();
+        final String name = name();
+        final JsonObject page = start(host, message("questNew", "name", name, "difficulty", 0, "fantasy", true, "commander", true,
+                "pool", "complete", "duplicates", false));
+        final JsonObject standing = page.getAsJsonObject("current");
+        Assert.assertTrue(standing.get("fantasy").getAsBoolean());
+        Assert.assertTrue(standing.get("commander").getAsBoolean());
+        Assert.assertEquals(standing.get("life").getAsInt(), 35);
+    }
+
+    // Fails if a second quest overwrites one with the same name. Desktop refuses a taken name
+    @Test(timeOut = 120_000)
+    public void aTakenNameIsRefused() throws Exception {
+        final TestBrowser host = host();
+        final String name = name();
+        start(host, classic(name));
+        final long saved = save(name).lastModified();
+        final long size = save(name).length();
+        host.got.clear();
+        sessions.onMessage(host, classic(name));
+        host.awaitMatching("error", e -> true, "the taken name was not reported");
+        Assert.assertEquals(save(name).lastModified(), saved, "the quest was overwritten");
+        Assert.assertEquals(save(name).length(), size, "the quest was overwritten");
+    }
+
+    // Fails if opening another quest does not change the current quest, or deleting the current quest leaves it open
+    @Test(timeOut = 120_000)
+    public void openingAndDeletingFollowTheSavedQuests() throws Exception {
+        final TestBrowser host = host();
+        final String first = name();
+        final String second = name();
+        start(host, classic(first));
+        Assert.assertEquals(current(start(host, classic(second))), second);
+        host.got.clear();
+        sessions.onMessage(host, message("questLoad", "name", first));
+        Assert.assertNotNull(host.awaitMatching("quests", q -> first.equals(current(q)), "the first quest was not opened"));
+        host.got.clear();
+        sessions.onMessage(host, message("questDelete", "name", first));
+        final JsonObject page = host.awaitMatching("quests", q -> !lists(q, first), "the deleted quest is still listed");
+        Assert.assertNull(current(page), "the deleted quest is still the current quest");
+        Assert.assertTrue(lists(page, second));
+        Assert.assertFalse(save(first).exists(), "the deleted quest's file is still there");
+        Assert.assertTrue(save(second).isFile(), "deleting one quest removed another");
+    }
+
+    // Fails if a name from the page can reach a file outside the saved quests
+    @Test(timeOut = 120_000)
+    public void aNameCannotLeaveTheSaveFolder() throws Exception {
+        final TestBrowser host = host();
+        final File outside = new File(ForgeConstants.USER_QUEST_DIR, "outside-" + UUID.randomUUID().toString().substring(0, 8) + ".dat");
+        Assert.assertTrue(outside.getParentFile().isDirectory() || outside.getParentFile().mkdirs());
+        Assert.assertTrue(outside.createNewFile());
+        try {
+            final String climbing = "../" + outside.getName().replace(".dat", "");
+            host.got.clear();
+            sessions.onMessage(host, message("questDelete", "name", climbing));
+            host.awaitMatching("error", e -> true, "the unknown quest was not reported");
+            Assert.assertTrue(outside.isFile(), "a file outside the saved quests was deleted");
+            host.got.clear();
+            sessions.onMessage(host, classic(climbing));
+            host.awaitMatching("quests", q -> q.get("made").getAsBoolean(), "the cleaned name was not accepted");
+            final String cleaned = climbing.replace("../", "");
+            made.add(cleaned);
+            Assert.assertTrue(save(cleaned).isFile(), "the quest was not saved under its cleaned name");
+            Assert.assertEquals(outside.length(), 0, "a file outside the saved quests was written");
+        } finally {
+            outside.delete();
+        }
+    }
+}

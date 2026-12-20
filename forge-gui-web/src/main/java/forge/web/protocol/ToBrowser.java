@@ -42,7 +42,7 @@ public final class ToBrowser {
     }
 
     /** The page the browser shows: the start page, a seat being taken, match setup, the Limited pages, or a match. */
-    public enum Screen { menu, opening, setup, event, playing, gauntlet, puzzle }
+    public enum Screen { menu, opening, setup, event, playing, gauntlet, puzzle, quest }
 
     /**
      * eventKind is set on the event screen.
@@ -677,6 +677,28 @@ public final class ToBrowser {
 
     /** A kind of opponent deck: a DeckType constant and its name in Forge's language. */
     public record GauntletKind(String id, String name) {
+    }
+
+    /**
+     * The Quest page: the saved quests, the current one's standing, and what a new quest can start from. current is null when no
+     * quest is loaded. made is set once, on the answer to a new quest, so the page leaves its form.
+     */
+    @Message("quests")
+    public record Quests(List<QuestRow> saved, @Nullable QuestStanding current, List<String> formats, List<String> precons, List<QuestWorldChoice> worlds,
+            boolean made) {
+    }
+
+    /** A world a quest can start in. ownCards means the world decides the starting cards, so the page's choice of them is not used. */
+    public record QuestWorldChoice(String name, boolean ownCards) {
+    }
+
+    /** A saved quest. difficulty is 0 to 3. */
+    public record QuestRow(String name, boolean fantasy, boolean commander, int difficulty, int wins, int losses, long credits, @Nullable String world) {
+    }
+
+    /** The current quest's standing, as desktop's quest screens show it. */
+    public record QuestStanding(String name, boolean fantasy, boolean commander, int difficulty, int level, int wins, int losses, int streak,
+            int bestStreak, long credits, int life, int cards, int decks, @Nullable String world, @Nullable String format) {
     }
 
     /** The Puzzle page: every puzzle Forge ships, and which ones this player has solved. */
