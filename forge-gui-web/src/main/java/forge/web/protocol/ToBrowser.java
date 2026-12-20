@@ -85,6 +85,15 @@ public final class ToBrowser {
     public record CollectionDeckRow(String name, int size) {
     }
 
+    /** A pack just opened (Forja-Mágica): its cards in the pack's order, and the collection as it is now that they joined it. */
+    @Message("packOpened")
+    public record PackOpened(String name, List<OpenedCard> cards, CollectionPage collection) {
+    }
+
+    /** A card of an opened pack. fresh is true when the account had no copy of the card before this pack. */
+    public record OpenedCard(String name, String image, String edition, CardRarity rarity, boolean foil, boolean fresh) {
+    }
+
     /** The match being played belongs to the quest (Forja-Mágica): one of its duels or challenges, or a match of its draft tournament. battle is a Planar Conquest battle. */
     public enum QuestMatch { duel, tournament, battle }
 

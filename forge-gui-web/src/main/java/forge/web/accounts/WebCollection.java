@@ -1,6 +1,10 @@
 package forge.web.accounts;
 
 import forge.card.CardEdition;
+import forge.deck.CardPool;
+import forge.item.BoosterPack;
+import forge.item.PaperCard;
+import forge.web.images.Foil;
 import forge.deck.Deck;
 import forge.deck.DeckSection;
 import forge.model.FModel;
@@ -13,13 +17,19 @@ import forge.web.deck.DeckWorkspace;
 import forge.web.protocol.BrowserChannel;
 import forge.web.protocol.Commands;
 import forge.web.protocol.FromBrowser.CollectionDeck;
+import forge.web.protocol.FromBrowser.CollectionOpenPack;
 import forge.web.protocol.FromBrowser.Plain;
 import forge.web.protocol.ToBrowser.CollectionDeckRow;
 import forge.web.protocol.ToBrowser.CollectionPage;
 import forge.web.protocol.ToBrowser.ErrorMessage;
+import forge.web.protocol.ToBrowser.OpenedCard;
+import forge.web.protocol.ToBrowser.PackOpened;
 import forge.web.protocol.ToBrowser.PackRow;
 
+import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
@@ -32,7 +42,8 @@ import java.util.function.Supplier;
 public final class WebCollection implements IHasForgeLog {
     public static final Commands<WebCollection> COMMANDS = new Commands<WebCollection>()
             .on(Plain.collectionOpen, (c, ch, x) -> c.send(ch))
-            .on(CollectionDeck.class, WebCollection::deck);
+            .on(CollectionDeck.class, WebCollection::deck)
+            .on(CollectionOpenPack.class, WebCollection::openPack);
 
     private final Accounts accounts;
     private final Supplier<Account> account;
@@ -130,6 +141,56 @@ public final class WebCollection implements IHasForgeLog {
             }
             default -> netLog.warn("Unknown collection deck op {}", command.op());
         }
+    }
+
+    /**
+     * Opens one pack of the stock. The cards are made first, so a kind Forge can no longer make stays in the stock. The pack leaves the
+     * stock before its cards join the collection: a failure in between loses a pack rather than giving its cards twice.
+     */
+    private void openPack(final BrowserChannel channel, final CollectionOpenPack command) {
+        final Collection c = mine(channel);
+        if (c == null) {
+            return;
+        }
+        final List<PaperCard> got = packCards(command.kind());
+        if (got == null || got.isEmpty()) {
+            channel.send(new ErrorMessage(Localizer.getInstance().getMessage("lblWebCollectionCannotOpen", packName(command.kind()))));
+            return;
+        }
+        final CardPool before = c.cards();
+        try {
+            if (!c.takePack(command.kind())) {
+                channel.send(new ErrorMessage(Localizer.getInstance().getMessage("lblWebCollectionNoSuchPack", packName(command.kind()))));
+                return;
+            }
+            c.add(got);
+        } catch (final IOException e) {
+            netLog.error(e, "Could not open a pack {}", command.kind());
+            channel.send(new ErrorMessage(Localizer.getInstance().getMessage("lblWebCollectionSaveFailed")));
+            return;
+        }
+        channel.send(new PackOpened(packName(command.kind()), opened(got, before), page(account.get(), c)));
+    }
+
+    /** The cards of a new pack of a kind, or null when Forge cannot make that kind. */
+    static List<PaperCard> packCards(final String kind) {
+        if (!kind.startsWith("booster:")) {
+            return null;
+        }
+        final CardEdition edition = FModel.getMagicDb().getEditions().get(kind.substring("booster:".length()));
+        final BoosterPack pack = edition == null ? null : BoosterPack.fromSet(edition);
+        return pack == null ? null : pack.getCards();
+    }
+
+    /** The pack's cards as the page shows them. A card is fresh at its first copy only, when the account had none before. */
+    static List<OpenedCard> opened(final List<PaperCard> got, final CardPool before) {
+        final Set<String> seen = new HashSet<>();
+        final List<OpenedCard> out = new ArrayList<>();
+        for (final PaperCard p : got) {
+            final boolean fresh = before.countByName(p.getName()) == 0 && seen.add(p.getName());
+            out.add(new OpenedCard(p.getName(), Foil.key(p), p.getEdition(), p.getRarity(), p.isFoil(), fresh));
+        }
+        return out;
     }
 
     /** How many cards a deck plays with: every section but the sideboard. */
