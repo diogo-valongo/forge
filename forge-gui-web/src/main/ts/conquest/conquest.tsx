@@ -12,7 +12,7 @@ import type { Model } from '../model';
 import { artUrl } from '../images';
 import { SymbolText } from '../symbols';
 import type {
-  ConquestCard, ConquestCell, ConquestChoices, ConquestCommanderRow, ConquestMap, ConquestResult, ConquestStanding, Conquests,
+  ConquestAether, ConquestCard, ConquestCell, ConquestChoices, ConquestCommanderRow, ConquestMap, ConquestResult, ConquestStanding, Conquests,
 } from '../protocol';
 import { t } from '../text';
 
@@ -21,6 +21,7 @@ const LONGEST_NAME = 40;
 export function ConquestPage({ model, actions }: { model: Model; actions: Actions }) {
   const [creating, setCreating] = useState(false);
   const [renaming, setRenaming] = useState<{ name: string; to: string } | null>(null);
+  const [tab, setTab] = useState<'map' | 'commanders' | 'aether'>('map');
   const page = model.conquests;
   // The answer to a new conquest says it was made, and the form closes
   useEffect(() => { if (page?.made) setCreating(false); }, [page]);
@@ -55,8 +56,19 @@ export function ConquestPage({ model, actions }: { model: Model; actions: Action
             <div class="setup quest-body">
               <Standing conquest={page.current} />
               {page.result && <Result result={page.result} actions={actions} />}
-              {page.map && <PlaneMap map={page.map} page={page} actions={actions} error={model.error} />}
-              {page.current && <Commanders commanders={page.commanders} actions={actions} />}
+              {page.current && page.map && (
+                <div class="conquest-tabs" role="tablist">
+                  <button role="tab" aria-selected={tab === 'map' || !!page.result?.chaos} onClick={() => setTab('map')}>{t('lblWebConquestTabMap')}</button>
+                  <button role="tab" aria-selected={tab === 'commanders' && !page.result?.chaos} disabled={!!page.result?.chaos}
+                    onClick={() => setTab('commanders')}>{t('lblWebConquestCommanders', page.commanders.length)}</button>
+                  <button role="tab" aria-selected={tab === 'aether' && !page.result?.chaos} disabled={!!page.result?.chaos}
+                    onClick={() => setTab('aether')}>{t('lblWebConquestTabAether')}</button>
+                </div>
+              )}
+              {page.map && (tab === 'map' || page.result?.chaos) && <PlaneMap map={page.map} page={page} actions={actions} error={model.error} />}
+              {page.current && tab === 'commanders' && !page.result?.chaos && <Commanders commanders={page.commanders} actions={actions} />}
+              {page.current && tab === 'aether' && !page.result?.chaos
+                && <Aether key={page.current.name} aether={model.conquestAether} actions={actions} error={model.error} />}
               <h3 class="kicker">{t('lblWebConquestSaved')}</h3>
               <Shelf rows={page.saved} cls={c => (c.name === page.current?.name ? 'ev quest-current' : 'ev')}
                 create={{ title: t('lblWebConquestNew'), line: t('lblWebConquestNewLine'), go: () => setCreating(true) }}
@@ -229,11 +241,85 @@ function PlaneMap({ map, page, actions, error }: { map: ConquestMap; page: Conqu
   );
 }
 
+const AETHER_TYPES: [string, 'lblWebConquestAetherCreature' | 'lblWebConquestAetherPermanent' | 'lblWebConquestAetherSpell'][] = [
+  ['CREATURE', 'lblWebConquestAetherCreature'], ['NONCREATURE_PERMANENT', 'lblWebConquestAetherPermanent'], ['INSTANT_SORCERY', 'lblWebConquestAetherSpell'],
+];
+const AETHER_RARITIES = ['COMMON', 'UNCOMMON', 'RARE', 'MYTHIC'];
+const AETHER_CMCS: [string, string][] = [['CMC_LOW', '0–3'], ['CMC_LOW_MID', '2–5'], ['CMC_MID_HIGH', '4–7'], ['CMC_HIGH', '6+']];
+
+/**
+ * The Aether: shards buy a random card of the plane that the conquest has not unlocked, among those the four filters let through.
+ * The server answers every change of filter with the cost and the number of cards left.
+ */
+function Aether({ aether, actions, error }: { aether: ConquestAether | null; actions: Actions; error: string | null }) {
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { actions.conquestAether(null, false); }, []);
+  useEffect(() => setBusy(false), [aether, error]);
+  if (!aether) return <p class="muted pools-wait">{t('lblWebConquestReadingChoices')}</p>;
+  const now = { colors: aether.colors, type: aether.type, rarity: aether.rarity, cmc: aether.cmc };
+  const ask = (change: Partial<typeof now>) => actions.conquestAether({ ...now, ...change }, false);
+  const toggle = (letter: string) => ask({ colors: now.colors.includes(letter) ? now.colors.replace(letter, '') : now.colors + letter });
+  const poor = aether.cost > 0 && aether.shards < aether.cost;
+  const pulled = aether.pulled;
+  return (
+    <section class="conquest-aether">
+      <p class="muted conquest-start-line">{t('lblWebConquestAetherLine')}</p>
+      <div class="conquest-aether-body">
+        <div class="conquest-aether-filters">
+          <div class="gauntlet-field">
+            <span>{t('lblWebConquestAetherColors')}</span>
+            <span class="conquest-colors">
+              {[...'WUBRG'].map(c => (
+                <button key={c} type="button" aria-pressed={now.colors.includes(c)} aria-label={c} onClick={() => toggle(c)}><SymbolText text={`{${c}}`} /></button>
+              ))}
+            </span>
+          </div>
+          <label class="gauntlet-field">
+            <span>{t('lblType')}</span>
+            <select value={now.type} onChange={e => ask({ type: e.currentTarget.value })}>
+              {AETHER_TYPES.map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}
+            </select>
+          </label>
+          <label class="gauntlet-field">
+            <span>{t('lblRarity')}</span>
+            <select value={now.rarity} onChange={e => ask({ rarity: e.currentTarget.value })}>
+              {AETHER_RARITIES.map((value, i) => <option key={value} value={value}>{aether.odds[i] ?? value}</option>)}
+            </select>
+          </label>
+          <label class="gauntlet-field">
+            <span>{t('lblCMC')}</span>
+            <select value={now.cmc} onChange={e => ask({ cmc: e.currentTarget.value })}>
+              {AETHER_CMCS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </label>
+        </div>
+        <div class="conquest-aether-pull">
+          <div class="facts">
+            <span class="fact">{t('lblWebConquestAetherShards', aether.shards)}</span>
+            {aether.cost > 0 && <span class="fact">{t('lblWebConquestAetherCost', aether.cost)}</span>}
+          </div>
+          <span class="muted conquest-start-line">{t('lblWebConquestAetherCounts', aether.exact, aether.matching, aether.pool)}</span>
+          {aether.matching === 0 || aether.exact === 0
+            ? <span class="quest-deck-no">{t('lblWebConquestAetherNone')}</span>
+            : poor && <span class="quest-deck-no">{t('lblWebConquestAetherPoor')}</span>}
+          <button class="primary conquest-fight" disabled={busy || poor || aether.exact === 0 || aether.matching === 0}
+            onClick={() => { setBusy(true); actions.conquestAether(now, true); }}>{t('lblWebConquestAetherPull')}</button>
+          {pulled && (
+            <div class={`conquest-pulled rarity-${pulled.rarity}`} data-image={pulled.image}>
+              <img class="conquest-card" alt="" src={imageUrl(pulled.image)} onError={hideBroken} />
+              <b>{t('lblWebConquestAetherGot', pulled.name)}</b>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /** The conquest's commanders. Each has a deck of its own, and the battles use the commander in use. */
 function Commanders({ commanders, actions }: { commanders: ConquestCommanderRow[]; actions: Actions }) {
   return (
     <section class="quest-decks conquest-commanders">
-      <h3 class="kicker">{t('lblWebConquestCommanders', commanders.length)}</h3>
       <p class="muted conquest-start-line">{t('lblWebConquestCommandersLine')}</p>
       <ul>
         {commanders.map(c => (

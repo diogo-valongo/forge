@@ -502,4 +502,57 @@ public class WebConquestTest extends WebHubTest {
         Assert.assertEquals(stat(page, "wins"), 1);
         Assert.assertEquals(stat(page, "losses"), 0);
     }
+
+    private JsonObject aether(final TestBrowser host, final JsonObject ask) throws InterruptedException {
+        host.got.clear();
+        sessions.onMessage(host, ask);
+        return host.awaitMatching("conquestAether", a -> true, "the Aether never answered");
+    }
+
+    // Fails if the Aether gives a card for nothing, sells one the conquest cannot pay for, or does not unlock the card it sold
+    @Test(timeOut = 180_000)
+    public void theAetherSellsACardForShards() throws Exception {
+        final TestBrowser host = host();
+        final JsonObject page = start(host, name());
+        final int shards = stat(page, "shards");
+        final int cards = stat(page, "cards");
+        // With no filter named, the mobile app's starting filters: the commander's colours, creatures, common, low to middle cost
+        final JsonObject first = aether(host, message("conquestAether", "pull", false));
+        Assert.assertEquals(first.get("type").getAsString(), "CREATURE");
+        Assert.assertEquals(first.get("rarity").getAsString(), "COMMON");
+        Assert.assertEquals(first.get("shards").getAsInt(), shards);
+        Assert.assertEquals(first.getAsJsonArray("odds").size(), 4);
+        Assert.assertTrue(first.get("pool").getAsInt() >= first.get("matching").getAsInt());
+        Assert.assertTrue(first.get("matching").getAsInt() >= first.get("exact").getAsInt());
+        // Every colour and every cost of common creature: some card is always left on a plane
+        final JsonObject wide = aether(host, message("conquestAether", "colors", "WUBRG", "type", "CREATURE", "rarity", "COMMON", "cmc", "CMC_LOW_MID", "pull", false));
+        final int cost = wide.get("cost").getAsInt();
+        Assert.assertTrue(cost > 0 && cost <= shards, "a common card costs " + cost);
+        Assert.assertTrue(wide.get("exact").getAsInt() > 0, "the plane has no common creature left");
+        final JsonObject bought = aether(host, message("conquestAether", "colors", "WUBRG", "type", "CREATURE", "rarity", "COMMON", "cmc", "CMC_LOW_MID", "pull", true));
+        Assert.assertFalse(bought.get("failed").getAsBoolean());
+        final String name = bought.getAsJsonObject("pulled").get("name").getAsString();
+        Assert.assertEquals(bought.get("shards").getAsInt(), shards - cost);
+        Assert.assertEquals(bought.get("pool").getAsInt(), wide.get("pool").getAsInt() - 1);
+        synchronized (WebConquest.LOCK) {
+            final ConquestData read = new ConquestData(FModel.getConquest().getModel().getDirectory());
+            Assert.assertEquals(read.getAEtherShards(), shards - cost);
+            Assert.assertEquals(read.getUnlockedCardCount(), cards + 1);
+            boolean has = false;
+            for (final PaperCard c : read.getUnlockedCards()) {
+                has |= c.getName().equals(name);
+            }
+            Assert.assertTrue(has, "the card the Aether sold was not unlocked");
+        }
+        // A mythic costs more than a new conquest has
+        final JsonObject dear = aether(host, message("conquestAether", "colors", "WUBRG", "type", "CREATURE", "rarity", "MYTHIC", "cmc", "CMC_LOW_MID", "pull", true));
+        if (dear.get("cost").getAsInt() > shards - cost) {
+            Assert.assertTrue(dear.get("failed").getAsBoolean(), "the Aether sold a card the conquest could not pay for");
+            Assert.assertEquals(dear.get("shards").getAsInt(), shards - cost);
+        }
+        // With no colour allowed and a filter that does not exist, the answer still names real filters
+        final JsonObject odd = aether(host, message("conquestAether", "colors", "", "type", "NOPE", "rarity", "COMMON", "cmc", "CMC_HIGH", "pull", false));
+        Assert.assertEquals(odd.get("colors").getAsString(), "");
+        Assert.assertEquals(odd.get("type").getAsString(), "CREATURE");
+    }
 }

@@ -864,6 +864,16 @@ public final class ToBrowser {
     }
 
     /**
+     * The Aether under the filters named: the shards the conquest has, what a pull costs (0 when no card passes), and how many cards
+     * are left of exactly the chosen rarity, of every rarity the filters let through, and on the whole plane. odds words each rarity
+     * filter's odds, in the filters' order. pulled is the card a pull bought, and failed says a pull was asked and could not be made.
+     */
+    @Message("conquestAether")
+    public record ConquestAether(String colors, String type, String rarity, String cmc, int shards, int cost, int exact, int matching, int pool,
+            List<String> odds, @Nullable ConquestPrizeCard pulled, boolean failed) {
+    }
+
+    /**
      * A commander of the current conquest. origin is the plane it comes from, if any. cards counts its deck's main cards, and
      * problem says why the deck cannot be played, or is null. selected marks the commander the battles use.
      */

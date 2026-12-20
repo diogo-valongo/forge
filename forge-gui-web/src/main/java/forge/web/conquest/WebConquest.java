@@ -26,6 +26,7 @@ import forge.web.deck.DeckWorkspace;
 import forge.web.match.NetplaySeat;
 import forge.web.protocol.BrowserChannel;
 import forge.web.protocol.Commands;
+import forge.web.protocol.FromBrowser.ConquestAetherAsk;
 import forge.web.protocol.FromBrowser.ConquestChoicesAsk;
 import forge.web.protocol.FromBrowser.ConquestCommanderAsk;
 import forge.web.protocol.FromBrowser.ConquestCommanderOp;
@@ -35,6 +36,7 @@ import forge.web.protocol.FromBrowser.ConquestMove;
 import forge.web.protocol.FromBrowser.ConquestNew;
 import forge.web.protocol.FromBrowser.ConquestRename;
 import forge.web.protocol.FromBrowser.Plain;
+import forge.web.protocol.ToBrowser.ConquestAether;
 import forge.web.protocol.ToBrowser.ConquestCard;
 import forge.web.protocol.ToBrowser.ConquestChoices;
 import forge.web.protocol.ToBrowser.ConquestCommanderRow;
@@ -102,6 +104,7 @@ public final class WebConquest implements IHasForgeLog {
             .on(Plain.conquestLeave, (q, ch, c) -> q.leavePage())
             .on(ConquestChoicesAsk.class, (q, ch, a) -> q.choices(ch, a))
             .on(ConquestCommanderAsk.class, (q, ch, a) -> q.commander(ch, a))
+            .on(ConquestAetherAsk.class, (q, ch, a) -> q.aether(ch, a))
             .on(ConquestMove.class, (q, ch, m) -> q.change(ch, () -> q.move(m)))
             .on(Plain.conquestBattle, (q, ch, c) -> q.ui.invokeInEdtLater(() -> q.battles.start(false)))
             .on(Plain.conquestChaos, (q, ch, c) -> q.ui.invokeInEdtLater(() -> q.battles.start(true)))
@@ -162,6 +165,36 @@ public final class WebConquest implements IHasForgeLog {
                     channel.send(page(outcome.made()));
                 } catch (final RuntimeException ex) {
                     netLog.error(ex, "Conquest change failed");
+                    session.tell(WebSession.error(text("lblWebConquestFailed", String.valueOf(ex.getMessage()))));
+                }
+            }
+        });
+    }
+
+    /** Answers a question about the Aether. A pull changes the conquest's cards and shards, so the page is sent after it. */
+    private void aether(final BrowserChannel channel, final ConquestAetherAsk ask) {
+        if (!session.hosting() || !(session.stage() instanceof ConquestPage)) {
+            return;
+        }
+        // A deck open in the editor was opened with the cards the conquest had then
+        if (ask.pull() && decks.editingConquestDeck()) {
+            session.tell(WebSession.error(text("lblWebConquestEditing")));
+            return;
+        }
+        ui.runBackgroundTask("Conquest Aether", () -> {
+            synchronized (LOCK) {
+                try {
+                    final ConquestData model = current();
+                    if (model == null) {
+                        return;
+                    }
+                    final ConquestAether answer = ConquestAetherPulls.answer(model, ask);
+                    if (answer.pulled() != null) {
+                        channel.send(page(false));
+                    }
+                    channel.send(answer);
+                } catch (final RuntimeException ex) {
+                    netLog.error(ex, "Conquest Aether failed");
                     session.tell(WebSession.error(text("lblWebConquestFailed", String.valueOf(ex.getMessage()))));
                 }
             }

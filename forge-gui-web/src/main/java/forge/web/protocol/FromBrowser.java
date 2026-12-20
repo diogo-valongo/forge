@@ -478,6 +478,14 @@ public final class FromBrowser {
     public record ConquestMove(int region, int row, int col) {
     }
 
+    /**
+     * Asks about the Aether of the current conquest, and with pull buys a card from it. colors holds the letters of the colours a
+     * card may have, type, rarity and cmc name the mobile app's filters, and a filter left out is the mobile app's starting choice.
+     */
+    @Command("conquestAether")
+    public record ConquestAetherAsk(@Nullable String colors, @Nullable String type, @Nullable String rarity, @Nullable String cmc, boolean pull) {
+    }
+
     @Command("conquestDelete")
     public record ConquestDelete(String name) {
     }
