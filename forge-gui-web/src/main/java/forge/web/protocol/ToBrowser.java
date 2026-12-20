@@ -75,11 +75,30 @@ public final class ToBrowser {
      */
     @Message("collection")
     public record CollectionPage(String account, int cards, int unique, List<PackRow> packs, List<CollectionDeckRow> decks,
-            List<StarterRow> starters) {
+            List<StarterRow> starters, boolean editable, List<String> friends, List<TradeRow> trades) {
     }
 
     /** Unopened packs of one kind. kind identifies it to the server, and name is what the page shows. */
     public record PackRow(String kind, String name, int count) {
+    }
+
+    /**
+     * An open trade (Forja-Mágica). incoming is true when the other account offered it to this one. give is what the offering account
+     * gives, with decks, and want what it asks for.
+     */
+    public record TradeRow(String id, boolean incoming, String other, List<TradeLineView> give, List<String> decks, List<TradeLineView> want) {
+    }
+
+    public record TradeLineView(String name, String set, int count) {
+    }
+
+    /** What a trade with another account can hold: this account's cards and collection decks, and the other account's cards. */
+    @Message("tradeDraft")
+    public record TradeDraft(String to, List<OwnedCard> mine, List<String> decks, List<OwnedCard> theirs) {
+    }
+
+    /** Copies of one printing an account owns. */
+    public record OwnedCard(String name, String set, CardRarity rarity, int count, String image) {
     }
 
     /** A starting deck the account may still choose (Forja-Mágica): MTG Arena's deck of one colour. Empty once one was chosen. */
