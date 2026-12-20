@@ -78,3 +78,47 @@ html[data-form="portrait"] .hub-tiles { grid-auto-rows: auto; gap: 10px; }
 html[data-form="portrait"] .hub .hub-tiles .kind-card.plaque { min-height: 104px; flex-direction: column; align-items: stretch; padding-left: 0; --plaque-fade: initial; }
 html[data-form="portrait"] .hub { gap: 12px; }
 html[data-form="portrait"] .hub-group { padding: 12px; }
+
+/* Five kinds for the computer: Constructed is the tall plaque on the left, the other four sit two by two beside it */
+html:not([data-form="portrait"]) .hub-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+html:not([data-form="portrait"]) .hub-tiles > .kind-card:first-child { grid-row: span 2; }
+
+/* The Puzzle page (puzzle/puzzle.tsx): filters across the top, then the list and the chosen puzzle side by side, filling the window */
+.puzzle-page { display: flex; flex-direction: column; height: 100dvh; min-height: 0; }
+/* The list and the details scroll inside the window, so the Solve button is always in view */
+.puzzle-page > .setup-head { width: min(100% - 40px, 1240px); margin: 22px auto 12px; }
+.puzzle-progress { font-size: 13px; color: var(--muted); padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; }
+.puzzle-body { flex: 1; min-height: 0; width: min(100% - 40px, 1240px); margin: 0 auto 64px; display: flex; flex-direction: column; gap: 12px; }
+.puzzle-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.puzzle-search { flex: 1; min-width: 220px; max-width: 380px; padding: 8px 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); color: var(--text); }
+.puzzle-search:focus { outline: none; border-color: var(--accent-2); }
+.puzzle-hide { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--muted); cursor: pointer; }
+.puzzle-split { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(280px, 1fr) minmax(0, 1.4fr); gap: 16px; }
+.puzzle-list { margin: 0; padding: 6px; list-style: none; overflow-y: auto; min-height: 0; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+.puzzle-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 1px solid transparent; border-radius: 9px; background: none;
+  color: var(--text); text-align: left; font-size: 13.5px; cursor: pointer; }
+.puzzle-item:hover { background: var(--surface-2); }
+.puzzle-item.on { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent-2) 55%, transparent); }
+.puzzle-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.puzzle-done { color: #6fd2c8; font-weight: 700; }
+.puzzle-none { padding: 14px; }
+/* Each difficulty has the colour of the matching card rarity */
+.puzzle-tier { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--faint); }
+.puzzle-tier.common, .fact.tier.common { --tier: #c9ced6; }
+.puzzle-tier.uncommon, .fact.tier.uncommon { --tier: #9fc4d6; }
+.puzzle-tier.rare, .fact.tier.rare { --tier: #e2c36a; }
+.puzzle-tier.mythic, .fact.tier.mythic { --tier: #f07a3c; }
+.puzzle-tier.special, .fact.tier.special { --tier: #b58be0; }
+.puzzle-tier { background: var(--tier, var(--faint)); }
+.fact.tier { border-color: var(--tier); color: var(--tier); }
+.fact.solved { border-color: #6fd2c8; color: #6fd2c8; }
+.puzzle-details { display: flex; flex-direction: column; gap: 12px; min-height: 0; padding: 18px 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+.puzzle-details h3 { margin: 0; font-size: 19px; }
+.puzzle-details .fact { font-size: 12.5px; padding: 2px 10px; }
+.puzzle-warn { margin: 0; padding: 8px 12px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--danger) 55%, var(--line)); color: var(--text); font-size: 13px; }
+.puzzle-story { flex: 1; min-height: 0; overflow-y: auto; white-space: pre-line; color: #c9d0da; font-size: 14px; line-height: 1.55; }
+.puzzle-go { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--line); }
+.puzzle-go .primary { min-width: 220px; padding: 10px 22px; font-size: 15px; }
+.puzzle-go .muted { font-size: 12px; }
+html[data-form="portrait"] .puzzle-split { grid-template-columns: minmax(0, 1fr); }
+html[data-form="portrait"] .puzzle-list { max-height: 45vh; }

@@ -83,6 +83,10 @@ export interface PageActions {
   gauntletResume(name: string): void;
   gauntletDelete(name: string): void;
   gauntletContest(name: string, deck?: string): void;
+  /** The Puzzle page (puzzle/puzzle.tsx). file is a puzzle's file name from that page's list. */
+  puzzleOpen(): void;
+  puzzleLeave(): void;
+  puzzleStart(file: string): void;
 
   /** Opens a table others can join by link, then makes it a draft or sealed table. */
   openLimitedTable(kind: EventFormat): void;
@@ -231,6 +235,9 @@ export function createActions(send: Send): PageActions {
     gauntletResume: name => send({ t: 'gauntletResume', name }),
     gauntletDelete: name => send({ t: 'gauntletDelete', name }),
     gauntletContest: (name, deck) => send(deck ? { t: 'gauntletContest', name, deck } : { t: 'gauntletContest', name }),
+    puzzleOpen: () => send({ t: 'puzzleOpen' }),
+    puzzleLeave: () => send({ t: 'puzzleLeave' }),
+    puzzleStart: file => send({ t: 'puzzleStart', file }),
     setFormat: format => send({ t: 'setFormat', format }),
     setVariant: (variant, on) => send({ t: 'setVariant', variant, on }),
     setArchenemy: index => send({ t: 'setArchenemy', index }),
