@@ -81,7 +81,7 @@
                         </goals>
                         <configuration>
                             <headerType>gui</headerType>
-                            <outfile>${project.build.directory}/forge.exe</outfile>
+                            <outfile>${project.build.directory}/forge-desktop.exe</outfile>
                             <jar>${project.build.finalName}-jar-with-dependencies.jar</jar>
                             <dontWrapJar>true</dontWrapJar>
                             <errTitle>forge</errTitle>
@@ -123,7 +123,7 @@
                                 </txtProductVersion>
                                 <productName>Forge</productName>
                                 <internalName>forge</internalName>
-                                <originalFilename>forge.exe</originalFilename>
+                                <originalFilename>forge-desktop.exe</originalFilename>
                             </versionInfo>
                         </configuration>
                     </execution>
@@ -143,7 +143,7 @@
                 </executions>
                 <configuration>
                     <basedir>${basedir}/${configSourceDirectory}</basedir>
-                    <filesToInclude>forge.sh, forge.command, forge.cmd</filesToInclude>
+                    <filesToInclude>forge-desktop.sh, forge-desktop.command, forge-desktop.cmd</filesToInclude>
                     <outputBasedir>${project.build.directory}</outputBasedir>
                     <outputDir>.</outputDir>
                     <regex>false</regex>

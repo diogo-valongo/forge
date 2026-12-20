@@ -58,7 +58,7 @@ public class AutoUpdater {
             if (!canExit.getAsBoolean()) {
                 return false;
             }
-            if (Launcher.launch(buildVersion, "forge")) {
+            if (Launcher.launch(buildVersion, "forge-desktop")) {
                 System.exit(0);
             }
         }
