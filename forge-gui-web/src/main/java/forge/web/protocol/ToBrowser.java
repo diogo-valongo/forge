@@ -816,11 +816,20 @@ public final class ToBrowser {
 
     /**
      * The Planar Conquest page (Forja-Mágica): the saved conquests, the current one's standing, and the planes a new conquest can
-     * start on. current is null when no conquest is loaded. made is set once, on the answer to a new conquest, so the page leaves
+     * start on. current is null when no conquest is loaded, and commanders is then empty. made is set once, on the answer to a new conquest, so the page leaves
      * its form.
      */
     @Message("conquests")
-    public record Conquests(List<ConquestRow> saved, @Nullable ConquestStanding current, List<ConquestPlaneChoice> planes, boolean made) {
+    public record Conquests(List<ConquestRow> saved, @Nullable ConquestStanding current, List<ConquestCommanderRow> commanders,
+            List<ConquestPlaneChoice> planes, boolean made) {
+    }
+
+    /**
+     * A commander of the current conquest. origin is the plane it comes from, if any. cards counts its deck's main cards, and
+     * problem says why the deck cannot be played, or is null. selected marks the commander the battles use.
+     */
+    public record ConquestCommanderRow(String name, String image, @Nullable String origin, int wins, int losses, int cards,
+            @Nullable String problem, boolean selected) {
     }
 
     /** A saved conquest. progress is the share of all events conquered, such as 12%. */

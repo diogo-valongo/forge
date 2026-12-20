@@ -315,6 +315,8 @@ function apply(msg: ServerMessage): void {
       if (!msg.state && model.editor && model.screen === 'event') wire.limitedOpen(model.eventKind ?? 'SEALED', false);
       // A quest's deck list shows each deck's size and verdict, which the editor has just changed
       if (!msg.state && model.editor && model.screen === 'quest') wire.questOpen();
+      // So does a conquest's list of commanders
+      if (!msg.state && model.editor && model.screen === 'conquest') wire.conquestOpen();
       model.editor = msg.state ?? null;
       break;
     // Scrolling requests the next page of the same query. That page is appended to the rows already shown

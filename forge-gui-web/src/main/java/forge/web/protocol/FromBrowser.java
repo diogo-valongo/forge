@@ -452,6 +452,13 @@ public final class FromBrowser {
     public record ConquestChoicesAsk(String plane, @Nullable String commander) {
     }
 
+    public enum ConquestCommanderOp { select, edit }
+
+    /** Puts a commander of the current conquest in use for the battles, or opens its deck in the deck editor. name is the commander's card name. */
+    @Command("conquestCommander")
+    public record ConquestCommanderAsk(ConquestCommanderOp op, String name) {
+    }
+
     /** Starts a new conquest. plane, commander and planeswalker are names among the choices the page was sent. */
     @Command("conquestNew")
     public record ConquestNew(String name, String plane, String commander, String planeswalker) {
