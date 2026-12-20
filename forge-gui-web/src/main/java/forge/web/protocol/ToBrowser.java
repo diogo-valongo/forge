@@ -976,7 +976,7 @@ public final class ToBrowser {
      */
     @Message("rogue")
     public record Rogues(RogueStanding standing, List<RogueCommanderRow> roster, @Nullable RogueRunRow run, List<RogueHistoryRow> history,
-            @Nullable RogueQuestion question, boolean busy) {
+            @Nullable RogueQuestion question, boolean busy, @Nullable RogueMapView map) {
     }
 
     /** descension says the mode is open, and levels how many levels it has. */
@@ -995,6 +995,21 @@ public final class ToBrowser {
     }
 
     public record RogueHistoryRow(String commander, String outcome, @Nullable String detail, @Nullable String when, String time, int descension) {
+    }
+
+    /**
+     * The run's path. enter names what the Enter button does at the node the run is on. rerolls is how many times its plane can be
+     * rolled again, and rerollText says what the roll does or why it cannot be done.
+     */
+    public record RogueMapView(List<RogueNode> nodes, int rows, String enter, int rerolls, boolean canReroll, @Nullable String rerollText) {
+    }
+
+    /**
+     * A node of the path. index is what the page sends back. kind is NORMAL, ELITE or BOSS for a plane, and else SANCTUM, BAZAAR,
+     * EVENT or CHEST. here is the node the run is on, and open one it can go to instead. A hidden node shows nothing but its kind.
+     */
+    public record RogueNode(int index, int row, int col, String kind, boolean done, boolean here, boolean open, boolean hidden,
+            @Nullable String name, @Nullable String foe, @Nullable String image, int life, int gold, int wrathful, int cursed) {
     }
 
     /**

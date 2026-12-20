@@ -10,7 +10,8 @@ import { useTwoPress } from '../hooks';
 import { hideBroken, imageUrl } from '../images';
 import type { Actions } from '../actions';
 import type { Model } from '../model';
-import type { RogueCommanderRow, RogueHistoryRow, RogueQuestion, RogueRunRow, RogueStanding, Rogues } from '../protocol';
+import type { RogueCommanderRow, RogueHistoryRow, RogueMapView, RogueNode, RogueQuestion, RogueRunRow, RogueStanding, Rogues } from '../protocol';
+import type { TextKey } from '../text';
 import { t } from '../text';
 
 export function RoguePage({ model, actions }: { model: Model; actions: Actions }) {
@@ -39,7 +40,8 @@ export function RoguePage({ model, actions }: { model: Model; actions: Actions }
             <div class="setup quest-body">
               <Standing standing={page.standing} />
               {page.busy && <p class="muted pools-wait">{t('lblWebRogueWorking')}</p>}
-              {page.run && <Run run={page.run} busy={page.busy} actions={actions} />}
+              {page.run && <Run run={page.run} map={page.map ?? null} busy={page.busy} actions={actions} />}
+              {page.run && page.map && <PathMap map={page.map} busy={page.busy} actions={actions} />}
               <NewRun page={page} actions={actions} />
               {page.history.length > 0 && <History rows={page.history} />}
             </div>
@@ -65,8 +67,10 @@ function Standing({ standing }: { standing: RogueStanding }) {
   );
 }
 
-/** The run in progress. Its map comes with the next part of the port, so for now it can only be abandoned. */
-function Run({ run, busy, actions }: { run: RogueRunRow; busy: boolean; actions: Actions }) {
+/** The run in progress as a row of figures, with the button that abandons it. */
+function Run({ run, map, busy, actions }: { run: RogueRunRow; map: RogueMapView | null; busy: boolean; actions: Actions }) {
+  // Counted in the path's stages, as the map under it is
+  const here = map?.nodes.find(n => n.here);
   const [armed, press] = useTwoPress();
   return (
     <section class="quest-standing rogue-run">
@@ -80,11 +84,10 @@ function Run({ run, busy, actions }: { run: RogueRunRow; busy: boolean; actions:
           <span class="fact">{t('lblRogueLifeTotal', run.life, run.maxLife)}</span>
           <span class="fact">{t('lblRogueGoldTotal', run.gold)}</span>
           <span class="fact">{t('lblWebRogueDeckCards', run.cards)}</span>
-          <span class="fact">{t('lblWebRogueNodes', run.node, run.nodes)}</span>
+          <span class="fact">{here && map ? t('lblWebRogueNodes', here.row + 1, map.rows) : t('lblWebRogueNodes', run.node, run.nodes)}</span>
           {run.descension > 0 && <span class="fact">{t('lblRogueDescensionLevel', run.descension)}</span>}
           <span class="fact">{run.time}</span>
         </div>
-        <p class="muted rogue-note">{t('lblWebRogueMapSoon')}</p>
         <span class="quest-deck-acts">
           <button class={armed ? 'danger' : ''} disabled={busy} onClick={press(() => actions.rogueAbandon())}>
             {armed ? t('lblWebRogueAbandonSure') : t('lblRogueAbandonRun')}
@@ -92,6 +95,69 @@ function Run({ run, busy, actions }: { run: RogueRunRow; busy: boolean; actions:
         </span>
       </div>
     </section>
+  );
+}
+
+/**
+ * The run's path, from the next stages at the top to the ones behind. The run's own stage is open: its node is entered from
+ * here, and where the path forks another node of the stage can be picked first.
+ */
+function PathMap({ map, busy, actions }: { map: RogueMapView; busy: boolean; actions: Actions }) {
+  const here = map.nodes.find(n => n.here);
+  const rows: RogueNode[][] = [];
+  for (const node of map.nodes) (rows[node.row] ??= []).push(node);
+  const from = here ? here.row : 0;
+  // The stage the run is on comes first, then what lies ahead; the stages behind are folded into one line
+  const ahead = rows.map((nodes, row) => ({ nodes, row })).filter(r => r.nodes && r.row >= from);
+  return (
+    <section class="rogue-map">
+      <h3 class="kicker">{t('lblWebRogueMap')}</h3>
+      <div class="rogue-map-acts">
+        <button class="primary" disabled={busy || !here} onClick={() => actions.rogueEnter()}>{map.enter}</button>
+        {map.rerolls > 0 && (
+          <button disabled={busy || !map.canReroll} title={map.rerollText ?? undefined} onClick={() => actions.rogueReroll()}>
+            {t('lblWebRogueRerollPlane', map.rerolls)}
+          </button>
+        )}
+      </div>
+      <ol class="rogue-rows">
+        {ahead.map(({ nodes, row }) => (
+          <li key={row} class={row === from ? 'now' : ''}>
+            <span class="rogue-row-name">{t('lblWebRogueStage', row + 1)}</span>
+            <div class="rogue-row-nodes">
+              {nodes.sort((a, b) => a.col - b.col).map(n => <Node key={n.index} node={n} busy={busy} actions={actions} />)}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+/** Named one by one: only the texts a source file names are sent to the browser. */
+const KINDS: Record<string, TextKey> = {
+  NORMAL: 'lblWebRogueKindNORMAL', ELITE: 'lblWebRogueKindELITE', BOSS: 'lblWebRogueKindBOSS', SANCTUM: 'lblWebRogueKindSANCTUM',
+  BAZAAR: 'lblWebRogueKindBAZAAR', EVENT: 'lblWebRogueKindEVENT', CHEST: 'lblWebRogueKindCHEST',
+};
+
+function Node({ node, busy, actions }: { node: RogueNode; busy: boolean; actions: Actions }) {
+  const plane = node.kind === 'NORMAL' || node.kind === 'ELITE' || node.kind === 'BOSS';
+  const kind = t(KINDS[node.kind] ?? 'lblWebRogueKindNORMAL');
+  const name = !plane ? kind : node.hidden ? t('lblWebRogueUnknown') : node.name ?? node.foe ?? kind;
+  return (
+    <div class={`rogue-node kind-${node.kind}${node.here ? ' here' : ''}${node.done ? ' done' : ''}${node.hidden ? ' hidden' : ''}`} data-image={node.image ?? undefined}>
+      <span class="quest-kicker">{plane && node.kind !== 'NORMAL' ? kind : plane ? t('lblWebRogueKindNORMAL') : ' '}</span>
+      <b>{name}</b>
+      {plane && !node.hidden && node.foe && <span class="muted">{node.foe}</span>}
+      {plane && !node.hidden && (
+        <span class="muted">
+          {[t('lblWebRogueNodeLife', node.life), node.gold > 0 ? t('lblWebRogueNodeGold', node.gold) : null,
+            node.wrathful + node.cursed > 0 ? t('lblWebRogueMarks', node.wrathful, node.cursed) : null].filter(Boolean).join(' · ')}
+        </span>
+      )}
+      {node.here && <span class="quest-is-current">{t('lblWebRogueHere')}</span>}
+      {node.open && <button disabled={busy} onClick={() => actions.rogueSelect(node.index)}>{t('lblWebRogueGoHere')}</button>}
+    </div>
   );
 }
 

@@ -419,3 +419,21 @@ html[data-form="portrait"] #match .tools .tool-label { display: none; }
   .rogue-face { width: 84px; }
   .rogue-question { padding: 16px; }
 }
+.rogue-map { display: grid; gap: 10px; }
+.rogue-map-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.rogue-rows { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.rogue-rows > li { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 10px; align-items: stretch; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); }
+.rogue-rows > li.now { border-color: color-mix(in srgb, var(--accent-2) 55%, var(--line)); background: var(--surface-2); }
+.rogue-row-name { align-self: center; font-size: 12px; font-weight: 700; color: var(--muted); }
+.rogue-rows > li.now .rogue-row-name { color: var(--accent-2); }
+.rogue-row-nodes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.rogue-node { display: grid; gap: 2px; align-content: start; justify-items: start; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); font-size: 12.5px; }
+.rogue-node b { font-size: 13.5px; overflow-wrap: anywhere; }
+.rogue-node .quest-kicker { flex-basis: auto; min-height: 14px; }
+.rogue-node.kind-ELITE { border-color: #b9cfe0; }
+.rogue-node.kind-BOSS { border-color: #f08a4b; }
+.rogue-node.here { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.rogue-node.done { opacity: .5; }
+.rogue-node.hidden b { color: var(--muted); font-style: italic; }
+.rogue-node button { margin-top: 4px; }
+@media (max-width: 900px) { .rogue-rows > li { grid-template-columns: minmax(0, 1fr); gap: 4px; } .rogue-row-nodes { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); } }

@@ -226,7 +226,7 @@ public final class WebSession implements IHasForgeLog {
         this.puzzle = new WebPuzzle(this, ui, local);
         this.quest = new WebQuest(this, ui, decks, local);
         this.conquest = new WebConquest(this, ui, decks, local);
-        this.rogue = new WebRogue(this, ui);
+        this.rogue = new WebRogue(this, ui, local);
         this.eventSeat = new EventSeat(this, ui, lobby, decks, local, sessions::hostLobby, sessions::seatsChanged);
         this.table = new TableCommands(this, lobby, decks, limited, ui, sessions);
     }
@@ -783,7 +783,8 @@ public final class WebSession implements IHasForgeLog {
                 // The menu's volume slider and music need the settings before any match sends them with its controls
                 Options.values(settings), number,
                 // Leaving a quest match that is not over costs the match, so the browser asks first (Forja-Mágica)
-                now instanceof Playing p && p.back() instanceof QuestPage ? quest.matchKind()
+                now instanceof Playing p0 && p0.back() instanceof RoguePage ? QuestMatch.battle
+                        : now instanceof Playing p && p.back() instanceof QuestPage ? quest.matchKind()
                         : now instanceof Playing p2 && p2.back() instanceof ConquestPage ? QuestMatch.battle : null);
     }
 
@@ -901,6 +902,12 @@ public final class WebSession implements IHasForgeLog {
             if (move(from, playing.back()) && b != null) {
                 gauntlet.send(b);
             }
+            return;
+        }
+        if (playing.back() instanceof RoguePage) {
+            rogue.leaving();
+            local.endMatch();
+            rogue.leftMatch(move(from, playing.back()));
             return;
         }
         if (playing.back() instanceof PuzzlePage) {
