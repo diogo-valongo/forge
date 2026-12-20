@@ -25,6 +25,11 @@ import forge.gamemodes.quest.QuestMode;
 import forge.gamemodes.quest.QuestUtil;
 import forge.gamemodes.quest.QuestWorld;
 import forge.gamemodes.quest.StartingPoolPreferences;
+import forge.gamemodes.quest.bazaar.IQuestBazaarItem;
+import forge.gamemodes.quest.bazaar.QuestItemType;
+import forge.gamemodes.quest.bazaar.QuestPetController;
+import forge.gamemodes.quest.bazaar.QuestStallDefinition;
+import forge.gamemodes.quest.data.QuestAssets;
 import forge.gamemodes.quest.data.QuestData;
 import forge.gamemodes.quest.data.QuestPreferences.QPref;
 import forge.gamemodes.quest.io.QuestDataIO;
@@ -50,19 +55,25 @@ import forge.web.protocol.FromBrowser.Plain;
 import forge.web.protocol.FromBrowser.QuestDeck;
 import forge.web.protocol.FromBrowser.QuestDeckOp;
 import forge.web.protocol.FromBrowser.QuestDelete;
+import forge.web.protocol.FromBrowser.QuestBazaarBuy;
 import forge.web.protocol.FromBrowser.QuestChallenge;
 import forge.web.protocol.FromBrowser.QuestDuel;
 import forge.web.protocol.FromBrowser.QuestLoad;
 import forge.web.protocol.FromBrowser.QuestNew;
+import forge.web.protocol.FromBrowser.QuestPrepare;
 import forge.web.protocol.FromBrowser.QuestTrade;
+import forge.web.protocol.ToBrowser.QuestBazaar;
+import forge.web.protocol.ToBrowser.QuestBazaarItem;
 import forge.web.protocol.ToBrowser.QuestChallengeRow;
 import forge.web.protocol.ToBrowser.QuestDeckRow;
 import forge.web.protocol.ToBrowser.QuestDuelRow;
+import forge.web.protocol.ToBrowser.QuestPrep;
 import forge.web.protocol.ToBrowser.QuestResult;
 import forge.web.protocol.ToBrowser.QuestReward;
 import forge.web.protocol.ToBrowser.QuestRow;
 import forge.web.protocol.ToBrowser.QuestShop;
 import forge.web.protocol.ToBrowser.QuestShopItem;
+import forge.web.protocol.ToBrowser.QuestStall;
 import forge.web.protocol.ToBrowser.QuestStanding;
 import forge.web.protocol.ToBrowser.QuestWorldChoice;
 import forge.web.protocol.ToBrowser.Quests;
@@ -101,8 +112,8 @@ public final class WebQuest implements IHasForgeLog {
     private List<QuestEventDuel> offered = List.of();
     /** The challenges the page was last sent, in its order. Read and written under the quests' lock. */
     private List<QuestEventChallenge> challenges = List.of();
-    /** The duel being played, until its result is recorded. Read and written under the quests' lock. */
-    private Duel playing;
+    /** The duel being played, until its result is recorded. Written under the quests' lock, and read under it except by leaving(). */
+    private volatile Duel playing;
     /** The last duel's result, until the page has shown it. Read and written under the quests' lock. */
     private QuestResult result;
     /** The current quest's shop as the page was last sent it. Used under the quests' lock. */
@@ -121,6 +132,8 @@ public final class WebQuest implements IHasForgeLog {
         private final String opponent;
         private final List<QuestReward> rewards = new ArrayList<>();
         private QuestWinLoseController settle;
+        /** The result screen's logic made as the player walked out of a match that was not over, or null. It holds the match as lost. */
+        private volatile QuestWinLoseController walkout;
         /** Games that have ended and whose rewards are not worked out yet. Leaving the match waits for them, so a win is never taken for a walkout. */
         private int ending;
 
@@ -143,7 +156,10 @@ public final class WebQuest implements IHasForgeLog {
             .on(Plain.questResultSeen, (q, ch, c) -> q.resultSeen())
             .on(Plain.questShop, (q, ch, c) -> q.shop(ch, null))
             .on(Plain.questShopSellExtras, (q, ch, c) -> q.shop(ch, new QuestTrade(true, -1, "", 0)))
-            .on(QuestTrade.class, (q, ch, t) -> q.shop(ch, t));
+            .on(QuestTrade.class, (q, ch, t) -> q.shop(ch, t))
+            .on(Plain.questBazaar, (q, ch, c) -> q.bazaar(ch, null))
+            .on(QuestBazaarBuy.class, (q, ch, b) -> q.bazaar(ch, b))
+            .on(QuestPrepare.class, (q, ch, p) -> q.prepare(ch, p));
 
     private void open(final BrowserChannel channel) {
         final Stage now = session.stage();
@@ -292,7 +308,7 @@ public final class WebQuest implements IHasForgeLog {
                 quest.getAchievements().getWin(), quest.getAchievements().getLost(), quest.getAchievements().getWinStreakCurrent(),
                 quest.getAchievements().getWinStreakBest(), quest.getAssets().getCredits(), quest.getAssets().getLife(quest.getMode()),
                 quest.getAssets().getCardPool().countAll(), deckRows(quest), usedDeck(quest), duelRows(quest), challengeRows(quest),
-                QuestUtil.nextChallengeInWins(), quest.getMatchLength(),
+                QuestUtil.nextChallengeInWins(), quest.getMatchLength(), prep(quest),
                 world == null ? null : world.getName(),
                 quest.getFormat() == null ? null : quest.getFormat().getName());
     }
@@ -334,6 +350,149 @@ public final class WebQuest implements IHasForgeLog {
         }
         challenges = now;
         return rows;
+    }
+
+    /** The slot of the plant and the slot of the pet, as desktop numbers them. The plant is found by its English name. */
+    private static final int PLANT_SLOT = 0;
+    private static final int PET_SLOT = 1;
+    private static final String PLANT = "Plant";
+
+    /** What a Fantasy quest takes into its matches. A Classic quest has none of it, as on desktop. */
+    private static QuestPrep prep(final QuestController quest) {
+        if (quest.getMode() != QuestMode.Fantasy) {
+            return null;
+        }
+        final QuestAssets assets = quest.getAssets();
+        final List<String> pets = new ArrayList<>();
+        for (final QuestPetController pet : quest.getPetsStorage().getAvaliablePets(PET_SLOT, assets)) {
+            pets.add(pet.getName());
+        }
+        final String pet = quest.getSelectedPet(PET_SLOT);
+        return new QuestPrep(quest.getPetsStorage().getAvaliablePets(PLANT_SLOT, assets).isEmpty() ? null : quest.getSelectedPet(PLANT_SLOT) != null,
+                pets, pets.contains(pet) ? pet : null, matchLengths(assets),
+                assets.hasItem(QuestItemType.ZEPPELIN) ? Math.max(1, assets.getItemLevel(QuestItemType.ZEPPELIN)) : 0);
+    }
+
+    /** The match lengths the quest's charms allow: desktop's list on its Duels screen. */
+    private static List<Integer> matchLengths(final QuestAssets assets) {
+        final List<Integer> lengths = new ArrayList<>();
+        if (assets.hasItem(QuestItemType.CHARM_VIM)) {
+            lengths.add(1);
+        }
+        lengths.add(3);
+        if (assets.hasItem(QuestItemType.CHARM)) {
+            lengths.add(5);
+        }
+        return lengths;
+    }
+
+    /** Changes what a Fantasy quest takes into its matches, and sends the page. Each change is saved, as on desktop. */
+    private void prepare(final BrowserChannel channel, final QuestPrepare ask) {
+        if (!session.hosting() || !(session.stage() instanceof QuestPage) || ask.op() == null) {
+            return;
+        }
+        ui.runBackgroundTask("Quests", () -> {
+            synchronized (QUESTS) {
+                try {
+                    final QuestController quest = FModel.getQuest();
+                    if (quest.getAssets() == null || quest.getName() == null || quest.getMode() != QuestMode.Fantasy || playing != null) {
+                        return;
+                    }
+                    final QuestPrep now = prep(quest);
+                    final String value = ask.value();
+                    boolean changed = false;
+                    switch (ask.op()) {
+                        case plant -> {
+                            if (now.plant() != null) {
+                                quest.selectPet(PLANT_SLOT, "true".equals(value) ? PLANT : null);
+                                changed = true;
+                            }
+                        }
+                        case pet -> {
+                            if (value == null || now.pets().contains(value)) {
+                                quest.selectPet(PET_SLOT, value);
+                                changed = true;
+                            }
+                        }
+                        case matchLength -> {
+                            if (value != null && value.matches("[135]") && now.matchLengths().contains(Integer.valueOf(value))) {
+                                quest.setMatchLength(value);
+                                changed = true;
+                            }
+                        }
+                        case zeppelin -> {
+                            if (now.zeppelin() == 1) {
+                                // Desktop's zeppelin: the challenges on offer are drawn again, once until the next match is over
+                                quest.getAchievements().setCurrentChallenges(null);
+                                quest.getAssets().setItemLevel(QuestItemType.ZEPPELIN, 2);
+                                changed = true;
+                            }
+                        }
+                        default -> { }
+                    }
+                    if (changed) {
+                        quest.save();
+                    }
+                    channel.send(page(false));
+                } catch (final RuntimeException ex) {
+                    netLog.error(ex, "Quest preparation failed");
+                    session.tell(WebSession.error(text("lblWebQuestFailed", String.valueOf(ex.getMessage()))));
+                }
+            }
+        });
+    }
+
+    /** Sends a Fantasy quest's bazaar, after the purchase if there is one. */
+    private void bazaar(final BrowserChannel channel, final QuestBazaarBuy buy) {
+        if (!session.hosting() || !(session.stage() instanceof QuestPage)) {
+            return;
+        }
+        ui.runBackgroundTask("Quest bazaar", () -> {
+            synchronized (QUESTS) {
+                try {
+                    final QuestController quest = FModel.getQuest();
+                    if (quest.getAssets() == null || quest.getName() == null || quest.getMode() != QuestMode.Fantasy || playing != null) {
+                        return;
+                    }
+                    final QuestAssets assets = quest.getAssets();
+                    String bought = null;
+                    if (buy != null) {
+                        IQuestBazaarItem wanted = null;
+                        if (buy.stall() != null && quest.getBazaar().getStallNames().contains(buy.stall())) {
+                            for (final IQuestBazaarItem item : quest.getBazaar().getItems(quest, buy.stall())) {
+                                if (item.getPurchaseName().equals(buy.item())) {
+                                    wanted = item;
+                                }
+                            }
+                        }
+                        final int cost = wanted == null ? -1 : wanted.getBuyingPrice(assets);
+                        if (cost < 0) {
+                            session.tell(WebSession.error(text("lblWebQuestShopStale")));
+                        } else if (cost > assets.getCredits()) {
+                            session.tell(WebSession.error(text("lblWebQuestShopTooDear", String.valueOf(cost - assets.getCredits()))));
+                        } else {
+                            // Desktop's purchase: it pays, applies the item and saves the quest
+                            QuestUtil.buyQuestItem(wanted);
+                            bought = wanted.getPurchaseName();
+                        }
+                    }
+                    final List<QuestStall> stalls = new ArrayList<>();
+                    for (final String name : quest.getBazaar().getStallNames()) {
+                        final QuestStallDefinition stall = quest.getBazaar().getStall(name);
+                        final List<QuestBazaarItem> items = new ArrayList<>();
+                        for (final IQuestBazaarItem item : quest.getBazaar().getItems(quest, name)) {
+                            items.add(new QuestBazaarItem(item.getPurchaseName(), String.valueOf(item.getPurchaseDescription(assets)), item.getBuyingPrice(assets),
+                                    item.getSellingPrice(assets)));
+                        }
+                        stalls.add(new QuestStall(name, stall.getDisplayName(), stall.getFluff(), items));
+                    }
+                    channel.send(new QuestBazaar(assets.getCredits(), assets.getLife(quest.getMode()), stalls, bought));
+                } catch (final RuntimeException ex) {
+                    netLog.error(ex, "Quest bazaar failed");
+                    session.tell(WebSession.error(text("lblWebQuestFailed", String.valueOf(ex.getMessage()))));
+                }
+            }
+        });
     }
 
     /** Sends the shop, after the trade if there is one. A trade's index of -1 sells every extra copy. */
@@ -470,7 +629,8 @@ public final class WebQuest implements IHasForgeLog {
     /** A game of the duel ended. The rewards are worked out off the game's thread, because some ask the player to choose. */
     private void gameEnded(final Duel duel) {
         final GameView game = duel.match.getGameView();
-        if (game == null) {
+        // A game that ends because the player walked out has no result of its own. The walkout settles the duel
+        if (game == null || duel.walkout != null) {
             return;
         }
         synchronized (QUESTS) {
@@ -514,6 +674,20 @@ public final class WebQuest implements IHasForgeLog {
     }
 
     /**
+     * The player is about to leave the duel's match. This is called before the match is ended: ending a game in progress names a
+     * winner, and desktop's result logic decides who won the match at the moment it is made. Made now, it holds a match that is
+     * not over as lost, whatever its length. It takes no lock, because the rewards of a game may hold the quests' lock for as long
+     * as the player takes to choose one.
+     */
+    public void leaving() {
+        final Duel duel = playing;
+        final GameView game = duel == null ? null : duel.match.getGameView();
+        if (game != null && !game.isMatchOver() && duel.walkout == null) {
+            duel.walkout = new QuestWinLoseController(game, new Rewards(duel.rewards));
+        }
+    }
+
+    /**
      * The player left the duel's match. A duel that is not over counts as lost, as desktop's "Quit (pay credits)" does. The page is
      * sent in the same step, so that it shows the result. channel is null when no browser is there to show it.
      */
@@ -534,6 +708,9 @@ public final class WebQuest implements IHasForgeLog {
                 }
                 if (duel != null) {
                     final GameView game = duel.match.getGameView();
+                    if (duel.walkout != null) {
+                        duel.settle = duel.walkout;
+                    }
                     if (duel.settle == null && game != null) {
                         duel.settle = new QuestWinLoseController(game, new Rewards(duel.rewards));
                     }

@@ -876,6 +876,7 @@ public final class WebSession implements IHasForgeLog {
             return;
         }
         if (playing.back() instanceof QuestPage) {
+            quest.leaving();
             local.endMatch();
             // Settling the duel and sending the page are one step, so the page shows the duel's result
             quest.leftMatch(move(from, playing.back()) ? b : null);

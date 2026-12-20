@@ -8,7 +8,8 @@ import { isPortrait } from '../form';
 import { changeUi } from '../ui';
 import type { Actions } from '../actions';
 import type { Model } from '../model';
-import type { QuestResult, QuestRow, QuestShop, QuestStanding, Quests } from '../protocol';
+import type { QuestPrepareOp, QuestResult, QuestRow, QuestStanding, Quests } from '../protocol';
+import { Bazaar } from './bazaar';
 import { Shop } from './shop';
 import { t } from '../text';
 import type { TextKey } from '../text.gen';
@@ -27,19 +28,22 @@ export function QuestPage({ model, actions }: { model: Model; actions: Actions }
   // The answer to a new quest says it was made, and the form closes
   useEffect(() => { if (page?.made) setCreating(false); }, [page]);
   const leave = () => { changeUi(u => { u.menuChoice = null; }); actions.questLeave(); };
-  // The shop is shown once the server has answered this visit. before is what an earlier visit left in the model
-  const [shopping, setShopping] = useState<{ before: QuestShop | null } | null>(null);
-  const shop = shopping && page?.current && model.questShop !== shopping.before ? model.questShop : null;
-  const openShop = () => { setShopping({ before: model.questShop }); actions.questShop(); };
+  // The shop or the bazaar is shown once the server has answered this visit. before is what an earlier visit left in the model
+  const [visit, setVisit] = useState<{ place: 'shop' | 'bazaar'; before: unknown } | null>(null);
+  const shop = visit?.place === 'shop' && page?.current && model.questShop !== visit.before ? model.questShop : null;
+  const bazaar = visit?.place === 'bazaar' && page?.current && model.questBazaar !== visit.before ? model.questBazaar : null;
+  const openShop = () => { setVisit({ place: 'shop', before: model.questShop }); actions.questShop(); };
+  const openBazaar = () => { setVisit({ place: 'bazaar', before: model.questBazaar }); actions.questBazaar(); };
   // The quest's credits, cards and decks have changed with the trades, so the page is read again
-  const closeShop = () => { setShopping(null); actions.questOpen(); };
+  const comeBack = () => { setVisit(null); actions.questOpen(); };
+  const place = visit ? t(visit.place === 'shop' ? 'lblWebQuestShop' : 'lblWebQuestBazaar') : null;
   const trail = [
     { label: t('lblStart'), go: leave },
-    { label: t('lblWebQuestName'), go: creating ? () => setCreating(false) : shopping ? closeShop : undefined },
-    ...(creating ? [{ label: t('lblWebQuestNew') }] : shopping ? [{ label: t('lblWebQuestShop') }] : []),
+    { label: t('lblWebQuestName'), go: creating ? () => setCreating(false) : visit ? comeBack : undefined },
+    ...(creating ? [{ label: t('lblWebQuestNew') }] : place ? [{ label: place }] : []),
   ];
-  const title = creating ? t('lblWebQuestNew') : shopping ? t('lblWebQuestShop') : t('lblWebQuestTitle');
-  const sub = creating ? undefined : shopping ? t('lblWebQuestShopLine') : t('lblWebQuestIntro');
+  const title = creating ? t('lblWebQuestNew') : place ?? t('lblWebQuestTitle');
+  const sub = creating ? undefined : visit ? t(visit.place === 'shop' ? 'lblWebQuestShopLine' : 'lblWebQuestBazaarLine') : t('lblWebQuestIntro');
   return (
     <div class="limited-page quest-page">
       {isPortrait()
@@ -58,29 +62,31 @@ export function QuestPage({ model, actions }: { model: Model; actions: Actions }
         ? <p class="muted pools-wait">{t('lblWebQuestReading')}</p>
         : creating
           ? <NewQuest page={page} actions={actions} error={model.error} />
-          : shopping
+          : visit?.place === 'shop'
             ? (shop ? <Shop shop={shop} actions={actions} error={model.error} /> : <p class="muted pools-wait">{t('lblWebQuestShopReading')}</p>)
-            : (
-              <div class="setup quest-body">
-                {page.result && <Result result={page.result} actions={actions} />}
-                <Standing quest={page.current} actions={actions} openShop={openShop} />
-                <h3 class="kicker">{t('lblWebQuestSaved')}</h3>
-                <Shelf rows={page.saved} cls={q => (q.name === page.current?.name ? 'ev quest-current' : 'ev')}
-                  create={{ title: t('lblWebQuestNew'), line: t('lblWebQuestNewLine'), go: () => setCreating(true) }}
-                  sub={q => <span class="sub">{kindLine(q)}</span>}
-                  mid={q => (
-                    <>
-                      <span class="ev-line dim">{t('lblWebQuestRecord', q.wins, q.losses)}</span>
-                      <span class="ev-line dim">{t('lblWebQuestCreditsLine', q.credits)}</span>
-                      {q.world && <span class="ev-line dim">{q.world}</span>}
-                    </>
-                  )}
-                  foot={q => (q.name === page.current?.name
-                    ? <span class="quest-is-current">✓ {t('lblWebQuestIsCurrent')}</span>
-                    : <button class="primary" onClick={() => actions.questLoad(q.name)}>{t('lblWebQuestOpen')}</button>)}
-                  remove={{ item: t('lblWebQuestDelete'), ask: () => t('lblWebQuestDeleteAsk'), keep: t('lblKeep'), go: q => actions.questDelete(q.name) }} />
-              </div>
-            )}
+            : visit
+              ? (bazaar ? <Bazaar bazaar={bazaar} actions={actions} error={model.error} /> : <p class="muted pools-wait">{t('lblWebQuestBazaarReading')}</p>)
+              : (
+                <div class="setup quest-body">
+                  {page.result && <Result result={page.result} actions={actions} />}
+                  <Standing quest={page.current} actions={actions} openShop={openShop} openBazaar={openBazaar} />
+                  <h3 class="kicker">{t('lblWebQuestSaved')}</h3>
+                  <Shelf rows={page.saved} cls={q => (q.name === page.current?.name ? 'ev quest-current' : 'ev')}
+                    create={{ title: t('lblWebQuestNew'), line: t('lblWebQuestNewLine'), go: () => setCreating(true) }}
+                    sub={q => <span class="sub">{kindLine(q)}</span>}
+                    mid={q => (
+                      <>
+                        <span class="ev-line dim">{t('lblWebQuestRecord', q.wins, q.losses)}</span>
+                        <span class="ev-line dim">{t('lblWebQuestCreditsLine', q.credits)}</span>
+                        {q.world && <span class="ev-line dim">{q.world}</span>}
+                      </>
+                    )}
+                    foot={q => (q.name === page.current?.name
+                      ? <span class="quest-is-current">✓ {t('lblWebQuestIsCurrent')}</span>
+                      : <button class="primary" onClick={() => actions.questLoad(q.name)}>{t('lblWebQuestOpen')}</button>)}
+                    remove={{ item: t('lblWebQuestDelete'), ask: () => t('lblWebQuestDeleteAsk'), keep: t('lblKeep'), go: q => actions.questDelete(q.name) }} />
+                </div>
+              )}
     </div>
   );
 }
@@ -91,7 +97,9 @@ function kindLine(q: QuestRow | QuestStanding): string {
 }
 
 /** The current quest as a row of figures. With no quest open, it says how to open one. */
-function Standing({ quest, actions, openShop }: { quest?: QuestStanding | null; actions: Actions; openShop: () => void }) {
+function Standing({ quest, actions, openShop, openBazaar }: {
+  quest?: QuestStanding | null; actions: Actions; openShop: () => void; openBazaar: () => void;
+}) {
   if (!quest) {
     return <section class="quest-standing none"><b>{t('lblWebQuestNone')}</b><span class="muted">{t('lblWebQuestNoneLine')}</span></section>;
   }
@@ -115,6 +123,7 @@ function Standing({ quest, actions, openShop }: { quest?: QuestStanding | null; 
         {stats.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}
       </dl>
       <Decks quest={quest} actions={actions} />
+      {quest.prep && <Prep quest={quest} actions={actions} />}
       <Duels quest={quest} actions={actions} />
       <Challenges quest={quest} actions={actions} />
       <div class="quest-decks quest-shop-door">
@@ -124,6 +133,15 @@ function Standing({ quest, actions, openShop }: { quest?: QuestStanding | null; 
           <button class="primary" onClick={openShop}>{t('lblWebQuestShopOpen')}</button>
         </div>
       </div>
+      {quest.prep && (
+        <div class="quest-decks quest-shop-door">
+          <h4>{t('lblWebQuestBazaar')}</h4>
+          <div class="quest-deck-new">
+            <span class="muted">{t('lblWebQuestBazaarLine')}</span>
+            <button class="primary" onClick={openBazaar}>{t('lblWebQuestBazaarOpen')}</button>
+          </div>
+        </div>
+      )}
       <p class="quest-soon">{t('lblWebQuestSoon')}</p>
     </section>
   );
@@ -163,17 +181,66 @@ function Duels({ quest, actions }: { quest: QuestStanding; actions: Actions }) {
   );
 }
 
+/** What a Fantasy quest takes into its next match: the plant, a pet and the match length its charms allow. */
+function Prep({ quest, actions }: { quest: QuestStanding; actions: Actions }) {
+  const prep = quest.prep!;
+  const set = (op: QuestPrepareOp, value?: string) => actions.questPrepare(op, value);
+  const nothing = prep.plant == null && prep.pets.length === 0 && prep.matchLengths.length < 2;
+  return (
+    <div class="quest-decks quest-prep">
+      <h4>{t('lblWebQuestPrepTitle')} <span class="muted">{t('lblWebQuestPrepAbout')}</span></h4>
+      {nothing
+        ? <p class="muted">{t('lblWebQuestPrepNothing')}</p>
+        : (
+          <div class="quest-prep-row">
+            {prep.plant != null && (
+              <label class="quest-prep-check">
+                <input type="checkbox" checked={prep.plant} onChange={e => set('plant', String(e.currentTarget.checked))} />{t('lblWebQuestPrepPlant')}
+              </label>
+            )}
+            {prep.pets.length > 0 && (
+              <label class="quest-prep-field">
+                <span>{t('lblWebQuestPrepPet')}</span>
+                <select value={prep.pet ?? ''} onChange={e => set('pet', e.currentTarget.value || undefined)}>
+                  <option value="">{t('lblWebQuestPrepNoPet')}</option>
+                  {prep.pets.map(p => <option key={p} value={p}>{p}</option>)}
+                </select>
+              </label>
+            )}
+            {prep.matchLengths.length > 1 && (
+              <span class="quest-prep-field">
+                <span>{t('lblWebQuestPrepMatch')}</span>
+                <span class="count" role="group" aria-label={t('lblWebQuestPrepMatch')}>
+                  {prep.matchLengths.map(n => (
+                    <button type="button" key={n} aria-pressed={quest.matchLength === n} onClick={() => set('matchLength', String(n))}>{t('lblWebQuestPrepBestOf', n)}</button>
+                  ))}
+                </span>
+              </span>
+            )}
+          </div>
+        )}
+    </div>
+  );
+}
+
 /** The challenges the quest offers now: duels under their own rules, for a bounty. Wins unlock them one at a time. */
 function Challenges({ quest, actions }: { quest: QuestStanding; actions: Actions }) {
   const used = quest.decks.find(d => d.name === quest.deck);
   const noDeck = !used ? t('lblWebQuestDuelNoDeck') : used.problem ? t('lblWebQuestDuelBadDeck', used.name, used.problem) : null;
   const [starting, setStarting] = useState<number | null>(null);
   useEffect(() => setStarting(null), [quest]);
+  const zeppelin = quest.prep?.zeppelin ?? 0;
   const next = quest.challengeIn === 1 ? t('lblWebQuestChallengesNext1') : quest.challengeIn > 1 ? t('lblWebQuestChallengesNextN', quest.challengeIn) : null;
   return (
     <div class="quest-decks quest-duels quest-challenges">
       <h4>{t('lblWebQuestChallengesTitle')} <span class="muted">{t('lblWebQuestChallengesAbout')}</span></h4>
       {quest.challenges.length === 0 && <p class="muted">{next ?? t('lblWebQuestChallengesNone')}</p>}
+      {zeppelin > 0 && (
+        <div class="quest-deck-new">
+          <button disabled={zeppelin !== 1} title={t('lblWebQuestZeppelinLine')} onClick={() => actions.questPrepare('zeppelin')}>{t('lblWebQuestZeppelin')}</button>
+          <span class="muted">{t(zeppelin === 1 ? 'lblWebQuestZeppelinLine' : 'lblWebQuestZeppelinUsed')}</span>
+        </div>
+      )}
       <ul>
         {quest.challenges.map((c, i) => {
           // A challenge that hands out its deck needs none of the quest's
