@@ -5,10 +5,13 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import forge.deck.CardPool;
 import forge.deck.Deck;
+import forge.deck.DeckGroup;
 import forge.deck.DeckSection;
 import forge.game.Game;
 import forge.game.player.Player;
 import forge.gamemodes.quest.QuestController;
+import forge.gamemodes.quest.QuestDraftUtils;
+import forge.gamemodes.quest.QuestEventDraft;
 import forge.gamemodes.quest.QuestUtil;
 import forge.gamemodes.quest.bazaar.QuestItemType;
 import forge.gamemodes.quest.data.QuestPreferences.QPref;
@@ -17,11 +20,13 @@ import forge.gui.GuiBase;
 import forge.item.InventoryItem;
 import forge.item.PaperCard;
 import forge.localinstance.properties.ForgeConstants;
+import forge.localinstance.properties.ForgePreferences.FPref;
 import forge.model.FModel;
 import forge.player.PlayerControllerHuman;
 import forge.util.ItemPool;
 import forge.web.quest.QuestDecks;
 import org.testng.Assert;
+import org.testng.annotations.AfterMethod;
 import org.testng.annotations.Test;
 
 import java.io.File;
@@ -40,6 +45,22 @@ public class WebQuestTest extends WebHubTest {
     @Override
     WebGuiBase gui() {
         return (WebGuiBase) GuiBase.getInterface();
+    }
+
+    /**
+     * A test that fails inside a match or a draft leaves it here. The session outlives the test, and the Quest page does not open
+     * over a match, so without this every test after the failed one would fail too, and hide which one failed first.
+     */
+    @Override
+    @AfterMethod(alwaysRun = true)
+    public void disconnectBrowsers() {
+        for (final TestBrowser browser : browsers) {
+            sessions.onMessage(browser, TestBrowser.action("leave"));
+            sessions.onMessage(browser, TestBrowser.action("questDraftCancel"));
+        }
+        // Leaving runs on the host UI thread, after whatever that thread was asked before
+        onUi(() -> { });
+        super.disconnectBrowsers();
     }
 
     @Override
@@ -1097,5 +1118,328 @@ public class WebQuestTest extends WebHubTest {
         } finally {
             FModel.getQuestPreferences().setPref(QPref.UNLIMITED_UNLOCKING, before);
         }
+    }
+
+    /** Sends something about the draft tournaments and waits for the tournaments that answer it. */
+    private JsonObject drafts(final TestBrowser host, final JsonObject ask) throws InterruptedException {
+        host.got.clear();
+        sessions.onMessage(host, ask);
+        return host.awaitMatching("questDrafts", q -> true, "the tournaments were never sent");
+    }
+
+    private static String mode(final JsonObject drafts) {
+        return drafts.get("mode").getAsString();
+    }
+
+    /** A new quest rich enough for any tournament, and the tournaments it is offered. */
+    private JsonObject tournaments(final TestBrowser host) throws InterruptedException {
+        start(host, classic(name()));
+        credits(100_000);
+        final JsonObject offered = drafts(host, TestBrowser.action("questDrafts"));
+        Assert.assertEquals(mode(offered), "select");
+        Assert.assertFalse(offered.getAsJsonArray("events").isEmpty(), "a new quest is offered no tournament");
+        return offered;
+    }
+
+    private static JsonObject enter(final JsonObject offered) {
+        return message("questDraftEnter", "index", 0, "fee", offered.getAsJsonArray("events").get(0).getAsJsonObject().get("fee").getAsInt());
+    }
+
+    /** Enters the first tournament on offer and takes the first card of every pack. Returns the tournaments once the draft is kept. */
+    private JsonObject drafted(final TestBrowser host) throws InterruptedException {
+        final JsonObject offered = tournaments(host);
+        host.got.clear();
+        sessions.onMessage(host, enter(offered));
+        host.awaitMatching("hello", h -> h.get("drafting").getAsBoolean(), "the draft never opened");
+        return pickAll(host);
+    }
+
+    /** Takes the first card of every pack until the draft ends. Returns the tournaments once the draft is kept. */
+    private JsonObject pickAll(final TestBrowser host) throws InterruptedException {
+        int last = -1;
+        // Three packs of fifteen cards in most sets, and of twenty or more in a few
+        for (int picks = 0; picks < 200; picks++) {
+            final int after = last;
+            final JsonObject state = host.awaitMatching("draft", d -> d.get("step").getAsInt() > after
+                    && (d.get("done").getAsBoolean() || d.getAsJsonArray("cards").size() > 0), "the draft stopped after " + picks + " picks");
+            if (state.get("done").getAsBoolean()) {
+                return host.awaitMatching("questDrafts", q -> "deck".equals(mode(q)), "the drafted deck was never kept in the quest");
+            }
+            last = state.get("step").getAsInt();
+            sessions.onMessage(host, message("draftPick", "step", last, "index", 0));
+        }
+        throw new AssertionError("the draft never ended");
+    }
+
+    /** Puts forty basic lands in the tournament deck, as "Add basic lands" would. */
+    private static void fortyLands() {
+        synchronized (QuestDecks.LOCK) {
+            FModel.getQuest().getDraftDecks().get(QuestEventDraft.DECK_NAME).getHumanDeck().getMain()
+                    .add(FModel.getMagicDb().getCommonCards().getCard("Forest"), 40);
+        }
+    }
+
+    /** Drafts a tournament and starts it with a deck of basic lands. Returns the tournaments with its bracket. */
+    private JsonObject inTournament(final TestBrowser host) throws InterruptedException {
+        drafted(host);
+        fortyLands();
+        final JsonObject begun = drafts(host, TestBrowser.action("questDraftBegin"));
+        Assert.assertEquals(mode(begun), "active");
+        return begun;
+    }
+
+    private static JsonArray bracket(final JsonObject drafts) {
+        return drafts.getAsJsonObject("current").getAsJsonArray("bracket");
+    }
+
+    /** The place of the bracket the player has reached. */
+    private static int reached(final JsonObject drafts) {
+        int reached = -1;
+        final JsonArray bracket = bracket(drafts);
+        for (int i = 0; i < bracket.size(); i++) {
+            if (bracket.get(i).getAsJsonObject().get("you").getAsBoolean()) {
+                reached = i;
+            }
+        }
+        return reached;
+    }
+
+    // Fails if entering a tournament does not take its fee, open its draft, keep the drafted cards in the quest and open the deck editor on them
+    @Test(timeOut = 120_000)
+    public void aTournamentIsEnteredAndDrafted() throws Exception {
+        final TestBrowser host = host();
+        final JsonObject offered = tournaments(host);
+        final int fee = offered.getAsJsonArray("events").get(0).getAsJsonObject().get("fee").getAsInt();
+        host.got.clear();
+        sessions.onMessage(host, enter(offered));
+        host.awaitMatching("hello", h -> h.get("drafting").getAsBoolean(), "the draft never opened");
+        final JsonObject first = host.awaitMatching("draft", d -> d.getAsJsonArray("cards").size() > 0, "no pack was shown");
+        Assert.assertEquals(first.getAsJsonArray("seats").size(), 8, "a tournament seats eight players");
+        Assert.assertEquals(count(q -> (int) q.getAssets().getCredits()), 100_000 - fee, "the fee was not paid");
+        final JsonObject kept = pickAll(host);
+        host.awaitMatching("hello", h -> !h.get("drafting").getAsBoolean(), "the draft never closed");
+        Assert.assertFalse(kept.getAsJsonObject("current").get("started").getAsBoolean());
+        Assert.assertEquals(kept.get("credits").getAsLong(), 100_000 - fee);
+        host.awaitMatching("editor", m -> m.has("state") && !m.get("state").isJsonNull(), "the deck editor never opened on the drafted cards");
+        synchronized (QuestDecks.LOCK) {
+            final DeckGroup group = FModel.getQuest().getDraftDecks().get(QuestEventDraft.DECK_NAME);
+            Assert.assertTrue(group.getHumanDeck().getAllCardsInASinglePool().countAll() >= 40, "the picks were not kept");
+            Assert.assertEquals(group.getAiDecks().size(), 7, "the computer players' decks were not kept");
+        }
+        // Too few cards in the deck: with deck legality on, the tournament does not start
+        synchronized (QuestDecks.LOCK) {
+            final Deck mine = FModel.getQuest().getDraftDecks().get(QuestEventDraft.DECK_NAME).getHumanDeck();
+            mine.getOrCreate(DeckSection.Sideboard).addAll(mine.getMain());
+            mine.getMain().clear();
+        }
+        FModel.getPreferences().setPref(FPref.ENFORCE_DECK_LEGALITY, true);
+        try {
+            host.got.clear();
+            sessions.onMessage(host, TestBrowser.action("questDraftBegin"));
+            host.awaitMatching("error", e -> true, "a deck with too few cards was let into the tournament");
+            final JsonObject still = host.awaitMatching("questDrafts", q -> true, "the tournaments were never sent");
+            Assert.assertEquals(mode(still), "deck");
+            Assert.assertFalse(absent(still.getAsJsonObject("current"), "deckProblem"), "the page does not say what is wrong with the deck");
+        } finally {
+            FModel.getPreferences().setPref(FPref.ENFORCE_DECK_LEGALITY, false);
+        }
+    }
+
+    // Fails if leaving the draft before its last pick keeps the fee or the tournament. Desktop gives the fee back
+    @Test(timeOut = 120_000)
+    public void leavingTheDraftGivesTheFeeBack() throws Exception {
+        final TestBrowser host = host();
+        final JsonObject offered = tournaments(host);
+        host.got.clear();
+        sessions.onMessage(host, enter(offered));
+        host.awaitMatching("draft", d -> d.getAsJsonArray("cards").size() > 0, "no pack was shown");
+        host.got.clear();
+        sessions.onMessage(host, TestBrowser.action("questDraftCancel"));
+        host.awaitMatching("hello", h -> !h.get("drafting").getAsBoolean(), "the draft never closed");
+        final JsonObject after = host.awaitMatching("questDrafts", q -> true, "the tournaments were never sent");
+        Assert.assertEquals(after.get("credits").getAsLong(), 100_000);
+        Assert.assertNotEquals(mode(after), "deck");
+        Assert.assertNotEquals(mode(after), "active");
+        Assert.assertTrue(absent(after, "current"));
+        Assert.assertEquals(count(q -> q.getAchievements().getCurrentDraftIndex()), -1, "the left tournament is still the quest's current one");
+    }
+
+    // Fails if a tournament can be entered for a fee other than the one shown, or by a quest that cannot pay it
+    @Test(timeOut = 120_000)
+    public void aTournamentIsNotEnteredForAnotherFeeOrOnCredit() throws Exception {
+        final TestBrowser host = host();
+        final JsonObject offered = tournaments(host);
+        final int fee = offered.getAsJsonArray("events").get(0).getAsJsonObject().get("fee").getAsInt();
+        host.got.clear();
+        sessions.onMessage(host, message("questDraftEnter", "index", 0, "fee", fee + 1));
+        host.awaitMatching("error", e -> true, "another fee was accepted");
+        host.awaitMatching("questDrafts", q -> "select".equals(mode(q)), "the tournaments were never sent");
+        credits(fee - 1);
+        host.got.clear();
+        sessions.onMessage(host, enter(offered));
+        host.awaitMatching("error", e -> true, "the tournament was entered on credit");
+        final JsonObject after = host.awaitMatching("questDrafts", q -> true, "the tournaments were never sent");
+        Assert.assertEquals(mode(after), "select");
+        Assert.assertEquals(after.get("credits").getAsLong(), fee - 1);
+        Assert.assertEquals(count(q -> q.getAchievements().getCurrentDraftIndex()), -1);
+    }
+
+    // Fails if the bracket is not the eight players, or walking out of a match does not give it to the opponent and end the tournament for the player
+    @Test(timeOut = 120_000)
+    public void walkingOutOfATournamentMatchForfeitsTheTournament() throws Exception {
+        final TestBrowser host = host();
+        final JsonObject begun = inTournament(host);
+        final JsonArray bracket = bracket(begun);
+        Assert.assertEquals(bracket.size(), 15);
+        int players = 0;
+        for (int i = 0; i < 8; i++) {
+            Assert.assertFalse(absent(bracket.get(i).getAsJsonObject(), "name"), "a seat of the first round is empty");
+            players += bracket.get(i).getAsJsonObject().get("you").getAsBoolean() ? 1 : 0;
+        }
+        Assert.assertEquals(players, 1);
+        final Set<Integer> faces = new HashSet<>();
+        for (int i = 0; i < 8; i++) {
+            if (!bracket.get(i).getAsJsonObject().get("you").getAsBoolean()) {
+                faces.add(bracket.get(i).getAsJsonObject().get("avatar").getAsInt());
+            }
+        }
+        Assert.assertEquals(faces.size(), 7, "the computer players do not have a face each");
+        final JsonObject current = begun.getAsJsonObject("current");
+        Assert.assertTrue(current.get("matchesLeft").getAsBoolean());
+        Assert.assertFalse(absent(current, "opponent"), "the first match has no opponent");
+        final int cards = count(q -> q.getAssets().getCardPool().countAll());
+        final int decks = count(q -> q.getMyDecks().size());
+
+        host.got.clear();
+        sessions.onMessage(host, TestBrowser.action("questDraftNext"));
+        host.awaitMatching("hello", h -> "playing".equals(h.get("screen").getAsString()), "the tournament match never opened");
+        awaitPriority(host);
+        final Game game = sessions.hostLobby().getHostedMatch().getGame();
+        Assert.assertEquals(game.getRules().getGamesPerMatch(), 3);
+        Assert.assertTrue(game.getPlayers().stream().anyMatch(p -> p.getName().equals(current.get("opponent").getAsString())),
+                "the match is not against the opponent the bracket named");
+        host.got.clear();
+        sessions.onMessage(host, TestBrowser.action("leave"));
+        host.awaitMatching("hello", h -> "quest".equals(h.get("screen").getAsString()), "leaving the match did not go back to the quest");
+        final JsonObject out = host.awaitMatching("questDrafts", q -> true, "the tournaments were never sent");
+        Assert.assertEquals(mode(out), "active");
+        Assert.assertFalse(out.getAsJsonObject("current").get("matchesLeft").getAsBoolean(), "the player who walked out still has matches");
+        Assert.assertTrue(reached(out) < 8, "the player who walked out moved on in the bracket");
+        Assert.assertEquals(out.getAsJsonObject("current").get("place").getAsInt(), 4);
+        Assert.assertTrue(absent(out.getAsJsonObject("current"), "opponent"));
+
+        final JsonObject left = drafts(host, message("questDraftLeave", "keep", false));
+        Assert.assertEquals(left.getAsJsonObject("prizes").get("place").getAsInt(), 4);
+        Assert.assertTrue(absent(left, "current"));
+        Assert.assertEquals(left.getAsJsonArray("finishes").get(3).getAsInt(), 1, "the fourth place was not counted");
+        final int now = count(q -> q.getAssets().getCardPool().countAll());
+        Assert.assertTrue(now > cards + 30, "the drafted cards did not join the quest's cards: " + cards + " then " + now);
+        Assert.assertEquals(count(q -> q.getMyDecks().size()), decks + 1, "the tournament deck did not join the quest's decks");
+        Assert.assertEquals(count(q -> q.getAchievements().getCurrentDraftIndex()), -1);
+    }
+
+    /** Gives the player's next match of the tournament to the player, as a won match does. */
+    private static void winNext() {
+        synchronized (QuestDecks.LOCK) {
+            while (QuestDraftUtils.injectRandomMatchOutcome(false)) {
+                // The matches between two computer players before the player's own
+            }
+            FModel.getQuest().getAchievements().getCurrentDraft().setWinner(QuestEventDraft.HUMAN);
+            FModel.getQuest().save();
+        }
+    }
+
+    // Fails if the champion is not paid the first place's prizes, is not asked which rare card to keep, or gets no draft token
+    @Test(timeOut = 120_000)
+    public void theChampionCollectsThePrizesAndADraftToken() throws Exception {
+        final TestBrowser host = host();
+        inTournament(host);
+        winNext();
+        final JsonObject second = drafts(host, TestBrowser.action("questDrafts"));
+        Assert.assertTrue(reached(second) >= 8 && reached(second) < 12, "a won first match did not move the player on");
+        Assert.assertEquals(second.getAsJsonObject("current").get("place").getAsInt(), 3);
+        Assert.assertFalse(absent(second.getAsJsonObject("current"), "opponent"), "the second round has no opponent for the player");
+        winNext();
+        winNext();
+        final JsonObject won = drafts(host, TestBrowser.action("questDrafts"));
+        Assert.assertEquals(reached(won), 14);
+        Assert.assertFalse(won.getAsJsonObject("current").get("matchesLeft").getAsBoolean());
+        final long credits = won.get("credits").getAsLong();
+
+        host.got.clear();
+        sessions.onMessage(host, message("questDraftLeave", "keep", false));
+        JsonObject left = null;
+        final Set<Integer> answered = new HashSet<>();
+        for (int i = 0; i < 600 && left == null; i++) {
+            for (final JsonObject m : new ArrayList<>(host.got)) {
+                final String type = m.get("t").getAsString();
+                if ("hostChoice".equals(type) && answered.add(m.get("id").getAsInt())) {
+                    final JsonObject reply = message("hostChoice", "id", m.get("id").getAsInt());
+                    final JsonArray first = new JsonArray();
+                    first.add(0);
+                    reply.add("value", first);
+                    sessions.onMessage(host, reply);
+                }
+                if ("questDrafts".equals(type)) {
+                    left = m;
+                }
+            }
+            Thread.sleep(100);
+        }
+        Assert.assertNotNull(left, "the prizes were never paid");
+        Assert.assertEquals(answered.size(), 1, "the champion was not asked which rare card to keep");
+        Assert.assertEquals(left.getAsJsonObject("prizes").get("place").getAsInt(), 1);
+        Assert.assertFalse(left.getAsJsonObject("prizes").getAsJsonArray("rewards").isEmpty());
+        Assert.assertEquals(left.get("tokens").getAsInt(), 1, "the champion got no draft token");
+        Assert.assertEquals(left.getAsJsonArray("finishes").get(0).getAsInt(), 1);
+        Assert.assertTrue(left.get("credits").getAsLong() > credits, "the champion was paid no credits");
+        Assert.assertFalse(left.getAsJsonArray("formats").isEmpty(), "a quest with a token is offered no format to spend it on");
+
+        // The token buys a tournament of a format on offer, and of no other
+        final int offered = left.getAsJsonArray("events").size();
+        host.got.clear();
+        sessions.onMessage(host, message("questDraftToken", "format", "No such format"));
+        host.awaitMatching("error", e -> true, "a token was spent on a format that does not exist");
+        Assert.assertEquals(host.awaitMatching("questDrafts", q -> true, "the tournaments were never sent").get("tokens").getAsInt(), 1);
+        final JsonObject spent = drafts(host, message("questDraftToken", "format", left.getAsJsonArray("formats").get(0).getAsString()));
+        Assert.assertEquals(spent.get("tokens").getAsInt(), 0);
+        Assert.assertEquals(spent.getAsJsonArray("events").size(), offered + 1, "the token bought no tournament");
+    }
+
+    // Fails if a tournament match that is won does not move the player on in the bracket, or is recorded twice when the player leaves the table
+    @Test(timeOut = 120_000)
+    public void aWonTournamentMatchMovesThePlayerOn() throws Exception {
+        final TestBrowser host = host();
+        inTournament(host);
+        host.got.clear();
+        sessions.onMessage(host, TestBrowser.action("questDraftNext"));
+        host.awaitMatching("hello", h -> "playing".equals(h.get("screen").getAsString()), "the tournament match never opened");
+        Game last = null;
+        for (int won = 0; won < 2; won++) {
+            final Game before = last;
+            awaitTrue(() -> sessions.hostLobby() != null && sessions.hostLobby().getHostedMatch() != null
+                    && sessions.hostLobby().getHostedMatch().getGame() != before, "the next game never started");
+            awaitPriority(host);
+            final Game game = sessions.hostLobby().getHostedMatch().getGame();
+            last = game;
+            host.got.clear();
+            for (final Player p : game.getPlayers()) {
+                if (!(p.getController() instanceof PlayerControllerHuman)) {
+                    p.concede();
+                }
+            }
+            sessions.onMessage(host, TestBrowser.action("ok"));
+            host.awaitMatching("gameOver", g -> true, "the game never ended");
+            if (won == 0) {
+                host.got.clear();
+                sessions.onMessage(host, message("nextGame", "decision", "CONTINUE"));
+            }
+        }
+        sessions.onMessage(host, TestBrowser.action("leave"));
+        final JsonObject after = host.awaitMatching("questDrafts", q -> true, "the tournaments were never sent");
+        final int reached = reached(after);
+        Assert.assertTrue(reached >= 8 && reached < 12, "the won match did not move the player to the second round: " + reached);
+        Assert.assertTrue(after.getAsJsonObject("current").get("matchesLeft").getAsBoolean());
+        Assert.assertEquals(after.getAsJsonObject("current").get("place").getAsInt(), 3);
     }
 }

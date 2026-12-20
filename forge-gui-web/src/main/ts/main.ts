@@ -335,6 +335,7 @@ function apply(msg: ServerMessage): void {
     case 'quests': model.quests = msg; break;
     case 'questShop': model.questShop = msg; break;
     case 'questBazaar': model.questBazaar = msg; break;
+    case 'questDrafts': model.questDrafts = msg; break;
     case 'limitedResult': model.limitedResult = msg; break;
     case 'draft':
       model.draft = msg;

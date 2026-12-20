@@ -116,6 +116,18 @@ export interface PageActions {
   questTravel(world: string): void;
   /** Unlocks a set for the current quest's format, at the price the page showed. */
   questUnlock(code: string, price: number): void;
+  /** Asks for the current quest's draft tournaments. */
+  questDrafts(): void;
+  /** Pays a tournament's fee and starts its draft. fee is the fee the page showed. */
+  questDraftEnter(index: number, fee: number): void;
+  /** Leaves the tournament's draft before its last pick. The fee comes back. */
+  questDraftCancel(): void;
+  questDraftDeck(): void;
+  questDraftBegin(): void;
+  questDraftNext(): void;
+  /** Leaves the tournament or collects its prizes. keep also saves the drafted decks as an ordinary draft. */
+  questDraftLeave(keep: boolean): void;
+  questDraftToken(format: string): void;
 
   /** Opens a table others can join by link, then makes it a draft or sealed table. */
   openLimitedTable(kind: EventFormat): void;
@@ -284,6 +296,14 @@ export function createActions(send: Send): PageActions {
     questPrepare: (op, value) => send({ t: 'questPrepare', op, value }),
     questTravel: world => send({ t: 'questTravel', world }),
     questUnlock: (code, price) => send({ t: 'questUnlock', code, price }),
+    questDrafts: () => send({ t: 'questDrafts' }),
+    questDraftEnter: (index, fee) => send({ t: 'questDraftEnter', index, fee }),
+    questDraftCancel: () => send({ t: 'questDraftCancel' }),
+    questDraftDeck: () => send({ t: 'questDraftDeck' }),
+    questDraftBegin: () => send({ t: 'questDraftBegin' }),
+    questDraftNext: () => send({ t: 'questDraftNext' }),
+    questDraftLeave: keep => send({ t: 'questDraftLeave', keep }),
+    questDraftToken: format => send({ t: 'questDraftToken', format }),
     setFormat: format => send({ t: 'setFormat', format }),
     setVariant: (variant, on) => send({ t: 'setVariant', variant, on }),
     setArchenemy: index => send({ t: 'setArchenemy', index }),

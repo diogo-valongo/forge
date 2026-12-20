@@ -51,6 +51,7 @@ import forge.web.WebSession.Stage;
 import forge.web.deck.DeckFacts;
 import forge.web.deck.DeckStore;
 import forge.web.deck.DeckWorkspace;
+import forge.web.limited.OfflineDraft;
 import forge.web.protocol.BrowserChannel;
 import forge.web.protocol.Commands;
 import forge.web.protocol.FromBrowser.Plain;
@@ -59,6 +60,9 @@ import forge.web.protocol.FromBrowser.QuestDeckOp;
 import forge.web.protocol.FromBrowser.QuestDelete;
 import forge.web.protocol.FromBrowser.QuestBazaarBuy;
 import forge.web.protocol.FromBrowser.QuestChallenge;
+import forge.web.protocol.FromBrowser.QuestDraftEnter;
+import forge.web.protocol.FromBrowser.QuestDraftLeave;
+import forge.web.protocol.FromBrowser.QuestDraftToken;
 import forge.web.protocol.FromBrowser.QuestDuel;
 import forge.web.protocol.FromBrowser.QuestLoad;
 import forge.web.protocol.FromBrowser.QuestNew;
@@ -127,12 +131,20 @@ public final class WebQuest implements IHasForgeLog {
     private QuestResult result;
     /** The current quest's shop as the page was last sent it. Used under the quests' lock. */
     private final QuestCardShop shop = new QuestCardShop();
+    /** The current quest's draft tournaments. */
+    private final QuestTournaments tournaments;
 
     public WebQuest(final WebSession session, final WebGuiBase ui, final DeckWorkspace decks, final NetplaySeat local) {
         this.session = session;
         this.ui = ui;
         this.decks = decks;
         this.local = local;
+        this.tournaments = new QuestTournaments(this, session, ui, decks, local);
+    }
+
+    /** The tournament draft this session is picking in, or null. */
+    public OfflineDraft draft() {
+        return tournaments.draft();
     }
 
     /** A duel in progress. settle is the result screen's logic for the last game that ended, or null before a game has ended. */
@@ -170,7 +182,16 @@ public final class WebQuest implements IHasForgeLog {
             .on(QuestBazaarBuy.class, (q, ch, b) -> q.bazaar(ch, b))
             .on(QuestPrepare.class, (q, ch, p) -> q.prepare(ch, p))
             .on(QuestTravel.class, (q, ch, t) -> q.change(ch, () -> q.travel(t.world())))
-            .on(QuestUnlock.class, (q, ch, u) -> q.unlock(ch, u));
+            .on(QuestUnlock.class, (q, ch, u) -> q.unlock(ch, u))
+            .on(Plain.questDrafts, (q, ch, c) -> q.tournaments.send(ch))
+            .on(QuestDraftEnter.class, (q, ch, e) -> q.tournaments.enter(ch, e))
+            .on(Plain.questDraftCancel, (q, ch, c) -> q.tournaments.cancel())
+            .on(Plain.questDraftDeck, (q, ch, c) -> q.tournaments.editDeck(ch))
+            .on(Plain.questDraftBegin, (q, ch, c) -> q.tournaments.begin(ch))
+            .on(QuestDraftToken.class, (q, ch, t) -> q.tournaments.spendToken(ch, t))
+            .on(QuestDraftLeave.class, (q, ch, l) -> q.tournaments.leave(ch, l))
+            // A match is started on the host UI thread, like every other match
+            .on(Plain.questDraftNext, (q, ch, c) -> q.ui.invokeInEdtLater(q.tournaments::next));
 
     private void open(final BrowserChannel channel) {
         final Stage now = session.stage();
@@ -258,7 +279,7 @@ public final class WebQuest implements IHasForgeLog {
         return null;
     }
 
-    private Quests page(final boolean made) {
+    Quests page(final boolean made) {
         return page(made, null);
     }
 
@@ -768,6 +789,9 @@ public final class WebQuest implements IHasForgeLog {
      * as the player takes to choose one.
      */
     public void leaving() {
+        if (tournaments.leaving()) {
+            return;
+        }
         final Duel duel = playing;
         final GameView game = duel == null ? null : duel.match.getGameView();
         if (game != null && !game.isMatchOver() && duel.walkout == null) {
@@ -780,6 +804,10 @@ public final class WebQuest implements IHasForgeLog {
      * sent in the same step, so that it shows the result. channel is null when no browser is there to show it.
      */
     public void leftMatch(final BrowserChannel channel) {
+        if (tournaments.inMatch()) {
+            tournaments.leftMatch(channel);
+            return;
+        }
         ui.runBackgroundTask("Quests", () -> {
             synchronized (QUESTS) {
                 Duel duel = playing;

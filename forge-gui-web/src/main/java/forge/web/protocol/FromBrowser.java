@@ -21,7 +21,7 @@ public final class FromBrowser {
     }
 
     /** Messages that are only a name. */
-    public enum Plain { decks, join, lobby, leaveLobby, addresses, cardSets, netDecks, leave, limitedLeave, poolClose, draftDiscard, gauntletNext, gauntletRestart, gauntletLeave, puzzleOpen, puzzleLeave, questOpen, questLeave, questResultSeen, questShop, questShopSellExtras, questBazaar, eventStart, eventNew,
+    public enum Plain { decks, join, lobby, leaveLobby, addresses, cardSets, netDecks, leave, limitedLeave, poolClose, draftDiscard, gauntletNext, gauntletRestart, gauntletLeave, puzzleOpen, puzzleLeave, questOpen, questLeave, questResultSeen, questShop, questShopSellExtras, questBazaar, questDrafts, questDraftCancel, questDraftDeck, questDraftBegin, questDraftNext, eventStart, eventNew,
         ok, cancel, endTurn, stopYield, autoPass, undo, concede, macroRepeat,
         editorClose, editorUndo }
 
@@ -461,6 +461,21 @@ public final class FromBrowser {
 
     @Command("questPrepare")
     public record QuestPrepare(QuestPrepareOp op, @Nullable String value) {
+    }
+
+    /** Enters a draft tournament of the current quest. index is its place in the list last sent, and fee the entry fee shown. */
+    @Command("questDraftEnter")
+    public record QuestDraftEnter(int index, int fee) {
+    }
+
+    /** Leaves the quest's tournament, or collects its prizes once the player has no match left. keep also saves the drafted decks as an ordinary draft. */
+    @Command("questDraftLeave")
+    public record QuestDraftLeave(boolean keep) {
+    }
+
+    /** Spends a draft token on a new tournament. format is one of the names the tournaments were sent with. */
+    @Command("questDraftToken")
+    public record QuestDraftToken(String format) {
     }
 
     /** Moves the current quest to another world. world is one of the names the Quest page was sent. */

@@ -68,6 +68,8 @@ export interface UiState {
   /** Which side column panels are open. Stored in the browser across sessions. */
   sidePanels: { log: boolean; chat: boolean };
   draftHidden: boolean;
+  /** The Quest page shows the quest's draft tournaments. Kept here because the page is taken down while a draft or a match is on screen. */
+  questDrafts: boolean;
   /** The hovered card or player is pinned open as a sheet, after a long press on a phone. */
   inspect: boolean;
   /** The hand is open as a drawer over the board, on a phone. */
@@ -115,6 +117,7 @@ export const ui: UiState = {
   cardText: false,
   sidePanels: { log: true, chat: true, ...storedSidePanels() },
   draftHidden: false,
+  questDrafts: false,
   inspect: false,
   handOpen: false,
   openSeat: null,
