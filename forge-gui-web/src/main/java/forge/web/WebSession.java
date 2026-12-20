@@ -24,6 +24,7 @@ import forge.web.limited.OfflinePools;
 import forge.web.limited.OfflineLimited;
 import forge.web.gauntlet.WebGauntlet;
 import forge.web.puzzle.WebPuzzle;
+import forge.web.conquest.WebConquest;
 import forge.web.quest.WebQuest;
 import forge.web.lobby.Lobby;
 import forge.web.lobby.LobbyFormats;
@@ -147,6 +148,7 @@ public final class WebSession implements IHasForgeLog {
     private final WebGauntlet gauntlet;
     private final WebPuzzle puzzle;
     private final WebQuest quest;
+    private final WebConquest conquest;
     private final EventSeat eventSeat;
     private final TableCommands table;
     /**
@@ -158,7 +160,7 @@ public final class WebSession implements IHasForgeLog {
     private volatile long leftAt;
 
     /** Where the browser is. Each stage holds only what exists at that stage. */
-    public sealed interface Stage permits Menu, Opening, Setup, Event, Playing, GauntletPage, PuzzlePage, QuestPage { }
+    public sealed interface Stage permits Menu, Opening, Setup, Event, Playing, GauntletPage, PuzzlePage, QuestPage, ConquestPage { }
 
     /** The start page. For a guest, this is waiting for the host to open a game. */
     public record Menu() implements Stage { }
@@ -185,6 +187,9 @@ public final class WebSession implements IHasForgeLog {
 
     /** The Puzzle page (forge.web.puzzle). */
     public record PuzzlePage() implements Stage { }
+
+    /** The Planar Conquest page (forge.web.conquest, Forja-Mágica). */
+    public record ConquestPage() implements Stage { }
 
     /** The Quest page (forge.web.quest). */
     public record QuestPage() implements Stage { }
@@ -215,6 +220,7 @@ public final class WebSession implements IHasForgeLog {
         this.gauntlet = new WebGauntlet(this, ui, local);
         this.puzzle = new WebPuzzle(this, ui, local);
         this.quest = new WebQuest(this, ui, decks, local);
+        this.conquest = new WebConquest(this, ui);
         this.eventSeat = new EventSeat(this, ui, lobby, decks, local, sessions::hostLobby, sessions::seatsChanged);
         this.table = new TableCommands(this, lobby, decks, limited, ui, sessions);
     }
@@ -250,7 +256,8 @@ public final class WebSession implements IHasForgeLog {
     /** Whether this session is holding a game open. This keeps the host's seat reserved. */
     boolean hasGame() {
         final Stage now = stage;
-        return now instanceof Setup || now instanceof Event || now instanceof Playing || now instanceof GauntletPage || now instanceof PuzzlePage || now instanceof QuestPage;
+        return now instanceof Setup || now instanceof Event || now instanceof Playing || now instanceof GauntletPage || now instanceof PuzzlePage || now instanceof QuestPage
+                || now instanceof ConquestPage;
     }
 
     /** Moves to the next stage only if the browser is still at the stage the caller saw. The old GUI is closed unless the new stage keeps it. */
@@ -400,6 +407,8 @@ public final class WebSession implements IHasForgeLog {
             gauntlet.send(channel);
         } else if (now instanceof PuzzlePage) {
             puzzle.send(channel);
+        } else if (now instanceof ConquestPage) {
+            conquest.send(channel);
         } else if (now instanceof QuestPage) {
             quest.send(channel);
             // A quest's tournament draft is picked over the Quest page (Forja-Mágica)
@@ -438,7 +447,7 @@ public final class WebSession implements IHasForgeLog {
         if (command == null) {
             netLog.warn("Unknown browser message {}", LogSafe.forLog(msg.toString(), 200));
         } else if (gauntletRound(command) || WebGauntlet.COMMANDS.run(gauntlet, channel, command)
-                || WebPuzzle.COMMANDS.run(puzzle, channel, command) || WebQuest.COMMANDS.run(quest, channel, command)
+                || WebPuzzle.COMMANDS.run(puzzle, channel, command) || WebQuest.COMMANDS.run(quest, channel, command) || WebConquest.COMMANDS.run(conquest, channel, command)
                 || COMMANDS.run(this, channel, command) || TableCommands.COMMANDS.run(table, channel, command)
                 || OfflineLimited.COMMANDS.run(limited, channel, command)) {
             return;
@@ -787,6 +796,9 @@ public final class WebSession implements IHasForgeLog {
         }
         if (stage instanceof QuestPage) {
             return Screen.quest;
+        }
+        if (stage instanceof ConquestPage) {
+            return Screen.conquest;
         }
         return stage instanceof Playing ? Screen.playing : Screen.menu;
     }

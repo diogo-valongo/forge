@@ -42,7 +42,7 @@ public final class ToBrowser {
     }
 
     /** The page the browser shows: the start page, a seat being taken, match setup, the Limited pages, or a match. */
-    public enum Screen { menu, opening, setup, event, playing, gauntlet, puzzle, quest }
+    public enum Screen { menu, opening, setup, event, playing, gauntlet, puzzle, quest, conquest }
 
     /**
      * eventKind is set on the event screen.
@@ -812,6 +812,40 @@ public final class ToBrowser {
      */
     public record QuestShopItem(String name, String kind, @Nullable String rarity, @Nullable String edition, boolean foil, String image,
             @Nullable String note, int price, int count, int decks) {
+    }
+
+    /**
+     * The Planar Conquest page (Forja-Mágica): the saved conquests, the current one's standing, and the planes a new conquest can
+     * start on. current is null when no conquest is loaded. made is set once, on the answer to a new conquest, so the page leaves
+     * its form.
+     */
+    @Message("conquests")
+    public record Conquests(List<ConquestRow> saved, @Nullable ConquestStanding current, List<ConquestPlaneChoice> planes, boolean made) {
+    }
+
+    /** A saved conquest. progress is the share of all events conquered, such as 12%. */
+    public record ConquestRow(String name, String progress, String plane, int shards, int cards) {
+    }
+
+    /** A plane a conquest can start on. name is what the page sends back, and image the key of one of the plane's cards, if it has any. */
+    public record ConquestPlaneChoice(String name, String title, String description, int events, @Nullable String image) {
+    }
+
+    /** A card by name with the key of its picture. */
+    public record ConquestCard(String name, String image) {
+    }
+
+    /** What a new conquest on a plane can start with. planeswalkers is empty until a commander is named. */
+    @Message("conquestChoices")
+    public record ConquestChoices(String plane, @Nullable String commander, List<ConquestCard> commanders, List<ConquestCard> planeswalkers) {
+    }
+
+    /**
+     * The current conquest's standing. conquered and events count the current plane's events, and wins and losses the battles
+     * fought on it.
+     */
+    public record ConquestStanding(String name, String progress, String plane, String region, ConquestCard commander, ConquestCard planeswalker,
+            int shards, int emblems, int cards, int commanders, int planes, int planesTotal, int conquered, int events, int wins, int losses) {
     }
 
     /**
