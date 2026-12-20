@@ -52,7 +52,7 @@ export function QuestPage({ model, actions }: { model: Model; actions: Actions }
           ? <NewQuest page={page} actions={actions} error={model.error} />
           : (
             <div class="setup quest-body">
-              <Standing quest={page.current} />
+              <Standing quest={page.current} actions={actions} />
               <h3 class="kicker">{t('lblWebQuestSaved')}</h3>
               <Shelf rows={page.saved} cls={q => (q.name === page.current?.name ? 'ev quest-current' : 'ev')}
                 create={{ title: t('lblWebQuestNew'), line: t('lblWebQuestNewLine'), go: () => setCreating(true) }}
@@ -80,14 +80,14 @@ function kindLine(q: QuestRow | QuestStanding): string {
 }
 
 /** The current quest as a row of figures. With no quest open, it says how to open one. */
-function Standing({ quest }: { quest?: QuestStanding | null }) {
+function Standing({ quest, actions }: { quest?: QuestStanding | null; actions: Actions }) {
   if (!quest) {
     return <section class="quest-standing none"><b>{t('lblWebQuestNone')}</b><span class="muted">{t('lblWebQuestNoneLine')}</span></section>;
   }
   const stats: [string, string | number][] = [
     [t('lblCredits'), quest.credits], [t('lblLife'), quest.life], [t('lblWebQuestLevel'), quest.level], [t('lblWins'), quest.wins],
     [t('lblLosses'), quest.losses], [t('lblWebQuestStreak'), `${quest.streak} (${quest.bestStreak})`], [t('lblWebQuestCards'), quest.cards],
-    [t('lblWebQuestDecks'), quest.decks],
+    [t('lblWebQuestDecks'), quest.decks.length],
   ];
   return (
     <section class="quest-standing">
@@ -103,8 +103,58 @@ function Standing({ quest }: { quest?: QuestStanding | null }) {
       <dl class="quest-stats">
         {stats.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}
       </dl>
+      <Decks quest={quest} actions={actions} />
       <p class="quest-soon">{t('lblWebQuestSoon')}</p>
     </section>
+  );
+}
+
+/** The current quest's decks: which one its duels use, and the way into the deck editor. */
+function Decks({ quest, actions }: { quest: QuestStanding; actions: Actions }) {
+  const [name, setName] = useState('');
+  const [removing, setRemoving] = useState<string | null>(null);
+  const wanted = name.trim();
+  const taken = quest.decks.some(d => d.name.toLowerCase() === wanted.toLowerCase());
+  const create = () => { actions.questDeck('create', wanted); setName(''); };
+  return (
+    <div class="quest-decks">
+      <h4>{t('lblWebQuestDecksTitle')}</h4>
+      {quest.decks.length === 0 && <p class="muted">{t('lblWebQuestDecksNone')}</p>}
+      <ul>
+        {quest.decks.map(d => (
+          <li key={d.name} class={d.name === quest.deck ? 'used' : undefined}>
+            <span class="quest-deck-text">
+              <b>{d.name}</b>
+              <span class="muted">{t('lblWebQuestDeckCards', d.cards)}</span>
+              {d.problem ? <span class="quest-deck-no">{d.problem}</span> : <span class="quest-deck-yes">{t('lblWebQuestDeckReady')}</span>}
+            </span>
+            {removing === d.name
+              ? (
+                <span class="quest-deck-acts">
+                  <span class="muted">{t('lblWebQuestDeckDeleteAsk')}</span>
+                  <button class="danger" onClick={() => { setRemoving(null); actions.questDeck('delete', d.name); }}>{t('lblDelete')}</button>
+                  <button onClick={() => setRemoving(null)}>{t('lblKeep')}</button>
+                </span>
+              )
+              : (
+                <span class="quest-deck-acts">
+                  {d.name === quest.deck
+                    ? <span class="quest-is-current">✓ {t('lblWebQuestDeckUsed')}</span>
+                    : <button onClick={() => actions.questDeck('use', d.name)}>{t('lblWebQuestDeckUse')}</button>}
+                  <button class="primary" onClick={() => actions.questDeck('open', d.name)}>{t('lblEdit')}</button>
+                  <button aria-label={t('lblWebQuestDeckDelete', d.name)} title={t('lblWebQuestDeckDelete', d.name)} onClick={() => setRemoving(d.name)}>✕</button>
+                </span>
+              )}
+          </li>
+        ))}
+      </ul>
+      <form class="quest-deck-new" onSubmit={e => { e.preventDefault(); if (wanted && !taken) create(); }}>
+        <input class="quest-name" value={name} maxLength={LONGEST_NAME} autocomplete="off" placeholder={t('lblWebQuestDeckNewName')}
+          aria-label={t('lblWebQuestDeckNewName')} onInput={e => setName(e.currentTarget.value)} />
+        <button type="submit" disabled={!wanted || taken}>{t('lblWebQuestDeckNew')}</button>
+        {taken && <span class="quest-deck-no">{t('lblWebQuestDeckTaken', wanted)}</span>}
+      </form>
+    </div>
   );
 }
 

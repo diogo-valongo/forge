@@ -20,6 +20,7 @@ import forge.util.Localizer;
 import forge.util.storage.IStorage;
 import forge.web.WebGuiBase;
 import forge.web.deck.DeckCatalog.OnDevice;
+import forge.web.quest.QuestDecks;
 import forge.web.lobby.Lobby;
 import forge.web.protocol.BrowserChannel;
 import forge.web.protocol.Commands;
@@ -242,6 +243,21 @@ public final class DeckWorkspace implements IHasForgeLog {
         }
     }
 
+    /** Opens a deck of the current quest (Forja-Mágica). It is edited like a pool, with the quest's unused cards as the pool, and saves back into the quest. */
+    public synchronized void openQuestDeck(final Deck saved, final String quest, final GameType type, final BrowserChannel channel) {
+        final CardPool side = new CardPool();
+        if (saved.has(DeckSection.Sideboard)) {
+            side.addAll(saved.get(DeckSection.Sideboard));
+        }
+        editor = new DeckEditor(QuestDecks.view(saved), false, true, new DeckEditor.Quest(quest, side), LegalityScope.of(type, null), storages,
+                false, this::sendDeviceDeck);
+        editorSeat = null;
+        editorPath = "";
+        if (channel != null) {
+            channel.send(new EditorMessage(editor.state()));
+        }
+    }
+
     /** A guest's event pool is stored in its browser. It is sent again on each reconnect until the browser confirms it stored it. */
     public synchronized void openEventPool(final Deck pool, final GameType type, final IStorage<Deck> eventDecks, final String deviceId,
             final BrowserChannel channel) {
@@ -353,11 +369,13 @@ public final class DeckWorkspace implements IHasForgeLog {
         final DeckEditor e;
         final LegalityScope check;
         final Deck deck;
+        final boolean leaderless;
         // Take a copy, because other threads can open or change the editor while the search runs
         synchronized (this) {
             e = editor;
             check = e == null ? LegalityScope.none() : e.check();
             deck = e == null ? new Deck("") : new Deck(e.deck());
+            leaderless = e != null && e.leaderless();
         }
         final DeckSection section = q.section();
         if (section != null && section != DeckSection.Main && section != DeckSection.Sideboard && section != DeckSection.Commander) {
@@ -369,7 +387,7 @@ public final class DeckWorkspace implements IHasForgeLog {
         final List<PaperCard> commanders = Legality.commanders(deck, check);
         final DeckFormat df = check.deckFormat();
         // A commander deck without a commander shows only cards that can be its commander. A Background is shown only once the deck has a commander
-        final Predicate<PaperCard> commanderOnly = df.hasCommander() && commanders.isEmpty()
+        final Predicate<PaperCard> commanderOnly = df.hasCommander() && commanders.isEmpty() && !leaderless
                 ? c -> df.isAllowedCommander(c.getRules(), Legality.enforced()) && !c.getRules().getType().hasSubtype("Background")
                 : null;
         final CardPool inDeck = deck.getAllCardsInASinglePool(true, false);

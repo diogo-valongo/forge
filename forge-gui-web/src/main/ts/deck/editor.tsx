@@ -104,7 +104,7 @@ export function Editor({ model, actions }: { model: Model; actions: Actions }) {
   );
   // Shown in the header, and on a phone in the deck summary, next to the verdict it explains
   const check = planar ? null : state.limited
-    ? <span class="check-fixed">{state.format === 'CommanderDraft' ? state.check : t('lblWebEditorLimitedFixed')}</span>
+    ? <span class="check-fixed">{state.format === 'CommanderDraft' || state.format === 'Quest' || state.format === 'QuestCommander' ? state.check : t('lblWebEditorLimitedFixed')}</span>
     : <CheckControl model={model} state={state} actions={actions} />;
   return (
     <div class="editor-page">

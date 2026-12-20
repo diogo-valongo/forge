@@ -312,6 +312,8 @@ function apply(msg: ServerMessage): void {
     case 'editor':
       // When the editor closes on a pool's deck, the pools are requested again, because the new deck changes them
       if (!msg.state && model.editor && model.screen === 'event') wire.limitedOpen(model.eventKind ?? 'SEALED', false);
+      // A quest's deck list shows each deck's size and verdict, which the editor has just changed
+      if (!msg.state && model.editor && model.screen === 'quest') wire.questOpen();
       model.editor = msg.state ?? null;
       break;
     // Scrolling requests the next page of the same query. That page is appended to the rows already shown

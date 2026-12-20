@@ -431,6 +431,13 @@ public final class FromBrowser {
     public record QuestDelete(String name) {
     }
 
+    /** What to do with a deck of the current quest. create makes an empty deck and opens it in the editor, and use makes it the deck the quest's duels are played with. */
+    public enum QuestDeckOp { create, open, delete, use }
+
+    @Command("questDeck")
+    public record QuestDeck(QuestDeckOp op, String name) {
+    }
+
     /** Starts the puzzle saved under this file name (forge.web.puzzle). */
     @Command("puzzleStart")
     public record PuzzleStart(String file) {

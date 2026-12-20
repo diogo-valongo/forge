@@ -3,6 +3,7 @@ package forge.web.quest;
 import forge.deck.Deck;
 import forge.gamemodes.quest.data.DeckConstructionRules;
 import forge.game.GameFormat;
+import forge.game.GameType;
 import forge.gamemodes.quest.QuestController;
 import forge.gamemodes.quest.QuestMode;
 import forge.gamemodes.quest.QuestUtil;
@@ -22,12 +23,18 @@ import forge.web.WebSession;
 import forge.web.WebSession.Menu;
 import forge.web.WebSession.QuestPage;
 import forge.web.WebSession.Stage;
+import forge.web.deck.DeckFacts;
+import forge.web.deck.DeckStore;
+import forge.web.deck.DeckWorkspace;
 import forge.web.protocol.BrowserChannel;
 import forge.web.protocol.Commands;
 import forge.web.protocol.FromBrowser.Plain;
+import forge.web.protocol.FromBrowser.QuestDeck;
+import forge.web.protocol.FromBrowser.QuestDeckOp;
 import forge.web.protocol.FromBrowser.QuestDelete;
 import forge.web.protocol.FromBrowser.QuestLoad;
 import forge.web.protocol.FromBrowser.QuestNew;
+import forge.web.protocol.ToBrowser.QuestDeckRow;
 import forge.web.protocol.ToBrowser.QuestRow;
 import forge.web.protocol.ToBrowser.QuestStanding;
 import forge.web.protocol.ToBrowser.QuestWorldChoice;
@@ -55,14 +62,16 @@ public final class WebQuest implements IHasForgeLog {
     private static final int LONGEST_NAME = 40;
     private static final int MOST_DIFFICULT = 3;
     /** The quest files and FModel's current quest are shared by every session, so one session reads or changes them at a time. */
-    private static final Object QUESTS = new Object();
+    private static final Object QUESTS = QuestDecks.LOCK;
 
     private final WebSession session;
     private final WebGuiBase ui;
+    private final DeckWorkspace decks;
 
-    public WebQuest(final WebSession session, final WebGuiBase ui) {
+    public WebQuest(final WebSession session, final WebGuiBase ui, final DeckWorkspace decks) {
         this.session = session;
         this.ui = ui;
+        this.decks = decks;
     }
 
     public static final Commands<WebQuest> COMMANDS = new Commands<WebQuest>()
@@ -70,7 +79,8 @@ public final class WebQuest implements IHasForgeLog {
             .on(Plain.questLeave, (q, ch, c) -> q.leavePage())
             .on(QuestNew.class, (q, ch, n) -> q.change(ch, () -> q.create(n)))
             .on(QuestLoad.class, (q, ch, l) -> q.change(ch, () -> q.load(l.name())))
-            .on(QuestDelete.class, (q, ch, d) -> q.change(ch, () -> q.delete(d.name())));
+            .on(QuestDelete.class, (q, ch, d) -> q.change(ch, () -> q.delete(d.name())))
+            .on(QuestDeck.class, (q, ch, d) -> q.deck(ch, d));
 
     private void open(final BrowserChannel channel) {
         final Stage now = session.stage();
@@ -218,8 +228,105 @@ public final class WebQuest implements IHasForgeLog {
                 quest.getDeckConstructionRules() == DeckConstructionRules.Commander, quest.getAchievements().getDifficulty(), quest.getLevel(),
                 quest.getAchievements().getWin(), quest.getAchievements().getLost(), quest.getAchievements().getWinStreakCurrent(),
                 quest.getAchievements().getWinStreakBest(), quest.getAssets().getCredits(), quest.getAssets().getLife(quest.getMode()),
-                quest.getAssets().getCardPool().countAll(), quest.getMyDecks().size(), world == null ? null : world.getName(),
+                quest.getAssets().getCardPool().countAll(), deckRows(quest), usedDeck(quest), world == null ? null : world.getName(),
                 quest.getFormat() == null ? null : quest.getFormat().getName());
+    }
+
+    /** The quest's decks by name. Each is checked against the quest's deck rules, as desktop checks the deck before a duel. */
+    private static List<QuestDeckRow> deckRows(final QuestController quest) {
+        final GameType rules = rules(quest);
+        final List<QuestDeckRow> rows = new ArrayList<>();
+        for (final Deck deck : quest.getMyDecks()) {
+            rows.add(new QuestDeckRow(deck.getName(), QuestDecks.size(deck), DeckFacts.problem(deck, rules, null)));
+        }
+        rows.sort(Comparator.comparing(QuestDeckRow::name, String.CASE_INSENSITIVE_ORDER));
+        return rows;
+    }
+
+    /** The deck the quest's duels are played with, when it still exists. */
+    private static String usedDeck(final QuestController quest) {
+        final String name = quest.getCurrentDeck();
+        return name != null && quest.getMyDecks().contains(name) ? name : null;
+    }
+
+    private static GameType rules(final QuestController quest) {
+        return quest.getDeckConstructionRules() == DeckConstructionRules.Commander ? GameType.QuestCommander : GameType.Quest;
+    }
+
+    /** A change to the current quest's decks. Creating or opening a deck also opens it in the deck editor. */
+    private void deck(final BrowserChannel channel, final QuestDeck ask) {
+        if (!session.hosting() || !(session.stage() instanceof QuestPage) || ask.op() == null) {
+            return;
+        }
+        ui.runBackgroundTask("Quests", () -> {
+            Deck toEdit = null;
+            String questName = null;
+            GameType rules = null;
+            synchronized (QUESTS) {
+                try {
+                    final QuestController quest = FModel.getQuest();
+                    if (quest.getAssets() == null || quest.getName() == null) {
+                        session.tell(WebSession.error(text("lblWebQuestNone")));
+                        return;
+                    }
+                    final String name = ask.name() == null ? "" : ask.name().trim();
+                    final String problem;
+                    if (ask.op() == QuestDeckOp.create) {
+                        problem = newDeckProblem(quest, name);
+                        if (problem == null) {
+                            quest.getMyDecks().add(new Deck(name));
+                            // Desktop plays the quest's duels with the deck last saved in its editor. A first deck is the only choice
+                            if (usedDeck(quest) == null) {
+                                quest.setCurrentDeck(name);
+                            }
+                            quest.save();
+                        }
+                    } else {
+                        problem = quest.getMyDecks().contains(name) ? null : text("lblWebQuestDeckGone", name);
+                        if (problem == null && ask.op() == QuestDeckOp.delete) {
+                            quest.getMyDecks().delete(name);
+                            if (name.equals(quest.getCurrentDeck())) {
+                                // With one deck left there is nothing to choose, so the duels use it
+                                quest.setCurrentDeck(quest.getMyDecks().size() == 1 ? quest.getMyDecks().iterator().next().getName()
+                                        : QPref.CURRENT_DECK.getDefault());
+                            }
+                            quest.save();
+                        } else if (problem == null && ask.op() == QuestDeckOp.use) {
+                            quest.setCurrentDeck(name);
+                            quest.save();
+                        }
+                    }
+                    if (problem != null) {
+                        session.tell(WebSession.error(problem));
+                    } else if (ask.op() == QuestDeckOp.create || ask.op() == QuestDeckOp.open) {
+                        toEdit = quest.getMyDecks().get(name);
+                        questName = quest.getName();
+                        rules = rules(quest);
+                    }
+                    channel.send(page(false));
+                } catch (final RuntimeException ex) {
+                    netLog.error(ex, "Quest deck change failed");
+                    session.tell(WebSession.error(text("lblWebQuestFailed", String.valueOf(ex.getMessage()))));
+                }
+            }
+            // Outside the lock: the editor takes its own lock first and the quests' lock second, on every save
+            if (toEdit != null) {
+                decks.openQuestDeck(toEdit, questName, rules, channel);
+            }
+        });
+    }
+
+    private static String newDeckProblem(final QuestController quest, final String name) {
+        final String problem = DeckStore.nameProblem(name);
+        if (problem != null) {
+            return problem;
+        }
+        for (final Deck deck : quest.getMyDecks()) {
+            if (deck.getName().equalsIgnoreCase(name)) {
+                return text("lblWebQuestDeckTaken", deck.getName());
+            }
+        }
+        return null;
     }
 
     private static void remember(final String name) {

@@ -149,3 +149,17 @@ html[data-form="portrait"] .puzzle-list { max-height: 45vh; }
   .quest-setup .count[role="group"] { width: auto; max-width: 100%; flex-wrap: wrap; justify-self: start; }
   .quest-setup .gauntlet-field select, .quest-setup .quest-name { width: 100%; min-width: 0; box-sizing: border-box; }
 }
+/* The current quest's decks, inside its standing panel */
+.quest-decks { display: grid; gap: 10px; padding-top: 14px; border-top: 1px dashed var(--line-bright); }
+.quest-decks h4 { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.quest-decks ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.quest-decks li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 12px; border-radius: 10px;
+  background: var(--bg); border: 1px solid var(--line); }
+.quest-decks li.used { border-color: color-mix(in srgb, var(--accent-2) 55%, var(--line)); }
+.quest-deck-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; min-width: 0; }
+.quest-deck-text b { font-size: 15px; }
+.quest-deck-yes { color: #7fd6a2; font-size: 12.5px; }
+.quest-deck-no { color: #f0a08c; font-size: 12.5px; }
+.quest-deck-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.quest-deck-new { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.quest-deck-new .quest-name { width: min(100%, 280px); }
