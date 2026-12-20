@@ -317,6 +317,15 @@ function Result({ result, actions }: { result: QuestResult; actions: Actions }) 
 function Decks({ quest, actions }: { quest: QuestStanding; actions: Actions }) {
   const [name, setName] = useState('');
   const [removing, setRemoving] = useState<string | null>(null);
+  // The deck being renamed, and the name typed for it
+  const [renaming, setRenaming] = useState<{ deck: string; to: string } | null>(null);
+  const newName = renaming?.to.trim() ?? '';
+  const nameTaken = !!renaming && quest.decks.some(d => d.name !== renaming.deck && d.name.toLowerCase() === newName.toLowerCase());
+  const rename = () => {
+    if (!renaming || !newName || nameTaken) return;
+    if (newName !== renaming.deck) actions.questDeckRename(renaming.deck, newName);
+    setRenaming(null);
+  };
   const wanted = name.trim();
   const taken = quest.decks.some(d => d.name.toLowerCase() === wanted.toLowerCase());
   const create = () => { actions.questDeck('create', wanted); setName(''); };
@@ -332,7 +341,19 @@ function Decks({ quest, actions }: { quest: QuestStanding; actions: Actions }) {
               <span class="muted">{t('lblWebQuestDeckCards', d.cards)}</span>
               {d.problem ? <span class="quest-deck-no">{d.problem}</span> : <span class="quest-deck-yes">{t('lblWebQuestDeckReady')}</span>}
             </span>
-            {removing === d.name
+            {renaming?.deck === d.name
+              ? (
+                <form class="quest-deck-acts" onSubmit={e => { e.preventDefault(); rename(); }}>
+                  {nameTaken && <span class="quest-deck-no">{t('lblWebQuestDeckTaken', newName)}</span>}
+                  <input class="quest-name" value={renaming.to} maxLength={LONGEST_NAME} autocomplete="off" aria-label={t('lblWebQuestDeckRename', d.name)}
+                    ref={el => { if (el && document.activeElement !== el && !el.dataset.shown) { el.dataset.shown = '1'; el.focus(); el.select(); } }}
+                    onInput={e => setRenaming({ deck: d.name, to: e.currentTarget.value })}
+                    onKeyDown={e => { if (e.key === 'Escape') setRenaming(null); }} />
+                  <button type="submit" class="primary" disabled={!newName || nameTaken}>{t('lblSave')}</button>
+                  <button type="button" onClick={() => setRenaming(null)}>{t('lblCancel')}</button>
+                </form>
+              )
+              : removing === d.name
               ? (
                 <span class="quest-deck-acts">
                   <span class="muted">{t('lblWebQuestDeckDeleteAsk')}</span>
@@ -346,6 +367,7 @@ function Decks({ quest, actions }: { quest: QuestStanding; actions: Actions }) {
                     ? <span class="quest-is-current">✓ {t('lblWebQuestDeckUsed')}</span>
                     : <button onClick={() => actions.questDeck('use', d.name)}>{t('lblWebQuestDeckUse')}</button>}
                   <button class="primary" onClick={() => actions.questDeck('open', d.name)}>{t('lblEdit')}</button>
+                  <button aria-label={t('lblWebQuestDeckRename', d.name)} title={t('lblWebQuestDeckRename', d.name)} onClick={() => setRenaming({ deck: d.name, to: d.name })}>✎</button>
                   <button aria-label={t('lblWebQuestDeckDelete', d.name)} title={t('lblWebQuestDeckDelete', d.name)} onClick={() => setRemoving(d.name)}>✕</button>
                 </span>
               )}

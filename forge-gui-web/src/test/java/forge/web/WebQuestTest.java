@@ -352,6 +352,45 @@ public class WebQuestTest extends WebHubTest {
         host.awaitMatching("error", e -> true, "a taken deck name was not refused");
     }
 
+    // Fails if renaming a deck loses its cards, leaves the old name behind, stops the duels from using it, or takes a name in use
+    @Test(timeOut = 120_000)
+    public void aQuestDeckIsRenamed() throws Exception {
+        final TestBrowser host = host();
+        start(host, classic(name()));
+        synchronized (QuestDecks.LOCK) {
+            final Deck deck = new Deck("Lands");
+            deck.getMain().add(FModel.getMagicDb().getCommonCards().getCard("Forest"), 40);
+            FModel.getQuest().getMyDecks().add(deck);
+            FModel.getQuest().getMyDecks().add(new Deck("Other"));
+            FModel.getQuest().setCurrentDeck("Lands");
+        }
+        final JsonObject renamed = changed(host, message("questDeckRename", "name", "Lands", "to", " Forests "));
+        Assert.assertEquals(renamed.getAsJsonObject("current").get("deck").getAsString(), "Forests", "the duels do not use the renamed deck");
+        Assert.assertEquals(renamed.getAsJsonObject("current").getAsJsonArray("decks").size(), 2);
+        synchronized (QuestDecks.LOCK) {
+            Assert.assertFalse(FModel.getQuest().getMyDecks().contains("Lands"), "the old name is still a deck");
+            Assert.assertEquals(FModel.getQuest().getMyDecks().get("Forests").getMain().countAll(), 40);
+            Assert.assertEquals(FModel.getQuest().getMyDecks().get("Forests").getName(), "Forests");
+        }
+        refused(host, message("questDeckRename", "name", "Forests", "to", "other"), "a name in use was given to a second deck");
+        refused(host, message("questDeckRename", "name", "Lands", "to", "Again"), "a deck that is gone was renamed");
+        refused(host, message("questDeckRename", "name", "Forests", "to", "  "), "a deck was left without a name");
+        // Only the letters' case changes: the name is the deck's own, not one taken by another
+        changed(host, message("questDeckRename", "name", "Forests", "to", "FORESTS"));
+        Assert.assertEquals(count(q -> q.getMyDecks().size()), 2);
+        synchronized (QuestDecks.LOCK) {
+            Assert.assertEquals(FModel.getQuest().getMyDecks().get("FORESTS").getName(), "FORESTS");
+        }
+        // A deck open in the editor is saved under the name it was opened with
+        host.got.clear();
+        sessions.onMessage(host, message("questDeck", "op", "open", "name", "Other"));
+        editorOn(host, "Other");
+        host.got.clear();
+        sessions.onMessage(host, message("questDeckRename", "name", "Other", "to", "Mine"));
+        host.awaitMatching("error", e -> true, "a deck was renamed while the editor was open");
+        Assert.assertTrue(count(q -> q.getMyDecks().contains("Other") ? 1 : 0) == 1);
+    }
+
     /** Starts a quest with a deck of forty basic lands chosen for its duels, and opens the first duel on offer. gamesPerMatch is 1 or 3. */
     private Game duel(final TestBrowser host, final String gamesPerMatch) throws InterruptedException {
         start(host, classic(name()));

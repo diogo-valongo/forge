@@ -57,6 +57,7 @@ import forge.web.protocol.Commands;
 import forge.web.protocol.FromBrowser.Plain;
 import forge.web.protocol.FromBrowser.QuestDeck;
 import forge.web.protocol.FromBrowser.QuestDeckOp;
+import forge.web.protocol.FromBrowser.QuestDeckRename;
 import forge.web.protocol.FromBrowser.QuestDelete;
 import forge.web.protocol.FromBrowser.QuestBazaarBuy;
 import forge.web.protocol.FromBrowser.QuestChallenge;
@@ -172,6 +173,7 @@ public final class WebQuest implements IHasForgeLog {
             .on(QuestLoad.class, (q, ch, l) -> q.change(ch, () -> q.load(l.name())))
             .on(QuestDelete.class, (q, ch, d) -> q.change(ch, () -> q.delete(d.name())))
             .on(QuestDeck.class, (q, ch, d) -> q.deck(ch, d))
+            .on(QuestDeckRename.class, (q, ch, r) -> q.renameDeck(ch, r))
             // A match is started on the host UI thread, like every other match
             .on(QuestDuel.class, (q, ch, d) -> q.ui.invokeInEdtLater(() -> q.startDuel(d.index(), false)))
             .on(QuestChallenge.class, (q, ch, c) -> q.ui.invokeInEdtLater(() -> q.startDuel(c.index(), true)))
@@ -990,13 +992,59 @@ public final class WebQuest implements IHasForgeLog {
         });
     }
 
+    /**
+     * Renames a deck of the current quest, as "Save As" and deleting the old deck do on desktop. The duels go on using it
+     * under its new name. A deck open in the editor is saved under the name it was opened with, so it is closed first.
+     */
+    private void renameDeck(final BrowserChannel channel, final QuestDeckRename ask) {
+        if (!session.hosting() || !(session.stage() instanceof QuestPage)) {
+            return;
+        }
+        if (decks.editingQuestDeck()) {
+            session.tell(WebSession.error(text("lblWebQuestDeckRenameEditing")));
+            return;
+        }
+        change(channel, () -> {
+            final QuestController quest = FModel.getQuest();
+            if (quest.getAssets() == null || quest.getName() == null) {
+                return Outcome.problem(text("lblWebQuestNone"));
+            }
+            final String name = ask.name() == null ? "" : ask.name().trim();
+            final String to = ask.to() == null ? "" : ask.to().trim();
+            final Deck old = quest.getMyDecks().get(name);
+            if (old == null) {
+                return Outcome.problem(text("lblWebQuestDeckGone", name));
+            }
+            if (to.equals(old.getName())) {
+                return Outcome.DONE;
+            }
+            final String problem = newDeckProblem(quest, to, old);
+            if (problem != null) {
+                return Outcome.problem(problem);
+            }
+            final boolean used = old.getName().equals(quest.getCurrentDeck());
+            quest.getMyDecks().delete(old.getName());
+            quest.getMyDecks().add(new Deck(old, to));
+            if (used) {
+                quest.setCurrentDeck(to);
+            }
+            quest.save();
+            return Outcome.DONE;
+        });
+    }
+
     private static String newDeckProblem(final QuestController quest, final String name) {
+        return newDeckProblem(quest, name, null);
+    }
+
+    /** Why a deck of the quest cannot take the name, or null. renamed is the deck that is changing its name, if any. */
+    private static String newDeckProblem(final QuestController quest, final String name, final Deck renamed) {
         final String problem = DeckStore.nameProblem(name);
         if (problem != null) {
             return problem;
         }
         for (final Deck deck : quest.getMyDecks()) {
-            if (deck.getName().equalsIgnoreCase(name)) {
+            if (deck != renamed && deck.getName().equalsIgnoreCase(name)) {
                 return text("lblWebQuestDeckTaken", deck.getName());
             }
         }
