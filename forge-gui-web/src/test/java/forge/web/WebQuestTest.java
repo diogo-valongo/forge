@@ -323,6 +323,81 @@ public class WebQuestTest extends WebHubTest {
         }
     }
 
+    /** The quest's saved deck, once it holds these many cards in its main deck and in its own sideboard. */
+    private static Deck savedWith(final String deck, final int main, final int side) throws InterruptedException {
+        for (int i = 0; i < 200; i++) {
+            synchronized (QuestDecks.LOCK) {
+                final Deck saved = FModel.getQuest().getMyDecks().get(deck);
+                final CardPool own = saved == null ? null : saved.get(DeckSection.Sideboard);
+                if (saved != null && saved.getMain().countAll() == main && (own == null ? 0 : own.countAll()) == side) {
+                    return saved;
+                }
+            }
+            Thread.sleep(50);
+        }
+        throw new AssertionError("the quest deck never had " + main + " cards and " + side + " in its sideboard");
+    }
+
+    // Fails if a quest deck's own sideboard cannot be filled from the quest's cards and the main deck, emptied again, or undone,
+    // or if it can hold a card the quest does not own
+    @Test(timeOut = 120_000)
+    public void aQuestDecksOwnSideboardIsEdited() throws Exception {
+        final TestBrowser host = host();
+        final String name = name();
+        start(host, classic(name));
+        int first = 0;
+        while (owned(ownedCard(first).getName()) != 1) {
+            first++;
+        }
+        int second = first + 1;
+        while (owned(ownedCard(second).getName()) != 1) {
+            second++;
+        }
+        final String main = ownedCard(first).getName();
+        final String side = ownedCard(second).getName();
+        final JsonObject opened = newDeck(host, "Reserve").getAsJsonObject("state");
+        try {
+            Assert.assertEquals(opened.getAsJsonArray("reserve").size(), 0, "a new quest deck does not show its empty sideboard");
+            sessions.onMessage(host, message("editorEdit", "op", "add", "name", main, "to", "Main", "count", 1));
+            savedWith("Reserve", 1, 0);
+            // From the quest's unused cards
+            host.got.clear();
+            sessions.onMessage(host, message("editorEdit", "op", "reserve", "name", side, "from", "Sideboard", "count", 1));
+            Assert.assertEquals(savedWith("Reserve", 1, 1).get(DeckSection.Sideboard).countByName(side), 1);
+            final JsonObject state = host.awaitMatching("editor", m -> m.has("state") && m.getAsJsonObject("state").getAsJsonArray("reserve").size() == 1,
+                    "the editor never showed the card in the sideboard").getAsJsonObject("state");
+            Assert.assertEquals(state.getAsJsonArray("reserve").get(0).getAsJsonObject().get("name").getAsString(), side);
+            for (final JsonElement card : state.getAsJsonArray("sideboard")) {
+                Assert.assertNotEquals(card.getAsJsonObject().get("name").getAsString(), side, "a card in the sideboard is still offered");
+            }
+            // The only copy is in the sideboard, so one more would have to come from nowhere
+            host.got.clear();
+            sessions.onMessage(host, message("editorEdit", "op", "reserve", "name", side, "from", "Sideboard", "count", 1));
+            host.awaitMatching("notice", n -> true, "a card the quest has no more copies of was not refused");
+            // From the main deck, and back
+            sessions.onMessage(host, message("editorEdit", "op", "reserve", "name", main, "from", "Main", "count", 1));
+            Assert.assertEquals(savedWith("Reserve", 0, 2).get(DeckSection.Sideboard).countByName(main), 1);
+            sessions.onMessage(host, message("editorEdit", "op", "unreserve", "name", main, "to", "Main", "count", 1));
+            Assert.assertEquals(savedWith("Reserve", 1, 1).getMain().countByName(main), 1);
+            // Back to the quest's unused cards, which are not saved with the deck
+            host.got.clear();
+            sessions.onMessage(host, message("editorEdit", "op", "unreserve", "name", side, "to", "Sideboard", "count", 1));
+            savedWith("Reserve", 1, 0);
+            final JsonObject emptied = host.awaitMatching("editor", m -> m.has("state") && m.getAsJsonObject("state").getAsJsonArray("reserve").size() == 0,
+                    "the editor never showed the sideboard empty").getAsJsonObject("state");
+            boolean offered = false;
+            for (final JsonElement card : emptied.getAsJsonArray("sideboard")) {
+                offered |= card.getAsJsonObject().get("name").getAsString().equals(side);
+            }
+            Assert.assertTrue(offered, "the card did not go back to the quest's unused cards");
+            // Undo puts the sideboard back as it was
+            sessions.onMessage(host, TestBrowser.action("editorUndo"));
+            Assert.assertEquals(savedWith("Reserve", 1, 1).get(DeckSection.Sideboard).countByName(side), 1, "undo did not restore the sideboard");
+        } finally {
+            sessions.onMessage(host, TestBrowser.action("editorClose"));
+        }
+    }
+
     // Fails if the deck the duels use does not follow the decks that exist
     @Test(timeOut = 120_000)
     public void theUsedDeckFollowsTheDecks() throws Exception {

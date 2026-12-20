@@ -175,6 +175,7 @@ export function Catalogue({ model, actions, state, handlers, adding, stopAdding 
           ? rows.map(row => <Tile key={row.name} row={row} count={counts.get(row.name) ?? 0} top={row === top}
               limit={extra ? Infinity : copyLimit(state, row.name, row.ownLimit)} room={room(row, counts.get(row.name) ?? 0)} limited={state.limited}
               commanderWanted={wanted} mainOnly={!!adding} add={add} remove={remove}
+              reserve={state.reserve ? name => actions.edit({ op: 'reserve', name, from: 'Sideboard', count: 1 }) : undefined}
               makeCommander={makeCommander} handlers={handlers} />)
           : <Table rows={rows} counts={counts} room={room} add={add} remove={remove} handlers={handlers} />}
       </div>
@@ -324,9 +325,11 @@ function liftCard(name: string, to: string): void {
 /** The card whose last click took a copy out, until the next click that starts afresh. */
 let takenOut: string | null = null;
 
-function Tile({ row, count, top, limit, room, limited, commanderWanted, mainOnly, add, remove, makeCommander, handlers }: {
+function Tile({ row, count, top, limit, room, limited, commanderWanted, mainOnly, add, remove, reserve, makeCommander, handlers }: {
   row: CatalogueRow; count: number; top: boolean; limit: number; room: number; limited: boolean; commanderWanted: boolean; mainOnly: boolean;
   add: (name: string, to?: DeckSection) => void; remove: (name: string) => void; makeCommander: (name: string) => void;
+  /** Moves a copy from the quest's unused cards to a quest deck's own sideboard. */
+  reserve?: (name: string) => void;
   handlers: CardHandlers;
 }) {
   const full = room <= 0;
@@ -363,6 +366,7 @@ function Tile({ row, count, top, limit, room, limited, commanderWanted, mainOnly
               <button class="step" disabled={full || !!row.problem} aria-label={t('lblWebCatalogueAddOne', row.name)} onClick={() => add(row.name)}>+</button>
             </span>
             {!limited && !full && !mainOnly && <button class="side" disabled={!!row.problem} onClick={() => add(row.name, 'Sideboard')}>{t('lblSide')}</button>}
+            {reserve && !full && <button class="side" onClick={() => reserve(row.name)}>{t('lblSideboard')}</button>}
           </div>
         )}
     </div>

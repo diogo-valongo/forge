@@ -669,6 +669,8 @@ html[data-form="portrait"] {
   #editor .ed-line .ra { display: inline-flex; gap: 4px; }
   #editor .ed-line .ra button { width: 38px; height: 36px; font-size: 16px; line-height: 1; padding: 0; }
   #editor .ed-line .ra button:nth-child(3) { width: 52px; margin-left: 8px; font-size: 13px; }
+  /* A quest deck's sideboard buttons carry a word (Forja-Mágica) */
+  #editor .ed-line .ra button.wide { width: auto; padding: 0 8px; margin-left: 8px; font-size: 13px; }
   #editor .ed-line:hover { padding-left: 0; background: none; }
   #editor .land-row { display: grid; grid-template-columns: repeat(3, max-content); justify-content: space-between; padding: 8px 10px; gap: 8px 6px; }
   #editor .land-row .band-lab, #editor .land-row .land-tail { grid-column: 1 / -1; }
