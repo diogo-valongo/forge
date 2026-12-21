@@ -1,0 +1,45 @@
+{
+  "_source": "data/boosters/ltr/set.yaml of github.com/taw/magic-search-engine (MIT). Booster cards are numbered up to 451; 302-331 are the showcase Ring uncommons, 405-447 the borderless scenes, 282-286 the Jumpstart rares, LTC 1-8 Commander deck cards. taw weighs Ring and scene versions apart; here every Booster Fun version shares the usual third.",
+  "pack": {
+    "basicfoiling": [ { "basic": 1, "chance": 4 }, { "foil_basic": 1, "chance": 1 } ],
+    "common": 3,
+    "uncommon": 3,
+    "common_uncommon_showcase": 1,
+    "wildcard": 2,
+    "rare_mythic": 1,
+    "finale": [ { "foil_with_showcase": 1, "chance": 3 }, { "foil_with_showcase": 1, "the_list": 1, "chance": 1 } ]
+  },
+  "sheets": {
+    "uncommon": { "any": [ { "cards": "q:e:LTR in:cards r:u -name:Nazgûl", "chance": 79 }, { "cards": "q:e:LTR in:cards name:Nazgûl", "chance": 1 } ] },
+    "boosterfun": "q:e:LTR in:showcase,borderless n:<=451",
+    "common_with_showcase": { "withTreatment": { "base": "common", "treatment": "boosterfun" } },
+    "uncommon_base": "q:e:LTR in:cards r:u",
+    "uncommon_with_showcase": { "withTreatment": { "base": "uncommon_base", "treatment": "boosterfun" } },
+    "rare_with_showcase": { "withTreatment": { "base": "rare", "treatment": "boosterfun" } },
+    "mythic_with_showcase": { "withTreatment": { "base": "mythic", "treatment": "boosterfun" } },
+    "common_uncommon_showcase": {
+      "any": [
+        { "cards": "q:e:LTR r:c n:405-447", "rate": 4 },
+        { "cards": "q:e:LTR r:u n:405-447", "rate": 2 },
+        { "cards": "q:e:LTR r:u n:302-331", "rate": 2 }
+      ]
+    },
+    "rare_mythic_with_showcase": {
+      "any": [
+        { "use": "rare_with_showcase", "chance": 120 },
+        { "use": "mythic_with_showcase", "chance": 20 },
+        { "cards": "q:e:LTR n:282-286", "chance": 10 },
+        { "cards": "q:e:LTC n:1-8", "chance": 8 }
+      ]
+    },
+    "wildcard": { "any": [ { "use": "common_with_showcase", "chance": 700 }, { "use": "uncommon_with_showcase", "chance": 175 }, { "use": "rare_mythic_with_showcase", "chance": 125 } ] },
+    "foil_with_showcase": {
+      "foil": true,
+      "any": [
+        { "any": [ { "use": "common_with_showcase", "rate": 1 }, { "use": "basic", "rate": 3 } ], "chance": 12 },
+        { "use": "uncommon_with_showcase", "chance": 5 },
+        { "use": "rare_mythic_with_showcase", "chance": 3 }
+      ]
+    }
+  }
+}

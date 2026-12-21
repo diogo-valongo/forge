@@ -1,0 +1,33 @@
+{
+  "_source": "data/boosters/dmu/set.yaml of github.com/taw/magic-search-engine (MIT). 282-286 are the Jumpstart rares; DMC 1-28 the Commander deck cards Wizards put in Set Boosters. taw weighs a few mythic Booster Fun versions apart (Ajani, Sheoldred); here they share the mythic rate.",
+  "pack": {
+    "basic_slot": [ { "basic": 1, "chance": 11 }, { "foil_basic": 1, "chance": 3 } ],
+    "common": 3,
+    "uncommon": 3,
+    "uncommon_showcase": 1,
+    "wildcard": 2,
+    "rare_mythic": 1,
+    "finale": [ { "foil_with_showcase": 1, "chance": 3 }, { "foil_with_showcase": 1, "the_list": 1, "chance": 1 } ]
+  },
+  "sheets": {
+    "rare_part": {
+      "any": [
+        { "use": "rare_with_showcase", "rate": 8 },
+        { "cards": "q:e:DMU n:282-286", "rate": 24 },
+        { "cards": "q:e:DMC n:1-28 r:r", "rate": 24 },
+        { "use": "mythic_with_showcase", "rate": 4 },
+        { "cards": "q:e:DMC n:1-28 r:m", "rate": 12 }
+      ]
+    },
+    "wildcard": { "any": [ { "use": "common", "chance": 700 }, { "use": "uncommon", "chance": 175 }, { "use": "rare_part", "chance": 125 } ] },
+    "the_list": { "any": [ { "cards": "sheet:PLST:DMU", "rate": 1 }, { "cards": "sheet:SLX:{set}", "rate": 1 } ] },
+    "foil_with_showcase": {
+      "foil": true,
+      "any": [
+        { "use": "common_or_basic", "chance": 12 },
+        { "use": "uncommon_with_showcase", "chance": 5 },
+        { "use": "rare_part", "chance": 3 }
+      ]
+    }
+  }
+}

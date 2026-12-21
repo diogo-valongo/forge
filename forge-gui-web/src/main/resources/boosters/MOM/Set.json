@@ -1,0 +1,51 @@
+{
+  "_source": "data/boosters/mom/set.yaml of github.com/taw/magic-search-engine (MIT). MUL is Multiverse Legends, MOC the Commander decks, 323-337 the Jumpstart cards; 277-281 are taken as the full-art basics.",
+  "pack": {
+    "land_slot": [ { "basic": 1, "chance": 4 }, { "foil_basic": 1, "chance": 1 } ],
+    "sfc_common": 2,
+    "sfc_uncommon": 2,
+    "dfc_common_uncommon": 1,
+    "uncommon_battle": 1,
+    "wildcard": 2,
+    "multiverse_legend": 1,
+    "finale_1": [ { "rare_mythic": 1, "chance": 3 }, { "rare_mythic": 1, "the_list": 1, "chance": 1 } ],
+    "finale_2": [ { "mom_foil_with_showcase": 1, "chance": 24 }, { "foil_etched": 1, "chance": 1 } ]
+  },
+  "sheets": {
+    "basic": { "any": [ { "cards": "q:e:MOM in:cards r:b n:282-291", "chance": 2 }, { "cards": "q:e:MOM in:cards r:b n:277-281", "chance": 1 } ] },
+    "sfc_common": "q:e:MOM in:cards r:c -dfc",
+    "sfc_uncommon": "q:e:MOM in:cards r:u -dfc",
+    "dfc_common_uncommon": { "any": [ { "cards": "q:e:MOM in:cards r:c dfc", "rate": 2 }, { "cards": "q:e:MOM in:cards r:u dfc -t:battle", "rate": 1 } ] },
+    "uncommon_battle": "q:e:MOM in:cards r:u t:battle",
+    "multiverse_legend": { "any": [ { "cards": "q:e:MUL in:cards r:u", "chance": 2 }, { "cards": "q:e:MUL in:cards r:rm", "chance": 1 } ] },
+    "wildcard": {
+      "any": [
+        { "use": "common", "chance": 700 },
+        { "any": [ { "use": "uncommon", "chance": 80 }, { "cards": "q:e:MUL in:cards r:u", "chance": 20 } ], "chance": 175 },
+        { "any": [
+          { "use": "rare_with_showcase", "chance": 120 },
+          { "cards": "q:e:MOM r:r n:323-337", "chance": 10 },
+          { "cards": [ "q:e:MOC r:r n:1-46", "q:e:MOC r:r n:72-79" ], "chance": 84 },
+          { "cards": "q:e:MUL in:cards r:r", "chance": 60 },
+          { "use": "mythic_with_showcase", "chance": 20 },
+          { "cards": [ "q:e:MOC r:m n:1-46", "q:e:MOC r:m n:72-79" ], "chance": 12 },
+          { "cards": "q:e:MUL in:cards r:m", "chance": 15 }
+        ], "chance": 125 }
+      ]
+    },
+    "foil_etched": { "foil": true, "any": [ { "cards": "q:e:MUL in:cards r:u", "chance": 2 }, { "cards": "q:e:MUL in:cards r:rm", "chance": 1 } ] },
+    "mom_foil_with_showcase": {
+      "foil": true,
+      "any": [
+        { "any": [ { "use": "common_with_showcase", "rate": 1 }, { "use": "basic", "rate": 3 } ], "chance": 12 },
+        { "any": [ { "use": "uncommon_with_showcase", "rate": 1 }, { "cards": "q:e:MUL n:1-65 r:u", "rate": 3 } ], "chance": 5 },
+        { "any": [
+          { "use": "rare_with_showcase", "rate": 2 },
+          { "use": "mythic_with_showcase", "rate": 1 },
+          { "cards": "q:e:MUL n:1-65 r:r", "rate": 6 },
+          { "cards": "q:e:MUL n:1-65 r:m", "rate": 3 }
+        ], "chance": 3 }
+      ]
+    }
+  }
+}

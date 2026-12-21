@@ -1,0 +1,47 @@
+{
+  "_source": "data/boosters/lci/set.yaml of github.com/taw/magic-search-engine (MIT). REX is Jurassic World, LCC the Commander decks, SPG 1-18 the Special Guests of this set. taw weighs Quintorius Kand's Booster Fun version apart; here it shares the mythic rate.",
+  "pack": {
+    "land_slot": [ { "cave_fullart_land": 1, "chance": 8 }, { "foil_cave_fullart_land": 1, "chance": 2 } ],
+    "common": 3,
+    "uncommon": 3,
+    "showcase_dfc_common_uncommon": 1,
+    "wildcard": 2,
+    "rare_mythic": 1,
+    "finale": [ { "foil_with_showcase": 1, "chance": 3 }, { "foil_with_showcase": 1, "the_list": 1, "chance": 1 } ]
+  },
+  "sheets": {
+    "common": "q:e:LCI in:cards r:c -t:cave",
+    "cave_fullart_land": { "any": [ { "cards": "q:e:LCI in:cards r:c t:cave", "chance": 7 }, { "cards": "q:e:LCI in:cards r:b", "chance": 3 } ] },
+    "foil_cave_fullart_land": { "foil": true, "use": "cave_fullart_land" },
+    "showcase_dfc_common_uncommon": {
+      "any": [ { "use": "uncommon_showcase", "rate": 1 }, { "cards": "q:e:LCI in:cards r:c dfc", "rate": 2 }, { "cards": "q:e:LCI in:cards r:u dfc", "rate": 1 } ]
+    },
+    "wildcard": {
+      "any": [
+        { "use": "common", "chance": 700 },
+        { "use": "uncommon_with_showcase", "chance": 175 },
+        { "any": [
+          { "use": "rare_with_showcase", "chance": 128 },
+          { "use": "mythic_with_showcase", "chance": 22 },
+          { "cards": "q:e:REX -r:b", "chance": 42 },
+          { "cards": [ "q:e:LCC r:r n:1-16", "q:e:LCC r:r n:69-100" ], "chance": 78 },
+          { "any": [ { "cards": [ "q:e:LCC r:m n:5-16", "q:e:LCC r:m n:69-100" ], "rate": 3 }, { "cards": "q:e:LCC n:1-4", "rate": 2 }, { "cards": "q:e:LCC n:17-20", "rate": 1 } ], "chance": 10 }
+        ], "chance": 125 }
+      ]
+    },
+    "foil_with_showcase": {
+      "foil": true,
+      "any": [
+        { "any": [ { "use": "common_with_showcase", "rate": 1 }, { "use": "basic", "rate": 3 } ], "chance": 12 },
+        { "use": "uncommon_with_showcase", "chance": 5 },
+        { "any": [
+          { "use": "rare_with_showcase", "rate": 2 },
+          { "cards": "q:e:LCC n:9-16 r:r", "rate": 6 },
+          { "use": "mythic_with_showcase", "rate": 1 },
+          { "cards": "q:e:LCC n:9-16 r:m", "rate": 3 }
+        ], "chance": 3 }
+      ]
+    },
+    "the_list": { "any": [ { "cards": "sheet:PLST:LCI", "rate": 1 }, { "cards": "sheet:SPG:{set}", "rate": 1 } ] }
+  }
+}

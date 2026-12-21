@@ -1,0 +1,60 @@
+{
+  "_source": "data/boosters/bro/set.yaml of github.com/taw/magic-search-engine (MIT). Booster Fun rares are the borderless section; 268-277 are the regular basics, 278-287 the full-art ones.",
+  "pack": {
+    "basic_slot": [ { "basic": 1, "chance": 4 }, { "foil_basic": 1, "chance": 1 } ],
+    "common": 3,
+    "uncommon": 3,
+    "transformers_slot": [
+      { "wildcard": 2, "foil_with_showcase": 1, "chance": 27 },
+      { "wildcard": 1, "transformers": 1, "foil_with_showcase": 1, "chance": 2 },
+      { "wildcard": 2, "foil_transformers": 1, "chance": 1 }
+    ],
+    "rare_mythic": 1,
+    "brr_retro_artifact": 1,
+    "finale": [ { "chance": 3 }, { "the_list": 1, "chance": 1 } ]
+  },
+  "sheets": {
+    "basic": { "any": [ { "cards": "q:e:BRO n:268-277", "rate": 5 }, { "cards": "q:e:BRO n:278-287", "rate": 2 } ] },
+    "foil_basic": { "foil": true, "use": "basic" },
+    "foil_with_showcase": {
+      "foil": true,
+      "any": [
+        { "cards": [ "Common:fromSheet(\"BRO cards\")", "q:e:BRO n:278-287" ], "chance": 12 },
+        { "cards": [ "Uncommon:fromSheet(\"BRO cards\")", "q:e:BRR r:u" ], "chance": 5 },
+        { "any": [
+          { "withTreatment": { "base": "rare", "treatment": "rare_showcase" }, "rate": 2 },
+          { "cards": "q:e:BRC r:r n:<=28", "rate": 6 },
+          { "cards": "q:e:BRO n:288-292", "rate": 6 },
+          { "withTreatment": { "base": "mythic", "treatment": "mythic_showcase" }, "rate": 1 },
+          { "cards": "q:e:BRC r:m n:<=28", "rate": 3 }
+        ], "chance": 3 }
+      ]
+    },
+    "wildcard": {
+      "any": [
+        { "use": "common", "chance": 700 },
+        { "any": [ { "use": "uncommon", "rate": 6 }, { "cards": "q:e:BRR r:u n:<=63", "rate": 5 }, { "cards": "q:e:BRR r:u n:>=64", "rate": 1 } ], "chance": 175 },
+        { "any": [
+          { "withTreatment": { "base": "rare", "treatment": "rare_showcase" }, "rate": 4 },
+          { "cards": "q:e:BRR r:r n:<=63", "rate": 10 },
+          { "cards": "q:e:BRR r:r n:>=64", "rate": 2 },
+          { "cards": "q:e:BRC r:r n:<=28", "rate": 12 },
+          { "cards": "q:e:BRO n:288-292", "rate": 12 },
+          { "withTreatment": { "base": "mythic", "treatment": "mythic_showcase" }, "rate": 2 },
+          { "cards": "q:e:BRR r:m n:<=63", "rate": 5 },
+          { "cards": "q:e:BRR r:m n:>=64", "rate": 1 },
+          { "cards": "q:e:BRC r:m n:<=28", "rate": 6 }
+        ], "chance": 125 }
+      ]
+    },
+    "transformers": "q:e:BOT n:<=15",
+    "foil_transformers": { "foil": true, "use": "transformers" },
+    "brr_retro_artifact": {
+      "any": [
+        { "any": [ { "cards": "q:e:BRR r:u n:<=63", "chance": 66 }, { "cards": "q:e:BRR r:r n:<=63", "chance": 27 }, { "cards": "q:e:BRR r:m n:<=63", "chance": 7 } ], "chance": 5 },
+        { "any": [ { "cards": "q:e:BRR r:u n:>=64", "chance": 66 }, { "cards": "q:e:BRR r:r n:>=64", "chance": 27 }, { "cards": "q:e:BRR r:m n:>=64", "chance": 7 } ], "chance": 1 }
+      ]
+    },
+    "the_list": { "any": [ { "cards": "sheet:PLST:BRO", "rate": 1 }, { "cards": "sheet:SLX:{set}", "rate": 1 } ] }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "_source": "data/boosters/mh2/set.yaml of github.com/taw/magic-search-engine (MIT). The New to Modern reprints are the special slot section (244-303); Booster Fun versions include the retro frame section. taw weighs some mythic Booster Fun versions and foil uncommons with a rare showcase apart; here they share the usual rates.",
+  "pack": {
+    "land_slot": [ { "basic": 1, "chance": 17 }, { "foil_basic": 1, "chance": 3 } ],
+    "commons_and_uncommons": [
+      { "common": 5, "uncommon": 1, "chance": 350 },
+      { "common": 4, "uncommon": 2, "chance": 400 },
+      { "common": 3, "uncommon": 3, "chance": 125 },
+      { "common": 2, "uncommon": 4, "chance": 70 },
+      { "common": 1, "uncommon": 5, "chance": 35 },
+      { "uncommon": 6, "chance": 2 }
+    ],
+    "wildcard": 1,
+    "rare_mythic_with_showcase": 1,
+    "reprint_to_modern": 1,
+    "common_uncommon_showcase": 1,
+    "finale": [ { "foil_with_showcase": 1, "chance": 3 }, { "foil_with_showcase": 1, "the_list": 1, "chance": 1 } ]
+  },
+  "sheets": {
+    "basic": "q:e:MH2 r:b",
+    "common": "q:e:MH2 in:cards,special_slot r:c",
+    "uncommon": "q:e:MH2 in:cards,special_slot r:u",
+    "rare": "q:e:MH2 in:cards,special_slot r:r",
+    "mythic": "q:e:MH2 in:cards,special_slot r:m",
+    "common_showcase": "q:e:MH2 in:showcase,borderless,retro_frame r:c",
+    "uncommon_showcase": "q:e:MH2 in:showcase,borderless,retro_frame r:u",
+    "rare_showcase": "q:e:MH2 in:showcase,borderless,retro_frame r:r",
+    "mythic_showcase": "q:e:MH2 in:showcase,borderless,retro_frame r:m",
+    "rare_part": { "any": [ { "use": "rare_with_showcase", "rate": 4 }, { "use": "mythic_with_showcase", "rate": 2 } ] },
+    "wildcard": { "any": [ { "use": "common", "chance": 4 }, { "use": "uncommon", "chance": 3 }, { "use": "rare_part", "chance": 3 } ] },
+    "rare_mythic_with_showcase": { "any": [ { "use": "rare_with_showcase", "chance": 78 }, { "use": "mythic_with_showcase", "chance": 24 } ] },
+    "reprint_to_modern": {
+      "any": [
+        { "withTreatment": { "base": "ntm_uncommon", "treatment": "uncommon_showcase" }, "rate": 5 },
+        { "withTreatment": { "base": "ntm_rare", "treatment": "rare_showcase" }, "rate": 2 },
+        { "withTreatment": { "base": "ntm_mythic", "treatment": "mythic_showcase" }, "rate": 1 }
+      ]
+    },
+    "ntm_uncommon": "q:e:MH2 in:special_slot r:u",
+    "ntm_rare": "q:e:MH2 in:special_slot r:r",
+    "ntm_mythic": "q:e:MH2 in:special_slot r:m",
+    "foil_with_showcase": {
+      "foil": true,
+      "any": [
+        { "any": [ { "use": "common_with_showcase", "rate": 1 }, { "use": "basic", "rate": 3 } ], "chance": 12 },
+        { "use": "uncommon_with_showcase", "chance": 5 },
+        { "use": "rare_part", "chance": 3 }
+      ]
+    },
+    "the_list": "sheet:PLST:MHTWO"
+  }
+}

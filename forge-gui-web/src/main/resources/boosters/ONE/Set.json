@@ -1,0 +1,40 @@
+{
+  "_source": "data/boosters/one/set.yaml of github.com/taw/magic-search-engine (MIT). ONC is the Commander decks, 404-408 the Jumpstart rares; the concept praetors are ONE 416, NEO 513, DMU 435, SNC 468 and KHM 406. taw weighs Elesh Norn's and the planeswalkers' Booster Fun versions apart; here they share the mythic rate.",
+  "pack": {
+    "basictypes": [ { "basic": 1, "chance": 4 }, { "foil_basic": 1, "chance": 1 } ],
+    "common": 3,
+    "uncommon": 3,
+    "common_uncommon_showcase": 1,
+    "wildcard": 2,
+    "rare_mythic_praetor": [ { "main_rare_mythic": 1, "chance": 59 }, { "prototype_praetor": 1, "chance": 1 } ],
+    "foil_list_setup": [ { "foil": 1, "chance": 3 }, { "foil": 1, "the_list": 1, "chance": 1 } ]
+  },
+  "sheets": {
+    "basic": { "any": [ { "cards": "q:e:ONE in:cards r:b n:262-266", "rate": 3 }, { "cards": "q:e:ONE in:cards r:b n:267-271", "rate": 1 } ] },
+    "foil_basic": { "foil": true, "use": "basic" },
+    "prototype_praetor": { "cards": [ "q:e:ONE n:416-416", "q:e:NEO n:513-513", "q:e:DMU n:435-435", "q:e:SNC n:468-468", "q:e:KHM n:406-406" ] },
+    "extra_rare": {
+      "any": [
+        { "any": [ { "use": "rare_with_showcase", "chance": 60 }, { "cards": "q:e:ONC r:r", "chance": 22 }, { "cards": "q:e:ONE r:r n:404-408", "chance": 5 } ], "chance": 6 },
+        { "any": [ { "use": "mythic_with_showcase", "chance": 10 }, { "cards": "q:e:ONC r:m", "chance": 3 } ], "chance": 1 }
+      ]
+    },
+    "wildcard": {
+      "any": [
+        { "use": "common", "chance": 700 },
+        { "use": "uncommon", "chance": 175 },
+        { "any": [ { "use": "extra_rare", "chance": 59 }, { "use": "prototype_praetor", "chance": 1 } ], "chance": 125 }
+      ]
+    },
+    "main_rare_mythic": { "any": [ { "use": "rare_with_showcase", "chance": 6 }, { "use": "mythic_with_showcase", "chance": 1 } ] },
+    "the_list": { "any": [ { "cards": "sheet:PLST:ONE", "chance": 5 }, { "cards": "sheet:SLX:ONE", "chance": 1 } ] },
+    "foil": {
+      "foil": true,
+      "any": [
+        { "any": [ { "use": "common_with_showcase", "chance": 101 }, { "use": "basic", "chance": 5 } ], "chance": 12 },
+        { "use": "uncommon_with_showcase", "chance": 5 },
+        { "any": [ { "use": "extra_rare", "chance": 59 }, { "use": "prototype_praetor", "chance": 1 } ], "chance": 3 }
+      ]
+    }
+  }
+}

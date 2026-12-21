@@ -1,0 +1,34 @@
+{
+  "_source": "data/boosters/znr/set.yaml of github.com/taw/magic-search-engine (MIT), from https://magic.wizards.com/en/news/making-magic/set-boosters-2020-07-25",
+  "pack": {
+    "land_slot": [ { "basic": 1, "chance": 17 }, { "foil_basic": 1, "chance": 3 } ],
+    "commons_and_uncommons": [
+      { "common": 5, "uncommon": 1, "chance": 350 },
+      { "common": 4, "uncommon": 2, "chance": 400 },
+      { "common": 3, "uncommon": 3, "chance": 125 },
+      { "common": 2, "uncommon": 4, "chance": 70 },
+      { "common": 1, "uncommon": 5, "chance": 35 },
+      { "uncommon": 6, "chance": 20 }
+    ],
+    "showcase_or_dfc": 1,
+    "wildcard": 2,
+    "rare_mythic_with_showcase": 1,
+    "extra": [ { "foil_with_showcase": 1, "chance": 3 }, { "foil_with_showcase": 1, "the_list": 1, "chance": 1 } ]
+  },
+  "sheets": {
+    "wildcard": {
+      "any": [
+        { "use": "common", "chance": 700 },
+        { "use": "uncommon", "chance": 175 },
+        { "any": [ { "use": "rare_with_showcase", "chance": 128 }, { "use": "mythic_with_showcase", "chance": 20 } ], "chance": 125 }
+      ]
+    },
+    "showcase_or_dfc": {
+      "any": [
+        { "use": "common_showcase", "rate": 2 },
+        { "cards": [ "Uncommon:fromSheet(\"ZNR showcase\")", "Uncommon:dfc:fromSheet(\"ZNR cards\")" ], "rate": 1 }
+      ]
+    },
+    "rare_mythic_with_showcase": { "any": [ { "use": "rare_with_showcase", "chance": 128 }, { "use": "mythic_with_showcase", "chance": 20 } ] }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "_source": "data/boosters/snc/set.yaml of github.com/taw/magic-search-engine (MIT). NCC is the Commander decks; gilded foils are the etched section. taw weighs the triomes' and some mythics' Booster Fun versions apart, and adds Ajani Vengeant (ALA 250) to The List; here those share the usual rates.",
+  "pack": {
+    "land_slot": [ { "basic": 1, "chance": 11 }, { "foil_basic": 1, "chance": 3 } ],
+    "common": 3,
+    "uncommon": 3,
+    "common_uncommon_showcase": 1,
+    "wildcard": 2,
+    "list-slot": [ { "rare_mythic": 1, "chance": 3 }, { "rare_mythic": 1, "the_list": 1, "chance": 1 } ],
+    "foil_slot": [ { "foil_with_showcase": 1, "chance": 24 }, { "gilded_foil": 1, "chance": 1 } ]
+  },
+  "sheets": {
+    "basic": { "any": [ { "cards": "q:e:SNC in:cards r:b n:<=271", "rate": 2 }, { "cards": "q:e:SNC in:cards r:b n:>=272", "rate": 1 } ] },
+    "foil_basic": { "foil": true, "use": "basic" },
+    "rare_part": {
+      "any": [
+        { "use": "rare_with_showcase", "rate": 4 },
+        { "cards": [ "q:e:NCC n:1-10 r:r", "q:e:NCC n:86-93 r:r" ], "rate": 12 },
+        { "use": "mythic_with_showcase", "rate": 2 },
+        { "cards": [ "q:e:NCC n:1-10 r:m", "q:e:NCC n:86-93 r:m" ], "rate": 6 }
+      ]
+    },
+    "wildcard": { "any": [ { "use": "common", "chance": 700 }, { "use": "uncommon", "chance": 175 }, { "use": "rare_part", "chance": 125 } ] },
+    "foil_with_showcase": {
+      "foil": true,
+      "any": [
+        { "any": [ { "use": "common_with_showcase", "rate": 1 }, { "use": "basic", "rate": 3 } ], "chance": 12 },
+        { "use": "uncommon_with_showcase", "chance": 5 },
+        { "use": "rare_part", "chance": 3 }
+      ]
+    },
+    "gilded_foil": { "foil": true, "any": [ { "cards": "q:e:SNC in:etched r:cu", "chance": 3 }, { "cards": "q:e:SNC in:etched r:rm", "chance": 1 } ] },
+    "the_list": { "any": [ { "cards": "sheet:PLST:SNC", "rate": 18 }, { "cards": "sheet:SLX:SNC", "rate": 116 } ] }
+  }
+}
