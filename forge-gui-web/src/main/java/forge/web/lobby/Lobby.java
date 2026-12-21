@@ -730,6 +730,11 @@ public final class Lobby {
         return choice(index).deckKey();
     }
 
+    /** The deck a seat plays with, as deckAt finds it (Forja-Mágica: rewards check it against the account's collection). */
+    public Deck deckOf(final int index) {
+        return deckAt(index);
+    }
+
     /** A deck that this browser chose for a seat is found by its key. Another player's deck arrives with their seat. */
     private Deck deckAt(final int index) {
         final Deck made = choice(index).composed();
