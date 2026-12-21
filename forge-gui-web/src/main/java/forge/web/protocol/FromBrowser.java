@@ -664,6 +664,25 @@ public final class FromBrowser {
     public record CollectionStarter(String color) {
     }
 
+    /** Copies of one printing of a card in a trade (Forja-Mágica). */
+    public record TradeCard(String name, String set, int count) {
+    }
+
+    /** Asks for what a trade with another account can hold: both collections and this account's collection decks. to is the other account's name. */
+    @Command("tradeDraft")
+    public record TradeDraftAsk(String to) {
+    }
+
+    /** Offers a trade to another account: cards and collection decks of this account for cards of the other. */
+    @Command("tradeOffer")
+    public record TradeOffer(String to, List<TradeCard> give, List<TradeCard> want, List<String> decks) {
+    }
+
+    /** Answers a trade: accept one received, or drop one (refuse it, or take back one this account made). */
+    @Command("tradeAnswer")
+    public record TradeAnswer(String id, String op) {
+    }
+
     /** Opens one unopened pack of a kind from the account's stock (Forja-Mágica). Its cards join the collection. */
     @Command("collectionOpenPack")
     public record CollectionOpenPack(String kind) {

@@ -2,7 +2,7 @@
 
 import type {
   AutoDecisionAction, CatalogueQuery, DeckOp, DeckQuery, DevAction, DeviceDeckText, EditorEdit, EventSetup, ImportCommit, PhaseType, SealedCreate, DraftStart, Send, SetSeat,
-  ConquestCommanderOp, ConquestNew, EventFormat, GameType, PoolPlayMode, QuestDeckOp, QuestNew, QuestPrepareOp, YieldAction,
+  ConquestCommanderOp, ConquestNew, EventFormat, GameType, PoolPlayMode, QuestDeckOp, QuestNew, QuestPrepareOp, YieldAction, TradeCard,
 } from './protocol';
 
 /** The seat fields its owner can change. */
@@ -95,6 +95,12 @@ export interface PageActions {
   collectionOpenPack(kind: string): void;
   /** Chooses the account's starting deck by its colour. */
   collectionStarter(color: string): void;
+  /** Asks for both collections, to write a trade with another account. */
+  tradeDraft(to: string): void;
+  /** Offers a trade to another account. */
+  tradeOffer(to: string, give: TradeCard[], want: TradeCard[], decks: string[]): void;
+  /** Accepts a trade received, or drops one (refuses it, or takes it back). */
+  tradeAnswer(id: string, op: 'accept' | 'drop'): void;
   accountCreate(name: string, password: string, admin: boolean): void;
   accountReset(name: string, password: string): void;
   accountRemove(name: string): void;
@@ -332,6 +338,9 @@ export function createActions(send: Send): PageActions {
     collectionDeck: (op, name) => send({ t: 'collectionDeck', op, name }),
     collectionOpenPack: kind => send({ t: 'collectionOpenPack', kind }),
     collectionStarter: color => send({ t: 'collectionStarter', color }),
+    tradeDraft: to => send({ t: 'tradeDraft', to }),
+    tradeOffer: (to, give, want, decks) => send({ t: 'tradeOffer', to, give, want, decks }),
+    tradeAnswer: (id, op) => send({ t: 'tradeAnswer', id, op }),
     accountCreate: (name, password, admin) => send({ t: 'accountCreate', name, password, admin }),
     accountReset: (name, password) => send({ t: 'accountReset', name, password }),
     accountRemove: name => send({ t: 'accountRemove', name }),

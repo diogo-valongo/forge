@@ -287,7 +287,10 @@ function Waiting({ model, actions }: { model: Model; actions: Actions }) {
           {model.canClaimHost && <button class="primary" onClick={() => actions.claimHost(password)}>{t('lblWebMenuHostTable')}</button>}
         </div>
       </section>
-      <div class="wait-account"><AccountButton model={model} /></div>
+      <div class="wait-account">
+        {model.account && <button onClick={() => changeUi(u => { u.collectionOpen = true; })}>{t('lblWebHubCollection')}</button>}
+        <AccountButton model={model} />
+      </div>
     </div>
   );
 }

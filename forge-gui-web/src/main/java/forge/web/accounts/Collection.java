@@ -86,6 +86,22 @@ public final class Collection implements IHasForgeLog {
         saveCards();
     }
 
+    /** Takes cards out of the collection, all or none. Returns false, changing nothing, when it lacks any of them. */
+    public synchronized boolean takeCards(final java.util.Collection<PaperCard> given) throws IOException {
+        final Map<PaperCard, Integer> wanted = new LinkedHashMap<>();
+        for (final PaperCard c : given) {
+            wanted.merge(c, 1, Integer::sum);
+        }
+        for (final Map.Entry<PaperCard, Integer> e : wanted.entrySet()) {
+            if (cards.count(e.getKey()) < e.getValue()) {
+                return false;
+            }
+        }
+        wanted.forEach(cards::remove);
+        saveCards();
+        return true;
+    }
+
     /** Unopened packs, by kind, in the order they arrived. */
     public synchronized Map<String, Integer> packs() {
         return new LinkedHashMap<>(packs);
