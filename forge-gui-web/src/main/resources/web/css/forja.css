@@ -495,3 +495,22 @@ html[data-form="portrait"] #match .tools .tool-label { display: none; }
 .collection-packs li, .collection-deck { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
 .collection-packs li span { flex: 1; }
 .collection-deck .spacer { flex: 1; }
+
+/* Opening a pack of the collection (accounts/collection.tsx) */
+#options .options-dialog.pack-reveal { width: min(1100px, 96vw); }
+.collection-packs li button { padding: 4px 12px; }
+.pack-cards { list-style: none; margin: 0; padding: 4px 0 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+.pack-card { position: relative; aspect-ratio: 63 / 88; border-radius: 8px; overflow: hidden; background: var(--surface); border: 2px solid var(--line);
+  animation: pack-flip 420ms cubic-bezier(.2,.7,.3,1) both; }
+.pack-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pack-card-name { position: absolute; inset: 8px; font-size: 12px; font-weight: 600; }
+.pack-card.rarity-uncommon { border-color: #9fb2c4; }
+.pack-card.rarity-rare { border-color: #e2b84b; box-shadow: 0 0 10px rgba(226, 184, 75, .35); }
+.pack-card.rarity-mythicrare { border-color: #f07a2c; box-shadow: 0 0 14px rgba(240, 122, 44, .5); }
+.pack-card.rarity-special { border-color: #b27ae8; }
+.pack-card-new, .pack-card-foil { position: absolute; bottom: 6px; padding: 2px 7px; border-radius: 999px; font-size: 11px; color: #111; }
+.pack-card-new { left: 6px; background: #f3c74e; }
+.pack-card-foil { right: 6px; background: linear-gradient(90deg, #8fe3ff, #e5a6ff, #fff3a1); }
+.reveal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+@keyframes pack-flip { from { transform: perspective(600px) rotateY(90deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pack-card { animation: none; } }

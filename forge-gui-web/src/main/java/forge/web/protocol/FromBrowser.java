@@ -659,6 +659,11 @@ public final class FromBrowser {
     public record CollectionDeck(String op, @Nullable String name) {
     }
 
+    /** Opens one unopened pack of a kind from the account's stock (Forja-Mágica). Its cards join the collection. */
+    @Command("collectionOpenPack")
+    public record CollectionOpenPack(String kind) {
+    }
+
     /** Changes the password of the account this browser is logged in to. Its other logins end. */
     @Command("accountPassword")
     public record AccountPassword(String current, String password) {

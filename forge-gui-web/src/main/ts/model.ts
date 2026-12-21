@@ -1,6 +1,6 @@
 // The browser's copy of the game. Server messages update it here, and everything on the page is drawn from it
 
-import type { EventFormat, Rogues, Screen, Format, DeckGenOptions, Edition, DeckMatches, DevState, MatchScore, Address, CataloguePage, EditorState, ImportResult, CardStateView, AutoDecisions, ChoicesRequest, CardView, Controls, DeckDetails, DrawOffer, DeckSummary, Detail, GameEvent, GameView, HostChoice, LobbyTable, Notice, Person, PlayerDetail, Playable, PlayerView, PlayerZone, Printing, Prompt, Ref, Refs, Request, SavedSleeveArt, ShownZone, StackMenu, StateMessage, TrackedObject, ZoneType, ExtraChoices, LimitedOptions, LimitedPools, DraftState, LimitedResult, Gauntlets, Puzzles, Quests, QuestBazaar, QuestDrafts, QuestCatalogPage, QuestMatch, QuestShop, Conquests, ConquestChoices, ConquestAether, ConquestCollectionPage, AccountList, CollectionPage } from './protocol';
+import type { EventFormat, Rogues, Screen, Format, DeckGenOptions, Edition, DeckMatches, DevState, MatchScore, Address, CataloguePage, EditorState, ImportResult, CardStateView, AutoDecisions, ChoicesRequest, CardView, Controls, DeckDetails, DrawOffer, DeckSummary, Detail, GameEvent, GameView, HostChoice, LobbyTable, Notice, Person, PlayerDetail, Playable, PlayerView, PlayerZone, Printing, Prompt, Ref, Refs, Request, SavedSleeveArt, ShownZone, StackMenu, StateMessage, TrackedObject, ZoneType, ExtraChoices, LimitedOptions, LimitedPools, DraftState, LimitedResult, Gauntlets, Puzzles, Quests, QuestBazaar, QuestDrafts, QuestCatalogPage, QuestMatch, QuestShop, Conquests, ConquestChoices, ConquestAether, ConquestCollectionPage, AccountList, CollectionPage, PackOpened } from './protocol';
 
 /** How many avatars and sleeves the skin's sprite sheets hold. */
 interface Looks {
@@ -116,6 +116,8 @@ export interface Model {
   accountList: AccountList | null;
   /** The account's collection, as last sent (accounts/collection.tsx). */
   collection: CollectionPage | null;
+  /** The pack the account opened last, shown until the player leaves it (accounts/collection.tsx). */
+  packOpened: PackOpened | null;
   /** The Quest page's lists and the current quest (quest/quest.tsx). */
   quests: Quests | null;
   /** The current quest's card shop as the server last sent it (quest/shop.tsx). */
@@ -205,6 +207,7 @@ export function createModel(): Model {
     manageAccounts: false,
     accountList: null,
     collection: null,
+    packOpened: null,
     quests: null,
     conquests: null,
     rogue: null,

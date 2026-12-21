@@ -86,4 +86,29 @@ public class WebCollectionTest extends WebHubTest {
             send(browser, TestBrowser.action("editorClose"));
         }
     }
+
+    // Fails if opening a pack does not take it from the stock, does not add its cards to the collection, or opens a pack the account
+    // does not have
+    @Test(timeOut = 120_000, dependsOnMethods = "collectionDecksUseOnlyOwnedCards")
+    public void openingAPackAddsItsCards() throws Exception {
+        final Collection mine = Collection.of(logins.accounts(), ana);
+        mine.addPacks("booster:M10", 1);
+        final int before = mine.cards().countAll();
+        final TestBrowser browser = new TestBrowser();
+        browsers.add(browser);
+        sessions.connected(browser, "ana", false, new Logins.Who(ana, logins.newLogin(ana)));
+        browser.awaitNewest("hello", h -> h.get("host").getAsBoolean(), "the logged-in player did not get the host's seat");
+
+        send(browser, message("collectionOpenPack", "kind", "booster:M10"));
+        final JsonObject opened = browser.awaitMatching("packOpened", p -> true, "the pack was never opened");
+        final int got = opened.getAsJsonArray("cards").size();
+        Assert.assertTrue(got >= 14, "a Magic 2010 booster had only " + got + " cards");
+        Assert.assertEquals(mine.cards().countAll(), before + got, "the pack's cards did not join the collection");
+        Assert.assertFalse(mine.packs().containsKey("booster:M10"), "the opened pack stayed in the stock");
+        Assert.assertEquals(opened.getAsJsonObject("collection").get("cards").getAsInt(), before + got);
+
+        send(browser, message("collectionOpenPack", "kind", "booster:M10"));
+        browser.awaitMatching("error", e -> true, "a pack the account no longer has was opened");
+        Assert.assertEquals(mine.cards().countAll(), before + got);
+    }
 }

@@ -91,6 +91,8 @@ export interface PageActions {
   collectionOpen(): void;
   /** Creates, opens or deletes a deck of the collection. */
   collectionDeck(op: 'create' | 'open' | 'delete', name?: string): void;
+  /** Opens one pack of a kind from the account's stock. */
+  collectionOpenPack(kind: string): void;
   accountCreate(name: string, password: string, admin: boolean): void;
   accountReset(name: string, password: string): void;
   accountRemove(name: string): void;
@@ -326,6 +328,7 @@ export function createActions(send: Send): PageActions {
     accountsList: () => send({ t: 'accountsList' }),
     collectionOpen: () => send({ t: 'collectionOpen' }),
     collectionDeck: (op, name) => send({ t: 'collectionDeck', op, name }),
+    collectionOpenPack: kind => send({ t: 'collectionOpenPack', kind }),
     accountCreate: (name, password, admin) => send({ t: 'accountCreate', name, password, admin }),
     accountReset: (name, password) => send({ t: 'accountReset', name, password }),
     accountRemove: name => send({ t: 'accountRemove', name }),

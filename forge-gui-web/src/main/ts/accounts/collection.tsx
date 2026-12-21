@@ -4,14 +4,32 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { Actions } from '../actions';
 import type { Model } from '../model';
-import type { CollectionDeckRow } from '../protocol';
+import type { CollectionDeckRow, OpenedCard, PackOpened } from '../protocol';
 import { OptionsDialog } from '../options';
+import { hideBroken, imageUrl } from '../images';
 import { t } from '../text';
 
 export function CollectionDialog({ model, actions, close }: { model: Model; actions: Actions; close: () => void }) {
   // Asked for each time the dialog opens, which includes coming back from the editor, so a deck's new size shows
   useEffect(() => actions.collectionOpen(), []);
+  // A pack opened before this dialog opened, or one the player has gone back from, is not shown again
+  const [dismissed, setDismissed] = useState<PackOpened | null>(model.packOpened);
+  const [kind, setKind] = useState('');
   const c = model.collection;
+  const opened = model.packOpened && model.packOpened !== dismissed ? model.packOpened : null;
+  const open = (k: string) => { setKind(k); actions.collectionOpenPack(k); };
+  if (opened) {
+    const left = c?.packs.find(p => p.kind === kind)?.count ?? 0;
+    return (
+      <OptionsDialog title={t('lblWebCollectionOpenedTitle', opened.name)} kind="collection pack-reveal" close={close}>
+        <Reveal key={opened.cards.map(x => x.name).join('|') + left} cards={opened.cards} />
+        <div class="reveal-actions">
+          <button onClick={() => setDismissed(opened)}>{t('lblWebCollectionBack')}</button>
+          {left > 0 && <button class="primary" onClick={() => open(kind)}>{t('lblWebCollectionOpenAnother', left)}</button>}
+        </div>
+      </OptionsDialog>
+    );
+  }
   return (
     <OptionsDialog title={t('lblWebCollectionTitle')} kind="collection" close={close}>
       {!c ? <p class="hint">…</p> : (
@@ -24,7 +42,12 @@ export function CollectionDialog({ model, actions, close }: { model: Model; acti
             <h4>{t('lblWebCollectionPacks')}</h4>
             {c.packs.length === 0 ? <p class="hint">{t('lblWebCollectionNoPacks')}</p> : (
               <ul class="collection-packs">
-                {c.packs.map(p => <li key={p.kind}><span>{p.name}</span><b>× {p.count}</b></li>)}
+                {c.packs.map(p => (
+                  <li key={p.kind}>
+                    <span>{p.name}</span><b>× {p.count}</b>
+                    <button class="primary" onClick={() => open(p.kind)}>{t('lblWebCollectionOpenPack')}</button>
+                  </li>
+                ))}
               </ul>
             )}
           </section>
@@ -56,5 +79,22 @@ function DeckRow({ deck, actions }: { deck: CollectionDeckRow; actions: Actions 
         ? <button class="danger" onClick={() => { setDeleting(false); actions.collectionDeck('delete', deck.name); }}>{t('lblWebCollectionDeleteSure')}</button>
         : <button onClick={() => setDeleting(true)}>{t('lblWebCollectionDelete')}</button>}
     </li>
+  );
+}
+
+/** The cards of a pack, turned face up one after another. Rarer cards are framed in their rarity's colour, and a card the account did not have yet is marked new. */
+function Reveal({ cards }: { cards: OpenedCard[] }) {
+  return (
+    <ul class="pack-cards">
+      {cards.map((card, i) => (
+        <li key={i} class={`pack-card rarity-${card.rarity.toLowerCase()}${card.foil ? ' foil' : ''}`} style={{ animationDelay: `${i * 90}ms` }}
+          title={`${card.name} (${card.edition})`}>
+          <span class="pack-card-name">{card.name}</span>
+          <img alt="" loading="lazy" src={imageUrl(card.image)} data-image={card.image} onError={hideBroken} />
+          {card.fresh && <b class="pack-card-new">{t('lblWebCollectionNewCard')}</b>}
+          {card.foil && <b class="pack-card-foil">{t('lblWebCollectionFoil')}</b>}
+        </li>
+      ))}
+    </ul>
   );
 }
