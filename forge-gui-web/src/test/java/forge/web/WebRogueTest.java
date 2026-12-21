@@ -154,8 +154,15 @@ public class WebRogueTest extends WebHubTest {
     /** Starts a run and enters its first node, a battle. What the node asks on the way is answered. */
     private Game battle(final TestBrowser host) throws InterruptedException {
         final JsonObject page = begin(host, commander(roster(host), true, 0));
+        Assert.assertTrue(BATTLES.contains(here(page).get("kind").getAsString()), "the run does not open with a battle");
+        return fight(host, page);
+    }
+
+    private static final Set<String> BATTLES = Set.of("NORMAL", "ELITE", "BOSS");
+
+    /** Enters the battle at the node the player is on. What the node asks on the way is answered. */
+    private Game fight(final TestBrowser host, final JsonObject page) throws InterruptedException {
         fought = here(page).get("index").getAsInt();
-        Assert.assertTrue(Set.of("NORMAL", "ELITE", "BOSS").contains(here(page).get("kind").getAsString()), "the run does not open with a battle");
         host.got.clear();
         sessions.onMessage(host, TestBrowser.action("rogueEnter"));
         final Set<Integer> answered = new HashSet<>();
@@ -355,18 +362,7 @@ public class WebRogueTest extends WebHubTest {
         final int won = standing(roster(host), "matchesWon");
         final Game game = battle(host);
         final int from = fought;
-        host.got.clear();
-        for (final Player p : game.getPlayers()) {
-            if (!(p.getController() instanceof PlayerControllerHuman)) {
-                p.concede();
-            }
-        }
-        // The game notices the opponent is gone the next time it checks, which passing priority makes it do
-        sessions.onMessage(host, TestBrowser.action("ok"));
-        host.awaitMatching("gameOver", g -> true, "the battle never ended");
-        host.got.clear();
-        sessions.onMessage(host, TestBrowser.action("leave"));
-        final JsonObject page = settled(host);
+        final JsonObject page = win(host, game);
         Assert.assertEquals(standing(page, "matchesWon"), won + 1, "the won battle does not count");
         Assert.assertFalse(absent(page, "run"), "the run ended with its first battle");
         final JsonObject now = here(page);
@@ -393,34 +389,51 @@ public class WebRogueTest extends WebHubTest {
         return -1;
     }
 
-    /** Wins battles of new runs until the path then offers a bazaar, and goes to it. The path is drawn at random. */
-    private JsonObject atBazaar(final TestBrowser host) throws InterruptedException {
-        for (int run = 0; run < 12; run++) {
-            final Game game = battle(host);
-            host.got.clear();
-            for (final Player p : game.getPlayers()) {
-                if (!(p.getController() instanceof PlayerControllerHuman)) {
-                    p.concede();
-                }
+    /** Makes the opponent concede the battle being played, and leaves it for the map. */
+    private JsonObject win(final TestBrowser host, final Game game) throws InterruptedException {
+        host.got.clear();
+        for (final Player p : game.getPlayers()) {
+            if (!(p.getController() instanceof PlayerControllerHuman)) {
+                p.concede();
             }
-            sessions.onMessage(host, TestBrowser.action("ok"));
-            host.awaitMatching("gameOver", g -> true, "the battle never ended");
-            host.got.clear();
-            sessions.onMessage(host, TestBrowser.action("leave"));
-            JsonObject page = settled(host);
-            final int bazaar = absent(page, "run") ? -1 : bazaar(page);
-            if (bazaar >= 0) {
-                if (here(page).get("index").getAsInt() != bazaar) {
+        }
+        // The game notices the opponent is gone the next time it checks, which passing priority makes it do
+        sessions.onMessage(host, TestBrowser.action("ok"));
+        host.awaitMatching("gameOver", g -> true, "the battle never ended");
+        host.got.clear();
+        sessions.onMessage(host, TestBrowser.action("leave"));
+        return settled(host);
+    }
+
+    /**
+     * Walks a run, winning its battles, until the path offers a bazaar, and goes to it. The path is drawn at random, so where
+     * the first bazaar is cannot be known: the run is followed for as long as it takes, and a run that ends without one is
+     * followed by another.
+     */
+    private JsonObject atBazaar(final TestBrowser host) throws InterruptedException {
+        for (int run = 0; run < 3; run++) {
+            JsonObject page = begin(host, commander(roster(host), true, 0));
+            for (int node = 0; node < 40 && !absent(page, "run"); node++) {
+                final int bazaar = bazaar(page);
+                if (bazaar >= 0) {
+                    if (here(page).get("index").getAsInt() != bazaar) {
+                        host.got.clear();
+                        sessions.onMessage(host, message("rogueSelect", "node", bazaar));
+                        page = settled(host);
+                    }
+                    Assert.assertEquals(here(page).get("index").getAsInt(), bazaar, "the player could not go to the bazaar");
+                    return page;
+                }
+                if (BATTLES.contains(here(page).get("kind").getAsString())) {
+                    page = win(host, fight(host, page));
+                } else {
                     host.got.clear();
-                    sessions.onMessage(host, message("rogueSelect", "node", bazaar));
+                    sessions.onMessage(host, TestBrowser.action("rogueEnter"));
                     page = settled(host);
                 }
-                Assert.assertEquals(here(page).get("index").getAsInt(), bazaar, "the player could not go to the bazaar");
-                return page;
             }
-            // Another run: the question about the one in progress is answered yes by settled
         }
-        throw new AssertionError("no run offered a bazaar after its first battle");
+        throw new AssertionError("three runs had no bazaar on the way");
     }
 
     /** Answers what is asked until the bazaar opens, and gives its question. */
@@ -446,7 +459,9 @@ public class WebRogueTest extends WebHubTest {
     public void theBazaarSellsOnlyWhatTheGoldPaysFor() throws Exception {
         final TestBrowser host = host();
         roster(host);
-        final JsonObject before = atBazaar(host).getAsJsonObject("run");
+        final JsonObject there = atBazaar(host);
+        final int stall = here(there).get("row").getAsInt();
+        final JsonObject before = there.getAsJsonObject("run");
         host.got.clear();
         sessions.onMessage(host, TestBrowser.action("rogueEnter"));
         JsonObject question = shop(host, 0);
@@ -490,7 +505,7 @@ public class WebRogueTest extends WebHubTest {
         if (buys && absent(card, "tag")) {
             Assert.assertEquals(after.getAsJsonObject("run").get("cards").getAsInt(), before.get("cards").getAsInt() + 1, "the card bought is not in the deck");
         }
-        Assert.assertTrue(here(after).get("row").getAsInt() > 1, "the player is still at the bazaar");
+        Assert.assertTrue(here(after).get("row").getAsInt() > stall, "the player is still at the bazaar");
     }
 
     private static JsonObject work(final JsonObject page, final String id) {
