@@ -1,6 +1,6 @@
 // The browser's copy of the game. Server messages update it here, and everything on the page is drawn from it
 
-import type { EventFormat, Rogues, Screen, Format, DeckGenOptions, Edition, DeckMatches, DevState, MatchScore, Address, CataloguePage, EditorState, ImportResult, CardStateView, AutoDecisions, ChoicesRequest, CardView, Controls, DeckDetails, DrawOffer, DeckSummary, Detail, GameEvent, GameView, HostChoice, LobbyTable, Notice, Person, PlayerDetail, Playable, PlayerView, PlayerZone, Printing, Prompt, Ref, Refs, Request, SavedSleeveArt, ShownZone, StackMenu, StateMessage, TrackedObject, ZoneType, ExtraChoices, LimitedOptions, LimitedPools, DraftState, LimitedResult, Gauntlets, Puzzles, Quests, QuestBazaar, QuestDrafts, QuestCatalogPage, QuestMatch, QuestShop, Conquests, ConquestChoices, ConquestAether, ConquestCollectionPage } from './protocol';
+import type { EventFormat, Rogues, Screen, Format, DeckGenOptions, Edition, DeckMatches, DevState, MatchScore, Address, CataloguePage, EditorState, ImportResult, CardStateView, AutoDecisions, ChoicesRequest, CardView, Controls, DeckDetails, DrawOffer, DeckSummary, Detail, GameEvent, GameView, HostChoice, LobbyTable, Notice, Person, PlayerDetail, Playable, PlayerView, PlayerZone, Printing, Prompt, Ref, Refs, Request, SavedSleeveArt, ShownZone, StackMenu, StateMessage, TrackedObject, ZoneType, ExtraChoices, LimitedOptions, LimitedPools, DraftState, LimitedResult, Gauntlets, Puzzles, Quests, QuestBazaar, QuestDrafts, QuestCatalogPage, QuestMatch, QuestShop, Conquests, ConquestChoices, ConquestAether, ConquestCollectionPage, AccountList } from './protocol';
 
 /** How many avatars and sleeves the skin's sprite sheets hold. */
 interface Looks {
@@ -108,6 +108,12 @@ export interface Model {
   gauntlets: Gauntlets | null;
   /** The Puzzle page's list (puzzle/puzzle.tsx). */
   puzzles: Puzzles | null;
+  /** The account this browser is logged in to, or null (accounts/accounts.tsx, Forja-Mágica). */
+  account: string | null;
+  /** Whether this browser may manage the accounts: it is on the server's machine or logged in as an admin. */
+  manageAccounts: boolean;
+  /** The accounts, as last sent to a browser that manages them. */
+  accountList: AccountList | null;
   /** The Quest page's lists and the current quest (quest/quest.tsx). */
   quests: Quests | null;
   /** The current quest's card shop as the server last sent it (quest/shop.tsx). */
@@ -193,6 +199,9 @@ export function createModel(): Model {
     limitedPools: null,
     gauntlets: null,
     puzzles: null,
+    account: null,
+    manageAccounts: false,
+    accountList: null,
     quests: null,
     conquests: null,
     rogue: null,

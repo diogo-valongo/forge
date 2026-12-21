@@ -12,6 +12,7 @@ import forge.util.IHasForgeLog;
 import forge.util.LogExporter;
 import forge.web.images.CardThumbnails;
 import forge.web.images.SkinSprites;
+import forge.web.accounts.Logins;
 import forge.web.protocol.BrowserChannel;
 import forge.web.protocol.PageText;
 import forge.web.protocol.ToBrowser.PictureReady;
@@ -60,6 +61,8 @@ public final class WebServer implements AutoCloseable, IHasForgeLog {
     /** Whether a request came from a browser on this machine, not from another machine or through a tunnel. */
     private static final AttributeKey<Boolean> LOCAL = AttributeKey.valueOf("forge.local");
     private static final AttributeKey<Boolean> KEEP_ALIVE = AttributeKey.valueOf("forge.keepAlive");
+    /** The account the browser is logged in to, or null (Forja-Mágica). */
+    private static final AttributeKey<Logins.Who> WHO = AttributeKey.valueOf("forge.who");
     /** For content that never changes at its address, such as a card picture of one printing or a hashed script chunk. The browser keeps it permanently. */
     static final String KEEP_FOREVER = "public, max-age=31536000, immutable";
     /** For skin pictures and sound effects. They change only when the skin or sound set is changed and the server restarted, so a day's wait is fair. */
@@ -78,6 +81,7 @@ public final class WebServer implements AutoCloseable, IHasForgeLog {
     private final EventLoopGroup group = new NioEventLoopGroup(2, new DefaultThreadFactory("WebServer", true));
     private final Endpoint endpoint;
     private final String token;
+    private final Logins logins;
     private final Channel channel;
     private final PageBundle bundle = new PageBundle();
     /** Every open page. A closed socket leaves the group by itself. */
@@ -86,6 +90,10 @@ public final class WebServer implements AutoCloseable, IHasForgeLog {
     public interface Endpoint {
         /** The id tells browsers apart across a reload. local says the browser is on this machine. */
         void connected(BrowserChannel channel, String clientId, boolean local);
+        /** The same, for a browser logged in to an account (Forja-Mágica). who is null for a browser let in by the link's token. */
+        default void connected(BrowserChannel channel, String clientId, boolean local, Logins.Who who) {
+            connected(channel, clientId, local);
+        }
         void disconnected(BrowserChannel channel);
         void onMessage(BrowserChannel channel, JsonObject message);
     }
@@ -99,8 +107,14 @@ public final class WebServer implements AutoCloseable, IHasForgeLog {
 
     /** A port of 0 uses any free port, which is what a test needs. */
     WebServer(final Endpoint endpoint, final String token, final int port) throws InterruptedException {
+        this(endpoint, token, port, Logins.shared());
+    }
+
+    /** logins are the accounts' logins, which let a friend in without the link's token (Forja-Mágica). */
+    WebServer(final Endpoint endpoint, final String token, final int port, final Logins logins) throws InterruptedException {
         this.endpoint = endpoint;
         this.token = token;
+        this.logins = logins;
         final ServerBootstrap b = new ServerBootstrap()
                 .group(group)
                 .channel(NioServerSocketChannel.class)
@@ -282,14 +296,39 @@ public final class WebServer implements AutoCloseable, IHasForgeLog {
                 final QueryStringDecoder q = new QueryStringDecoder(req.uri());
                 final boolean socket = "/ws".equals(q.path());
                 final boolean netplay = WebSocketTunnel.PATH.equals(q.path());
+                // The login form and its picture are for browsers that are not let in yet (Forja-Mágica)
+                if (!netplay && (LoginPages.answers(q.path()) || (LoginPages.ICON.equals(q.path()) && !socket && !admitted(req, q)))) {
+                    try {
+                        if (LoginPages.ICON.equals(q.path())) {
+                            respondOrNotFound(ctx, PageBundle.readResource(LoginPages.ICON.substring(1)), "image/png", null);
+                        } else {
+                            final String origin = req.headers().get(HttpHeaderNames.ORIGIN);
+                            LoginPages.answer(ctx, req, logins, origin == null || sameOrigin(req));
+                        }
+                    } catch (final IOException e) {
+                        netLog.warn(e, "Could not answer {}", q.path());
+                        respond(ctx, HttpResponseStatus.INTERNAL_SERVER_ERROR, new byte[0], "text/plain");
+                    } finally {
+                        req.release();
+                    }
+                    return;
+                }
+                // A browser logged in to an account needs no token (Forja-Mágica)
+                final Logins.Who who = netplay ? null : LoginPages.who(req, logins);
                 // A netplay client is not a page and sends no origin to check, so only its link's token lets it in, never a cookie
-                final boolean admitted = netplay ? admits(param(q, "token")) : admitted(req, q);
+                final boolean admitted = netplay ? admits(param(q, "token")) : who != null || admitted(req, q);
                 // The token keeps other pages out. The origin check stops them from opening a socket with a stolen cookie
                 if (!admitted || (socket && !sameOrigin(req)) || (netplay && !HostingServer.isHosting())) {
                     req.release();
-                    respond(ctx, HttpResponseStatus.FORBIDDEN, new byte[0], "text/plain");
+                    if (!admitted && !socket && !netplay && "/".equals(q.path()) && !logins.accounts().isEmpty()) {
+                        // Someone without the link: the start address leads to the login form
+                        redirect(ctx, LoginPages.LOGIN);
+                    } else {
+                        respond(ctx, HttpResponseStatus.FORBIDDEN, new byte[0], "text/plain");
+                    }
                     return;
                 }
+                ctx.channel().attr(WHO).set(who);
                 ctx.channel().attr(LOCAL).set(fromThisMachine(ctx, req));
                 ctx.channel().attr(KEEP_ALIVE).set(HttpUtil.isKeepAlive(req));
                 if (!routed) {
@@ -463,7 +502,7 @@ public final class WebServer implements AutoCloseable, IHasForgeLog {
                     }
                 };
                 final String id = param(new QueryStringDecoder(done.requestUri()), "client");
-                endpoint.connected(browser, id == null ? "" : id, Boolean.TRUE.equals(ch.attr(LOCAL).get()));
+                endpoint.connected(browser, id == null ? "" : id, Boolean.TRUE.equals(ch.attr(LOCAL).get()), ch.attr(WHO).get());
                 // A proxy between the server and the browser drops a socket that stays silent too long, as it does while a player thinks
                 pings = ctx.executor().scheduleAtFixedRate(() -> ch.writeAndFlush(new PingWebSocketFrame()),
                         PING_SECONDS, PING_SECONDS, TimeUnit.SECONDS);

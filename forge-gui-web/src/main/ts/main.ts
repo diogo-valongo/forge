@@ -180,6 +180,7 @@ document.addEventListener('keydown', e => {
 function runKey(command: KeyCommand): void {
   switch (command) {
     case 'closeOptions': changeUi(u => { u.optionsOpen = false; }); break;
+    case 'closeAccounts': changeUi(u => { u.accountsOpen = false; }); break;
     case 'closeConcede': changeUi(u => { u.concedeAsk = false; }); break;
     case 'closeGameMenu': changeUi(u => { u.gameMenu = null; }); break;
     case 'confirmRequest': {
@@ -259,6 +260,8 @@ function apply(msg: ServerMessage): void {
         restoreStops(actions.setStops);
       }
       model.canClaimHost = msg.canClaimHost;
+      model.account = msg.account ?? null;
+      model.manageAccounts = msg.manageAccounts;
       model.hostPassword = msg.hostPassword;
       onServerSettings(msg.settings);
       applyAudioSettings();
@@ -335,6 +338,7 @@ function apply(msg: ServerMessage): void {
     case 'limitedPools': model.limitedPools = msg; break;
     case 'gauntlets': model.gauntlets = msg; break;
     case 'puzzles': model.puzzles = msg; break;
+    case 'accounts': model.accountList = msg; break;
     case 'quests': model.quests = msg; break;
     case 'questShop': model.questShop = msg; break;
     case 'conquests': model.conquests = msg; break;

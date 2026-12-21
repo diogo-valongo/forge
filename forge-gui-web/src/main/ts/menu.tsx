@@ -7,6 +7,7 @@ import { AvatarPicker } from './avatarpicker';
 import { changeUi, eased, ui } from './ui';
 import { avatarUrl } from './avatarsleeves';
 import { artUrl } from './images';
+import { AccountButton } from './accounts/accounts';
 import { BackButton, HeadControls, PageHeader, PhoneHead, SetupHead, WAY_NAMES, Wordmark } from './header';
 import { isPortrait } from './form';
 import type { Actions } from './actions';
@@ -39,8 +40,9 @@ export function Menu({ model, actions }: { model: Model; actions: Actions }) {
       {choosing && isPortrait()
         ? <PhoneHead back={{ label: t('lblStart'), go: () => setChoosing(null) }} title={t('lblWebMenuWhatMode')} />
         : (
-          <PageHeader brand>
+          <PageHeader brand action={<AccountButton model={model} />}>
             <div class="head-right">
+              <AccountButton model={model} />
               <HeadControls />
               {choosing && <BackButton trail={[{ label: t('lblStart'), go: () => setChoosing(null) }]} />}
             </div>
@@ -285,6 +287,7 @@ function Waiting({ model, actions }: { model: Model; actions: Actions }) {
           {model.canClaimHost && <button class="primary" onClick={() => actions.claimHost(password)}>{t('lblWebMenuHostTable')}</button>}
         </div>
       </section>
+      <div class="wait-account"><AccountButton model={model} /></div>
     </div>
   );
 }

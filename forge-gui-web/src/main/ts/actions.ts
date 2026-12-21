@@ -85,6 +85,14 @@ export interface PageActions {
   gauntletContest(name: string, deck?: string): void;
   /** The Puzzle page (puzzle/puzzle.tsx). file is a puzzle's file name from that page's list. */
   puzzleOpen(): void;
+  /** Asks for the accounts, for a browser that manages them (Forja-Mágica). */
+  accountsList(): void;
+  accountCreate(name: string, password: string, admin: boolean): void;
+  accountReset(name: string, password: string): void;
+  accountRemove(name: string): void;
+  accountAdmin(name: string, admin: boolean): void;
+  /** Changes the password of the account this browser is logged in to. */
+  accountPassword(current: string, password: string): void;
   puzzleLeave(): void;
   puzzleStart(file: string): void;
   /** The Quest page (quest/quest.tsx). */
@@ -311,6 +319,12 @@ export function createActions(send: Send): PageActions {
     gauntletDelete: name => send({ t: 'gauntletDelete', name }),
     gauntletContest: (name, deck) => send(deck ? { t: 'gauntletContest', name, deck } : { t: 'gauntletContest', name }),
     puzzleOpen: () => send({ t: 'puzzleOpen' }),
+    accountsList: () => send({ t: 'accountsList' }),
+    accountCreate: (name, password, admin) => send({ t: 'accountCreate', name, password, admin }),
+    accountReset: (name, password) => send({ t: 'accountReset', name, password }),
+    accountRemove: name => send({ t: 'accountRemove', name }),
+    accountAdmin: (name, admin) => send({ t: 'accountAdmin', name, admin }),
+    accountPassword: (current, password) => send({ t: 'accountPassword', current, password }),
     puzzleLeave: () => send({ t: 'puzzleLeave' }),
     puzzleStart: file => send({ t: 'puzzleStart', file }),
     questOpen: () => send({ t: 'questOpen' }),
