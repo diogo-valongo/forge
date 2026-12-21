@@ -1,0 +1,26 @@
+[metadata]
+Name=Keep the Peace
+# MTG Arena color deck (Arena Beginner Set, 2020), list from github.com/taw/magic-search-engine data/decks.json (MIT)
+[Main]
+4 Charmed Stray|ANB
+2 Fencing Ace|ANB
+4 Hallowed Priest|ANB
+3 Impassioned Orator|ANB
+2 Moorland Inquisitor|ANB
+2 Angel of Vitality|ANB
+2 Leonin Warleader|ANB
+1 Serra Angel|ANB
+1 Spiritual Guardian|ANB
+1 Angelic Guardian|ANB
+2 Inspiring Commander|ANB
+1 Goring Ceratops|ANB
+3 Pacifism|ANB
+1 Angelic Reward|ANB
+4 Tactical Advantage|ANB
+1 Confront the Assault|ANB
+1 Bond of Discipline|ANB
+25 Plains|ANB
+[Sideboard]
+2 Sanctuary Cat|ANB
+3 Knight's Pledge|ANB
+4 Shrine Keeper|ANB

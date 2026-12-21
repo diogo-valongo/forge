@@ -1,0 +1,26 @@
+[metadata]
+Name=Cold-Blooded Killers
+# MTG Arena color deck (Arena Beginner Set, 2020), list from github.com/taw/magic-search-engine data/decks.json (MIT)
+[Main]
+2 Sanitarium Skeleton|ANB
+2 Typhoid Rats|ANB
+3 Malakir Cullblade|ANB
+2 Vampire Opportunist|ANB
+2 Mardu Outrider|ANB
+3 Savage Gorger|ANB
+2 Skeleton Archer|ANB
+2 Sengir Vampire|ANB
+1 Soulhunter Rakshasa|ANB
+1 Nightmare|ANB
+2 Demon of Loathing|ANB
+1 Eternal Thirst|ANB
+4 Compound Fracture|ANB
+1 Cruel Cut|ANB
+3 Unlikely Aid|ANB
+3 Murder|ANB
+1 Bad Deal|ANB
+25 Swamp|ANB
+[Sideboard]
+3 Raise Dead|ANB
+2 Krovikan Scoundrel|ANB
+4 Scathe Zombies|ANB

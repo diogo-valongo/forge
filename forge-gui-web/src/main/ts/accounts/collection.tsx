@@ -8,6 +8,7 @@ import type { CollectionDeckRow, OpenedCard, PackOpened } from '../protocol';
 import { OptionsDialog } from '../options';
 import { hideBroken, imageUrl } from '../images';
 import { t } from '../text';
+import { Pips } from '../symbols';
 
 export function CollectionDialog({ model, actions, close }: { model: Model; actions: Actions; close: () => void }) {
   // Asked for each time the dialog opens, which includes coming back from the editor, so a deck's new size shows
@@ -34,6 +35,21 @@ export function CollectionDialog({ model, actions, close }: { model: Model; acti
     <OptionsDialog title={t('lblWebCollectionTitle')} kind="collection" close={close}>
       {!c ? <p class="hint">…</p> : (
         <>
+          {c.starters.length > 0 && (
+            <section class="collection-starters">
+              <h4>{t('lblWebCollectionStarterTitle')}</h4>
+              <p class="hint">{t('lblWebCollectionStarterHint')}</p>
+              <ul>
+                {c.starters.map(s => (
+                  <li key={s.color}>
+                    <button class={`starter starter-${s.color}`} onClick={() => actions.collectionStarter(s.color)}>
+                      <Pips colors={s.color} /><span>{s.name}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <section class="collection-summary">
             <b>{t('lblWebCollectionCards', c.cards, c.unique)}</b>
             <p class="hint">{t('lblWebCollectionHint')}</p>

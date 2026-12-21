@@ -659,6 +659,11 @@ public final class FromBrowser {
     public record CollectionDeck(String op, @Nullable String name) {
     }
 
+    /** Chooses the account's starting deck by its colour, W, U, B, R or G (Forja-Mágica). An account chooses once. */
+    @Command("collectionStarter")
+    public record CollectionStarter(String color) {
+    }
+
     /** Opens one unopened pack of a kind from the account's stock (Forja-Mágica). Its cards join the collection. */
     @Command("collectionOpenPack")
     public record CollectionOpenPack(String kind) {

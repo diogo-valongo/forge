@@ -18,6 +18,7 @@ import forge.web.protocol.BrowserChannel;
 import forge.web.protocol.Commands;
 import forge.web.protocol.FromBrowser.CollectionDeck;
 import forge.web.protocol.FromBrowser.CollectionOpenPack;
+import forge.web.protocol.FromBrowser.CollectionStarter;
 import forge.web.protocol.FromBrowser.Plain;
 import forge.web.protocol.ToBrowser.CollectionDeckRow;
 import forge.web.protocol.ToBrowser.CollectionPage;
@@ -26,6 +27,7 @@ import forge.web.protocol.ToBrowser.OpenedCard;
 import forge.web.protocol.ToBrowser.PackOpened;
 import forge.web.protocol.ToBrowser.PackReward;
 import forge.web.protocol.ToBrowser.PackRow;
+import forge.web.protocol.ToBrowser.StarterRow;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -44,7 +46,8 @@ public final class WebCollection implements IHasForgeLog {
     public static final Commands<WebCollection> COMMANDS = new Commands<WebCollection>()
             .on(Plain.collectionOpen, (c, ch, x) -> c.send(ch))
             .on(CollectionDeck.class, WebCollection::deck)
-            .on(CollectionOpenPack.class, WebCollection::openPack);
+            .on(CollectionOpenPack.class, WebCollection::openPack)
+            .on(CollectionStarter.class, WebCollection::starter);
 
     private final Accounts accounts;
     private final Supplier<Account> account;
@@ -92,7 +95,16 @@ public final class WebCollection implements IHasForgeLog {
             }
         }
         rows.sort((a, b) -> a.name().compareToIgnoreCase(b.name()));
-        return new CollectionPage(account.name(), cards.countAll(), cards.countDistinct(), packs, rows);
+        final List<StarterRow> starters = new ArrayList<>();
+        if (!c.starterChosen()) {
+            for (final String color : StarterDecks.COLORS) {
+                final Deck d = StarterDecks.of(color);
+                if (d != null) {
+                    starters.add(new StarterRow(color, d.getName()));
+                }
+            }
+        }
+        return new CollectionPage(account.name(), cards.countAll(), cards.countDistinct(), packs, rows, starters);
     }
 
     /** What the page calls a kind of pack. A booster of an edition is named after the edition. */
@@ -142,6 +154,43 @@ public final class WebCollection implements IHasForgeLog {
             }
             default -> netLog.warn("Unknown collection deck op {}", command.op());
         }
+    }
+
+    /** Gives the account its starting deck: the deck's cards join the collection and the deck joins the collection's decks. Once only. */
+    private void starter(final BrowserChannel channel, final CollectionStarter command) {
+        final Collection c = mine(channel);
+        if (c == null) {
+            return;
+        }
+        final Deck deck = StarterDecks.of(command.color());
+        if (deck == null) {
+            netLog.warn("Unknown starting deck {}", command.color());
+            return;
+        }
+        final List<PaperCard> cards = new ArrayList<>();
+        for (final var section : deck) {
+            for (final Map.Entry<PaperCard, Integer> e : section.getValue()) {
+                for (int i = 0; i < e.getValue(); i++) {
+                    cards.add(e.getKey());
+                }
+            }
+        }
+        try {
+            if (!c.takeStarter(command.color(), cards)) {
+                channel.send(new ErrorMessage(Localizer.getInstance().getMessage("lblWebCollectionStarterTaken")));
+                return;
+            }
+        } catch (final IOException e) {
+            netLog.error(e, "Could not save the starting deck");
+            channel.send(new ErrorMessage(Localizer.getInstance().getMessage("lblWebCollectionSaveFailed")));
+            return;
+        }
+        synchronized (DeckCatalog.DECKS) {
+            final IStorage<Deck> folder = CollectionDecks.folder();
+            final Deck saved = new Deck(deck, folder.contains(deck.getName()) ? CollectionDecks.freeName(folder) : deck.getName());
+            folder.add(saved);
+        }
+        channel.send(page(account.get(), c));
     }
 
     /**
