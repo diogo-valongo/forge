@@ -484,3 +484,14 @@ html[data-form="portrait"] #match .tools .tool-label { display: none; }
 .account-line .since { margin-left: auto; font-size: 12px; color: var(--muted); }
 .account-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .account-mine a.button { display: inline-block; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line-bright); color: inherit; text-decoration: none; }
+
+/* Collection (Forja-Mágica, accounts/collection.tsx) */
+.options-dialog.collection { width: min(620px, calc(100vw - 24px)); }
+.options-dialog.collection .rows { display: grid; gap: 18px; padding: 16px 18px 20px; }
+.options-dialog.collection h4 { margin: 0 0 8px; font-size: 15px; }
+.collection-summary b { font-size: 17px; }
+.collection-summary .hint { margin: 6px 0 0; }
+.collection-packs, .collection-decks { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+.collection-packs li, .collection-deck { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.collection-packs li span { flex: 1; }
+.collection-deck .spacer { flex: 1; }

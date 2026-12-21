@@ -54,13 +54,30 @@ public class CardCollections {
     private IStorage<Deck> customStarter;
     private IStorage<Deck> networkEvent;
 
+    /** Where the user's deck folders are. Forja-Mágica gives each web account its own (forge.web.accounts). */
+    private final String base;
+    private final String constructedDir;
+
     public CardCollections() {
+        base = ForgeConstants.DECK_BASE_DIR;
+        constructedDir = ForgeConstants.DECK_CONSTRUCTED_DIR;
+    }
+
+    /** The decks kept under another folder, laid out as the user's deck folder is (Forja-Mágica). */
+    public CardCollections(final String deckBaseDir) {
+        base = deckBaseDir.endsWith(ForgeConstants.PATH_SEPARATOR) ? deckBaseDir : deckBaseDir + ForgeConstants.PATH_SEPARATOR;
+        constructedDir = base + "constructed" + ForgeConstants.PATH_SEPARATOR;
+    }
+
+    /** A folder under the user's deck folder, moved under this collection's own. */
+    public String folder(final String userDir) {
+        return userDir.startsWith(ForgeConstants.DECK_BASE_DIR) ? base + userDir.substring(ForgeConstants.DECK_BASE_DIR.length()) : userDir;
     }
 
     public final IStorage<Deck> getConstructed() {
         if (constructed == null) {
             constructed = new StorageImmediatelySerialized<>("Constructed decks",
-                    new DeckStorage(new File(ForgeConstants.DECK_CONSTRUCTED_DIR), ForgeConstants.DECK_BASE_DIR, true),
+                    new DeckStorage(new File(constructedDir), base, true),
                     true);
         }
         return constructed;
@@ -69,7 +86,7 @@ public class CardCollections {
     public final IStorage<DeckGroup> getDraft() {
         if (draft == null) {
             draft = new StorageImmediatelySerialized<>("Draft deck sets",
-                    new DeckGroupSerializer(new File(ForgeConstants.DECK_DRAFT_DIR), ForgeConstants.DECK_BASE_DIR));
+                    new DeckGroupSerializer(new File(folder(ForgeConstants.DECK_DRAFT_DIR)), base));
         }
         return draft;
     }
@@ -77,7 +94,7 @@ public class CardCollections {
     public IStorage<DeckGroup> getSealed() {
         if (sealed == null) {
             sealed = new StorageImmediatelySerialized<>("Sealed deck sets",
-                    new DeckGroupSerializer(new File(ForgeConstants.DECK_SEALED_DIR), ForgeConstants.DECK_BASE_DIR));
+                    new DeckGroupSerializer(new File(folder(ForgeConstants.DECK_SEALED_DIR)), base));
         }
         return sealed;
     }
@@ -85,7 +102,7 @@ public class CardCollections {
     public final IStorage<DeckGroup> getWinston() {
         if (winston == null) {
             winston = new StorageImmediatelySerialized<>("Winston draft deck sets",
-                    new DeckGroupSerializer(new File(ForgeConstants.DECK_WINSTON_DIR), ForgeConstants.DECK_BASE_DIR));
+                    new DeckGroupSerializer(new File(folder(ForgeConstants.DECK_WINSTON_DIR)), base));
         }
         return winston;
     }
@@ -101,7 +118,7 @@ public class CardCollections {
     public IStorage<Deck> getScheme() {
         if (scheme == null) {
             scheme = new StorageImmediatelySerialized<>("Archenemy decks",
-                    new DeckStorage(new File(ForgeConstants.DECK_SCHEME_DIR), ForgeConstants.DECK_BASE_DIR));
+                    new DeckStorage(new File(folder(ForgeConstants.DECK_SCHEME_DIR)), base));
         }
         return scheme;
     }
@@ -109,7 +126,7 @@ public class CardCollections {
     public IStorage<Deck> getPlane() {
         if (plane == null) {
             plane = new StorageImmediatelySerialized<>("Planechase decks",
-                    new DeckStorage(new File(ForgeConstants.DECK_PLANE_DIR), ForgeConstants.DECK_BASE_DIR));
+                    new DeckStorage(new File(folder(ForgeConstants.DECK_PLANE_DIR)), base));
         }
         return plane;
     }
@@ -117,7 +134,7 @@ public class CardCollections {
     public IStorage<Deck> getCommander() {
         if (commander == null) {
             commander = new StorageImmediatelySerialized<>("Commander decks",
-                    new DeckStorage(new File(ForgeConstants.DECK_COMMANDER_DIR), ForgeConstants.DECK_BASE_DIR),
+                    new DeckStorage(new File(folder(ForgeConstants.DECK_COMMANDER_DIR)), base),
                     true);
         }
         return commander;
@@ -126,7 +143,7 @@ public class CardCollections {
     public IStorage<Deck> getOathbreaker() {
         if (oathbreaker == null) {
             oathbreaker = new StorageImmediatelySerialized<>("Oathbreaker decks",
-                    new DeckStorage(new File(ForgeConstants.DECK_OATHBREAKER_DIR), ForgeConstants.DECK_BASE_DIR));
+                    new DeckStorage(new File(folder(ForgeConstants.DECK_OATHBREAKER_DIR)), base));
         }
         return oathbreaker;
     }
@@ -148,7 +165,7 @@ public class CardCollections {
     public IStorage<Deck> getTinyLeaders() {
         if (tinyLeaders == null) {
             tinyLeaders = new StorageImmediatelySerialized<>("Tiny Leaders decks",
-                    new DeckStorage(new File(ForgeConstants.DECK_TINY_LEADERS_DIR), ForgeConstants.DECK_BASE_DIR));
+                    new DeckStorage(new File(folder(ForgeConstants.DECK_TINY_LEADERS_DIR)), base));
         }
         return tinyLeaders;
     }
@@ -156,7 +173,7 @@ public class CardCollections {
     public IStorage<Deck> getBrawl() {
         if (brawl == null) {
             brawl = new StorageImmediatelySerialized<>("Brawl decks",
-                    new DeckStorage(new File(ForgeConstants.DECK_BRAWL_DIR), ForgeConstants.DECK_BASE_DIR));
+                    new DeckStorage(new File(folder(ForgeConstants.DECK_BRAWL_DIR)), base));
         }
         return brawl;
     }
@@ -180,8 +197,8 @@ public class CardCollections {
     public final IStorage<Deck> getNetworkEventDecks() {
         if (networkEvent == null) {
             networkEvent = new StorageImmediatelySerialized<>("Network event decks",
-                    new DeckStorage(new File(ForgeConstants.DECK_NET_EVENT_DIR),
-                            ForgeConstants.DECK_BASE_DIR));
+                    new DeckStorage(new File(folder(ForgeConstants.DECK_NET_EVENT_DIR)),
+                            base));
         }
         return networkEvent;
     }

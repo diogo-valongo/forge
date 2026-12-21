@@ -91,7 +91,7 @@ public final class DeckEditor {
         this.saved = saved && !readOnly;
         this.owned = this.saved && (target instanceof Stored || target instanceof Quest || target instanceof Conquest) ? deck.getName() : null;
         final String conquestLands = target instanceof Conquest ? ConquestDecks.landSet(deck) : null;
-        this.landSet = target instanceof Quest ? QuestDecks.landSet() : conquestLands != null ? conquestLands : DeckProxy.getDefaultLandSet(deck).getCode();
+        this.landSet = target instanceof Quest q ? q.pool().landSet() : conquestLands != null ? conquestLands : DeckProxy.getDefaultLandSet(deck).getCode();
     }
 
     /** Whether this is a sealed or draft deck. The pool is the catalogue, and cards move between the pool and the deck instead of being created. */
@@ -115,11 +115,11 @@ public final class DeckEditor {
     }
 
     private String managedText() {
-        return Localizer.getInstance().getMessage(conquest() ? CONQUEST_MANAGED : QUEST_MANAGED);
+        return Localizer.getInstance().getMessage(conquest() ? CONQUEST_MANAGED : target instanceof Quest q ? q.pool().managedKey() : QUEST_MANAGED);
     }
 
     private String ownCardsText() {
-        return Localizer.getInstance().getMessage(conquest() ? CONQUEST_OWN_CARDS : QUEST_OWN_CARDS);
+        return Localizer.getInstance().getMessage(conquest() ? CONQUEST_OWN_CARDS : target instanceof Quest q ? q.pool().ownCardsKey() : QUEST_OWN_CARDS);
     }
 
     /**
@@ -681,7 +681,7 @@ public final class DeckEditor {
                 return null;
             }
             if (target instanceof Quest q) {
-                final String problem = QuestDecks.store(q.quest(), deck, q.side());
+                final String problem = q.pool().store(QuestDecks.real(deck, q.side()));
                 saved = problem == null;
                 return problem;
             }
@@ -957,8 +957,11 @@ public final class DeckEditor {
     record Group(IStorage<DeckGroup> storage) implements Target {
     }
 
-    /** A deck of the quest with this name (Forja-Mágica). side is the deck's own sideboard, which only reserve and unreserve change. */
-    record Quest(String quest, CardPool side) implements Target {
+    /**
+     * A deck of owned cards (Forja-Mágica): a quest's, or a web account's collection. side is the deck's own sideboard, which only
+     * reserve and unreserve change.
+     */
+    record Quest(OwnedPool pool, CardPool side) implements Target {
     }
 
     /** The deck of the commander with this card name in the conquest with this name (Forja-Mágica). */

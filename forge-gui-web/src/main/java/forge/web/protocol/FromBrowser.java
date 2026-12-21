@@ -21,7 +21,7 @@ public final class FromBrowser {
     }
 
     /** Messages that are only a name. */
-    public enum Plain { decks, join, lobby, leaveLobby, addresses, cardSets, netDecks, leave, limitedLeave, poolClose, draftDiscard, gauntletNext, gauntletRestart, gauntletLeave, puzzleOpen, puzzleLeave, questOpen, questLeave, conquestOpen, conquestLeave, conquestBattle, conquestChaos, conquestResultSeen, rogueOpen, rogueLeave, rogueAbandon, rogueEnter, rogueReroll, accountsList, questResultSeen, questShop, questShopSellExtras, questBazaar, questDrafts, questDraftCancel, questDraftDeck, questDraftBegin, questDraftNext, eventStart, eventNew,
+    public enum Plain { decks, join, lobby, leaveLobby, addresses, cardSets, netDecks, leave, limitedLeave, poolClose, draftDiscard, gauntletNext, gauntletRestart, gauntletLeave, puzzleOpen, puzzleLeave, questOpen, questLeave, conquestOpen, conquestLeave, conquestBattle, conquestChaos, conquestResultSeen, rogueOpen, rogueLeave, rogueAbandon, rogueEnter, rogueReroll, accountsList, collectionOpen, questResultSeen, questShop, questShopSellExtras, questBazaar, questDrafts, questDraftCancel, questDraftDeck, questDraftBegin, questDraftNext, eventStart, eventNew,
         ok, cancel, endTurn, stopYield, autoPass, undo, concede, macroRepeat,
         editorClose, editorUndo }
 
@@ -652,6 +652,11 @@ public final class FromBrowser {
     /** Lets an account manage the others, or takes that away. */
     @Command("accountAdmin")
     public record AccountAdmin(String name, boolean admin) {
+    }
+
+    /** Creates, opens or deletes a deck of the account's collection (Forja-Mágica). op is create, open or delete. name is ignored by create. */
+    @Command("collectionDeck")
+    public record CollectionDeck(String op, @Nullable String name) {
     }
 
     /** Changes the password of the account this browser is logged in to. Its other logins end. */

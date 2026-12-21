@@ -1,6 +1,6 @@
 // The browser's copy of the game. Server messages update it here, and everything on the page is drawn from it
 
-import type { EventFormat, Rogues, Screen, Format, DeckGenOptions, Edition, DeckMatches, DevState, MatchScore, Address, CataloguePage, EditorState, ImportResult, CardStateView, AutoDecisions, ChoicesRequest, CardView, Controls, DeckDetails, DrawOffer, DeckSummary, Detail, GameEvent, GameView, HostChoice, LobbyTable, Notice, Person, PlayerDetail, Playable, PlayerView, PlayerZone, Printing, Prompt, Ref, Refs, Request, SavedSleeveArt, ShownZone, StackMenu, StateMessage, TrackedObject, ZoneType, ExtraChoices, LimitedOptions, LimitedPools, DraftState, LimitedResult, Gauntlets, Puzzles, Quests, QuestBazaar, QuestDrafts, QuestCatalogPage, QuestMatch, QuestShop, Conquests, ConquestChoices, ConquestAether, ConquestCollectionPage, AccountList } from './protocol';
+import type { EventFormat, Rogues, Screen, Format, DeckGenOptions, Edition, DeckMatches, DevState, MatchScore, Address, CataloguePage, EditorState, ImportResult, CardStateView, AutoDecisions, ChoicesRequest, CardView, Controls, DeckDetails, DrawOffer, DeckSummary, Detail, GameEvent, GameView, HostChoice, LobbyTable, Notice, Person, PlayerDetail, Playable, PlayerView, PlayerZone, Printing, Prompt, Ref, Refs, Request, SavedSleeveArt, ShownZone, StackMenu, StateMessage, TrackedObject, ZoneType, ExtraChoices, LimitedOptions, LimitedPools, DraftState, LimitedResult, Gauntlets, Puzzles, Quests, QuestBazaar, QuestDrafts, QuestCatalogPage, QuestMatch, QuestShop, Conquests, ConquestChoices, ConquestAether, ConquestCollectionPage, AccountList, CollectionPage } from './protocol';
 
 /** How many avatars and sleeves the skin's sprite sheets hold. */
 interface Looks {
@@ -114,6 +114,8 @@ export interface Model {
   manageAccounts: boolean;
   /** The accounts, as last sent to a browser that manages them. */
   accountList: AccountList | null;
+  /** The account's collection, as last sent (accounts/collection.tsx). */
+  collection: CollectionPage | null;
   /** The Quest page's lists and the current quest (quest/quest.tsx). */
   quests: Quests | null;
   /** The current quest's card shop as the server last sent it (quest/shop.tsx). */
@@ -202,6 +204,7 @@ export function createModel(): Model {
     account: null,
     manageAccounts: false,
     accountList: null,
+    collection: null,
     quests: null,
     conquests: null,
     rogue: null,

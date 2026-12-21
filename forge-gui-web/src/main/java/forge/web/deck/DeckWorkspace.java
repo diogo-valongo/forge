@@ -19,6 +19,8 @@ import forge.util.IHasForgeLog;
 import forge.util.Localizer;
 import forge.util.storage.IStorage;
 import forge.web.WebGuiBase;
+import forge.web.accounts.Collection;
+import forge.web.accounts.CollectionDecks;
 import forge.web.deck.DeckCatalog.OnDevice;
 import forge.web.conquest.ConquestDecks;
 import forge.web.quest.QuestDecks;
@@ -89,6 +91,8 @@ public final class DeckWorkspace implements IHasForgeLog {
     private final Lobby lobby;
     private final WebGuiBase ui;
     private final BooleanSupplier host;
+    /** The collection of the account holding the host's seat, or null (Forja-Mágica). Its folder's decks open as pools of its cards. */
+    private volatile java.util.function.Supplier<Collection> collection = () -> null;
     private final BooleanSupplier atTable;
     private final Executor work = WebGuiBase.worker("WebDecks");
     private final DeckStore.Storages storages = DeckStore.real();
@@ -179,8 +183,8 @@ public final class DeckWorkspace implements IHasForgeLog {
             target = guest ? new DeckEditor.Device(UUID.randomUUID().toString()) : new DeckEditor.Stored(storages.of(check.format()));
         } else {
             final Deck planar = ExtraSections.savedDeck(DeckSection.Planes, o.key(), device);
-            deck = planar != null ? planar : lobby.catalog().deck(o.key());
-            if (deck == null) {
+            final Deck found = planar != null ? planar : lobby.catalog().deck(o.key());
+            if (found == null) {
                 channel.send(new Notice(Localizer.getInstance().getMessage("lblWebEditorCannotOpen"), null, true));
                 return;
             }
@@ -191,7 +195,16 @@ public final class DeckWorkspace implements IHasForgeLog {
             if (!readOnly) {
                 editorPath = DeckCatalog.pathOf(o.key());
             }
-            target = targetOf(o.key(), editorPath, check);
+            target = targetOf(o.key(), editorPath, check, true);
+            // A deck of the account's collection is edited as a pool of the cards the account owns (Forja-Mágica)
+            if (target instanceof DeckEditor.Quest q) {
+                if (found.has(DeckSection.Sideboard)) {
+                    q.side().addAll(found.get(DeckSection.Sideboard));
+                }
+                deck = QuestDecks.view(found, q.pool().cards());
+            } else {
+                deck = found;
+            }
         }
         // The editor's own menu names no seat, so its new planar deck is for the seat the open one was for
         if (o.seat() != null || editor == null || !editor.planar()) {
@@ -206,12 +219,17 @@ public final class DeckWorkspace implements IHasForgeLog {
     }
 
     /** Where a deck is saved: the browser's own list, or a folder in its format's decks ("" for the top). */
-    private DeckEditor.Target targetOf(final String key, final String path, final LegalityScope check) {
+    private DeckEditor.Target targetOf(final String key, final String path, final LegalityScope check, final boolean editing) {
         if (key.startsWith(DeckCatalog.DEVICE + ":")) {
             return new DeckEditor.Device(key.substring(DeckCatalog.DEVICE.length() + 1));
         }
         final IStorage<Deck> root = storages.of(check.format());
         final IStorage<Deck> folder = path.isEmpty() ? null : root.tryGetFolder(path.substring(1));
+        // The collection's folder holds decks of owned cards only, so they open as a pool of the account's cards (Forja-Mágica)
+        final Collection owned = collection.get();
+        if (editing && owned != null && folder != null && check.format() == GameType.Constructed && CollectionDecks.inFolder(path)) {
+            return new DeckEditor.Quest(CollectionDecks.pool(owned, folder), new CardPool());
+        }
         return new DeckEditor.Stored(folder == null ? root : folder);
     }
 
@@ -224,7 +242,7 @@ public final class DeckWorkspace implements IHasForgeLog {
             problem = Localizer.getInstance().getMessage("lblWebEditorOnlyOwnDelete");
         } else {
             final LegalityScope check = check(lobby.format(), null, false);
-            problem = DeckEditor.delete(targetOf(key, DeckCatalog.pathOf(key), check), deck.getName(), check.format(), this::sendDeviceDeck);
+            problem = DeckEditor.delete(targetOf(key, DeckCatalog.pathOf(key), check, false), deck.getName(), check.format(), this::sendDeviceDeck);
         }
         if (problem != null) {
             channel.send(new Notice(problem, null, false));
@@ -250,7 +268,7 @@ public final class DeckWorkspace implements IHasForgeLog {
         if (saved.has(DeckSection.Sideboard)) {
             side.addAll(saved.get(DeckSection.Sideboard));
         }
-        editor = new DeckEditor(QuestDecks.view(saved), false, true, new DeckEditor.Quest(quest, side), LegalityScope.of(type, null), storages,
+        editor = new DeckEditor(QuestDecks.view(saved), false, true, new DeckEditor.Quest(QuestDecks.pool(quest), side), LegalityScope.of(type, null), storages,
                 false, this::sendDeviceDeck);
         editorSeat = null;
         editorPath = "";
@@ -307,9 +325,30 @@ public final class DeckWorkspace implements IHasForgeLog {
         work.execute(job);
     }
 
+    /** Opens a deck of the account's collection (Forja-Mágica), as a pool of the cards the account owns. */
+    public synchronized void openCollectionDeck(final Deck saved, final Collection owned, final BrowserChannel channel) {
+        final CardPool side = new CardPool();
+        if (saved.has(DeckSection.Sideboard)) {
+            side.addAll(saved.get(DeckSection.Sideboard));
+        }
+        editor = new DeckEditor(QuestDecks.view(saved, owned.cards()), false, true,
+                new DeckEditor.Quest(CollectionDecks.pool(owned, CollectionDecks.folder()), side), LegalityScope.of(GameType.Constructed, null),
+                storages, false, this::sendDeviceDeck);
+        editorSeat = null;
+        editorPath = "/" + CollectionDecks.FOLDER;
+        if (channel != null) {
+            channel.send(new EditorMessage(editor.state()));
+        }
+    }
+
+    /** Sets where the collection of the account holding the host's seat comes from (Forja-Mágica). */
+    public void useCollection(final java.util.function.Supplier<Collection> source) {
+        collection = source;
+    }
+
     /** Whether the editor holds a quest's deck (Forja-Mágica). The quest's shop waits for it to close. */
     public synchronized boolean editingQuestDeck() {
-        return editor != null && editor.target() instanceof DeckEditor.Quest;
+        return editor != null && editor.target() instanceof DeckEditor.Quest q && q.pool().quest();
     }
 
     public synchronized String openPoolName() {

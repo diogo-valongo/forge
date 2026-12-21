@@ -74,7 +74,7 @@ public final class OfflinePools {
 
     /** The pool of a kind that was saved or played most recently, judged by its file times on disk. Null if there is none. */
     public static String latest(final EventFormat kind) {
-        final String dir = kind == EventFormat.BOOSTER_DRAFT ? ForgeConstants.DECK_DRAFT_DIR : ForgeConstants.DECK_SEALED_DIR;
+        final String dir = FModel.getDecks().folder(kind == EventFormat.BOOSTER_DRAFT ? ForgeConstants.DECK_DRAFT_DIR : ForgeConstants.DECK_SEALED_DIR);
         String latest = null;
         long newest = Long.MIN_VALUE;
         synchronized (DeckCatalog.DECKS) {
@@ -100,7 +100,7 @@ public final class OfflinePools {
     }
 
     public static LimitedPools pools() {
-        return new LimitedPools(rows(storage(EventFormat.SEALED), ForgeConstants.DECK_SEALED_DIR), rows(storage(EventFormat.BOOSTER_DRAFT), ForgeConstants.DECK_DRAFT_DIR));
+        return new LimitedPools(rows(storage(EventFormat.SEALED), FModel.getDecks().folder(ForgeConstants.DECK_SEALED_DIR)), rows(storage(EventFormat.BOOSTER_DRAFT), FModel.getDecks().folder(ForgeConstants.DECK_DRAFT_DIR)));
     }
 
     private static List<PoolRow> rows(final IStorage<DeckGroup> storage, final String dir) {

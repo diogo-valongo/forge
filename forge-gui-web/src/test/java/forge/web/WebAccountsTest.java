@@ -6,6 +6,7 @@ import forge.web.accounts.Accounts;
 import forge.web.accounts.Accounts.Account;
 import forge.web.accounts.Logins;
 import org.testng.Assert;
+import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
@@ -14,6 +15,12 @@ import java.nio.file.Files;
 /** Sessions of browsers logged in to accounts, and the account commands (Forja-Mágica). */
 public class WebAccountsTest extends WebHubTest {
     private Logins logins;
+
+    /** A logged-in host plays with its account's decks, which must not be left in use for the tests after this class. */
+    @AfterClass(alwaysRun = true)
+    public void backToUsersDecks() {
+        forge.model.FModel.useDecks(null);
+    }
 
     @BeforeClass(dependsOnMethods = "startSessions")
     public void useOwnAccounts() throws Exception {

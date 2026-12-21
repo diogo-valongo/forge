@@ -59,7 +59,7 @@ export function DeckHalf({ actions, state, handlers, check, adding, addTo }: {
         <div class="deck-about">
           <h3>{state.name} <span class="pips"><Pips colors={state.identity} /></span></h3>
           <p class="sizes">{state.reserve
-            ? t('lblWebQuestDeckSizes', state.stats.total, state.stats.lands, state.reserve.reduce((n, c) => n + c.count, 0), state.stats.sideboard)
+            ? t(state.format === 'Quest' || state.format === 'QuestCommander' ? 'lblWebQuestDeckSizes' : 'lblWebCollectionDeckSizes', state.stats.total, state.stats.lands, state.reserve.reduce((n, c) => n + c.count, 0), state.stats.sideboard)
             : state.limited
             ? t('lblWebEditorSizesLimited', state.stats.total, state.stats.lands, state.stats.sideboard)
             : t('lblWebEditorSizes', state.stats.total, state.stats.sideboard, state.stats.lands)}</p>

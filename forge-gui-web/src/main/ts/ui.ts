@@ -43,6 +43,8 @@ export interface UiState {
   optionsOpen: boolean;
   /** The accounts dialog (accounts/accounts.tsx, Forja-Mágica). */
   accountsOpen: boolean;
+  /** The collection dialog (accounts/collection.tsx). */
+  collectionOpen: boolean;
   /** The concede confirmation is open, from the game menu or its shortcut. */
   concedeAsk: boolean;
   /** Asking before leaving a quest match that is not over. */
@@ -107,6 +109,7 @@ export const ui: UiState = {
   stopsOpen: false,
   optionsOpen: false,
   accountsOpen: false,
+  collectionOpen: false,
   concedeAsk: false,
   questLeaveAsk: false,
   gameMenu: null,

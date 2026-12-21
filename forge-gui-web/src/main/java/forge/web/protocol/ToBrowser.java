@@ -69,6 +69,22 @@ public final class ToBrowser {
     public record AccountRow(String name, boolean admin, long created, boolean you) {
     }
 
+    /**
+     * The account's collection (Forja-Mágica): how many cards it owns (counting copies) and how many different ones, its unopened packs,
+     * and the decks of its collection folder.
+     */
+    @Message("collection")
+    public record CollectionPage(String account, int cards, int unique, List<PackRow> packs, List<CollectionDeckRow> decks) {
+    }
+
+    /** Unopened packs of one kind. kind identifies it to the server, and name is what the page shows. */
+    public record PackRow(String kind, String name, int count) {
+    }
+
+    /** A deck of the collection. size counts the main deck. */
+    public record CollectionDeckRow(String name, int size) {
+    }
+
     /** The match being played belongs to the quest (Forja-Mágica): one of its duels or challenges, or a match of its draft tournament. battle is a Planar Conquest battle. */
     public enum QuestMatch { duel, tournament, battle }
 

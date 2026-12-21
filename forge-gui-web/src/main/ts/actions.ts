@@ -87,6 +87,10 @@ export interface PageActions {
   puzzleOpen(): void;
   /** Asks for the accounts, for a browser that manages them (Forja-Mágica). */
   accountsList(): void;
+  /** Asks for the account's collection (accounts/collection.tsx). */
+  collectionOpen(): void;
+  /** Creates, opens or deletes a deck of the collection. */
+  collectionDeck(op: 'create' | 'open' | 'delete', name?: string): void;
   accountCreate(name: string, password: string, admin: boolean): void;
   accountReset(name: string, password: string): void;
   accountRemove(name: string): void;
@@ -320,6 +324,8 @@ export function createActions(send: Send): PageActions {
     gauntletContest: (name, deck) => send(deck ? { t: 'gauntletContest', name, deck } : { t: 'gauntletContest', name }),
     puzzleOpen: () => send({ t: 'puzzleOpen' }),
     accountsList: () => send({ t: 'accountsList' }),
+    collectionOpen: () => send({ t: 'collectionOpen' }),
+    collectionDeck: (op, name) => send({ t: 'collectionDeck', op, name }),
     accountCreate: (name, password, admin) => send({ t: 'accountCreate', name, password, admin }),
     accountReset: (name, password) => send({ t: 'accountReset', name, password }),
     accountRemove: name => send({ t: 'accountRemove', name }),

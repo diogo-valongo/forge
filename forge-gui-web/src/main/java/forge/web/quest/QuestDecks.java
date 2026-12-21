@@ -6,6 +6,7 @@ import forge.deck.DeckSection;
 import forge.gamemodes.quest.QuestController;
 import forge.model.FModel;
 import forge.util.Localizer;
+import forge.web.deck.OwnedPool;
 
 import java.util.Map;
 
@@ -21,21 +22,67 @@ public final class QuestDecks {
     private QuestDecks() {
     }
 
+    /** The current quest's cards, as a deck editor's pool. quest is the quest's name, so a deck is never saved into another quest. */
+    public static OwnedPool pool(final String quest) {
+        return new OwnedPool() {
+            @Override
+            public CardPool cards() {
+                synchronized (LOCK) {
+                    final CardPool all = new CardPool();
+                    all.addAll(FModel.getQuest().getAssets().getCardPool());
+                    return all;
+                }
+            }
+
+            @Override
+            public String landSet() {
+                return QuestDecks.landSet();
+            }
+
+            @Override
+            public String store(final Deck real) {
+                return QuestDecks.store(quest, real);
+            }
+
+            @Override
+            public boolean quest() {
+                return true;
+            }
+
+            @Override
+            public String managedKey() {
+                return "lblWebQuestDeckManaged";
+            }
+
+            @Override
+            public String ownCardsKey() {
+                return "lblWebQuestDeckOwnCards";
+            }
+        };
+    }
+
     /** The saved deck as the editor holds it: the same cards, with the quest's unused cards in place of the sideboard. */
     public static Deck view(final Deck saved) {
         synchronized (LOCK) {
-            final Deck view = new Deck(saved, saved.getName());
-            final CardPool rest = new CardPool();
-            rest.addAll(FModel.getQuest().getAssets().getCardPool());
-            // As in desktop's quest editor, a card the deck uses is not offered again, whichever section it is in
-            for (final Map.Entry<DeckSection, CardPool> section : saved) {
-                rest.removeAll(section.getValue());
-            }
-            final CardPool side = view.getOrCreate(DeckSection.Sideboard);
-            side.clear();
-            side.addAll(rest);
-            return view;
+            final CardPool owned = new CardPool();
+            owned.addAll(FModel.getQuest().getAssets().getCardPool());
+            return view(saved, owned);
         }
+    }
+
+    /** The saved deck as the editor holds it: the same cards, with the owned cards it does not use in place of the sideboard. */
+    public static Deck view(final Deck saved, final CardPool owned) {
+        final Deck view = new Deck(saved, saved.getName());
+        final CardPool rest = new CardPool();
+        rest.addAll(owned);
+        // As in desktop's quest editor, a card the deck uses is not offered again, whichever section it is in
+        for (final Map.Entry<DeckSection, CardPool> section : saved) {
+            rest.removeAll(section.getValue());
+        }
+        final CardPool side = view.getOrCreate(DeckSection.Sideboard);
+        side.clear();
+        side.addAll(rest);
+        return view;
     }
 
     /** The deck to save or to judge: the editor's deck without the quest's unused cards, and with its own sideboard back. */
@@ -49,14 +96,14 @@ public final class QuestDecks {
         return real;
     }
 
-    /** Saves the editor's deck into the quest it was opened from. Returns why it could not, or null. */
-    public static String store(final String quest, final Deck view, final CardPool side) {
+    /** Saves a deck into the quest it was opened from. Returns why it could not, or null. */
+    static String store(final String quest, final Deck real) {
         synchronized (LOCK) {
             final QuestController current = FModel.getQuest();
-            if (current.getAssets() == null || !quest.equals(current.getName()) || !current.getMyDecks().contains(view.getName())) {
-                return Localizer.getInstance().getMessage("lblWebQuestDeckGone", view.getName());
+            if (current.getAssets() == null || !quest.equals(current.getName()) || !current.getMyDecks().contains(real.getName())) {
+                return Localizer.getInstance().getMessage("lblWebQuestDeckGone", real.getName());
             }
-            current.getMyDecks().add(real(view, side));
+            current.getMyDecks().add(real);
             current.save();
             return null;
         }
