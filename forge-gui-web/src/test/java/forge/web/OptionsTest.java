@@ -1,5 +1,7 @@
 package forge.web;
 
+import forge.gamemodes.match.YieldController;
+import forge.interfaces.IGameController;
 import forge.localinstance.properties.ForgePreferences;
 import forge.localinstance.properties.ForgePreferences.FPref;
 import forge.model.FModel;
@@ -8,6 +10,7 @@ import org.testng.Assert;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
+import java.lang.reflect.Proxy;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.Map;
@@ -80,5 +83,23 @@ public class OptionsTest {
             prefs.setPref(FPref.UI_UNDO_MODE, undo);
             prefs.save();
         }
+    }
+
+    // Fails if a match suggests lands to tap again. The Auto button does not need the suggestion
+    @Test
+    public void theLandsAutoWouldTapAreNeverMarked() {
+        final PlayerSettings player = PlayerSettings.fresh();
+        player.set(FPref.UI_SHOW_AUTOTAP_PREVIEW, "true");
+        final Map<FPref, String> pushed = new EnumMap<>(FPref.class);
+        final YieldController yields = new YieldController(null) {
+            @Override
+            public void setPref(final FPref pref, final String value) {
+                pushed.put(pref, value);
+            }
+        };
+        Options.applyAll(player, (IGameController) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[] { IGameController.class },
+                (proxy, method, args) -> "getYieldController".equals(method.getName()) ? yields : null));
+        Assert.assertEquals(pushed.get(FPref.UI_SHOW_AUTOTAP_PREVIEW), "false");
+        Assert.assertEquals(pushed.get(FPref.UI_SHOW_ACTIONABLE_HIGHLIGHTS), "true");
     }
 }

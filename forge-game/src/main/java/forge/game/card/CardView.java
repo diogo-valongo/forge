@@ -511,6 +511,14 @@ public class CardView extends GameEntityView {
         updateMarkerText(c);
     }
 
+    /** What casting this card would cost its owner now, or NO_COST when that is unknown. Only cards in a hand or the command zone have it. */
+    public ManaCost getCastCost() {
+        return get(TrackableProperty.CastCost);
+    }
+    public void updateCastCost(final ManaCost cost) {
+        set(TrackableProperty.CastCost, cost);
+    }
+
     public int getIntensity() {
         return get(TrackableProperty.Intensity);
     }

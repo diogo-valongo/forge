@@ -1,17 +1,18 @@
 // Builds and updates one card element. Every zone that shows a card uses this, so a card looks the same everywhere
 
-import { combatShown, commanderTax, deref, game, stateOf, type Model } from '../model';
+import { combatShown, deref, game, stateOf, type Model } from '../model';
 import { hoverable, inspectCard } from '../preview';
 import { longPress } from '../press';
 import { abilityUrl, cardImageSrc, hideOnError, noImageOnError, setImage, setSymbolText, smallImage } from '../images';
 import { playerSleeveUrl, cssUrl } from '../avatarsleeves';
 import { reconcile } from './reconcile';
 import { q, playOnce, replay, make, reducedMotion } from '../dom';
-import type { CardView, KeywordText, PlayerView, Ref } from '../protocol';
+import type { CardView, KeywordText, Ref } from '../protocol';
 import { t } from '../text';
 import { drawStickers } from './stickers';
 import { ICONS, iconSvg } from '../icons';
 import { frameColour, ptShift } from './gamerules';
+import { castCost } from './castcost';
 
 /** A tapped card is drawn rotated and at this scale (board.css). */
 export const TAPPED_SCALE = 0.9;
@@ -121,9 +122,10 @@ export function updateCard(el: HTMLElement, model: Model, card: CardView): void 
   drawStickers(q(el, '.stickers'), model, visible && small ? card : undefined);
   q(el, '.name').textContent = visible ? (state.Name ?? '') : '';
   setCost(q(el, '.cost'), visible ? state.ManaCost ?? '' : '');
-  // A commander in the command zone costs its tax extra, so the cost badge includes the tax
-  const tax = card.Zone === 'Command' ? commanderTax(deref(model, card.Owner) as PlayerView | undefined, card) : 0;
-  setCost(q(el, '.cost-badge'), visible ? withTax(state.ManaCost ?? '', tax) : '', true);
+  const cost = castCost(model, card, state.ManaCost ?? '');
+  const badge = q(el, '.cost-badge');
+  setCost(badge, visible ? cost.now : '', true);
+  badge.dataset.shift = visible ? cost.shift : '';
   q(el, '.type').textContent = type;
   el.dataset.frame = visible ? frameColour(state.Colors ?? 0, type) : '';
   const pt = q(el, '.pt');
@@ -204,13 +206,6 @@ function shieldBadge(): HTMLElement {
   const el = make('span', 'shield');
   el.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.6 13.4 3.4v4.4c0 3.1-2.2 5.6-5.4 6.6-3.2-1-5.4-3.5-5.4-6.6V3.4Z"/></svg><i class="n"></i>';
   return el;
-}
-
-/** Adds generic mana to a mana cost, as a tax does. {2}{G} with 2 more is {4}{G}. */
-function withTax(cost: string, tax: number): string {
-  if (!tax) return cost;
-  const generic = /^\{(\d+)\}/.exec(cost);
-  return generic ? `{${Number(generic[1]) + tax}}${cost.slice(generic[0].length)}` : `{${tax}}${cost}`;
 }
 
 // Every card is updated on every render, so its cost is rebuilt only when it changes

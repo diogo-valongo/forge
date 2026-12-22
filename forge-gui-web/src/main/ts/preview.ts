@@ -455,7 +455,8 @@ function drawDetail(model: Model): void {
     ? changesOf(state.OracleText ?? '', state.AbilityText ?? '', { ...card.ChangedTypes, ...card.ChangedColorWords }, state.Keywords ?? [])
     : undefined;
   const progress = card ? conditionsOf(model, card) : [];
-  if (!text) q(zoom, '.conds').replaceChildren(...progress.map(condPill));
+  // The rules text marks its own conditions, but nothing in it says what the card costs now
+  q(zoom, '.conds').replaceChildren(...progress.filter(p => !text || p.now).map(condPill));
   const sorted = setRulesText(q(zoom, '.text'), q(zoom, '.foot'), face.text ?? '', state?.Keywords ?? [], changes, progress);
   q(zoom, '.kind-chip').textContent = sorted.tag ?? '';
   drawPt(q(zoom, '.pt'), model, hover.card, face, face === d?.faces[0]);
@@ -651,7 +652,7 @@ function condPill(p: Progress): HTMLElement {
   }
   const num = make('span', 'num');
   if (p.cost !== undefined) {
-    num.append(t('lblWebCondAsLowAs'), ' ');
+    if (!p.now) num.append(t('lblWebCondAsLowAs'), ' ');
     appendSymbolText(num, p.cost);
   } else {
     num.textContent = countText(p);

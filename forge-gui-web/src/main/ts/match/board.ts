@@ -57,6 +57,7 @@ export function renderMatch(model: Model, actions: Actions, events: readonly Gam
   noticeLosses(model, actions);
   // A prompt that offers cards or players to pick, or a spell to pick on the stack, dims everything else (board.css). Paying a cost does not count
   const p = model.prompt;
+  byId('match').classList.toggle('paying-mana', !!p?.paying);
   byId('match').classList.toggle('picking', !!stackPick(model) || (!!p && !p.paying && offersPicks(p)));
   // The click position is sent with the click, so an ability list opens on the card, as the desktop menu does
   const select: CardClick = (el, menu, e) => {

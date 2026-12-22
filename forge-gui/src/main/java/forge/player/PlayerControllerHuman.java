@@ -5,6 +5,7 @@ import forge.LobbyPlayer;
 import forge.StaticData;
 import forge.ai.AIOption;
 import forge.ai.AvailableActions;
+import forge.ai.CastCosts;
 import forge.game.GameState;
 import forge.ai.PlayerControllerAi;
 import forge.game.undo.UndoManager;
@@ -1797,6 +1798,10 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
     @Override
     public List<SpellAbility> chooseSpellAbilityToPlay() {
         final MagicStack stack = getGame().getStack();
+        // The priority prompt sends no card changes by itself, and a new cost fires no event
+        if (CastCosts.updateViews(getPlayer()) && getGui() instanceof ProtocolGuiGame remote) {
+            remote.updateGameView();
+        }
 
         // Skip when already yielding — yield proceeds regardless of available-actions.
         // shouldAutoYield, not isYieldActive: it clears yields that have run their course, so an expiring one no longer skips the scan

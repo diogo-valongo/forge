@@ -2,6 +2,8 @@
 
 import { deref, stateOf, zone, type Model } from '../model';
 import type { CardView, PlayerView } from '../protocol';
+import { t } from '../text';
+import { castCost } from './castcost';
 
 /** The card types that rule 205.2a lists, in its order. Delirium and similar cards count how many a graveyard has. */
 const CORE_TYPES = ['Artifact', 'Battle', 'Creature', 'Enchantment', 'Instant', 'Kindred', 'Land', 'Planeswalker', 'Sorcery'];
@@ -29,6 +31,8 @@ export interface Progress {
   /** For delve, the cost with the graveyard exiled, and the cards in the graveyard. */
   cost?: string;
   pool?: number;
+  /** The cost is what casting the card takes now, not what it could go down to. */
+  now?: boolean;
 }
 
 type Count = (p: Counts) => number;
@@ -85,11 +89,13 @@ export function conditionsOf(model: Model, card: CardView): Progress[] {
     }
   }
   const delve = state.Keywords?.find(k => k.keyword === 'DELVE');
-  const generic = /^\{(\d+)\}/.exec(state.ManaCost ?? '');
+  const cast = castCost(model, card, state.ManaCost ?? '');
+  if (cast.shift) found.push({ word: t('lblWebCondCostsNow'), have: 0, need: 0, met: false, cost: cast.now, now: true });
+  const generic = /^\{(\d+)\}/.exec(cast.now);
   if (delve && generic) {
     const need = Number(generic[1]);
     const have = Math.min(counts.graveyard.length, need);
-    const rest = (state.ManaCost ?? '').slice(generic[0].length);
+    const rest = cast.now.slice(generic[0].length);
     found.push({ word: delve.title, have, need, met: have === need, pool: counts.graveyard.length, cost: need - have || !rest ? `{${need - have}}${rest}` : rest });
   }
   return found;
