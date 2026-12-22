@@ -81,6 +81,7 @@ public enum TrackableProperty {
     ClassLevel(TrackableTypes.IntegerType),
     RingLevel(TrackableTypes.IntegerType),
     CurrentRoom(TrackableTypes.StringType),
+    CastCost(TrackableTypes.ManaCostType),
     Intensity(TrackableTypes.IntegerType),
     OverlayText(TrackableTypes.StringType),
     MarkerText(TrackableTypes.StringListType),

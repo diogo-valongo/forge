@@ -552,3 +552,27 @@ html[data-form="portrait"] #match .tools .tool-label { display: none; }
 .trade-cards li button, .trade-chosen li button { padding: 0 8px; }
 .trade-decks label { display: flex; gap: 8px; align-items: center; margin: 4px 0; }
 .wait-account { display: flex; gap: 8px; align-items: center; }
+
+/* The chip that says who the game waits on. The lobby's .who is a wrapping flex row, which broke the sentence over lines taller than the chip */
+#match #phase-strip .waiting { height: auto; min-height: 30px; box-sizing: border-box; padding: 5px 13px 5px 10px; gap: 8px; border-radius: 15px; font-size: 13.5px; line-height: 1.25;
+  width: max-content; max-width: max(150px, calc((100vw - var(--side-gap)) / 2 - 262px)); }
+#match #phase-strip .waiting .who { display: block; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+#match #phase-strip .waiting > :is(.glyph, b) { flex: none; }
+html[data-form="portrait"] #match #phase-strip .waiting { top: -30px; min-height: 28px; font-size: 13px; max-width: calc(100vw - 24px); }
+
+/* No land is suggested while a cost is paid. Every land can still be tapped, and Auto still picks by itself */
+#match.paying-mana .battlefield .card.playable:not(.selectable) { outline-color: transparent; }
+
+/* A cost that is not the printed one: green and an arrow down when cheaper, red and an arrow up when dearer */
+#hand .card .cost-badge:is([data-shift="down"], [data-shift="up"]) { --shift: #5fe08a; align-items: center; padding: 1px 4px 1px 2px; border-radius: 999px; background: #0e1116e6; box-shadow: 0 0 0 1.5px var(--shift), 0 0 8px color-mix(in srgb, var(--shift) 60%, transparent); }
+#hand .card .cost-badge[data-shift="up"] { --shift: #ff7a68; }
+#hand .card .cost-badge:is([data-shift="down"], [data-shift="up"])::before { content: '▼'; margin: 0 2px; color: var(--shift); font-size: calc(var(--hand-w) * .09); line-height: 1; }
+#hand .card .cost-badge[data-shift="up"]::before { content: '▲'; }
+/* On a phone the picture shows the printed cost, so only a changed cost is drawn, over it */
+html[data-form="portrait"] #hand .card .cost-badge:is([data-shift="down"], [data-shift="up"]) { display: flex; bottom: auto; top: 1px; right: 1px; }
+/* A card without its picture hides every image in it, which also hid the symbols of its cost */
+#match .card.noimg :is(.cost, .cost-badge) img.sym { display: inline-block; }
+#zoom:not(.image-only) > .conds:not(:empty) { display: flex; margin-top: 6px; }
+
+/* A long label such as AUTOMÁTICO ran out of its button. The buttons keep to their text, and go on two rows when both do not fit */
+html:not([data-form="portrait"]) #prompt .buttons :is(.ok, .cancel) { min-width: max-content; padding: 0 6px; letter-spacing: 0; }

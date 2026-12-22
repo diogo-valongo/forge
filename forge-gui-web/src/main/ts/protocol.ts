@@ -13,7 +13,7 @@ type View<K extends keyof TrackedProps> = Pick<TrackedProps, K> & { $key: number
 export type CardView = View<'CurrentState' | 'Owner' | 'Controller' | 'Tapped' | 'Sickness' | 'Attacking' | 'Blocking'
   | 'PhasedOut' | 'Detained' | 'Token' | 'Cloned' | 'Damage' | 'IsRingBearer' | 'Counters' | 'EntityAttachedTo' | 'Zone'
   | 'ShieldCount' | 'MustBlockCards' | 'BlockAdditional' | 'BlockAny'
-  | 'ClassLevel' | 'CurrentRoom' | 'RingLevel' | 'Sprocket' | 'AttractionLights' | 'Intensity' | 'PlayerMayLook'
+  | 'ClassLevel' | 'CurrentRoom' | 'CastCost' | 'RingLevel' | 'Sprocket' | 'AttractionLights' | 'Intensity' | 'PlayerMayLook'
   | 'IsCommander' | 'UntilLeavesBattlefield' | 'PreparedSpell' | 'PairedWith' | 'Facedown' | 'FacedownImageKey' | 'OverlayText' | 'ChangedTypes' | 'ChangedColorWords' | 'PaperFoil' | 'Stickers' | 'IsEmblem' | 'GamePieceType'>;
 
 export type CardStateView = View<'Name' | 'ImageKey' | 'Type' | 'ManaCost' | 'Power' | 'Toughness' | 'BasePower' | 'BaseToughness' | 'Loyalty'
