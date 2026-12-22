@@ -78,6 +78,10 @@ const tabsOnly = () => Number(document.querySelector<HTMLElement>('#match:not([h
 const SCOPES: [DeclineScope, string][] = [['NEVER', t('lblNever')], ['ALWAYS', t('lblAlways')], ['STACK', t('lblDeclScopeStack')], ['TURN', t('lblDeclScopeTurn')]];
 
 export const SETTINGS: SettingDef[] = [
+  {
+    section: t('lblInterruptSettings'), key: 'autoPassStops', label: t('lblAutoPassRespectsInterrupts'), hint: t('lblWebOptionsAutoPassStopsHint'),
+    type: 'toggle', server: true, menu: 'stops', inside: true, def: false,
+  },
   { section: t('lblInterruptSettings'), key: 'interruptAttackers', label: t('lblInterruptOnAttackers'), type: 'toggle', server: true, menu: 'stops', inside: true, def: true },
   { section: t('lblInterruptSettings'), key: 'interruptOpponentSpell', label: t('lblInterruptOnOpponentSpell'), type: 'toggle', server: true, menu: 'stops', inside: true, def: true },
   { section: t('lblInterruptSettings'), key: 'interruptTargeting', label: t('lblInterruptOnTargeting'), type: 'toggle', server: true, menu: 'stops', inside: true, def: false },
