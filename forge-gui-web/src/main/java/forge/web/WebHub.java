@@ -495,11 +495,6 @@ final class WebHub implements WebServer.Endpoint, IHasForgeLog {
         }
     }
 
-    private static String internetCaption(final int port, final boolean forwarded) {
-        return forwarded ? Localizer.getInstance().getMessage("lblWebSessionsOverInternet")
-                : Localizer.getInstance().getMessage("lblWebSessionsOverInternetForward", port);
-    }
-
     /** Every link that would reach this machine, most likely first. */
     List<Address> inviteUrls() {
         final List<Address> list = new ArrayList<>();
@@ -510,10 +505,10 @@ final class WebHub implements WebServer.Endpoint, IHasForgeLog {
         for (final Map.Entry<String, String> e : FServerManager.getAllLocalAddresses().entrySet()) {
             list.add(new Address(e.getKey(), s.inviteUrl(e.getValue())));
         }
-        // Listed last, because without a forwarded port this link only reaches the router
-        final String external = FServerManager.getExternalAddress();
+        // Without a forwarded port this link only reaches the router. The console still offers it to a host who forwarded the port by hand
+        final String external = portForwarded ? FServerManager.getExternalAddress() : null;
         if (external != null) {
-            list.add(new Address(internetCaption(s.port(), portForwarded), s.inviteUrl(external)));
+            list.add(new Address(Localizer.getInstance().getMessage("lblWebSessionsOverInternet"), s.inviteUrl(external)));
         }
         return list;
     }
