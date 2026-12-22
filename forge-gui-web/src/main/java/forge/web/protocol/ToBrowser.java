@@ -338,10 +338,10 @@ public final class ToBrowser {
     public record EditorLand(String name, int count, boolean allowed, String image) {
     }
 
-    /** What reading a pasted, fetched or dropped list found: a mark for each line, the problems with their fixes, and the resulting deck. */
+    /** What reading a pasted, fetched or dropped list found: a mark for each line, the problems with their fixes, and the resulting deck. betterFormat is the commander format of a list that was read as Constructed. */
     @Message("importResult")
     public record ImportResult(int request, List<ImportLine> lines, List<ImportProblem> problems, ImportSummary summary,
-            @Nullable String name, @Nullable Fetched fetched) {
+            @Nullable String name, @Nullable Fetched fetched, @Nullable GameType betterFormat) {
     }
 
     /** A heading is a section heading or the deck's name. */

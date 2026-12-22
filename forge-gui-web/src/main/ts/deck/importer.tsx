@@ -40,6 +40,8 @@ export function Importer({ model, actions, from, seat, initialText, initialUrl, 
   const [text, setText] = useState(() => initialText ?? stored(DRAFT_KEY) ?? '');
   const [typedName, setTypedName] = useState<string | null>(null);
   const [check, setCheck] = useState(() => startingCheck(model, from, ui.browse?.format));
+  // Whether the player chose the format. If not, a list for a commander format changes it, because it decides where the deck is saved
+  const picked = useRef(false);
   const [url, setUrl] = useState(initialUrl ?? '');
   const [fetching, setFetching] = useState(false);
   const [lit, setLit] = useState<Set<number>>(() => new Set());
@@ -49,6 +51,8 @@ export function Importer({ model, actions, from, seat, initialText, initialUrl, 
   const gutter = useRef<HTMLDivElement>(null);
   const washes = useRef<HTMLDivElement>(null);
   const result = model.importResult;
+  // The last import's result stays in the model, and says nothing about this list
+  const stale = useRef(result);
   const fetched = result?.fetched ?? null;
 
   useEffect(() => {
@@ -60,6 +64,9 @@ export function Importer({ model, actions, from, seat, initialText, initialUrl, 
   }, [text, check]);
   // A fetched list fills the box and is read with the format the site gave
   useEffect(() => {
+    if (!fetching && result && result !== stale.current && result.betterFormat && !picked.current && from !== 'editor') {
+      setCheck({ format: result.betterFormat, cardPool: null, unrestricted: false });
+    }
     if (fetching && result) {
       setFetching(false);
       if (result.fetched) {
@@ -89,6 +96,7 @@ export function Importer({ model, actions, from, seat, initialText, initialUrl, 
   const typed = (next: string) => {
     setText(next);
     setLit(new Set());
+    if (!next.trim() && !picked.current) setCheck(startingCheck(model, from, ui.browse?.format));
     store(DRAFT_KEY, next || null);
   };
   const summary = result?.summary;
@@ -129,7 +137,7 @@ export function Importer({ model, actions, from, seat, initialText, initialUrl, 
           <label class="namefield">{t('lblDeckName')}
             <input value={name} maxLength={60} onInput={e => setTypedName(e.currentTarget.value)} />
           </label>
-          <CheckSelect model={model} value={check} change={setCheck} />
+          <CheckSelect model={model} value={check} change={next => { picked.current = true; setCheck(next); }} />
         </div>
         <div class="imp-body">
           <div class="paste">

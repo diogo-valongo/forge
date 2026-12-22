@@ -9,6 +9,7 @@ import forge.deck.DeckRecognizer.Token;
 import forge.deck.DeckRecognizer.TokenType;
 import forge.deck.DeckSection;
 import forge.deck.DeckUrlLoader;
+import forge.game.GameType;
 import forge.item.PaperCard;
 import forge.util.Localizer;
 import forge.web.protocol.ToBrowser.Fetched;
@@ -176,7 +177,33 @@ public final class DeckImport {
                 commanders.isEmpty() ? null : commanders.get(0).getName(), read.commanderChosen() != null,
                 colours, legality.verdict(), CardCatalog.groups(deck.getMain(), legality),
                 CardCatalog.cards(sideboard, legality));
-        return new ImportResult(request, read.lines(), read.problems(), summary, name, fetched);
+        return new ImportResult(request, read.lines(), read.problems(), summary, name, fetched, betterFormat(deck, check));
+    }
+
+    /** The commander format that a list read as Constructed is for, or null (Forja-Mágica). The page checks it and saves it there unless the player chose a format. */
+    static GameType betterFormat(final Deck deck, final LegalityScope check) {
+        if (check.unrestricted() || DeckStore.family(check.format()) != GameType.Constructed) {
+            return null;
+        }
+        final GameType home = DeckStore.homeOf(check.format(), deck);
+        return home != check.format() ? home : looksLikeCommander(deck) ? GameType.Commander : null;
+    }
+
+    /** Whether a list with no Commander heading is still a Commander deck: exactly 100 cards, one of each, and one of them can lead it. */
+    private static boolean looksLikeCommander(final Deck deck) {
+        final DeckFormat commander = DeckFormat.Commander;
+        final CardPool all = deck.getAllCardsInASinglePool(true, false);
+        if (all.countAll() != 100) {
+            return false;
+        }
+        boolean leader = false;
+        for (final Map.Entry<PaperCard, Integer> e : all) {
+            if (all.countByName(e.getKey().getName()) > commander.getMaxCardCopies(e.getKey())) {
+                return false;
+            }
+            leader |= commander.isLegalCommander(e.getKey().getRules());
+        }
+        return leader;
     }
 
     /** A line that names no card. The closest known name is offered when it is close enough to be the intended card. */
