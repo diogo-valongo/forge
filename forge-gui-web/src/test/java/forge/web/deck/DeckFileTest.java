@@ -52,4 +52,34 @@ public class DeckFileTest {
         Assert.assertEquals(forest.getCollectorNumber(), "246");
         Assert.assertTrue(read.deck().getMain().toFlatList().stream().anyMatch(c -> c.getName().equals("Counterspell") && c.isFoil()));
     }
+
+    // Fails if a deck file with a commander is saved with the Constructed decks, or a deck without one leaves the format it was added to
+    @Test
+    public void aCommanderFileGoesWithTheCommanderDecks() {
+        final String cards = "[Commander]\n1 Krenko, Tin Street Kingpin\n[Main]\n99 Mountain\n";
+        Assert.assertEquals(home(GameType.Constructed, "[metadata]\nName=K\n" + cards), GameType.Commander);
+        Assert.assertEquals(home(GameType.Constructed, "[metadata]\nName=K\nDeck Type=Brawl\n" + cards), GameType.Brawl);
+        Assert.assertEquals(home(GameType.Oathbreaker, "[metadata]\nName=K\n" + cards), GameType.Oathbreaker);
+        Assert.assertEquals(home(GameType.Constructed, "[metadata]\nName=K\n[Main]\n60 Mountain\n"), GameType.Constructed);
+    }
+
+    // Fails if the importer does not notice a commander list, or takes an ordinary list for one
+    @Test
+    public void importerNoticesACommanderList() {
+        Assert.assertEquals(better("Commander\n1 Krenko, Tin Street Kingpin\n\nDeck\n99 Mountain\n"), GameType.Commander);
+        Assert.assertEquals(better("1 Krenko, Tin Street Kingpin\n1 Sol Ring\n98 Mountain\n"), GameType.Commander);
+        Assert.assertNull(better("1 Krenko, Tin Street Kingpin\n2 Sol Ring\n97 Mountain\n"));
+        Assert.assertNull(better("1 Krenko, Tin Street Kingpin\n59 Mountain\n"));
+        final LegalityScope commander = LegalityScope.of(GameType.Commander, null);
+        Assert.assertNull(DeckImport.betterFormat(DeckImport.read("1 Krenko, Tin Street Kingpin\n99 Mountain\n", commander).deck(), commander));
+    }
+
+    private static GameType home(final GameType asked, final String file) {
+        return DeckStore.homeOf(asked, DeckWorkspace.readFile(file).deck());
+    }
+
+    private static GameType better(final String list) {
+        final LegalityScope constructed = LegalityScope.of(GameType.Constructed, null);
+        return DeckImport.betterFormat(DeckImport.read(list, constructed).deck(), constructed);
+    }
 }

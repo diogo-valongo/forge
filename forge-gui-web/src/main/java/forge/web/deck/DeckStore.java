@@ -1,7 +1,9 @@
 package forge.web.deck;
 
+import forge.deck.CardPool;
 import forge.deck.Deck;
 import forge.deck.DeckFormat;
+import forge.deck.DeckSection;
 import forge.game.GameType;
 import forge.model.FModel;
 import forge.util.Localizer;
@@ -54,6 +56,23 @@ public final class DeckStore {
             case Limited -> GameType.Draft;
             default -> GameType.Constructed;
         };
+    }
+
+    /**
+     * The format a deck added to this one is saved under (Forja-Mágica). A deck with a commander cannot be played as Constructed, so it
+     * goes with the decks of the commander format it records, or with the Commander decks when it records none.
+     */
+    static GameType homeOf(final GameType asked, final Deck deck) {
+        if (family(asked) != GameType.Constructed || !hasCommander(deck)) {
+            return asked;
+        }
+        final GameType recorded = deck.getDeckFormat() == null ? GameType.Constructed : family(deck.getDeckFormat());
+        return recorded.getDeckFormat().hasCommander() ? recorded : GameType.Commander;
+    }
+
+    static boolean hasCommander(final Deck deck) {
+        final CardPool commanders = deck.get(DeckSection.Commander);
+        return commanders != null && !commanders.isEmpty();
     }
 
     /** Why a name cannot be used for a deck, or null when it can. */
