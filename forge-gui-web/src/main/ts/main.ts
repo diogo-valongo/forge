@@ -281,6 +281,8 @@ function apply(msg: ServerMessage): void {
       }
       // A picker belongs to the setup table it was opened over
       if (model.screen !== 'setup') ui.picker = null;
+      // The start page has no table. A table left behind would decide the format that its deck lists show and save in
+      if (model.screen === 'menu') model.lobby = null;
       model.spectating = msg.spectating;
       model.playerName = msg.playerName ?? '';
       model.nameSent = false;

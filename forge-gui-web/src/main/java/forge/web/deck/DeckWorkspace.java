@@ -481,7 +481,7 @@ public final class DeckWorkspace implements IHasForgeLog {
             return new ImportResult(fetch.request(), List.of(),
                     List.of(new ImportProblem(-1, Localizer.getInstance().getMessage("lblWebEditorFetchFailed"),
                             e.getMessage() == null ? Localizer.getInstance().getMessage("lblWebEditorSiteSilent") : e.getMessage(), List.of())),
-                    new ImportSummary(0, 0, 0, null, false, "", null, List.of(), List.of()), null, null);
+                    new ImportSummary(0, 0, 0, null, false, "", null, List.of(), List.of()), null, null, null);
         }
     }
 
@@ -516,8 +516,17 @@ public final class DeckWorkspace implements IHasForgeLog {
             channel.send(new Notice(Localizer.getInstance().getMessage("lblWebDeckFileUnreadable"), null, true));
             return;
         }
-        final ImportCommit c = new ImportCommit(f.text(), read.deck().getName(), f.format(), null, false, FromBrowser.ImportAction.save, null, null, f.clash());
-        if (save(channel, read.deck(), check(f.format(), null, false), c) && read.leftOut() > 0) {
+        final GameType home = DeckStore.homeOf(f.format(), read.deck());
+        final ImportCommit c = new ImportCommit(f.text(), read.deck().getName(), home, null, false, FromBrowser.ImportAction.save, null, null, f.clash());
+        if (!save(channel, read.deck(), check(home, null, false), c)) {
+            return;
+        }
+        // The list on the page is another format's, so it does not show the deck
+        if (home != f.format()) {
+            channel.send(new Notice(Localizer.getInstance().getMessage("lblWebDeckFileElsewhere", read.deck().getName(),
+                    Localizer.getInstance().getMessage("lbl" + home.name())), null, false));
+        }
+        if (read.leftOut() > 0) {
             channel.send(new Notice(Localizer.getInstance().getMessage("lblWebDeckFileLeftOut", read.leftOut()), null, false));
         }
     }

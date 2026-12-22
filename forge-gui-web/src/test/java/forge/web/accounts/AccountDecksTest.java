@@ -9,6 +9,7 @@ import org.testng.annotations.AfterMethod;
 import org.testng.annotations.Test;
 
 import java.nio.file.Files;
+import java.nio.file.Path;
 
 public class AccountDecksTest {
     @AfterMethod(alwaysRun = true)
@@ -36,5 +37,32 @@ public class AccountDecksTest {
         Assert.assertFalse(FModel.getDecks().getConstructed().contains("Deck da Ana"), "the user's decks got the account's deck");
         AccountDecks.use(accounts, ana);
         Assert.assertTrue(FModel.getDecks().getConstructed().contains("Deck da Ana"), "the account lost its deck");
+    }
+
+    // Fails if a deck file put in the user's folder never reaches the owner's account, or a deck the owner deleted comes back
+    @Test
+    public void newFilesReachTheAccountOnce() throws Exception {
+        final Path user = Files.createTempDirectory("forge-user-decks");
+        final Path old = Files.createDirectories(user.resolve("constructed")).resolve("Old.dck");
+        Files.writeString(old, "old");
+        Thread.sleep(50);
+        // An account made before the list of copied decks was kept, whose copy of the old deck was deleted
+        final Path account = Files.createTempDirectory("forge-account");
+        Thread.sleep(50);
+        final Path krenko = Files.createDirectories(user.resolve("commander")).resolve("Krenko.dck");
+        Files.writeString(krenko, "krenko");
+
+        AccountDecks.takeNew(user, account);
+        final Path copy = account.resolve("commander").resolve("Krenko.dck");
+        Assert.assertEquals(Files.readString(copy), "krenko");
+        Assert.assertFalse(Files.exists(account.resolve("constructed").resolve("Old.dck")), "a deck deleted before came back");
+
+        Files.delete(copy);
+        AccountDecks.takeNew(user, account);
+        Assert.assertFalse(Files.exists(copy), "a deleted deck came back");
+
+        Files.writeString(user.resolve("commander").resolve("Savra.dck"), "savra");
+        AccountDecks.takeNew(user, account);
+        Assert.assertTrue(Files.exists(account.resolve("commander").resolve("Savra.dck")), "a later deck was not copied");
     }
 }
