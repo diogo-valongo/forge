@@ -37,6 +37,7 @@ public final class Options implements IHasForgeLog {
             Map.entry("interruptReveal", FPref.YIELD_INTERRUPT_ON_REVEAL),
             Map.entry("suppressAfterYield", FPref.YIELD_SUPPRESS_AFTER_END),
             Map.entry("suppressOwnTurn", FPref.YIELD_SUPPRESS_ON_OWN_TURN),
+            Map.entry("autoPassStops", FPref.YIELD_AUTO_PASS_RESPECTS_INTERRUPTS),
             Map.entry("autoPassNoActions", FPref.YIELD_AUTO_PASS_NO_ACTIONS));
     /** When each yield suggestion is offered again after it is declined, by its DeclineScope name. */
     private static final Map<String, FPref> SCOPE_PREFS = Map.of(
@@ -64,6 +65,7 @@ public final class Options implements IHasForgeLog {
                 DeclineScope.fromPref(player.get(FPref.YIELD_DECLINE_SCOPE_NO_ACTIONS)),
                 player.getBoolean(FPref.YIELD_SUPPRESS_AFTER_END),
                 player.getBoolean(FPref.YIELD_SUPPRESS_ON_OWN_TURN),
+                player.getBoolean(FPref.YIELD_AUTO_PASS_RESPECTS_INTERRUPTS),
                 ForgeConstants.AUTO_DECISION_PER_CARD.equals(player.get(FPref.UI_AUTO_DECISION_MODE)) ? "card" : "ability",
                 GameLogVerbosity.fromString(player.get(FPref.DEV_LOG_ENTRY_TYPE)),
                 player.getBoolean(FPref.DEV_MODE_ENABLED),
@@ -195,12 +197,11 @@ public final class Options implements IHasForgeLog {
         }
     }
 
-    /** Gives a game this player's settings, with two exceptions. Auto-pass always respects the interrupts. Playable cards and the lands that auto-tap would use are always highlighted. */
+    /** Gives a game this player's settings, with one exception. Playable cards and the lands that auto-tap would use are always highlighted. */
     public static void applyAll(final PlayerSettings player, final IGameController controller) {
         // Each setting is pushed after the engine sets its first values from the shared preferences, so a guest plays by its own settings
         for (final FPref pref : YieldController.SYNCED_PREFS) {
-            final boolean always = pref == FPref.YIELD_AUTO_PASS_RESPECTS_INTERRUPTS || pref == FPref.UI_SHOW_ACTIONABLE_HIGHLIGHTS
-                    || pref == FPref.UI_SHOW_AUTOTAP_PREVIEW;
+            final boolean always = pref == FPref.UI_SHOW_ACTIONABLE_HIGHLIGHTS || pref == FPref.UI_SHOW_AUTOTAP_PREVIEW;
             applyTo(controller, pref, always ? "true" : player.get(pref));
         }
         applyTo(controller, FPref.UI_AUTO_DECISION_MODE, player.get(FPref.UI_AUTO_DECISION_MODE));

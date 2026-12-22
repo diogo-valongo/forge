@@ -555,7 +555,7 @@ public final class ToBrowser {
     /** The Forge preferences the options dialog shares with the desktop client. */
     public record ServerSettings(boolean interruptAttackers, boolean interruptOpponentSpell, boolean interruptTargeting,
             boolean interruptTriggers, boolean interruptMassRemoval, boolean interruptReveal,
-            DeclineScope suggestStackYield, DeclineScope suggestNoActions, boolean suppressAfterYield, boolean suppressOwnTurn,
+            DeclineScope suggestStackYield, DeclineScope suggestNoActions, boolean suppressAfterYield, boolean suppressOwnTurn, boolean autoPassStops,
             String autoYieldMode, GameLogVerbosity logDetail, boolean devMode,
             String highlightColor, int soundVolume, int musicVolume, String soundSet, List<String> soundSets,
             boolean filteredHands, MulliganRule mulliganRule, List<MulliganRule> mulliganRules,
