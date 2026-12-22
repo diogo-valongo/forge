@@ -12,6 +12,8 @@ import forge.game.phase.PhaseType;
 import forge.game.player.Player;
 import forge.game.zone.ZoneType;
 import forge.gamemodes.net.DeltaPacket;
+import forge.localinstance.properties.ForgePreferences.FPref;
+import forge.model.FModel;
 import forge.web.match.MatchProbe;
 import forge.web.match.WebGuiGame;
 import org.testng.Assert;
@@ -184,6 +186,35 @@ public class ActiveClientTest {
             Assert.assertFalse(hidden.toString().contains("Grizzly"), "an opponent's face-down card revealed its name: " + hidden);
             TestBrowser.command(gui, TestBrowser.action("concede"));
         });
+    }
+
+    // Fails if auto-pass, switched on during a game, stops for the opponent's spells and attacks when the web seat has nothing to play
+    @Test(timeOut = 180000)
+    public void autoPassCarriesAPlayerWithNoPlaysThroughTheOpponentsTurn() throws Exception {
+        final String saved = FModel.getPreferences().getPref(FPref.YIELD_AUTO_PASS_NO_ACTIONS);
+        FModel.getPreferences().setPref(FPref.YIELD_AUTO_PASS_NO_ACTIONS, false);
+        try {
+            TestMatch.play(plains(), forests(), gui -> new TestBrowser(gui, false), (local, gui, browser) -> {
+                keepAndHoldPriority(gui, browser);
+                final Game game = local.hostedMatch().getGame();
+                // With no lands, the cards the web seat draws can never be cast
+                giveWebSeat(game, "", "", "Grizzly Bears;Grizzly Bears;Grizzly Bears;Grizzly Bears;Grizzly Bears",
+                        "Forest;Forest;Forest;Forest;Runeclaw Bear", "Grizzly Bears;Grizzly Bears");
+                final int turn = game.getPhaseHandler().getTurn();
+                // The browser presses nothing after this
+                TestBrowser.command(gui, TestBrowser.action("autoPass"));
+                WebHubTest.awaitTrue(() -> game.getPhaseHandler().getTurn() >= turn + 4,
+                        () -> "auto-pass stopped in turn " + game.getPhaseHandler().getTurn() + " of " + turn + ", " + game.getPhaseHandler().getPhase()
+                                + ", stack " + game.getStack());
+                final Player web = game.getPlayers().stream().filter(WebTestSupport::isWebSeat).findFirst().orElseThrow();
+                Assert.assertTrue(web.getLife() < 20, "the computer never attacked, so no attack was passed");
+                Assert.assertTrue(game.getPlayers().stream().filter(p -> p != web).findFirst().orElseThrow().getCardsIn(ZoneType.Battlefield).stream()
+                        .anyMatch(c -> "Grizzly Bears".equals(c.getName())), "the computer never cast a spell, so no spell was passed");
+                TestBrowser.command(gui, TestBrowser.action("concede"));
+            });
+        } finally {
+            FModel.getPreferences().setPref(FPref.YIELD_AUTO_PASS_NO_ACTIONS, saved);
+        }
     }
 
     // Fails if the player the web seat picks for Jötun Grunt's "whose graveyard" choice does not map back across netplay to that player, so the Grunt is sacrificed
