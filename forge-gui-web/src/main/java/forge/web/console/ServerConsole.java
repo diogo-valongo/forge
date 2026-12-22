@@ -32,6 +32,7 @@ import java.net.BindException;
 import java.net.URISyntaxException;
 import java.text.DateFormat;
 import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -100,6 +101,9 @@ public final class ServerConsole implements IProgressBar, IHasForgeLog {
     private Map<String, String> homes = Map.of();
     /** The adapter and address that the network link uses, or null when this machine has none. */
     private Map.Entry<String, String> home;
+    private String tailscale;
+    /** Whether the internet link is shown. It works only through a forwarded port, so it stays hidden until the host asks for it. */
+    private boolean overInternet;
     private String internet;
     private final Light light = new Light();
     private final JLabel state = new JLabel(TEXT.getMessage("lblWebConsoleStartingForge"));
@@ -107,9 +111,17 @@ public final class ServerConsole implements IProgressBar, IHasForgeLog {
     private final JProgressBar progress = new JProgressBar();
     private final JTextArea startFailure = wrapped("", WARN_TEXT, HELP_WIDTH);
     private final JLabel homeAddress = muted("—");
+    private final JLabel tailscaleAddress = muted("—");
     private final JLabel netAddress = muted("—");
     private final JButton copyHome = copyButton(TEXT.getMessage("lblWebConsoleCopyLink"), () -> service.inviteUrl(home.getValue()));
-    private final JButton moreHome = new BasicArrowButton(SwingConstants.SOUTH);
+    private final JButton moreHome = new BasicArrowButton(SwingConstants.SOUTH) {
+        /** An arrow button otherwise grows without limit and pushes the address aside. */
+        @Override
+        public Dimension getMaximumSize() {
+            return new Dimension(24, copyHome.getPreferredSize().height);
+        }
+    };
+    private final JButton copyTailscale = copyButton(TEXT.getMessage("lblWebConsoleCopyLink"), () -> service.inviteUrl(tailscale));
     private final JButton copyNet = copyButton(TEXT.getMessage("lblWebConsoleCopyLink"), () -> service.inviteUrl(internet));
     private final Light indexLight = new Light(WARN);
     private final JLabel indexState = new JLabel();
@@ -136,6 +148,10 @@ public final class ServerConsole implements IProgressBar, IHasForgeLog {
     private JPanel forwardStateRow;
     private JPanel forwardHelp;
     private JPanel netField;
+    private JLabel netTitle;
+    private JLabel tailscaleTitle;
+    private JPanel tailscaleField;
+    private JButton showNet;
     private boolean downloadingIndex;
     private int widest;
     private JPanel main;
@@ -179,6 +195,9 @@ public final class ServerConsole implements IProgressBar, IHasForgeLog {
             imagesButton.setEnabled(true);
             indexButton.setEnabled(true);
             showIndex(new ImageIndex.State(false, -1, false));
+            if (driven.forwardPort()) {
+                offerInternet();
+            }
         });
         driven.onForwarding(this::forwarding);
         if (driven.running()) {
@@ -200,6 +219,7 @@ public final class ServerConsole implements IProgressBar, IHasForgeLog {
         progress.setVisible(true);
         browse.setEnabled(false);
         copyHome.setEnabled(false);
+        copyTailscale.setEnabled(false);
         copyNet.setEnabled(false);
     }
 
@@ -224,9 +244,12 @@ public final class ServerConsole implements IProgressBar, IHasForgeLog {
             SwingUtilities.invokeLater(() -> {
                 if (up) {
                     showHome(local);
+                    refit();
+                    if (overInternet) {
+                        FThreads.invokeInBackgroundThread(this::findInternet);
+                    }
                 }
             });
-            findInternet();
         });
     }
 
@@ -306,7 +329,6 @@ public final class ServerConsole implements IProgressBar, IHasForgeLog {
             browse.setEnabled(false);
             showHome(Map.of());
             showInternet(null, "—", false);
-            netField.setVisible(true);
             startHelp.setVisible(failure != null);
             if (failure != null) {
                 // A failed bind only says that the port is taken, most likely by another Forge, because desktop Forge hosts on the same port
@@ -374,7 +396,30 @@ public final class ServerConsole implements IProgressBar, IHasForgeLog {
                 JOptionPane.WARNING_MESSAGE, null, answers, answers[1]) == 0;
     }
 
-    private void showHome(final Map<String, String> found) {
+    /** Shows the internet link and the port options, and hides the link that asks for them. */
+    private void offerInternet() {
+        if (overInternet) {
+            return;
+        }
+        overInternet = true;
+        showNet.setVisible(false);
+        netTitle.setVisible(true);
+        netField.setVisible(true);
+        forwardStateRow.setVisible(true);
+        refit();
+        if (up) {
+            FThreads.invokeInBackgroundThread(this::findInternet);
+        }
+    }
+
+    private void showHome(final Map<String, String> all) {
+        final Map<String, String> found = new LinkedHashMap<>(all);
+        tailscale = found.remove(FServerManager.TAILSCALE);
+        tailscaleTitle.setVisible(tailscale != null);
+        tailscaleField.setVisible(tailscale != null);
+        tailscaleAddress.setText(tailscale == null ? "—" : tailscale);
+        copyTailscale.setEnabled(tailscale != null);
+        copyTailscale.setToolTipText(tailscale == null ? null : service.inviteUrl(tailscale));
         homes = found;
         moreHome.setVisible(found.size() > 1);
         home = found.isEmpty() ? null : found.entrySet().iterator().next();
@@ -494,12 +539,21 @@ public final class ServerConsole implements IProgressBar, IHasForgeLog {
         section(main, row(light, Box.createHorizontalStrut(10), stack(row(state, Box.createHorizontalStrut(10), players), keepOpen),
                         Box.createHorizontalGlue(), browse, Box.createHorizontalStrut(8), startStop),
                 progress, startHelp);
+        tailscaleTitle = muted(TEXT.getMessage("lblWebConsoleOnTailscale"));
+        tailscaleTitle.setVisible(false);
+        tailscaleField = field(tailscaleAddress, Box.createHorizontalGlue(), copyTailscale);
+        tailscaleField.setVisible(false);
+        showNet = link(TEXT.getMessage("lblWebConsoleShowInternet"), this::offerInternet);
+        netTitle = muted(TEXT.getMessage("lblWebConsoleOnInternet"));
+        netTitle.setVisible(false);
+        forwardStateRow.setVisible(false);
         netField = field(netAddress, Box.createHorizontalGlue(), retryNet, Box.createHorizontalStrut(8), copyNet);
+        netField.setVisible(false);
         section(main, stack(title(TEXT.getMessage("lblWebMatchBarInvite")), wrapped(TEXT.getMessage("lblWebConsoleInviteAbout"), quiet, TEXT_WIDTH)),
                 muted(TEXT.getMessage("lblWebConsoleOnNetwork")),
                 field(homeAddress, Box.createHorizontalGlue(), copyHome, moreHome),
-                muted(TEXT.getMessage("lblWebConsoleOnInternet")),
-                netField, forwardStateRow, forwardHelp);
+                tailscaleTitle, tailscaleField,
+                showNet, netTitle, netField, forwardStateRow, forwardHelp);
         section(main, title(TEXT.getMessage("lblSettings")),
                 stack(row(new JLabel(TEXT.getMessage("lblWebConsoleHostPassword")), Box.createHorizontalStrut(12), passwordBox(), Box.createHorizontalGlue()),
                         wrapped(TEXT.getMessage("lblWebConsoleHostPasswordAbout"), quiet, TEXT_WIDTH)),

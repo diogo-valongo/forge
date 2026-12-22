@@ -49,6 +49,7 @@ import io.netty.handler.timeout.IdleState;
 import io.netty.handler.timeout.IdleStateEvent;
 import io.netty.handler.timeout.IdleStateHandler;
 import io.netty.util.concurrent.GlobalEventExecutor;
+import org.apache.commons.lang3.StringUtils;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -679,19 +680,26 @@ public final class FServerManager implements IHasForgeLog, HostingServer.Server 
         }
     }
 
+    /** The name getAllLocalAddresses gives this machine's Tailscale address. */
+    public static final String TAILSCALE = "Tailscale";
+
+    /** What an address reaches, in the order the addresses are listed. */
+    private enum Reach { LAN, TAILSCALE, VPN, VIRTUAL }
+
+    /** One IPv4 address of this machine and the network adapter that holds it. */
+    record AdapterAddress(String ifName, String displayName, String ip) { }
+
     /**
      * Returns all usable IPv4 addresses from all network interfaces.
      * Each entry maps a friendly display name to its IPv4 address.
-     * Results are ordered: routable address first, then others alphabetically.
+     * Results are ordered by who can reach them: the local network first, then Tailscale, other VPNs,
+     * and last the adapters of virtual machines, which only this machine can reach.
      */
     public static LinkedHashMap<String, String> getAllLocalAddresses() {
-        final LinkedHashMap<String, String> result = new LinkedHashMap<>();
         final String routableAddress = getLocalAddress();
-
+        final List<AdapterAddress> found = new ArrayList<>();
         try {
             final Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();
-            final TreeMap<String, String> sorted = new TreeMap<>();
-
             while (interfaces.hasMoreElements()) {
                 final NetworkInterface iface = interfaces.nextElement();
                 if (!iface.isUp() || iface.isLoopback()) {
@@ -700,26 +708,61 @@ public final class FServerManager implements IHasForgeLog, HostingServer.Server 
                 final Enumeration<InetAddress> addresses = iface.getInetAddresses();
                 while (addresses.hasMoreElements()) {
                     final InetAddress addr = addresses.nextElement();
-                    if (addr instanceof Inet4Address && !addr.isLoopbackAddress()) {
-                        final String ip = addr.getHostAddress();
-                        final String name = getFriendlyInterfaceName(iface.getName(), iface.getDisplayName(), ip);
-                        if (ip.equals(routableAddress)) {
-                            result.put(name, ip);
-                        } else {
-                            sorted.put(name, ip);
-                        }
+                    // An adapter gives itself a link-local address when no network has given it one
+                    if (addr instanceof Inet4Address && !addr.isLoopbackAddress() && !addr.isLinkLocalAddress()) {
+                        found.add(new AdapterAddress(iface.getName(), Objects.requireNonNullElse(iface.getDisplayName(), iface.getName()), addr.getHostAddress()));
                     }
                 }
             }
-            result.putAll(sorted);
         } catch (final SocketException e) {
             netLog.error(e, "Failed to enumerate network interfaces");
         }
 
+        final LinkedHashMap<String, String> result = orderAddresses(found, routableAddress);
         if (result.isEmpty()) {
             result.put("Default", routableAddress);
         }
         return result;
+    }
+
+    /** routableAddress is the address this machine reaches the internet from. It comes first among the addresses of its kind. */
+    static LinkedHashMap<String, String> orderAddresses(final List<AdapterAddress> found, final String routableAddress) {
+        final List<AdapterAddress> ordered = new ArrayList<>(found);
+        ordered.sort(Comparator.comparing((AdapterAddress a) -> reachOf(a, routableAddress))
+                .thenComparing(a -> !a.ip().equals(routableAddress))
+                .thenComparing(FServerManager::nameOf));
+        final LinkedHashMap<String, String> result = new LinkedHashMap<>();
+        for (final AdapterAddress a : ordered) {
+            final String name = nameOf(a);
+            String unique = name;
+            for (int n = 2; result.containsKey(unique); n++) {
+                unique = name + " " + n;
+            }
+            result.put(unique, a.ip());
+        }
+        return result;
+    }
+
+    private static Reach reachOf(final AdapterAddress a, final String routableAddress) {
+        final String name = nameOf(a);
+        if (name.equals(TAILSCALE)) {
+            return Reach.TAILSCALE;
+        }
+        final String lower = (a.ifName() + " " + a.displayName() + " " + name).toLowerCase(Locale.ROOT);
+        if (StringUtils.containsAny(lower, "vpn", "hamachi", "zerotier", "wireguard", "wintun", "tap-windows", "nordlynx", "warp")) {
+            return Reach.VPN;
+        }
+        // A Hyper-V switch can hold the machine's real network address, and then it is the routable one
+        return isVirtualAdapter(a.ifName(), a.displayName()) && !a.ip().equals(routableAddress) ? Reach.VIRTUAL : Reach.LAN;
+    }
+
+    private static boolean isVirtualAdapter(final String ifName, final String displayName) {
+        return StringUtils.containsAny(displayName.toLowerCase(Locale.ROOT), "virtual", "vmware", "hyper-v", "vethernet", "docker", "wsl")
+                || StringUtils.startsWithAny(ifName.toLowerCase(Locale.ROOT), "veth", "docker", "br-", "virbr", "vbox", "vmnet", "feth");
+    }
+
+    private static String nameOf(final AdapterAddress a) {
+        return getFriendlyInterfaceName(a.ifName(), a.displayName(), a.ip());
     }
 
     private static String getFriendlyInterfaceName(final String ifName, final String displayName, final String ip) {
@@ -733,7 +776,14 @@ public final class FServerManager implements IHasForgeLog, HostingServer.Server 
             return "ZeroTier";
         }
         if (isTailscaleAddress(ip)) {
-            return "Tailscale";
+            return TAILSCALE;
+        }
+        if (lowerDisplay.contains("radmin")) {
+            return "Radmin VPN";
+        }
+        // Windows names these eth and a number too, so without this they would pass for the real network card
+        if (isVirtualAdapter(ifName, displayName) && !lower.startsWith("feth")) {
+            return displayName;
         }
         if (lower.startsWith("wg")) {
             return "WireGuard";
@@ -761,9 +811,6 @@ public final class FServerManager implements IHasForgeLog, HostingServer.Server 
         }
         if (lower.startsWith("wl")) {
             return "Wi-Fi";
-        }
-        if (lowerDisplay.contains("radmin")) {
-            return "Radmin VPN";
         }
         return displayName;
     }
