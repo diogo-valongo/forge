@@ -65,7 +65,7 @@ public class QuestDraftWinLose extends ControlWinLose {
         }
 
         QuestDraftUtils.update(MatchController.instance);
-        QuestDraftUtils.matchInProgress = false;
+        QuestDraftUtils.setMatchInProgress(false);
         if (!gameHadHumanPlayer) {
             return;
         }
@@ -111,7 +111,7 @@ public class QuestDraftWinLose extends ControlWinLose {
                 } else {
                     MatchController.instance.getGameController().nextGameDecision(NextGameDecision.QUIT);
                     controller.actionOnQuit();
-                    QuestDraftUtils.matchInProgress = false;
+                    QuestDraftUtils.setMatchInProgress(false);
                     QuestDraftUtils.continueMatches(MatchController.instance);
                 }
             }
