@@ -7,6 +7,7 @@ import forge.gamemodes.net.ProtocolMethod;
 import forge.gamemodes.net.ReplyPool;
 import forge.gui.interfaces.IGuiGame;
 import forge.interfaces.IGameController;
+import forge.player.PlayerControllerHuman;
 import io.netty.channel.ChannelHandlerContext;
 
 final class GameServerHandler extends GameProtocolHandler<IGameController> implements IHasForgeLog {
@@ -34,7 +35,27 @@ final class GameServerHandler extends GameProtocolHandler<IGameController> imple
     @Override
     protected IGameController getToInvoke(final ChannelHandlerContext ctx) {
         final RemoteClient client = getClient(ctx);
-        return client != null ? server.getController(client.getIndex()) : null;
+        if (client == null) {
+            return null;
+        }
+        final IGameController seated = server.getController(client.getIndex());
+        return seated != null ? seated : startingController(client);
+    }
+
+    /**
+     * The lobby learns its players' controllers only after the match has started, but a quick client answers openView before that. Its first
+     * messages set how it plays (auto-pass, stops, highlights), and without this they were dropped and the whole game ignored them.
+     */
+    private IGameController startingController(final RemoteClient client) {
+        final RemoteClientGuiGame gui = client.getGui();
+        if (gui != null) {
+            for (final IGameController c : gui.getOriginalGameControllers()) {
+                if (c instanceof PlayerControllerHuman pch && !pch.getGame().isGameOver()) {
+                    return c;
+                }
+            }
+        }
+        return null;
     }
 
     @Override

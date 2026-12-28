@@ -264,7 +264,7 @@ public class ActiveClientTest {
                 // One press pays the mana. The browser presses nothing after this
                 TestBrowser.command(gui, TestBrowser.action("ok"));
                 WebHubTest.awaitTrue(() -> web.getCardsIn(ZoneType.Battlefield).stream().anyMatch(c -> "Grizzly Bears".equals(c.getName())),
-                        () -> "the spell waited for an OK; stack " + game.getStack() + ", last prompt " + browser.last("prompt"));
+                        () -> "the spell waited for an OK; AUTO " + browser.last("controls").get("autoPass") + ", stack " + game.getStack() + " shown as " + game.getView().getStack() + ", last prompt " + browser.last("prompt"));
                 TestBrowser.command(gui, TestBrowser.action("concede"));
             });
         } finally {
