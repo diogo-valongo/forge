@@ -1,8 +1,12 @@
 package forge.ai;
 
+import forge.game.ability.ApiType;
 import forge.game.card.Card;
 import forge.game.card.CardLists;
 import forge.game.card.CardView;
+import forge.game.cost.CostSacrifice;
+import forge.game.phase.PhaseHandler;
+import forge.game.phase.PhaseType;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
 import forge.game.zone.ZoneType;
@@ -36,6 +40,40 @@ public final class AvailableActions {
         return withAiController(player, () -> !walk(player, timeoutMs, true, ignoredIds).isEmpty());
     }
 
+    /** The boolean form for a set that {@link #collectActionable} has already built. */
+    public static boolean anyWorthStopping(Player player, Set<CardView> actionable, Set<Integer> ignoredIds) {
+        final boolean landSearchCanWait = landSearchCanWait(player);
+        return actionable.stream().anyMatch(cv -> !ignoredIds.contains(cv.getId())
+                && !(landSearchCanWait && onlySearchesForLand(player.getGame().findByView(cv), player)));
+    }
+
+    /**
+     * Whether a land that sacrifices itself to find another (Evolving Wilds) is no reason to stop now. It would otherwise stop the player at
+     * every spell and step of an opponent's turn. The moments that matter for it are the player's own main phases and the end of the turn before theirs.
+     */
+    private static boolean landSearchCanWait(Player player) {
+        final PhaseHandler ph = player.getGame().getPhaseHandler();
+        if (!player.getGame().getStack().isEmpty() || ph.getPhase() == null) {
+            return true;
+        }
+        return ph.isPlayerTurn(player) ? !ph.getPhase().isMain()
+                : !(ph.is(PhaseType.END_OF_TURN) && player == player.getGame().getNextPlayerAfter(ph.getPlayerTurn()));
+    }
+
+    private static boolean onlySearchesForLand(Card card, Player player) {
+        if (card == null || !card.isLand() || !card.isInPlay()) {
+            return false;
+        }
+        for (SpellAbility sa : card.getAllPossibleAbilities(player, true)) {
+            if (!sa.isManaAbility() && !(sa.getApi() == ApiType.ChangeZone && "Library".equals(sa.getParam("Origin"))
+                    && "Battlefield".equals(sa.getParam("Destination")) && sa.getPayCosts() != null
+                    && sa.getPayCosts().hasSpecificCostType(CostSacrifice.class))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** Set form: walks every card so highlight consumers can mark the actionable subset. */
     public static Set<CardView> collectActionable(Player player, long timeoutMs) {
         return withAiController(player, () -> walk(player, timeoutMs, false, Collections.emptySet()));
@@ -55,6 +93,7 @@ public final class AvailableActions {
         long deadlineNanos = System.nanoTime() + timeoutMs * 1_000_000L;
         Set<CardView> actionable = new HashSet<>();
         Set<CardView> visited = new HashSet<>();
+        final boolean landSearchCanWait = earlyExit && landSearchCanWait(player);
 
         for (ZoneScan scan : SCANS) {
             Iterable<Card> cards = scan.sortByCmc()
@@ -62,7 +101,7 @@ public final class AvailableActions {
                     : player.getCardsIn(scan.zone());
             for (Card card : cards) {
                 CardView cv = card.getView();
-                if (ignoredIds.contains(card.getId())) {
+                if (ignoredIds.contains(card.getId()) || (landSearchCanWait && onlySearchesForLand(card, player))) {
                     visited.add(cv);
                     continue;
                 }

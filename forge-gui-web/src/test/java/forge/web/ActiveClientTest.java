@@ -22,6 +22,7 @@ import org.testng.annotations.Test;
 
 import java.util.List;
 import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
 
 public class ActiveClientTest {
     @BeforeClass
@@ -210,6 +211,60 @@ public class ActiveClientTest {
                 Assert.assertTrue(web.getLife() < 20, "the computer never attacked, so no attack was passed");
                 Assert.assertTrue(game.getPlayers().stream().filter(p -> p != web).findFirst().orElseThrow().getCardsIn(ZoneType.Battlefield).stream()
                         .anyMatch(c -> "Grizzly Bears".equals(c.getName())), "the computer never cast a spell, so no spell was passed");
+                TestBrowser.command(gui, TestBrowser.action("concede"));
+            });
+        } finally {
+            FModel.getPreferences().setPref(FPref.YIELD_AUTO_PASS_NO_ACTIONS, saved);
+        }
+    }
+
+    // Fails if a match starts without AUTO when the player's settings ask for it, or if AUTO comes on for a player who does not want that
+    @Test(timeOut = 180000)
+    public void autoPassStartsWithTheMatchOnlyWhenAsked() throws Exception {
+        final String saved = FModel.getPreferences().getPref(FPref.YIELD_AUTO_PASS_NO_ACTIONS);
+        try {
+            for (final boolean wanted : new boolean[] {true, false}) {
+                FModel.getPreferences().setPref(FPref.YIELD_AUTO_PASS_NO_ACTIONS, false);
+                FModel.getPreferences().setPref(FPref.YIELD_AUTO_PASS_ON_START, wanted);
+                TestMatch.play(plains(), forests(), gui -> new TestBrowser(gui, false), (local, gui, browser) -> {
+                    // By the first question of the game the match has opened
+                    WebHubTest.awaitTrue(() -> browser.last("controls") != null && browser.last("prompt") != null && okEnabled(browser),
+                            () -> "the match never asked anything");
+                    Assert.assertEquals(browser.last("controls").get("autoPass").getAsBoolean(), wanted, "AUTO at the start of the match");
+                    TestBrowser.command(gui, TestBrowser.action("concede"));
+                });
+            }
+        } finally {
+            FModel.getPreferences().setPref(FPref.YIELD_AUTO_PASS_NO_ACTIONS, saved);
+            FModel.getPreferences().setPref(FPref.YIELD_AUTO_PASS_ON_START, false);
+        }
+    }
+
+    // Fails if a player with AUTO on has to press OK to resolve a spell of their own
+    @Test(timeOut = 180000)
+    public void autoPassResolvesThePlayersOwnSpell() throws Exception {
+        final String saved = FModel.getPreferences().getPref(FPref.YIELD_AUTO_PASS_NO_ACTIONS);
+        FModel.getPreferences().setPref(FPref.YIELD_AUTO_PASS_NO_ACTIONS, false);
+        try {
+            TestMatch.play(plains(), forests(), gui -> new TestBrowser(gui, false), (local, gui, browser) -> {
+                keepAndHoldPriority(gui, browser);
+                final Game game = local.hostedMatch().getGame();
+                // The instant and its two lands stay playable while the Bears are on the stack, so only the own-spell rule can pass
+                giveWebSeat(game, "Grizzly Bears;Giant Growth", "Forest;Forest;Forest;Forest;Runeclaw Bear", "Forest;Forest;Forest");
+                WebTestSupport.remoteGui(local.hostedMatch()).updateGameView();
+                TestBrowser.command(gui, TestBrowser.action("autoPass"));
+                final int bears = cardKey(game, ZoneType.Hand, true, "Grizzly Bears", false);
+                final Player web = game.getPlayers().stream().filter(WebTestSupport::isWebSeat).findFirst().orElseThrow();
+                final BooleanSupplier cast = () -> web.getCardsIn(ZoneType.Hand).stream().noneMatch(c -> "Grizzly Bears".equals(c.getName()));
+                for (int i = 0; i < 40 && !cast.getAsBoolean(); i++) {
+                    TestBrowser.command(gui, TestBrowser.selectCard(bears));
+                    Thread.sleep(250);
+                }
+                Assert.assertTrue(cast.getAsBoolean(), "the web seat never started casting; last prompt " + browser.last("prompt"));
+                // One press pays the mana. The browser presses nothing after this
+                TestBrowser.command(gui, TestBrowser.action("ok"));
+                WebHubTest.awaitTrue(() -> web.getCardsIn(ZoneType.Battlefield).stream().anyMatch(c -> "Grizzly Bears".equals(c.getName())),
+                        () -> "the spell waited for an OK; AUTO " + browser.last("controls").get("autoPass") + ", stack " + game.getStack() + " shown as " + game.getView().getStack() + ", last prompt " + browser.last("prompt"));
                 TestBrowser.command(gui, TestBrowser.action("concede"));
             });
         } finally {

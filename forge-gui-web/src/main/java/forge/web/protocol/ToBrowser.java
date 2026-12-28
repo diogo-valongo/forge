@@ -179,7 +179,7 @@ public final class ToBrowser {
     }
 
     @Message("decks")
-    public record Decks(List<DeckSummary> decks, @Nullable String cardPool, @Nullable DeckGenOptions deckGen) {
+    public record Decks(GameType format, List<DeckSummary> decks, @Nullable String cardPool, @Nullable DeckGenOptions deckGen) {
     }
 
     /** How the host's generators build their decks, as desktop's lobby sets it. Sent only to the host, because these are the host's preferences. */
@@ -571,7 +571,7 @@ public final class ToBrowser {
     /** The Forge preferences the options dialog shares with the desktop client. */
     public record ServerSettings(boolean interruptAttackers, boolean interruptOpponentSpell, boolean interruptTargeting,
             boolean interruptTriggers, boolean interruptMassRemoval, boolean interruptReveal,
-            DeclineScope suggestStackYield, DeclineScope suggestNoActions, boolean suppressAfterYield, boolean suppressOwnTurn, boolean autoPassStops,
+            DeclineScope suggestStackYield, DeclineScope suggestNoActions, boolean suppressAfterYield, boolean suppressOwnTurn, boolean autoPassStops, boolean autoPassAtStart, boolean autoPassDisguise,
             String autoYieldMode, GameLogVerbosity logDetail, boolean devMode,
             String highlightColor, int soundVolume, int musicVolume, String soundSet, List<String> soundSets,
             boolean filteredHands, MulliganRule mulliganRule, List<MulliganRule> mulliganRules,

@@ -86,6 +86,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
@@ -184,6 +185,9 @@ public class WebGuiGame extends NetworkGuiGame {
     private final List<Record> events = new ArrayList<>();
     /** Run when the game opens. For a guest, the host decides when that happens. */
     private volatile Runnable onOpen = () -> { };
+
+    /** Whether the first game of the match has opened, which is when AUTO is turned on. */
+    private boolean autoPassStarted;
 
     public void onGameOver(final Runnable listener) {
         onGameOver.add(listener);
@@ -438,9 +442,16 @@ public class WebGuiGame extends NetworkGuiGame {
         seedYieldStateOnHost();
         // The seed reads the shared preferences, so this player's own settings are applied after it
         final IGameController controller = getGameController();
+        // Each match has its own WebGuiGame. A player who turns AUTO off keeps it off for the rest of the match
+        if (!autoPassStarted && settings.getBoolean(FPref.YIELD_AUTO_PASS_ON_START)) {
+            settings.set(FPref.YIELD_AUTO_PASS_NO_ACTIONS, true);
+            settings.save();
+        }
+        autoPassStarted = true;
         if (controller != null) {
             Options.applyAll(settings, controller);
         }
+        send(controlsMessage());
         onOpen.run();
     }
 
@@ -803,6 +814,11 @@ public class WebGuiGame extends NetworkGuiGame {
     public <T> List<T> getChoices(final String message, final int min, final int max, final List<T> choices, final List<T> selected, final FSerializableFunction<T, String> display) {
         if (min < 0 && max < 0) {
             // AbstractGuiGame.reveal only displays the cards. The return value is ignored
+            // A player knows the cards of their own hand, so when an opponent looks at them a passing notice is enough
+            if (allInOwnHand(choices)) {
+                send(new Notice(message, choices.stream().map(c -> ((CardView) c).getCurrentState().getTranslatedName()).collect(Collectors.joining(", ")), false));
+                return new ArrayList<>();
+            }
             ask(choicesRequest(ChoiceKind.reveal, message, min, max, choices, selected, display, null, null, List.of()), v -> true);
             return new ArrayList<>();
         }
@@ -885,6 +901,11 @@ public class WebGuiGame extends NetworkGuiGame {
             final List<Integer> stackKeys, final BrowserClick at, final List<Integer> onDefault) {
         return new ChoicesRequest(kind, message, min, max, options(items, display), Answers.indicesOf(items, selected), stackKeys,
                 at == null ? null : at.x(), at == null ? null : at.y(), onDefault);
+    }
+
+    private boolean allInOwnHand(final List<?> choices) {
+        return !choices.isEmpty() && choices.stream().allMatch(c -> c instanceof CardView card && card.getZone() == ZoneType.Hand
+                && isLocalPlayer(card.getController()));
     }
 
     private static boolean isOptionalCosts(final List<?> choices) {

@@ -62,6 +62,8 @@ export interface Model {
   /** The host's deck generator settings. It is null for a guest, who cannot change them. */
   deckGen: DeckGenOptions | null;
   /** The card pool the lobby limits decks to. The deck finder pins it as a filter. */
+  /** The format the deck list is for. It lags behind the table for a moment after the format changes. */
+  decksFormat: string | null;
   deckCardPool: string | null;
   /** What the seat being edited may choose for a planar deck, scheme deck or avatar. */
   extraChoices: ExtraChoices | null;
@@ -187,6 +189,7 @@ export function createModel(): Model {
     networked: false,
     questMatch: null,
     deckGen: null,
+    decksFormat: null,
     deckCardPool: null,
     extraChoices: null,
     deckDetails: null,

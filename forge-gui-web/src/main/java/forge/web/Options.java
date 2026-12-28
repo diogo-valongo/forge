@@ -38,6 +38,8 @@ public final class Options implements IHasForgeLog {
             Map.entry("suppressAfterYield", FPref.YIELD_SUPPRESS_AFTER_END),
             Map.entry("suppressOwnTurn", FPref.YIELD_SUPPRESS_ON_OWN_TURN),
             Map.entry("autoPassStops", FPref.YIELD_AUTO_PASS_RESPECTS_INTERRUPTS),
+            Map.entry("autoPassAtStart", FPref.YIELD_AUTO_PASS_ON_START),
+            Map.entry("autoPassDisguise", FPref.YIELD_AUTO_PASS_DISGUISE),
             Map.entry("autoPassNoActions", FPref.YIELD_AUTO_PASS_NO_ACTIONS));
     /** When each yield suggestion is offered again after it is declined, by its DeclineScope name. */
     private static final Map<String, FPref> SCOPE_PREFS = Map.of(
@@ -68,6 +70,8 @@ public final class Options implements IHasForgeLog {
                 player.getBoolean(FPref.YIELD_SUPPRESS_AFTER_END),
                 player.getBoolean(FPref.YIELD_SUPPRESS_ON_OWN_TURN),
                 player.getBoolean(FPref.YIELD_AUTO_PASS_RESPECTS_INTERRUPTS),
+                player.getBoolean(FPref.YIELD_AUTO_PASS_ON_START),
+                player.getBoolean(FPref.YIELD_AUTO_PASS_DISGUISE),
                 ForgeConstants.AUTO_DECISION_PER_CARD.equals(player.get(FPref.UI_AUTO_DECISION_MODE)) ? "card" : "ability",
                 GameLogVerbosity.fromString(player.get(FPref.DEV_LOG_ENTRY_TYPE)),
                 player.getBoolean(FPref.DEV_MODE_ENABLED),
@@ -208,7 +212,9 @@ public final class Options implements IHasForgeLog {
         // Each setting is pushed after the engine sets its first values from the shared preferences, so a guest plays by its own settings
         for (final FPref pref : YieldController.SYNCED_PREFS) {
             applyTo(controller, pref, pref == FPref.UI_SHOW_ACTIONABLE_HIGHLIGHTS ? "true"
-                    : pref == FPref.UI_SHOW_AUTOTAP_PREVIEW ? "false" : player.get(pref));
+                    : pref == FPref.UI_SHOW_AUTOTAP_PREVIEW ? "false"
+                    // The web's AUTO button also resolves the player's own spells. Turning it off gives full control
+                    : pref == FPref.YIELD_AUTO_PASS_OWN_STACK ? "true" : player.get(pref));
         }
         applyTo(controller, FPref.UI_AUTO_DECISION_MODE, player.get(FPref.UI_AUTO_DECISION_MODE));
     }
