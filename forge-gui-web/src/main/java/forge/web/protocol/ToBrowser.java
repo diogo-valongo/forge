@@ -1053,9 +1053,9 @@ public final class ToBrowser {
             @Nullable String opponent, boolean humanControl, boolean solved) {
     }
 
-    /** A gauntlet game's result. nextRound means the match was won and rounds are still left to play. */
+    /** A gauntlet game's result. nextRound means the match was won and rounds are still left to play, and restart that the round may be played again. */
     @Message("limitedResult")
-    public record LimitedResult(int round, int rounds, int wins, int losses, boolean matchOver, boolean nextRound) {
+    public record LimitedResult(int round, int rounds, int wins, int losses, boolean matchOver, boolean nextRound, boolean restart) {
     }
 
     /**

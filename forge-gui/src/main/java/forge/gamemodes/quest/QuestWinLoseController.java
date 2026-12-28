@@ -26,7 +26,6 @@ import forge.model.FModel;
 import forge.player.GamePlayerUtil;
 import forge.util.Localizer;
 import forge.util.MyRandom;
-import forge.util.TextUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 
@@ -131,10 +130,10 @@ public class QuestWinLoseController {
                 }
 
                 else {
-                    awardSpecialReward("Special bonus reward"); // If any
+                    awardSpecialReward(text("lblQuestSpecialBonus")); // If any
                     // Random rare for winning against a very hard deck
                     if (qEvent.getDifficulty() == QuestEventDifficulty.EXPERT) {
-                        awardRandomRare("You've won a random rare for winning against a very hard deck.");
+                        awardRandomRare(text("lblQuestRareVeryHard"));
                     }
                 }
 
@@ -142,7 +141,7 @@ public class QuestWinLoseController {
 
                 // Random rare given at 50% chance (65% with luck upgrade)
                 if (getLuckyCoinResult()) {
-                    awardRandomRare("You've won a random rare.");
+                    awardRandomRare(text("lblQuestRare"));
                 }
 
                 // Award jackpot every 80 games won (currently 10 rares)
@@ -216,6 +215,25 @@ public class QuestWinLoseController {
         FModel.getQuestPreferences().save();
     }
 
+    /** Numbers are passed as text, so that they keep the same form in every language. */
+    private static String text(final String key, final Object... arguments) {
+        final Object[] shown = new Object[arguments.length];
+        for (int i = 0; i < arguments.length; i++) {
+            shown[i] = String.valueOf(arguments[i]);
+        }
+        return Localizer.getInstance().getMessage(key, shown);
+    }
+
+    private static String difficultyName(final QuestEventDifficulty difficulty) {
+        return switch (difficulty) {
+            case EASY -> text("lblEasy");
+            case MEDIUM -> text("lblMedium");
+            case HARD -> text("lblHard");
+            case EXPERT -> text("lblExpert");
+            default -> StringUtils.capitalize(difficulty.getTitle());
+        };
+    }
+
     /**
      * <p>
      * awardEventCredits.
@@ -239,11 +257,10 @@ public class QuestWinLoseController {
 
         credBase = (int) (base * multiplier);
 
-        sb.append(StringUtils.capitalize(qEvent.getDifficulty().getTitle()));
-        sb.append(" opponent: ").append(credBase).append(" credits.\n");
+        sb.append(text("lblQuestCreditsOpponent", difficultyName(qEvent.getDifficulty()), credBase)).append("\n");
 
         if(qEvent.getIsRandomMatch()){
-            sb.append("Random Opponent Bonus: ").append(credBase).append(" credit").append(credBase > 1 ? "s." : ".").append("\n");
+            sb.append(text("lblQuestCreditsRandomOpponent", credBase)).append("\n");
             credBase += credBase;
         }
 
@@ -253,8 +270,7 @@ public class QuestWinLoseController {
 
         credBase += creditsForPreviousWins;
 
-        sb.append("Bonus for previous wins: ").append(creditsForPreviousWins).append(
-                creditsForPreviousWins != 1 ? " credits.\n" : " credit.\n");
+        sb.append(text("lblQuestCreditsPreviousWins", creditsForPreviousWins)).append("\n");
 
         // Gameplay bonuses (for each game win)
         boolean hasNeverLost = true;
@@ -280,7 +296,7 @@ public class QuestWinLoseController {
                 final GameLossReason whyAiLost = outcome.lossState;
                 int altReward = getCreditsRewardForAltWin(whyAiLost);
 
-                String winConditionName = "Unknown (bug)";
+                String winConditionName = text("lblQuestWinUnknown");
                 if (game.getWinCondition() == GameEndReason.WinsGameSpellEffect) {
                     winConditionName = game.getWinSpellEffect();
                     altReward = getCreditsRewardForAltWin(null);
@@ -288,10 +304,10 @@ public class QuestWinLoseController {
                 else {
                     switch (whyAiLost) {
                     case Poisoned:
-                        winConditionName = "Poison";
+                        winConditionName = text("lblQuestWinPoison");
                         break;
                     case Milled:
-                        winConditionName = "Milled";
+                        winConditionName = text("lblQuestWinMilled");
                         break;
                     case SpellEffect:
                         winConditionName = outcome.loseConditionSpell;
@@ -303,9 +319,8 @@ public class QuestWinLoseController {
 
                 if (altReward > 0) {
                     credGameplay += altReward;
-                    sb.append(GuiBase.getInterface().isLibgdxPort()
-                            ? TextUtil.concatNoSpace("Alternate win condition: ", winConditionName, "! Bonus: ", String.valueOf(altReward), " credits.\n")
-                            : TextUtil.concatNoSpace("Alternate win condition: <u>", winConditionName, "</u>! Bonus: ", String.valueOf(altReward), " credits.\n"));
+                    final String shownName = GuiBase.getInterface().isLibgdxPort() ? winConditionName : "<u>" + winConditionName + "</u>";
+                    sb.append(text("lblQuestCreditsAlternateWin", shownName, altReward)).append("\n");
                 }
             }
             // Mulligan to zero
@@ -314,7 +329,7 @@ public class QuestWinLoseController {
 
             if (0 == cntCardsHumanStartedWith) {
                 credGameplay += mulliganReward;
-                sb.append(TextUtil.concatNoSpace("Mulliganed to zero and still won! Bonus: ", String.valueOf(mulliganReward), " credits.\n"));
+                sb.append(text("lblQuestCreditsMulligan", mulliganReward)).append("\n");
             }
 
             // Early turn bonus
@@ -322,24 +337,24 @@ public class QuestWinLoseController {
             final int turnCredits = getCreditsRewardForWinByTurn(winTurn);
 
             if (winTurn == 0) {
-                sb.append("Won on turn zero!");
+                sb.append(text("lblQuestWonTurnZero"));
             }
             else if (winTurn == 1) {
-                sb.append("Won in one turn!");
+                sb.append(text("lblQuestWonOneTurn"));
             }
             else if (winTurn <= 5) {
-                sb.append("Won by turn 5!");
+                sb.append(text("lblQuestWonByTurn", 5));
             }
             else if (winTurn <= 10) {
-                sb.append("Won by turn 10!");
+                sb.append(text("lblQuestWonByTurn", 10));
             }
             else if (winTurn <= 15) {
-                sb.append("Won by turn 15!");
+                sb.append(text("lblQuestWonByTurn", 15));
             }
 
             if (turnCredits > 0) {
                 credGameplay += turnCredits;
-                sb.append(TextUtil.concatNoSpace(" Bonus: ", String.valueOf(turnCredits), " credits.\n"));
+                sb.append(" ").append(text("lblQuestCreditsBonus", turnCredits)).append("\n");
             }
 
             if (game.getLifeDelta() >= 50) {
@@ -349,14 +364,14 @@ public class QuestWinLoseController {
         } // End for(game)
 
         if (lifeDifferenceCredits > 0) {
-            sb.append(TextUtil.concatNoSpace("Life total difference: ", String.valueOf(lifeDifferenceCredits), " credits.\n"));
+            sb.append(text("lblQuestCreditsLife", lifeDifferenceCredits)).append("\n");
         }
 
         // Undefeated bonus
         if (hasNeverLost) {
             credUndefeated += FModel.getQuestPreferences().getPrefInt(QPref.REWARDS_UNDEFEATED);
             final int reward = FModel.getQuestPreferences().getPrefInt(QPref.REWARDS_UNDEFEATED);
-            sb.append(TextUtil.concatNoSpace("You have not lost once! Bonus: ", String.valueOf(reward), " credits.\n"));
+            sb.append(text("lblQuestCreditsUndefeated", reward)).append("\n");
         }
 
         // Estates bonus
@@ -377,29 +392,15 @@ public class QuestWinLoseController {
         }
         if (estateValue > 0) {
             credEstates = (int) (estateValue * credTotal);
-            sb.append("Estates bonus (").append((int) (100 * estateValue)).append("%): ").append(credEstates).append(" credits.\n");
+            sb.append(text("lblQuestCreditsEstates", (int) (100 * estateValue), credEstates)).append("\n");
             credTotal += credEstates;
         }
 
         // Final output
         sb.append("\n");
-        if (credTotal < 100) {
-            sb.append("You've earned ");
-        }
-        else if (credTotal < 250) {
-            sb.append("Could be worse: ");
-        }
-        else if (credTotal < 500) {
-            sb.append("A respectable ");
-        }
-        else if (credTotal < 750) {
-            sb.append("An impressive ");
-        }
-        else {
-            sb.append("Spectacular match! ");
-        }
-
-        sb.append(TextUtil.concatWithSpace(String.valueOf(credTotal), "credits in total."));
+        final String verdict = credTotal < 100 ? "lblQuestTotalLow" : credTotal < 250 ? "lblQuestTotalFair" : credTotal < 500 ? "lblQuestTotalGood"
+                : credTotal < 750 ? "lblQuestTotalGreat" : "lblQuestTotalSpectacular";
+        sb.append(text(verdict, credTotal));
         qData.getAssets().addCredits(credTotal);
 
         view.showMessage(sb.toString(), Localizer.getInstance().getMessage("lblGameplayResults"), FSkinProp.ICO_QUEST_GOLD);
@@ -590,7 +591,7 @@ public class QuestWinLoseController {
                 final IUnOpenedProduct product;
                 List<String> boosterTypes = Lists.newArrayList(chooseEd.getAvailableBoosterTypes());
                 String setAffix = "";
-                String type = SGuiChoose.one("Which booster type do you choose?", boosterTypes);
+                String type = SGuiChoose.one(text("lblQuestWhichBooster"), boosterTypes);
                 if (!type.equals("Draft")) {
                     setAffix = type;
                 }
@@ -676,12 +677,12 @@ public class QuestWinLoseController {
                 }
                 if (!boosterCards.isEmpty()) {
                     qData.getCards().addAllCards(boosterCards);
-                    view.showCards("Extra " + ii.getName() + "!", boosterCards);
+                    view.showCards(text("lblQuestExtraPack", ii.getName()), boosterCards);
                 }
             }
             else if (ii instanceof IQuestRewardCard) {
                 final List<PaperCard> cardChoices = ((IQuestRewardCard) ii).getChoices();
-                final PaperCard chosenCard = (null == cardChoices ? null : SGuiChoose.one("Choose " + ii.getName(), cardChoices));
+                final PaperCard chosenCard = (null == cardChoices ? null : SGuiChoose.one(text("lblQuestChoose", ii.getName()), cardChoices));
                 if (null != chosenCard) {
                     cardsWon.add(chosenCard);
                 }
@@ -692,7 +693,7 @@ public class QuestWinLoseController {
         }
         if (!cardsWon.isEmpty()) {
             if (message == null) {
-                message = "Cards Won";
+                message = text("lblQuestCardsWon");
             }
             view.showCards(message, cardsWon);
             qData.getCards().addAllCards(cardsWon);

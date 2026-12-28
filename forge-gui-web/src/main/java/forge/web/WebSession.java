@@ -652,11 +652,8 @@ public final class WebSession implements IHasForgeLog {
             gauntlet.next();
             return true;
         }
-        if (b.t() == Plain.gauntletRestart) {
-            gauntlet.restart();
-            return true;
-        }
-        return false;
+        // A constructed gauntlet has no restarts, as on desktop: its round is already recorded when the result shows
+        return b.t() == Plain.gauntletRestart;
     }
 
     /** A deck editor or importer command. A match fills the whole page, so deck commands are ignored during one. */
