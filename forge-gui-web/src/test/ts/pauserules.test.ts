@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { asksPlayer, behindItsBoard, passingFor, worthSeeing } from '../../main/ts/match/pauserules';
+import { asksPlayer, behindItsBoard, createPressGuard, passingFor, worthSeeing } from '../../main/ts/match/pauserules';
 import type { Controls, GameEvent, Prompt } from '../../main/ts/protocol';
 
 const ME = 1;
@@ -89,5 +89,39 @@ describe('passingFor', () => {
     expect(passingFor(controls({ untilEndOfTurn: true }))).toBe(true);
     expect(passingFor(controls({ untilStackEmpty: true }))).toBe(true);
     expect(passingFor(controls({ marker: { phase: 'END_OF_TURN', mine: true } as Controls['marker'] }))).toBe(true);
+  });
+});
+
+describe('createPressGuard', () => {
+  const guard = () => {
+    let time = 1000;
+    return { ...createPressGuard(() => time), later: (ms: number) => { time += ms; } };
+  };
+  it('ignores a press just after a prompt replaced one the player had not answered', () => {
+    const g = guard();
+    g.shown('respond to a trigger', true, false);
+    expect(g.tooSoon()).toBe(false);
+    g.shown('main phase', true, false);
+    expect(g.tooSoon()).toBe(true);
+    g.later(500);
+    expect(g.tooSoon()).toBe(false);
+  });
+  it("takes the next press at once after the player's own answer", () => {
+    const g = guard();
+    g.shown('upkeep', true, false);
+    g.touch();
+    g.shown('draw', true, false);
+    expect(g.tooSoon()).toBe(false);
+  });
+  it('always holds a press when a declaration of attackers or blockers opens, and not while attackers are picked', () => {
+    const g = guard();
+    g.shown('main phase', true, false);
+    g.touch();
+    g.shown('no attack', true, true);
+    expect(g.tooSoon()).toBe(true);
+    g.later(500);
+    g.touch();
+    g.shown('attack with 1', true, true);
+    expect(g.tooSoon()).toBe(false);
   });
 });

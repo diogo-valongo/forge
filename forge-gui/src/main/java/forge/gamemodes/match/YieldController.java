@@ -60,6 +60,8 @@ public class YieldController {
             FPref.YIELD_INTERRUPT_ON_MASS_REMOVAL,
             FPref.YIELD_AUTO_PASS_NO_ACTIONS,
             FPref.YIELD_AUTO_PASS_RESPECTS_INTERRUPTS,
+            FPref.YIELD_AUTO_PASS_OWN_STACK,
+            FPref.YIELD_AUTO_PASS_DISGUISE,
             FPref.YIELD_SKIP_PHASE_DELAY,
             FPref.YIELD_SKIP_RESOLVE_DELAY,
             FPref.YIELD_SUPPRESS_ON_OWN_TURN,
@@ -653,6 +655,20 @@ public class YieldController {
         if (!getBoolPref(FPref.YIELD_AUTO_PASS_NO_ACTIONS)) return false;
         if (autoPassInterrupted) return false;
         return player != null && !player.hasAvailableActions();
+    }
+
+    /** With auto-pass on, the player's own spells and abilities resolve without a prompt while no other player has anything on the stack. */
+    public boolean passesOwnStack(final PlayerView player, final Iterable<StackItemView> stack) {
+        if (player == null || stack == null || !getBoolPref(FPref.YIELD_AUTO_PASS_NO_ACTIONS)
+                || !getBoolPref(FPref.YIELD_AUTO_PASS_OWN_STACK)) {
+            return false;
+        }
+        boolean any = false;
+        for (final StackItemView item : stack) {
+            if (!player.equals(item.getActivatingPlayer())) return false;
+            any = true;
+        }
+        return any;
     }
 
     private static boolean isBeingAttacked(CombatView combatView, PlayerView player) {

@@ -1289,6 +1289,10 @@ public class PhaseHandler implements IHasForgeLog {
                 onPhaseBegin();
             }
             else if (!game.getStack().hasSimultaneousStackEntries()) {
+                // Otherwise the player could take back an opponent's spell they let resolve, after seeing what it did
+                if (!game.getUndoManager().isOwner(game.getStack().peekAbility().getActivatingPlayer())) {
+                    game.getUndoManager().barrier("Opponent's spell resolved");
+                }
                 game.getStack().resolveStack();
             }
         } else {

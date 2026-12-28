@@ -79,6 +79,14 @@ const SCOPES: [DeclineScope, string][] = [['NEVER', t('lblNever')], ['ALWAYS', t
 
 export const SETTINGS: SettingDef[] = [
   {
+    section: t('lblInterruptSettings'), key: 'autoPassAtStart', label: t('lblWebOptionsAutoPassAtStart'), hint: t('lblWebOptionsAutoPassAtStartHint'),
+    type: 'toggle', server: true, menu: 'stops', inside: true, def: true,
+  },
+  {
+    section: t('lblInterruptSettings'), key: 'autoPassDisguise', label: t('lblWebOptionsAutoPassDisguise'), hint: t('lblWebOptionsAutoPassDisguiseHint'),
+    type: 'toggle', server: true, menu: 'stops', inside: true, def: true,
+  },
+  {
     section: t('lblInterruptSettings'), key: 'autoPassStops', label: t('lblAutoPassRespectsInterrupts'), hint: t('lblWebOptionsAutoPassStopsHint'),
     type: 'toggle', server: true, menu: 'stops', inside: true, def: false,
   },

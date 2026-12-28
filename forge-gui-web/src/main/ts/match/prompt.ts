@@ -6,7 +6,7 @@ import { playerAvatarUrl } from '../avatarsleeves';
 import { hoverable, inspectCard } from '../preview';
 import { longPress } from '../press';
 import { stepName } from './phasebar';
-import { boardBehind } from './pauserules';
+import { boardBehind, pressGuard } from './pauserules';
 import { byId, q, playOnce, replay, reducedMotion } from '../dom';
 import { changeUi, ui } from '../ui';
 import type { Actions } from '../actions';
@@ -55,7 +55,7 @@ function buildGlints(root: HTMLElement): void {
 function showPressed(button: Element | null): void {
   if (!(button instanceof HTMLButtonElement) || button.disabled) return;
   // An answer given while newer boards are still held back is not sent, so the press is not shown either
-  if (boardBehind() && button.closest('.buttons')) return;
+  if ((boardBehind() || pressGuard.tooSoon()) && button.closest('.buttons')) return;
   // The coin's panel keeps a pressed answer marked, because its exit waits for the press (board.css)
   if (button.closest('#coin-toss')) replay(button, 'pressed');
   else playOnce(button, 'pressed');
@@ -287,6 +287,7 @@ function drawPrompt(model: Model, actions: Actions): void {
   const waiting = !!p.ok?.enabled || !!p.cancel?.enabled;
   root.classList.toggle('waiting', waiting);
   root.classList.toggle('priority', waiting && !!p.priority);
+  pressGuard.shown([step, q(root, '.message').textContent, ok.textContent, cancel.textContent].join('\n'), waiting, strike || attackers > 0 || blocks);
 }
 
 function countAttacking(model: Model): number {

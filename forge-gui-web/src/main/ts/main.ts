@@ -25,7 +25,7 @@ import { showShortcuts } from './options';
 import { initOverlay, drawOverlay } from './match/overlay';
 import { afterCombatDrags, initCombatDrag, renderCombatDrag } from './match/combatdrag';
 import { boundKeys, initSettings, onServerSettings, rememberGuestAutoPass, restoreGuestSettings, setGuest, setting, shortcutKeys } from './settings';
-import { behindItsBoard, passingFor } from './match/pauserules';
+import { behindItsBoard, passingFor, pressGuard } from './match/pauserules';
 import { createPacer } from './match/pacer';
 import { setVersion } from './links';
 import { goBack } from './header';
@@ -71,9 +71,15 @@ window.addEventListener('unhandledrejection', e => report(String((e.reason as Er
 // While messages are held, the prompt on screen is from an earlier board. An answer sent now would go to a prompt the player has not seen.
 // A spectator's buttons control playback and answer no prompt, so they are sent at once
 const HELD_INPUT = new Set(['selectCard', 'selectPlayer', 'selectStackItem', 'useMana', 'ok', 'cancel', 'endTurn', 'undo']);
+const PROMPT_BUTTONS = new Set(['ok', 'cancel', 'endTurn', 'undo']);
 const sendNow: Send = msg => {
-  if (!pacer.holding() || !HELD_INPUT.has(msg.t) || model.spectating) send(msg);
-  else console.warn(`Not sent while the page catches up: ${msg.t}`);
+  if (!HELD_INPUT.has(msg.t) || model.spectating) send(msg);
+  else if (pacer.holding()) console.warn(`Not sent while the page catches up: ${msg.t}`);
+  else if (PROMPT_BUTTONS.has(msg.t) && pressGuard.tooSoon()) console.warn(`Not sent because the prompt has just changed by itself: ${msg.t}`);
+  else {
+    pressGuard.touch();
+    send(msg);
+  }
 };
 const wire = createActions(sendNow);
 const actions = {
@@ -92,7 +98,7 @@ const actions = {
   // The zones the game shows close at once, as an answered dialog does. Not while the page catches up, because then OK is not sent
   ok: () => {
     noteOpeningAnswer(model, true);
-    if (!pacer.holding()) {
+    if (!pacer.holding() && !pressGuard.tooSoon()) {
       closeShownZones(model);
       schedule();
     }
@@ -101,6 +107,7 @@ const actions = {
   // An answered request is removed from the model at once, so its dialog closes without waiting for the server
   answer: (id, value) => {
     model.requests.delete(id);
+    pressGuard.touch();
     wire.answer(id, value);
     schedule();
   },

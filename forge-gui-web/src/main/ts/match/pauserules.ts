@@ -55,6 +55,41 @@ export function setBoardBehind(value: boolean): void {
   behind = value;
 }
 
+/** How long a prompt that replaced another by itself ignores the answer buttons. A press made sooner was aimed at the prompt before it. */
+const UNSEEN_MS = 450;
+
+/**
+ * Holds back a press aimed at a prompt that has just been replaced. While priority passes by itself, the main phase can become the declaration of
+ * attackers under the player's finger, and OK would then mean "no attack". Prompts that follow the player's own answer take the next press at once.
+ */
+export function createPressGuard(now: () => number = () => performance.now()) {
+  let question = '';
+  let answerable = false;
+  let declaring = false;
+  let touched = true;
+  let unseenUntil = 0;
+  return {
+    /** Called with what the prompt says each time it is drawn. */
+    shown(next: string, canAnswer: boolean, declaresCombat: boolean): void {
+      if (next === question && canAnswer === answerable) return;
+      const replaced = answerable && !touched;
+      if (canAnswer && (replaced || (declaresCombat && !declaring))) unseenUntil = now() + UNSEEN_MS;
+      question = next;
+      answerable = canAnswer;
+      declaring = declaresCombat;
+      touched = false;
+    },
+    /** Called when the player clicks a card, a player or a button of the prompt. */
+    touch(): void {
+      touched = true;
+    },
+    tooSoon: (): boolean => now() < unseenUntil,
+  };
+}
+
+/** The guard of the match's one prompt. */
+export const pressGuard = createPressGuard();
+
 /**
  * The server sends a sound or a log line when its event happens, and then the board that shows the event. This passes them on
  * after that board, so a sound plays when its card moves, even if the board is delayed (by a turn banner or a pause on a play).

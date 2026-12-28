@@ -33,6 +33,8 @@ public final class WebTestSupport {
                 prefs.setPref(FPref.UI_LANGUAGE, "en-US");
                 prefs.setPref(FPref.ENFORCE_DECK_LEGALITY, false);
                 prefs.setPref(FPref.UI_MATCHES_PER_GAME, "3");
+                // Tests hold priority to place cards, so a test that wants AUTO turns it on itself
+                prefs.setPref(FPref.YIELD_AUTO_PASS_ON_START, false);
                 prefs.setPref(FPref.UI_ENABLE_SOUNDS, true);
                 prefs.setPref(FPref.UI_VOL_SOUNDS, "100");
                 return null;

@@ -35,6 +35,7 @@ import forge.game.keyword.KeywordInterface;
 import forge.game.mana.Mana;
 import forge.game.mana.ManaConversionMatrix;
 import forge.game.mana.ManaCostBeingPaid;
+import forge.game.phase.PhaseHandler;
 import forge.game.phase.PhaseType;
 import forge.game.player.*;
 import forge.game.player.actions.ActivateAbilityAction;
@@ -104,6 +105,7 @@ import org.apache.commons.lang3.tuple.Pair;
 import java.io.*;
 import java.util.*;
 import java.util.Map.Entry;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -114,6 +116,9 @@ import java.util.stream.Collectors;
  * Handles phase skips for now.
  */
 public class PlayerControllerHuman extends PlayerController implements IGameController, IHasForgeLog {
+    /** The range of the pause that hides from another person that auto-pass had nothing to answer with. */
+    private static final int DISGUISE_MIN_MS = 900;
+    private static final int DISGUISE_MAX_MS = 2400;
 
     /**
      * Cards this player may look at right now, for example when searching a
@@ -1849,6 +1854,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
                 // pause slightly longer for spells and abilities on the stack resolving
                 delay = FControlGamePlayback.resolveDelay;
             }
+            delay = Math.max(delay, disguiseDelay());
             if (delay > 0 && !isYieldingToLoop()) {
                 try {
                     Thread.sleep(delay);
@@ -2296,8 +2302,20 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         return result;
     }
 
+    /** With auto-pass on, a card that pays for its own ability is not confirmed again when the mana payment could already be cancelled. */
+    private boolean confirmedByManaPayment(final CostPart part, final SpellAbility sa) {
+        return yieldController.getBoolPref(FPref.YIELD_AUTO_PASS_NO_ACTIONS) && yieldController.getBoolPref(FPref.YIELD_AUTO_PASS_OWN_STACK)
+                && sa != null && sa.isActivatedAbility() && part.payCostFromSource() && getPaymentAffectedCards(sa).isEmpty()
+                && (part instanceof CostSacrifice || part instanceof CostExile)
+                && sa.getPayCosts() != null && sa.getPayCosts().hasManaCost() && !sa.getPayingMana().isEmpty();
+    }
+
     @Override
     public boolean confirmPayment(final CostPart costPart, final String question, SpellAbility sa) {
+        if (confirmedByManaPayment(costPart, sa)) {
+            macros().addRememberedAction(new PayCostAction(sa.getCardView()));
+            return true;
+        }
         // Strip Mine and the like: show the host (the sacrificed or paid card) together with every targeted card
         final List<Card> targeted = getPaymentAffectedCards(sa);
         if (!targeted.isEmpty()) {
@@ -4159,10 +4177,33 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         final GameView gameView = getGui().getGameView();
         if (gameView == null) return false;
         final StackItemView top = gameView.peekStack();
-        if (top != null) return !isMacroActive() && top.isAbility() && shouldAutoYield(top.getKey());
+        if (top != null) {
+            return !isMacroActive() && (top.isAbility() && shouldAutoYield(top.getKey())
+                    || yieldController.passesOwnStack(getLocalPlayerView(), gameView.getStack()));
+        }
         final PlayerView turnPlayer = gameView.getPlayerTurn();
         final PhaseType phase = gameView.getPhase();
         return turnPlayer != null && phase != null && isUiSetToSkipPhase(turnPlayer, phase);
+    }
+
+    /**
+     * An instant pass tells another person that this player holds no answer. So when a person's spell or attack is waiting,
+     * and this player's hand and untapped lands make an answer look possible, auto-pass takes a random moment to "think".
+     */
+    private int disguiseDelay() {
+        if (!yieldController.getBoolPref(FPref.YIELD_AUTO_PASS_DISGUISE) || yieldController.isYieldActive()
+                || !yieldController.isAutoPassingNoActions(getLocalPlayerView())) {
+            return 0;
+        }
+        final PhaseHandler ph = getGame().getPhaseHandler();
+        final SpellAbility top = getGame().getStack().isEmpty() ? null : getGame().getStack().peekAbility();
+        final Player acting = top != null ? top.getActivatingPlayer()
+                : ph.is(PhaseType.COMBAT_DECLARE_ATTACKERS) ? ph.getPlayerTurn() : null;
+        if (acting == null || acting == player || acting.getController().isAI() || player.getCardsIn(ZoneType.Hand).isEmpty()
+                || player.getLandsInPlay().stream().noneMatch(Card::isUntapped)) {
+            return 0;
+        }
+        return ThreadLocalRandom.current().nextInt(DISGUISE_MIN_MS, DISGUISE_MAX_MS);
     }
 
     public void autoPassUntilEndOfTurn() {

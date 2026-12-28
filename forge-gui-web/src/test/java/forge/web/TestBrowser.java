@@ -147,6 +147,12 @@ final class TestBrowser implements BrowserChannel {
         gui.onCommand(null, MessageJson.decode(message));
     }
 
+    static JsonObject selectCard(final int key) {
+        final JsonObject msg = action("selectCard");
+        msg.addProperty("key", key);
+        return msg;
+    }
+
     static JsonObject reply(final int id, final JsonElement value) {
         final JsonObject r = action("reply");
         r.addProperty("id", id);
@@ -365,9 +371,7 @@ final class TestBrowser implements BrowserChannel {
     }
 
     private void select(final int key) {
-        final JsonObject msg = action("selectCard");
-        msg.addProperty("key", key);
-        command(gui, msg);
+        command(gui, selectCard(key));
     }
 
     private boolean inOwnFirstMain() {
