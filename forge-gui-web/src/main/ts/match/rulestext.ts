@@ -1,6 +1,7 @@
 // Sorts the host's single block of rules text into the parts of a printed card. A line that is not recognised stays a line of text
 
-import { t } from '../text';
+import { t, textLanguage } from '../text';
+import { isKeyword } from './glossary';
 import type { KeywordText } from '../protocol';
 
 /** A run of text. `muted` marks text that does not apply right now. `struck` marks a word that a text-changing effect replaced. */
@@ -116,10 +117,10 @@ function costEnd(text: string): number {
 function keywordsEnd(text: string): number {
   const reminder = /\s*\((?:[^()]|\([^()]*\))*\)$/.exec(text);
   const head = reminder ? text.slice(0, reminder.index) : text;
-  if (!head || head.length > 60 || /[.:;—]/.test(head) || !/^[A-Z]/.test(head)) return -1;
+  if (!head || head.length > 60 || /[.:;—]/.test(head) || !/^\p{Lu}/u.test(head)) return -1;
   const parts = head.split(/,\s*/);
   // Only names, numbers and costs are allowed. An apostrophe or a bracket means a sentence or a name, such as "Alice's Commander"
-  return parts.every(p => p.length <= 32 && /^[A-Za-z][A-Za-z0-9 {}/+-]*$/.test(p)) ? head.length : -1;
+  return parts.every(p => p.length <= 32 && /^\p{L}[\p{L}0-9 {}/+-]*$/u.test(p)) ? head.length : -1;
 }
 
 /** Splits a line of keywords at its commas, keeping any cost with its keyword. */
@@ -159,7 +160,7 @@ const paragraphs = (text: string) => text.split(/\r?\n/).map(normal).filter(Bool
 
 /** Compares the printed rules with the current rules. The swaps are applied to the printed text first, so a rewritten paragraph is not counted as lost. */
 export function changesOf(printed: string, now: string, swaps: Readonly<Record<string, string>>,
-  keywords: readonly KeywordText[]): Changes {
+  keywords: readonly KeywordText[], language = textLanguage()): Changes {
   let swapped = printed;
   for (const [from, to] of Object.entries(swaps)) {
     swapped = swapped.replace(new RegExp(`\\b${from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'gi'), to);
@@ -169,6 +170,17 @@ export function changesOf(printed: string, now: string, swaps: Readonly<Record<s
   const nowAll = nowParagraphs.join(' ');
   const titles = keywords.map(k => k.title.toLowerCase());
   const changes: Changes = { gained: new Set(titles.filter(k => !printedAll.includes(k))), lostKeywords: [], lostText: [] };
+  // Forge translates the current rules but not the printed text, so in another language only the engine's keywords can be compared
+  if (!language.startsWith('en')) {
+    for (const raw of swapped.split(/\r?\n/)) {
+      const line = raw.replace(/\((?:[^()]|\([^()]*\))*\)/g, '').trim();
+      if (keywordsEnd(line) < 0) continue;
+      for (const item of normal(line).split(/,\s*/)) {
+        if (isKeyword(item) && !titles.includes(item)) changes.lostKeywords.push(item.charAt(0).toUpperCase() + item.slice(1));
+      }
+    }
+    return changes;
+  }
   for (const raw of swapped.split(/\r?\n/)) {
     const p = normal(raw);
     if (!p || nowAll.includes(p)) continue;

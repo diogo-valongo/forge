@@ -6,6 +6,7 @@
 import { appendSymbolText, cardImageSrc, imageUrl, setImage, setSymbolText } from './images';
 import { showFoil, tiltFoil } from './match/foil';
 import { changesOf, plain, sortRulesText, type Block, type Changes, type Line, type SortedText } from './match/rulestext';
+import { explain, type Explained } from './match/glossary';
 import { byId, pointerOn, q, replay, make, placeBeside, reducedMotion } from './dom';
 import { changeUi, redrawUi, ui } from './ui';
 import { keyName } from './keys';
@@ -300,6 +301,92 @@ function itemFace(el: HTMLElement | null | undefined): CardFace | undefined {
   return { name: el.dataset.card, cost: el.dataset.cost ?? '', type: el.dataset.type ?? '', pt: el.dataset.pt || undefined, text, colors: 0 };
 }
 
+/** The rules text of the cards outside a match, by image key, as the server sends it. An empty text is a card still being asked for, or one with no rules. */
+const printedRules = new Map<string, { names: string[]; text: string }>();
+
+function rulesOf(image: string): { names: string[]; text: string } {
+  let rules = printedRules.get(image);
+  if (!rules) {
+    rules = { names: [], text: '' };
+    printedRules.set(image, rules);
+    fetch(`rules?key=${encodeURIComponent(image)}`).then(async answer => {
+      if (!answer.ok) throw new Error(String(answer.status));
+      printedRules.set(image, await answer.json() as { names: string[]; text: string });
+      redrawUi();
+    }).catch(() => printedRules.delete(image));
+  }
+  return rules;
+}
+
+/** The keywords and game terms on the previewed card, each with its explanation. */
+function termsOf(model: Model, hover: { card: number | null; at?: HTMLElement }): Explained[] {
+  if (!setting('explainKeywords') || hover.at?.matches('.die-button')) return [];
+  if (hover.card === null) {
+    const own = itemFace(hover.at);
+    const rules = own ? { names: [own.name ?? ''], text: own.text } : hover.at?.dataset.image ? rulesOf(hover.at.dataset.image) : null;
+    return rules ? explain(rules.text, rules.names) : [];
+  }
+  const faces = model.cardDetails.get(hover.card)?.faces ?? [];
+  const face = faces[ui.faceIndex] ?? faces[0];
+  if (!face) return [];
+  const card = face === faces[0] ? model.objects.get(hover.card) as CardView | undefined : undefined;
+  // The printed text is English even when Forge translates the card. The current text adds what the game gave the card
+  return explain(`${face.printed ?? ''}\n${face.text ?? ''}`, [face.name ?? ''], card ? stateOf(model, card)?.Keywords : undefined);
+}
+
+function drawGlossary(box: HTMLElement, terms: Explained[]): void {
+  // The preview is redrawn often while a card is hovered, so the box changes only with its terms
+  const drawn = terms.map(term => `${term.id} ${term.printed ?? ''}`).join('|');
+  if ((box.dataset.terms ?? '') === drawn) return;
+  box.dataset.terms = drawn;
+  box.scrollTop = 0;
+  box.replaceChildren(...terms.map(term => {
+    const el = make('div', 'gl-term');
+    const name = make('b', 'gl-name');
+    name.textContent = term.name;
+    if (term.printed) {
+      const printed = make('small', '');
+      printed.textContent = term.printed;
+      name.append(' ', printed);
+    }
+    const text = make('span', 'gl-text');
+    appendSymbolText(text, term.text);
+    el.append(name, text);
+    return el;
+  }));
+}
+
+/** The narrowest the explanations may get when the window has little room beside the preview. */
+const GLOSSARY_MIN = 170;
+
+/** Puts the explanations beside the preview, on the side away from its card when they fit there, and inside the window. */
+function placeGlossary(zoom: HTMLElement, card: DOMRect): void {
+  const box = q(zoom, '.glossary');
+  box.classList.remove('two');
+  box.style.width = box.style.visibility = '';
+  if (!box.firstChild) return;
+  // The offsets ignore the animation that grows the preview out of a hand card
+  const left = zoom.offsetLeft, top = zoom.offsetTop, w = zoom.offsetWidth;
+  const room = { right: window.innerWidth - 8 - (left + w + 10), left: left - 10 - 8 };
+  const away = zoom.classList.contains('over-hand') || left >= card.right ? 'right' : 'left';
+  const sides = away === 'right' ? ['right', 'left'] as const : ['left', 'right'] as const;
+  const fits = () => sides.find(s => room[s] >= box.offsetWidth);
+  // More explanations than the window is tall go in two columns
+  if (box.scrollHeight > window.innerHeight - 16) {
+    box.classList.add('two');
+    if (!fits()) box.classList.remove('two');
+  }
+  const side = fits() ?? (room.right >= room.left ? 'right' : 'left');
+  if (room[side] < GLOSSARY_MIN) {
+    box.style.visibility = 'hidden';
+    return;
+  }
+  if (room[side] < box.offsetWidth) box.style.width = `${room[side]}px`;
+  const y = Math.max(8, Math.min(top, window.innerHeight - 8 - box.offsetHeight));
+  box.style.left = `${side === 'right' ? w + 10 : -10 - box.offsetWidth}px`;
+  box.style.top = `${y - top}px`;
+}
+
 /** The gap between a card and its preview, and between the pointer and the preview. */
 const ZOOM_GAP = 16;
 
@@ -342,6 +429,7 @@ function placeZoom(zoom: HTMLElement, at: HTMLElement): void {
     zoom.classList.add('placed');
     zoom.style.left = `${Math.round(Math.min(Math.max(left, centre - w / 2), right - w))}px`;
     zoom.style.top = `${Math.round(Math.max(8 + above, window.innerHeight - h - 8))}px`;
+    placeGlossary(zoom, card);
     if (fresh && !reducedMotion()) growFrom(zoom, card);
     return;
   }
@@ -357,6 +445,7 @@ function placeZoom(zoom: HTMLElement, at: HTMLElement): void {
   zoom.classList.add('placed');
   zoom.style.left = `${Math.round(x)}px`;
   zoom.style.top = `${Math.round(y)}px`;
+  placeGlossary(zoom, card);
 }
 
 /** The hovered card and which side the preview last showed. A change of side on the same card plays the flip animation. */
@@ -370,6 +459,7 @@ function drawDetail(model: Model): void {
   zoom.hidden = !hover;
   if (!hover) return;
   ensureZoom(zoom);
+  drawGlossary(q(zoom, '.glossary'), 'card' in hover ? termsOf(model, hover) : []);
   zoom.querySelector<HTMLElement>('.sheet-actions')?.toggleAttribute('hidden', !ui.inspect);
   q(zoom, '.cmdr-taken').hidden = true;
   const die = 'card' in hover && hover.at?.matches('.die-button') ? hover.at : null;
@@ -683,7 +773,7 @@ function drawPt(el: HTMLElement, model: Model, key: number | null, face: CardFac
 
 function ensureZoom(zoom: HTMLElement): void {
   if (zoom.firstChild) return;
-  zoom.innerHTML = '<span class="shot"><img alt=""><span class="stickers" aria-hidden="true"></span><span class="now-pt" hidden></span><canvas class="foil" hidden></canvas><span class="from-tab"></span></span><div class="detail"><header><b class="name"></b><span class="cid"></span><span class="cost"></span></header><div class="cmdr-taken" hidden></div><div class="type"><span class="type-line"></span><span class="kind-chip"></span><span class="set"></span></div><div class="from"></div>' + RIFT + '<div class="text"></div><div class="foot"></div><div class="pt"></div></div><div class="conds"></div><div class="hint"></div>';
+  zoom.innerHTML = '<span class="shot"><img alt=""><span class="stickers" aria-hidden="true"></span><span class="now-pt" hidden></span><canvas class="foil" hidden></canvas><span class="from-tab"></span></span><div class="detail"><header><b class="name"></b><span class="cid"></span><span class="cost"></span></header><div class="cmdr-taken" hidden></div><div class="type"><span class="type-line"></span><span class="kind-chip"></span><span class="set"></span></div><div class="from"></div>' + RIFT + '<div class="text"></div><div class="foot"></div><div class="pt"></div></div><div class="conds"></div><div class="glossary"></div><div class="hint"></div>';
   const img = q<HTMLImageElement>(zoom, 'img');
   img.addEventListener('error', () => {
     brokenSrc = img.dataset.card ?? '';

@@ -89,6 +89,8 @@ The pages outside a match use Preact. The match screen is drawn by hand, because
 
 The card preview is shared by every page. Elements join it through data attributes rather than code, as `preview.ts` describes. The match's cards call `hoverable()` and carry `data-zoom`, `data-key` and `data-from` instead.
 
+Beside the preview the page explains the keywords and game terms on the card (`match/glossary.ts`). Each term has one `lblWebKw…` text, its name and its explanation, and a test fails when the engine has a keyword without one.
+
 ## The protocol
 
 The messages are Java records in `ToBrowser` and `FromBrowser`. Each build generates the page's TypeScript types from them, so a change to a record fails the build wherever the page uses it. A field may be null only when it is marked `@Nullable`.
