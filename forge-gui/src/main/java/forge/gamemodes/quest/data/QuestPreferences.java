@@ -231,7 +231,12 @@ public class QuestPreferences extends AbstractPreferences<QuestPreferences.QPref
 
     /** Instantiates a QuestPreferences object. */
     public QuestPreferences() {
-        super(ForgeConstants.QUEST_PREFS_FILE, QPref.class);
+        this(ForgeConstants.QUEST_PREFS_FILE);
+    }
+
+    /** Settings kept in another file (Forja-Mágica: one web player's own). */
+    public QuestPreferences(final String file) {
+        super(file, QPref.class);
     }
 
     @Override

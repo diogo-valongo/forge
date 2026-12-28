@@ -1,5 +1,6 @@
 package forge.gamemodes.puzzle;
 
+import forge.model.PlayerData;
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
@@ -296,12 +297,12 @@ public class Puzzle extends GameState implements InventoryItem, Comparable<Puzzl
             return false;
         }
 
-        File directory = new File(ForgeConstants.USER_PUZZLE_DIR);
+        File directory = new File(PlayerData.folder(ForgeConstants.USER_PUZZLE_DIR, "puzzle"));
         if (!directory.exists()) {
             directory.mkdirs();
         }
 
-        File store = new File(ForgeConstants.USER_PUZZLE_DIR, filename + PuzzleIO.SUFFIX_COMPLETE);
+        File store = new File(PlayerData.folder(ForgeConstants.USER_PUZZLE_DIR, "puzzle"), filename + PuzzleIO.SUFFIX_COMPLETE);
         if (!store.exists()) {
             try {
                 store.createNewFile();

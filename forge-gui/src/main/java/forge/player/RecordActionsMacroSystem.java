@@ -2,6 +2,7 @@ package forge.player;
 
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
+import forge.util.ThreadScope;
 import forge.card.MagicColor;
 import forge.game.GameEntity;
 import forge.game.GameEntityView;
@@ -109,11 +110,11 @@ public class RecordActionsMacroSystem implements IMacroSystem {
     }
 
     private static ThreadPoolExecutor newPlaybackThread() {
-        final ThreadPoolExecutor executor = new ThreadPoolExecutor(1, 1, 30, TimeUnit.SECONDS, new LinkedBlockingQueue<>(), r -> {
+        final ThreadPoolExecutor executor = new ThreadPoolExecutor(1, 1, 30, TimeUnit.SECONDS, new LinkedBlockingQueue<>(), ThreadScope.factory(r -> {
             final Thread thread = new Thread(r, "Macro playback");
             thread.setDaemon(true);
             return thread;
-        });
+        }));
         executor.allowCoreThreadTimeOut(true);
         return executor;
     }

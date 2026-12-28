@@ -1,6 +1,6 @@
 // The browser's copy of the game. Server messages update it here, and everything on the page is drawn from it
 
-import type { EventFormat, Rogues, Screen, Format, DeckGenOptions, Edition, DeckMatches, DevState, MatchScore, Address, CataloguePage, EditorState, ImportResult, CardStateView, AutoDecisions, ChoicesRequest, CardView, Controls, DeckDetails, DrawOffer, DeckSummary, Detail, GameEvent, GameView, HostChoice, LobbyTable, Notice, Person, PlayerDetail, Playable, PlayerView, PlayerZone, Printing, Prompt, Ref, Refs, Request, SavedSleeveArt, ShownZone, StackMenu, StateMessage, TrackedObject, ZoneType, ExtraChoices, LimitedOptions, LimitedPools, DraftState, LimitedResult, Gauntlets, Puzzles, Quests, QuestBazaar, QuestDrafts, QuestCatalogPage, QuestMatch, QuestShop, Conquests, ConquestChoices, ConquestAether, ConquestCollectionPage, AccountList, CollectionPage, PackOpened, PackReward, TradeDraft } from './protocol';
+import type { EventFormat, Rogues, Screen, Format, DeckGenOptions, Edition, DeckMatches, DevState, MatchScore, Address, CataloguePage, EditorState, ImportResult, CardStateView, AutoDecisions, ChoicesRequest, CardView, Controls, DeckDetails, DrawOffer, DeckSummary, Detail, GameEvent, GameView, HostChoice, LobbyTable, Notice, OpenTable, Person, PlayerDetail, Playable, PlayerView, PlayerZone, Printing, Prompt, Ref, Refs, Request, SavedSleeveArt, ShownZone, StackMenu, StateMessage, TrackedObject, ZoneType, ExtraChoices, LimitedOptions, LimitedPools, DraftState, LimitedResult, Gauntlets, Puzzles, Quests, QuestBazaar, QuestDrafts, QuestCatalogPage, QuestMatch, QuestShop, Conquests, ConquestChoices, ConquestAether, ConquestCollectionPage, AccountList, CollectionPage, PackOpened, PackReward, TradeDraft } from './protocol';
 
 /** How many avatars and sleeves the skin's sprite sheets hold. */
 interface Looks {
@@ -34,7 +34,14 @@ export interface Model {
   error: string | null;
   lobby: LobbyTable | null;
   addresses: Address[] | null;
+  /** Whether this browser may open tables and game modes. */
   host: boolean;
+  /** Whether it holds the host's seat, which belongs to the server's owner. Other players host from rooms of their own. */
+  main: boolean;
+  /** Whether its decks and settings are saved on the server, not in the browser. */
+  keepsDecks: boolean;
+  /** The tables that players here have open to others. */
+  openTables: OpenTable[];
   canClaimHost: boolean;
   /** Whether the host's seat needs the host password from this browser. */
   hostPassword: boolean;
@@ -166,6 +173,9 @@ export function createModel(): Model {
     lobby: null,
     addresses: null,
     host: true,
+    main: false,
+    keepsDecks: false,
+    openTables: [],
     canClaimHost: false,
     hostPassword: false,
     events: [],

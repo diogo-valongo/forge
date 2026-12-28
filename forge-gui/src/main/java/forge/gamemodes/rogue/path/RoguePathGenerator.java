@@ -24,7 +24,7 @@ public class RoguePathGenerator {
   /**
      * Generate a random path with multiple planes per row.
     */
-    public static void generateRandomPath(RogueRun run) {
+    public static synchronized void generateRandomPath(RogueRun run) {
         currentRowIndex = 0;
         int planeboundRow = 1;
         int eventIndex = 0;

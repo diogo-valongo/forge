@@ -74,6 +74,11 @@ final class HostQuestions implements IHasForgeLog {
         }
     }
 
+    /** Lets every waiting thread go on without an answer. */
+    void cancel() {
+        open.values().forEach(waiting -> waiting.complete(null));
+    }
+
     void answer(final int id, final List<Integer> value) {
         final CompletableFuture<List<Integer>> waiting = open.get(id);
         if (waiting != null) {

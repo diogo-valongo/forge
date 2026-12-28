@@ -31,6 +31,7 @@ import forge.player.PlayerControllerHuman;
 import forge.util.BuildInfo;
 import forge.util.IterableUtil;
 import forge.util.LogSafe;
+import forge.util.ThreadScope;
 import forge.util.Localizer;
 import forge.localinstance.properties.ForgeNetPreferences;
 
@@ -48,6 +49,7 @@ import io.netty.handler.logging.LoggingHandler;
 import io.netty.handler.timeout.IdleState;
 import io.netty.handler.timeout.IdleStateEvent;
 import io.netty.handler.timeout.IdleStateHandler;
+import io.netty.util.concurrent.DefaultThreadFactory;
 import io.netty.util.concurrent.GlobalEventExecutor;
 import org.apache.commons.lang3.StringUtils;
 
@@ -60,6 +62,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Predicate;
@@ -148,6 +151,7 @@ public final class FServerManager implements IHasForgeLog, HostingServer.Server 
     public static final LocalAddress LOOPBACK = new LocalAddress("forge");
 
     private volatile boolean loopbackOnly;
+    private volatile boolean running;
     private final ChannelGroup adopted = new DefaultChannelGroup(GlobalEventExecutor.INSTANCE);
     // Created by startServer: an offline game reaches getInstance() but never needs the selectors
     private EventLoopGroup bossGroup;
@@ -159,7 +163,7 @@ public final class FServerManager implements IHasForgeLog, HostingServer.Server 
     private int port;
     private static final Localizer localizer = Localizer.getInstance();
     private final Thread shutdownHook = new Thread(() -> {
-        if (HostingServer.isHosting()) {
+        if (running) {
             stopServer(false);
         }
     });
@@ -168,7 +172,26 @@ public final class FServerManager implements IHasForgeLog, HostingServer.Server 
     private final forge.gamemodes.net.NetworkByteTracker byteTracker =
             FModel.getNetPreferences().getPrefBoolean(forge.localinstance.properties.ForgeNetPreferences.FNetPref.NET_BANDWIDTH_LOGGING) ? new forge.gamemodes.net.NetworkByteTracker() : null;
 
-    private FServerManager() {
+    /** Where this server's loopback clients connect. */
+    private final LocalAddress loopback;
+
+    private FServerManager(final LocalAddress loopback) {
+        this.loopback = loopback;
+    }
+
+    /** Another server beside {@link #getInstance()}, for another table in the same process (Forja-Mágica). It can only be started as a loopback server. */
+    public static FServerManager another(final String name) {
+        return new FServerManager(new LocalAddress("forge-" + name));
+    }
+
+    /** The address a client in this process connects to after {@link #startLoopbackServer()}. */
+    public LocalAddress loopback() {
+        return loopback;
+    }
+
+    /** Whether this server is up. {@link HostingServer#isHosting()} is true when any is. */
+    public boolean isRunning() {
+        return running;
     }
 
 
@@ -211,7 +234,7 @@ public final class FServerManager implements IHasForgeLog, HostingServer.Server 
      */
     public static FServerManager getInstance() {
         if (instance == null) {
-            instance = new FServerManager();
+            instance = new FServerManager(LOOPBACK);
         }
         return instance;
     }
@@ -239,7 +262,7 @@ public final class FServerManager implements IHasForgeLog, HostingServer.Server 
 
     /** Starts a server at {@link #LOOPBACK} with no socket, no UPnP and no AFK timeout. Its clients are in this process or come through {@link #adopt}. */
     public void startLoopbackServer() {
-        bind(LOOPBACK, false);
+        bind(loopback, false);
     }
 
     /**
@@ -263,14 +286,14 @@ public final class FServerManager implements IHasForgeLog, HostingServer.Server 
                 new SaturationLoggingHandler(),
                 new RegisterClientHandler(),
                 new DeregisterClientHandler(),
-                new GameServerHandler());
+                new GameServerHandler(this));
     }
 
     private void bind(final SocketAddress address, final boolean startUPnP) {
         netLog.info("Starting Multiplayer Server");
         loopbackOnly = address instanceof LocalAddress;
-        bossGroup = loopbackOnly ? new DefaultEventLoopGroup(1) : new NioEventLoopGroup(1);
-        workerGroup = loopbackOnly ? new DefaultEventLoopGroup() : new NioEventLoopGroup();
+        bossGroup = loopbackOnly ? new DefaultEventLoopGroup(1, scoped("forge-boss")) : new NioEventLoopGroup(1);
+        workerGroup = loopbackOnly ? new DefaultEventLoopGroup(0, scoped("forge-worker")) : new NioEventLoopGroup();
         try {
             final ServerBootstrap b = new ServerBootstrap()
                     .group(bossGroup, workerGroup)
@@ -306,10 +329,16 @@ public final class FServerManager implements IHasForgeLog, HostingServer.Server 
                 mapNatPort();
             }
             Runtime.getRuntime().addShutdownHook(shutdownHook);
-            HostingServer.set(this);
+            running = true;
+            HostingServer.add(this);
         } catch (final InterruptedException e) {
             netLog.error(e, "Server start interrupted");
         }
+    }
+
+    /** Threads that work for the player who starts the server, so what they read and save is that player's (Forja-Mágica). */
+    private static ThreadFactory scoped(final String name) {
+        return ThreadScope.factory(new DefaultThreadFactory(name));
     }
 
     private boolean callUPnPDialog() {
@@ -340,7 +369,7 @@ public final class FServerManager implements IHasForgeLog, HostingServer.Server 
     }
     private synchronized void stopServer(final boolean removeShutdownHook) {
         // The shutdown hook and the channel-close thread both stop the server; only the first does the work
-        if (!HostingServer.isHosting()) {
+        if (!running) {
             return;
         }
         forgetDisconnectedClients();
@@ -365,8 +394,11 @@ public final class FServerManager implements IHasForgeLog, HostingServer.Server 
         if (removeShutdownHook) {
             Runtime.getRuntime().removeShutdownHook(shutdownHook);
         }
-        HostingServer.set(null);
-        NetworkLogConfig.deactivateNetworkLogging();
+        running = false;
+        HostingServer.remove(this);
+        if (!HostingServer.isHosting()) {
+            NetworkLogConfig.deactivateNetworkLogging();
+        }
     }
 
     public int getTotalSendErrors() {
@@ -430,7 +462,7 @@ public final class FServerManager implements IHasForgeLog, HostingServer.Server 
      */
     @Override
     public AfkTimeout armAfkTimeout(final PlayerControllerHuman controller, final InputSynchronized input) {
-        if (!HostingServer.isHosting() || localLobby == null || loopbackOnly) {
+        if (!running || localLobby == null || loopbackOnly) {
             return AfkTimeout.NOOP;
         }
         final HostedMatch hostedMatch = localLobby.getHostedMatch();

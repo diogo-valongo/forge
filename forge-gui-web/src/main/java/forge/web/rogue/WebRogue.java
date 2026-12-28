@@ -1,5 +1,6 @@
 package forge.web.rogue;
 
+import forge.util.ThreadScope;
 import forge.gamemodes.rogue.RogueDeck;
 import forge.gamemodes.rogue.RogueMetaProgress;
 import forge.gamemodes.rogue.RogueRun;
@@ -188,7 +189,7 @@ public final class WebRogue implements IHasForgeLog {
     }
 
     private void execute(final Runnable job) {
-        executor.execute(() -> {
+        executor.execute(ThreadScope.wrap(() -> {
             try {
                 job.run();
             } catch (final RuntimeException ex) {
@@ -197,7 +198,7 @@ public final class WebRogue implements IHasForgeLog {
                 jobs.decrementAndGet();
                 push();
             }
-        });
+        }));
     }
 
     /** The run in memory may be half changed, so the last save replaces it. */

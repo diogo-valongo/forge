@@ -19,7 +19,22 @@ import { rememberAvatar, rememberedAvatar, rememberedSleeve } from './identity';
 /** Matches the server's limit (WebSession.MAX_NAME_LENGTH), so the field stops before the server would refuse the name. */
 const MAX_NAME_LENGTH = 24;
 
-export function Menu({ model, actions }: { model: Model; actions: Actions }) {
+/** The ways to play, for a browser with no room yet. The first one pressed makes the room, so nobody who only waits for a table takes one. */
+function withRoom(actions: Actions): Actions {
+  const first = <A extends unknown[]>(open: (...args: A) => void) => (...args: A) => {
+    actions.ownRoom();
+    open(...args);
+  };
+  return {
+    ...actions,
+    openLobby: first(actions.openLobby), openLimitedTable: first(actions.openLimitedTable), limitedOpen: first(actions.limitedOpen),
+    gauntletOpen: first(actions.gauntletOpen), puzzleOpen: first(actions.puzzleOpen), questOpen: first(actions.questOpen),
+    conquestOpen: first(actions.conquestOpen), rogueOpen: first(actions.rogueOpen),
+  };
+}
+
+export function Menu({ model, actions: given }: { model: Model; actions: Actions }) {
+  const actions = model.host ? given : withRoom(given);
   // The hub shows every kind of game at once, so a breadcrumb back to a way lands on it. A phone held upright still opens the shorter chooser then
   const choosing = isPortrait() ? ui.menuChoice : null;
   // A step forward slides in from the right, and a step back from the left (dialogs.css)
@@ -31,9 +46,8 @@ export function Menu({ model, actions }: { model: Model; actions: Actions }) {
   if (ui.renaming) {
     return <NamePrompt model={model} actions={actions} initial={model.playerName} cancel={() => changeUi(u => { u.renaming = false; })} />;
   }
-  // A browser that is not the host has no menu. It waits for somebody to open a table
-  if (!model.host) {
-    return <Waiting model={model} actions={actions} />;
+  if (model.screen === 'opening') {
+    return <Joining model={model} />;
   }
   return (
     <div class="menu-shell">
@@ -53,6 +67,7 @@ export function Menu({ model, actions }: { model: Model; actions: Actions }) {
         {choosing && <Chooser who={choosing} model={model} actions={actions} back={() => setChoosing(null)} />}
         <div class="start-step" hidden={!!choosing}>
           <SetupHead trail={[{ label: t('lblStart') }]} title={t('lblWebMenuHowToPlay')} />
+          <Tables model={model} actions={actions} />
           <Hub model={model} actions={actions} />
         </div>
         <p class={model.error ? 'menu-note bad' : 'menu-note'}>{model.error ?? ''}</p>
@@ -256,41 +271,67 @@ function HostPassword({ value, set }: { value: string; set: (value: string) => v
     autocomplete="current-password" value={value} onInput={e => set(e.currentTarget.value)} />;
 }
 
-/** The page for a browser with no seat. A seat is being taken, the last attempt failed, or nobody has opened a table yet. */
-function Waiting({ model, actions }: { model: Model; actions: Actions }) {
+/** The tables others have open, above the ways to play (Forja-Mágica). A browser with no room is also told that it sits down by itself, and may take the free host's seat. */
+function Tables({ model, actions }: { model: Model; actions: Actions }) {
   const [password, setPassword] = useState('');
-  const failed = model.screen !== 'opening' && !!model.error;
-  const state = model.screen === 'opening' ? 'joining' : failed ? 'failed' : 'idle';
-  // A match in progress takes no new players, so the guest waits for the host to give up a seat or open the next table
-  const midMatch = state === 'idle' && model.presence.some(p => p.host && (p.doing === 'playing' || p.doing === 'watching'));
+  const tables = model.openTables.filter(table => table.owner !== model.playerName);
+  // The owner has nothing to wait for, so an empty list would only take space
+  if (!tables.length && model.main) {
+    return null;
+  }
+  return (
+    <section class="open-tables" aria-label={t('lblWebTablesOpen')}>
+      <header>
+        <span class={tables.length ? 'live' : 'live off'} aria-hidden="true" />
+        <span class="open-tables-text">
+          <h3>{t(tables.length ? 'lblWebTablesOpen' : 'lblWebTablesNone')}</h3>
+          {!tables.length && <span>{t('lblWebTablesNoneHint')}</span>}
+          {!model.account && <span>{t('lblWebTablesNoAccount')}</span>}
+        </span>
+        {model.canClaimHost && (
+          <span class="open-tables-claim">
+            {model.hostPassword && <HostPassword value={password} set={setPassword} />}
+            <button onClick={() => actions.claimHost(password)}>{t('lblWebMenuHostTable')}</button>
+          </span>
+        )}
+      </header>
+      {tables.length > 0 && (
+        <ul>
+          {tables.map(table => (
+            <li key={table.owner}>
+              <img class="face-small" alt="" src={avatarUrl(table.avatar)} />
+              <span class="open-table-name">
+                <b>{t('lblWebTableOf', table.owner)}</b>
+                <span>{`${table.format} · ${table.playing ? t('lblWebTablePlaying') : t('lblWebTableFree', table.free, table.seats)}`}</span>
+              </span>
+              <button class="primary" disabled={table.playing || !table.free} onClick={() => actions.joinTable(table.owner)}>
+                {t(table.playing ? 'lblWebTablePlaying' : table.free ? 'lblWebTableJoin' : 'lblWebTableFull')}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/** The page while a seat is being taken. */
+function Joining({ model }: { model: Model }) {
   return (
     <div class="menu-page">
       <Wordmark />
-      <section class={`wait-card ${state}`}>
+      <section class="wait-card joining">
         <ol class="trail">
           <Step name={t('lblWebMenuStepConnected')} done />
           <Step name={t('lblWebMenuStepNamed')} done={!!model.playerName} />
-          <Step name={t('lblWebMenuStepSeated')} state={state} />
+          <Step name={t('lblWebMenuStepSeated')} state="joining" />
         </ol>
         <div class="wait-head">
           <span class="wait-mark" aria-hidden="true" />
-          <b>{t(model.screen === 'opening' ? 'lblWebMenuTakingSeat' : failed ? 'lblWebMenuCouldNotTakeSeat' : midMatch ? 'lblWebMenuMatchInProgress' : 'lblWebMenuNoTableYet')}</b>
+          <b>{t('lblWebMenuTakingSeat')}</b>
         </div>
-        <p class="wait-body">
-          {model.screen === 'opening' ? t('lblWebMenuMakingRoom')
-            : failed ? model.error
-              : t(midMatch ? 'lblWebMenuSeatedAfterMatch' : model.canClaimHost ? 'lblWebMenuNobodyHosting' : 'lblWebMenuSeatedWhenOpens')}
-        </p>
-        <div class="wait-buttons">
-          {failed && <button onClick={() => actions.join()}>{t('lblTryAgain')}</button>}
-          {model.canClaimHost && model.hostPassword && <HostPassword value={password} set={setPassword} />}
-          {model.canClaimHost && <button class="primary" onClick={() => actions.claimHost(password)}>{t('lblWebMenuHostTable')}</button>}
-        </div>
+        <p class="wait-body">{t('lblWebMenuMakingRoom')}</p>
       </section>
-      <div class="wait-account">
-        {model.account && <button onClick={() => changeUi(u => { u.collectionOpen = true; })}>{t('lblWebHubCollection')}</button>}
-        <AccountButton model={model} />
-      </div>
     </div>
   );
 }

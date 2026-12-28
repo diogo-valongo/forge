@@ -11,7 +11,6 @@ import forge.gamemodes.limited.CommanderDraftUtil;
 import forge.gamemodes.limited.LimitedMatch;
 import forge.gamemodes.match.HostedMatch;
 import forge.gamemodes.net.EventFormat;
-import forge.gamemodes.net.server.FServerManager;
 import forge.gamemodes.net.server.ServerGameLobby;
 import forge.localinstance.properties.ForgePreferences.FPref;
 import forge.model.FModel;
@@ -266,7 +265,7 @@ public final class OfflineLimited implements IHasForgeLog {
             }
             session.tell(OfflinePools.pools());
             decks.openPool(group.getHumanDeck(), drafts, poolType(GameType.Draft, group.getHumanDeck()), session.browser());
-        });
+        }, r -> ui.runBackgroundTask("Draft", r));
     }
 
     /** A drafted pool is a Commander Draft by the same test LimitedMatch uses. */
@@ -350,7 +349,7 @@ public final class OfflineLimited implements IHasForgeLog {
             final ServerGameLobby table = local.openAlone(session.playerName(), playing.gui());
             table.setLimitedType(matchType);
             final int seat = local.webSeat();
-            ui.playSolo(new WebGuiBase.SoloTable(() -> FServerManager.getInstance().getGui(seat), (match, rules, players, human, begin) -> {
+            ui.playSolo(new WebGuiBase.SoloTable(() -> local.server().getGui(seat), (match, rules, players, human, begin) -> {
                 dressRound(players, human);
                 begin.run();
                 table.adopt(match, Map.of(human, table.getSlot(seat)));

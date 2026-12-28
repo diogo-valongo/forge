@@ -1,6 +1,7 @@
 package forge.gamemodes.net.client;
 
 import com.google.common.collect.Lists;
+import forge.util.ThreadScope;
 import forge.game.player.PlayerView;
 import forge.gamemodes.net.CompatibleObjectDecoder;
 import forge.gamemodes.net.CompatibleObjectEncoder;
@@ -13,6 +14,7 @@ import forge.gamemodes.net.server.HostingServer;
 import forge.gui.interfaces.IDraftEventHandler;
 import forge.gui.interfaces.IGuiGame;
 import forge.interfaces.ILobbyListener;
+import io.netty.util.concurrent.DefaultThreadFactory;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.*;
@@ -77,11 +79,11 @@ public class FGameClient implements IToServer, IHasForgeLog {
     private ReconnectState reconnectState = ReconnectState.CONNECTED;
     private boolean shuttingDown = false;
     private final Object reconnectLock = new Object();
-    private final ScheduledExecutorService reconnectScheduler = Executors.newSingleThreadScheduledExecutor(r -> {
+    private final ScheduledExecutorService reconnectScheduler = Executors.newSingleThreadScheduledExecutor(ThreadScope.factory(r -> {
         Thread t = new Thread(r, "Forge-Reconnect");
         t.setDaemon(true);
         return t;
-    });
+    }));
     private volatile ScheduledFuture<?> resumeWatch;
     private volatile ScheduledFuture<?> pendingAttempt;
 
@@ -127,7 +129,7 @@ public class FGameClient implements IToServer, IHasForgeLog {
 
     public void connect() {
         final boolean inProcess = address instanceof LocalAddress;
-        final EventLoopGroup group = inProcess ? new DefaultEventLoopGroup() : new NioEventLoopGroup();
+        final EventLoopGroup group = inProcess ? new DefaultEventLoopGroup(0, ThreadScope.factory(new DefaultThreadFactory("forge-client"))) : new NioEventLoopGroup();
         boolean attached = false;
         try {
             final Bootstrap b = new Bootstrap()

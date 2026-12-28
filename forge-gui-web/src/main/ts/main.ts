@@ -46,7 +46,7 @@ let scheduled = false;
 let askedAddresses = false;
 // A guest's settings are kept in its server session, so the browser sends the settings it stored to each session it is given.
 // A seat handed over moves the browser to another session on the same connection
-let restoredFor: number | null = null;
+let restoredFor: string | null = null;
 // A guest's decks are stored in its browser, so each connection sends the server the list
 let sentDeviceDecks = false;
 // A sound or log line arrives before its board update. It is applied after that board, or alone after 300 ms if no board follows (pauserules.ts)
@@ -203,7 +203,7 @@ function runKey(command: KeyCommand): void {
     case 'showStack': showStack(); break;
     case 'showLog': showLog(); break;
     // Desktop shows its dev panel only in dev mode. On the web only the host gets the dev menu
-    case 'showDev': if (setting('devMode') && model.host && !model.spectating) changeUi(u => { u.gameMenu = 'dev'; }); break;
+    case 'showDev': if (setting('devMode') && model.main && !model.spectating) changeUi(u => { u.gameMenu = 'dev'; }); break;
     case 'concede': askConcede(model); break;
     case 'yieldOptions': changeUi(u => { u.gameMenu = 'stops'; }); break;
     case 'macroRepeat': actions.macroRepeat(); break;
@@ -252,11 +252,14 @@ function apply(msg: ServerMessage): void {
   switch (msg.t) {
     case 'hello':
       model.host = msg.host;
-      setGuest(!model.host);
+      model.main = msg.main;
+      model.keepsDecks = msg.keepsDecks;
+      setGuest(!model.keepsDecks, model.main);
       setVersion(msg.version);
       // This runs before any game opens, so the game starts with these settings instead of being corrected later
-      if (!model.host && restoredFor !== msg.session) {
-        restoredFor = msg.session;
+      // A room of the guest's own starts with fresh settings, so they are sent again when it gets one
+      if (!model.keepsDecks && restoredFor !== `${msg.session} ${msg.host}`) {
+        restoredFor = `${msg.session} ${msg.host}`;
         restoreGuestSettings();
         restoreStops(actions.setStops);
       }
@@ -312,7 +315,7 @@ function apply(msg: ServerMessage): void {
         resetTable();
         send({ t: 'decks' });
       }
-      if (!model.host && !sentDeviceDecks) {
+      if (!model.main && !sentDeviceDecks) {
         sentDeviceDecks = true;
         void listDeviceDecks().then(decks => actions.deviceDecks(decks));
       }
@@ -335,6 +338,7 @@ function apply(msg: ServerMessage): void {
       if (msg.request !== asked.import) return;
       model.importResult = msg;
       break;
+    case 'openTables': model.openTables = msg.tables; break;
     case 'nameTaken': model.nameTaken = msg.name; break;
     case 'limitedOptions': model.limitedOptions = msg; break;
     case 'formats': model.formats = msg.formats; break;
@@ -393,7 +397,7 @@ function apply(msg: ServerMessage): void {
       // The host makes a web request to find its external address, so it is requested once per lobby
       if (!model.lobby?.shareable) {
         askedAddresses = false;
-      } else if (!model.addresses && !askedAddresses) {
+      } else if (model.main && !model.addresses && !askedAddresses) {
         askedAddresses = true;
         send({ t: 'addresses' });
       }
@@ -453,7 +457,7 @@ function apply(msg: ServerMessage): void {
       model.controls = msg;
       onServerSettings(msg.settings);
       applyAudioSettings();
-      if (!model.host) {
+      if (!model.keepsDecks) {
         rememberStops(msg);
         rememberGuestAutoPass(msg.autoPass);
       }
