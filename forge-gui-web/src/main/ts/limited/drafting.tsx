@@ -239,7 +239,7 @@ function Pack({ state, faces, actions, log }: { state: DraftState; faces: string
   return (
     <section class="draft-panel draft-pack">
       <div class="draft-panel-head pick-line">
-        <b class="pick-title">{t('lblWebDraftPackPickOf', state.pack, state.pick, state.packSize)}</b>
+        <b class="pick-title">{t('lblWebDraftPackPickOf', state.pack, Math.min(state.pick, state.packSize), state.packSize)}</b>
         {left > 0 && <span class={left < CLOCK_LOW_MS ? 'clock low' : 'clock'} title={t('ttWebDraftTimeLeft')}>{clockText(left)}</span>}
         {left > 0 && <span class={left < CLOCK_LOW_MS ? 'clock-bar low' : 'clock-bar'} style={{ width: `${(left / (state.clockSeconds * 1000)) * 100}%` }} />}
       </div>
@@ -444,7 +444,7 @@ function PickSection({ title, held, by, cards, onDrop, move }: {
       <div class={cards ? 'pick-cols' : 'zone-body cols'}>
         {grouped(held, by).map(([heading, group]) => (
           <div key={heading} class="group">
-            <h4>{heading}<span>{group.length}</span></h4>
+            <h4><b title={heading}>{heading}</b><span>{group.length}</span></h4>
             {cards
               ? <div class="pick-stack">{group.map(h => (
                   <img key={h.index} alt={h.card.name} title={t('ttWebDraftDoubleClickToMove')} src={imageUrl(h.card.image)}

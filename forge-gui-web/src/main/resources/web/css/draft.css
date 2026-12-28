@@ -112,6 +112,8 @@ html[data-motion="reduced"] .pick-line .clock.low { animation: none; }
 .drop-hint { margin: 0 4px 4px; padding: 14px; border: 1px dashed var(--line-bright); border-radius: 8px; text-align: center; color: var(--faint); font-size: 12.5px; }
 .pick-cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 12px 10px; padding: 0 4px; }
 .pick-cols h4 { margin: 0 0 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; gap: 6px; white-space: nowrap; }
+.pick-cols .group { min-width: 0; }
+.pick-cols h4 b { font: inherit; overflow: hidden; text-overflow: ellipsis; }
 .pick-stack { display: grid; }
 .pick-stack img { width: 100%; aspect-ratio: 63 / 88; object-fit: cover; border-radius: 5px; box-shadow: 0 -2px 6px #0008; cursor: grab; }
 .pick-stack img + img { margin-top: -115%; }

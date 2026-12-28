@@ -361,8 +361,9 @@ function renderSeat(root: HTMLElement, model: Model, player: PlayerView | undefi
     pill.onclick = () => changeUi(u => { u.zonesFor = u.zonesFor === Number(root.dataset.player) ? null : Number(root.dataset.player); });
     // Your player line is beside your hand. So the hand starts where the line ends, however wide its zones make it
     if (root.id === 'me') {
-      new ResizeObserver(() => byId('match').style.setProperty('--line-w', `${q(root, '.player').offsetWidth + 32}px`))
-        .observe(q(root, '.player'));
+      const line = q(root, '.player');
+      // The next match draws this seat again, so the line is held here and not looked up at each change
+      new ResizeObserver(() => { if (line.isConnected) byId('match').style.setProperty('--line-w', `${line.offsetWidth + 32}px`); }).observe(line);
     }
   }
   root.dataset.player = String(player.$key);

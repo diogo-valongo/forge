@@ -80,20 +80,20 @@ public class GameLogFormatter extends IGameEventVisitor.Base<GameLogEntry> {
 
     @Override
     public GameLogEntry visit(GameEventSpellResolved ev) {
-        String messageForLog = ev.hasFizzled() ? localizer.getMessage("lblLogCardAbilityFizzles", ev.spell().getHostCard().getName()) : ev.stackDescription();
+        String messageForLog = ev.hasFizzled() ? localizer.getMessage("lblLogCardAbilityFizzles", CardTranslation.getTranslatedName(ev.spell().getHostCard().getName())) : ev.stackDescription();
         return new GameLogEntry(GameLogEntryType.STACK_RESOLVE, messageForLog, ev.spell().getHostCard());
     }
 
     @Override
     public GameLogEntry visit(GameEventSpellAbilityCast event) {
         String player = event.si().getActivatingPlayer().getName();
-        String action = event.sa().isSpell() ? localizer.getMessage("lblCast")
+        String action = event.sa().isSpell() ? localizer.getMessage("lblLogCast")
                 : event.si().isTrigger() ? localizer.getMessage("lblTriggered")
                         : localizer.getMessage("lblActivated");
         String siText = event.si() != null ? event.si().getText() : "";
         String object = siText != null && siText.startsWith("Morph ")
                 ? localizer.getMessage("lblMorph")
-                : event.sa().getHostCard().getName();
+                : CardTranslation.getTranslatedName(event.sa().getHostCard().getName());
 
         String messageForLog;
 
@@ -220,6 +220,10 @@ public class GameLogFormatter extends IGameEventVisitor.Base<GameLogEntry> {
         return new GameLogEntry(GameLogEntryType.DAMAGE, message);
     }
 
+    private String joined(final Collection<CardView> cards) {
+        return Lang.joinHomogenous(cards, null, localizer.getMessage("lblAnd"));
+    }
+
     @Override
     public GameLogEntry visit(final GameEventAttackersDeclared ev) {
         final StringBuilder sb = new StringBuilder();
@@ -234,7 +238,7 @@ public class GameLogFormatter extends IGameEventVisitor.Base<GameLogEntry> {
                 continue;
             }
             if (sb.length() > 0) sb.append("\n");
-            sb.append(localizer.getMessage("lblLogPlayerAssignedAttackerToAttackTarget", ev.player(), Lang.joinHomogenous(attackers), k));
+            sb.append(localizer.getMessage("lblLogPlayerAssignedAttackerToAttackTarget", ev.player(), joined(attackers), k));
         }
         if (sb.length() == 0) return null;
         return new GameLogEntry(GameLogEntryType.COMBAT, sb.toString());
@@ -272,7 +276,7 @@ public class GameLogFormatter extends IGameEventVisitor.Base<GameLogEntry> {
                 if (blockers.isEmpty() || Iterables.get(blockers, 0) == att.getKey()) {
                     sb.append(localizer.getMessage("lblLogPlayerDidntBlockAttacker", controllerName, att.getKey()));
                 } else {
-                    sb.append(localizer.getMessage("lblLogPlayerAssignedBlockerToBlockAttacker", controllerName, Lang.joinHomogenous(blockers), att.getKey()));
+                    sb.append(localizer.getMessage("lblLogPlayerAssignedBlockerToBlockAttacker", controllerName, joined(blockers), att.getKey()));
                 }
                 firstAttacker = false;
             }
@@ -321,7 +325,7 @@ public class GameLogFormatter extends IGameEventVisitor.Base<GameLogEntry> {
             return null;
         }
         final String cardName = ev.card() != null ? ev.card().toString() : "a card";
-        final String message = localizer.getMessage("lblLogZoneChange", cardName, to, from);
+        final String message = localizer.getMessage("lblLogZoneChange", cardName, to.getTranslatedName(), from.getTranslatedName());
         return new GameLogEntry(GameLogEntryType.ZONE_CHANGE, message, ev.card());
     }
 

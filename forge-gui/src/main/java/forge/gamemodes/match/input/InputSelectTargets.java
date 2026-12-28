@@ -1,5 +1,6 @@
 package forge.gamemodes.match.input;
 
+import forge.util.Localizer;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
@@ -111,9 +112,9 @@ public final class InputSelectTargets extends InputSyncronizedBase {
             sb.append(abilityDescript).append("\n");
             if(!ForgeConstants.isGdxPortLandscape)
                 sb.append("\n");
-            sb.append(tgt.getVTSelection());
+            sb.append(Lang.getInstance().translateTargetPrompt(tgt.getVTSelection()));
         } else {
-            sb.append(sa.getHostCard()).append(" - ").append(tgt.getVTSelection());
+            sb.append(sa.getHostCard()).append(" - ").append(Lang.getInstance().translateTargetPrompt(tgt.getVTSelection()));
         }
         if (!targets.isEmpty()) {
             sb.append("\nTargeted: ");
@@ -135,7 +136,7 @@ public final class InputSelectTargets extends InputSyncronizedBase {
         final int maxTargets = Objects.requireNonNullElse(numTargets, sa.getMaxTargets());
         final int targeted = sa.getTargets().size();
         if (maxTargets > 1) {
-            sb.append(TextUtil.concatNoSpace("\n(", String.valueOf(maxTargets - targeted), " more can be targeted)"));
+            sb.append("\n").append(Localizer.getInstance().getMessage("lblMoreCanBeTargeted", maxTargets - targeted));
         }
 
         String name = sa.getHostCard().getTranslatedName();
