@@ -377,6 +377,14 @@ public final class WebSession implements IHasForgeLog {
         return following == owner || !main && own == null && owner == sessions.host();
     }
 
+    /**
+     * Whether this browser may ask for the host's seat, which plays with the data of the server's owner. Once the server has accounts, a guest
+     * elsewhere plays in a room of their own instead, unless the owner set a host password to give out (Forja-Mágica).
+     */
+    private boolean mayClaimHost() {
+        return onThisMachine || accounts.manages() || ServerControl.hostPasswordSet() || sessions.logins().accounts().isEmpty();
+    }
+
     private boolean needsHostPassword() {
         // An admin account may manage the accounts, so it may hold the host's seat as well (Forja-Mágica)
         return !onThisMachine && !accounts.manages() && ServerControl.hostPasswordSet();
@@ -668,7 +676,9 @@ public final class WebSession implements IHasForgeLog {
     }
 
     private void claimHost(final BrowserChannel channel, final String password) {
-        if (needsHostPassword() && !ServerControl.hostPasswordMatches(password)) {
+        if (!mayClaimHost()) {
+            netLog.info("{} may not take the host's seat.", label());
+        } else if (needsHostPassword() && !ServerControl.hostPasswordMatches(password)) {
             channel.send(error(Localizer.getInstance().getMessage("lblWebSessionWrongHostPassword")));
         } else if (!sessions.claimHost(this)) {
             channel.send(error(Localizer.getInstance().getMessage("lblWebSessionAlreadyHosting")));
@@ -1036,7 +1046,7 @@ public final class WebSession implements IHasForgeLog {
         final boolean isHost = isHost();
         return new Hello(screen(now), now instanceof Playing p && p.spectating(), isHost,
                 // Nobody becomes host by arriving, so a browser is offered the host's seat whenever it is free
-                !main && own == null && sessions.hostSeatFree(), needsHostPassword(),
+                !main && own == null && sessions.hostSeatFree() && mayClaimHost(), needsHostPassword(),
                 // A game with no invited players has nobody to talk to, so the browser hides the chat completely
                 invited(now) || !isHost || own != null,
                 playerName(),

@@ -161,6 +161,9 @@ public class RoomsTest extends WebHubTest {
         final TestBrowser guest = connect("nobody");
         sessions.onMessage(guest, message("setName", "name", "Visita"));
         Assert.assertFalse(guest.awaitNewest("hello", h -> "Visita".equals(str(h, "playerName")), "the guest was not named").get("host").getAsBoolean());
+        Assert.assertFalse(guest.hello.get("canClaimHost").getAsBoolean(), "a guest was offered the seat that plays with the owner's data");
+        send(guest, TestBrowser.action("claimHost"));
+        Assert.assertTrue(sessions.hostSeatFree(), "a guest took the seat that plays with the owner's data");
         send(guest, TestBrowser.action("ownRoom"));
         final JsonObject hello = guest.awaitNewest("hello", h -> h.get("host").getAsBoolean(), "the guest got no room");
         Assert.assertFalse(hello.get("main").getAsBoolean(), "the guest got the host's seat");

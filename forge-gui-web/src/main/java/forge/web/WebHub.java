@@ -199,7 +199,10 @@ final class WebHub implements WebServer.Endpoint, IHasForgeLog {
                 other.tellHello();
             }
         }
-        if (byId.values().stream().filter(WebSession::hasRoom).count() >= MOST_ROOMS) {
+        if (rooms() >= MOST_ROOMS) {
+            byId.values().stream().filter(s -> s.hasRoom() && !s.attached() && !s.hasGame()).forEach(WebSession::closeRoom);
+        }
+        if (rooms() >= MOST_ROOMS) {
             return Localizer.getInstance().getMessage("lblWebRoomsFull");
         }
         final Room room;
@@ -216,13 +219,21 @@ final class WebHub implements WebServer.Endpoint, IHasForgeLog {
         return null;
     }
 
+    private long rooms() {
+        return byId.values().stream().filter(WebSession::hasRoom).count();
+    }
+
     /** Stops what an empty room keeps running, and closes a room whose player has been gone for long, game and all. */
     private void restRoom(final WebSession session) {
         if (stopping || !session.hasRoom() || session.attached()) {
             return;
         }
         if (!session.hasGame()) {
-            session.restRoom();
+            if (session.millisGone() >= ROOM_GRACE_MILLIS) {
+                session.closeRoom();
+            } else {
+                session.restRoom();
+            }
         } else if (session.millisGone() >= ROOM_GRACE_MILLIS && byId.values().stream().noneMatch(s -> s.at() == session && s.attached())) {
             netLog.info("{} has not come back. Their game is closed.", session.label());
             synchronized (this) {

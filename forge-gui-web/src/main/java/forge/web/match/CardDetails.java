@@ -53,7 +53,7 @@ final class CardDetails {
                 CardDetailUtil.composeCardText(state, game, true).trim(), Foil.key(card, state),
                 state.getColors() == null ? 0 : state.getColors().getColor(),
                 StringUtils.isEmpty(state.getSetCode()) ? null : state.getSetCode(),
-                state.getRarity(), turn(card, state));
+                state.getRarity(), turn(card, state), StringUtils.trimToNull(state.getOracleText()));
     }
 
     /** The same turns as the desktop preview, except for an Aftermath card. It is printed upright, so only its second half turns, anticlockwise. */

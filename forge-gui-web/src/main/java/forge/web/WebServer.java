@@ -453,6 +453,11 @@ public final class WebServer implements AutoCloseable, IHasForgeLog {
                 }
                 return;
             }
+            if ("/rules".equals(path)) {
+                final String key = param(q, "key");
+                respondOrNotFound(ctx, key == null ? null : PrintedRules.json(key), "application/json; charset=utf-8", ifNoneMatch);
+                return;
+            }
             if ("/text".equals(path)) {
                 respondUnlessUnchanged(ctx, PageText.json(), "application/json; charset=utf-8", null, "no-cache", ifNoneMatch);
                 return;

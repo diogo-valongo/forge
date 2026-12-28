@@ -594,9 +594,11 @@ public final class ToBrowser {
     public record Detail(int key, List<CardFace> faces) {
     }
 
-    /** One face of a card as the preview shows it. colors is the face's colour mask, in the same form as the Colors property. turn is the clockwise turn in degrees that makes a sideways picture readable. */
+    /** One face of a card as the preview shows it. colors is the face's colour mask, in the same form as the Colors property. turn is the clockwise turn in degrees that makes a sideways picture readable.
+     *  printed is the card's English rules, because Forge may translate text. */
     public record CardFace(@Nullable String name, String cost, String type, @Nullable String pt, String text,
-            @Nullable String imageKey, int colors, @Nullable String set, @Nullable CardRarity rarity, @Nullable Integer turn) {
+            @Nullable String imageKey, int colors, @Nullable String set, @Nullable CardRarity rarity, @Nullable Integer turn,
+            @Nullable String printed) {
     }
 
     @Message("playerDetail")

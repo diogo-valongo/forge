@@ -130,6 +130,10 @@ export const SETTINGS: SettingDef[] = [
     section: t('lblCards'), key: 'previewDelay', label: t('lblWebOptionsPreviewDelay'), hint: t('lblWebOptionsPreviewDelayHint'),
     type: 'slider', min: 0, max: 1500, step: 100, unit: 'seconds', def: 300,
   },
+  {
+    section: t('lblCards'), key: 'explainKeywords', label: t('lblWebOptionsExplainKeywords'), hint: t('lblWebOptionsExplainKeywordsHint'),
+    type: 'toggle', def: true,
+  },
   { section: t('lblCards'), key: 'handSize', label: t('lblHandSize'), type: 'slider', min: 70, max: 130, def: 100 },
   {
     section: t('lblCards'), key: 'handSort', label: t('lblWebOptionsHandSort'), type: 'choice',
