@@ -389,6 +389,7 @@ function apply(msg: ServerMessage): void {
       break;
     case 'decks':
       model.decks = msg.decks;
+      model.decksFormat = msg.format;
       model.deckCardPool = msg.cardPool ?? null;
       model.deckGen = msg.deckGen ?? null;
       break;

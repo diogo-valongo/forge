@@ -1819,8 +1819,8 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
                 Set<CardView> actionable = AvailableActions.collectActionable(getPlayer(), timeoutMs);
                 cachedActionableCards = actionable;
                 // Ignored cards stay highlighted, because they can still be played
-                Set<Integer> ignored = yieldController.getIgnoredForAutoPass();
-                getPlayer().getView().setHasAvailableActions(actionable.stream().anyMatch(cv -> !ignored.contains(cv.getId())));
+                getPlayer().getView().setHasAvailableActions(
+                        AvailableActions.anyWorthStopping(getPlayer(), actionable, yieldController.getIgnoredForAutoPass()));
             } else {
                 // APINA only — early-exit boolean scan is cheaper than a full walk.
                 cachedActionableCards = null;
@@ -2304,10 +2304,10 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
 
     /** With auto-pass on, a card that pays for its own ability is not confirmed again when the mana payment could already be cancelled. */
     private boolean confirmedByManaPayment(final CostPart part, final SpellAbility sa) {
-        return yieldController.getBoolPref(FPref.YIELD_AUTO_PASS_NO_ACTIONS) && yieldController.getBoolPref(FPref.YIELD_AUTO_PASS_OWN_STACK)
-                && sa != null && sa.isActivatedAbility() && part.payCostFromSource() && getPaymentAffectedCards(sa).isEmpty()
-                && (part instanceof CostSacrifice || part instanceof CostExile)
-                && sa.getPayCosts() != null && sa.getPayCosts().hasManaCost() && !sa.getPayingMana().isEmpty();
+        return (part instanceof CostSacrifice || part instanceof CostExile) && part.payCostFromSource()
+                && sa != null && sa.isActivatedAbility() && getPaymentAffectedCards(sa).isEmpty()
+                && sa.getPayCosts() != null && sa.getPayCosts().hasManaCost() && !sa.getPayingMana().isEmpty()
+                && yieldController.getBoolPref(FPref.YIELD_AUTO_PASS_NO_ACTIONS) && yieldController.getBoolPref(FPref.YIELD_AUTO_PASS_OWN_STACK);
     }
 
     @Override

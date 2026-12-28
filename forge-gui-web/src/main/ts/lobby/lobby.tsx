@@ -65,7 +65,7 @@ export function Lobby({ model, actions }: { model: Model; actions: Actions }) {
           {/* The key includes who sits there, so an added or newly taken seat mounts again and plays its entry animation (lobby.css) */}
           {lobby.seats.map((s, i) => <Plate key={`${i} ${s.type} ${s.name ?? ''}`} seat={s} index={i} lobby={lobby} format={format} actions={actions} leaving={leaving.has(i)} joinable={model.networked}
             avatarCount={model.looks?.avatarCount ?? 0} sleeveCount={model.looks?.sleeveCount ?? 0}
-            choose={kind => changeUi(u => { u.picker = { kind, seat: i }; })} random={() => randomDeck(model, actions, i)} />)}
+            choose={kind => changeUi(u => { u.picker = { kind, seat: i }; })} random={() => randomDeck(model, actions, i)} decksReady={model.decksFormat === lobby.format} />)}
           {/* This button adds a seat where it will appear. The player count above can also add seats */}
           {lobby.host && !lim && !lobby.fixedPairs && lobby.seats.length < lobby.maxSeats && (
             <button class="add-seat" onClick={() => actions.setPlayerCount(lobby.seats.length + 1)}>
@@ -200,13 +200,15 @@ function randomPool(decks: readonly DeckSummary[], maxBracket = 5, forComputer =
 
 /** Gives a seat a random legal deck, so a table can fill without opening the chooser for each seat. */
 function randomDeck(model: Model, actions: Actions, index: number): void {
+  // A deck of the previous format would leave the seat with an empty deck
+  if (model.decksFormat !== model.lobby?.format) return;
   const pool = randomPool(model.decks ?? [], model.lobby?.maxBracket, model.lobby?.seats[index]?.type === 'AI');
   if (pool.length) actions.setSeat(index, { deck: pool[Math.floor(Math.random() * pool.length)].key });
 }
 
-function Plate({ seat, index, lobby, format, actions, leaving, joinable, avatarCount, sleeveCount, choose, random }: {
+function Plate({ seat, index, lobby, format, actions, leaving, joinable, avatarCount, sleeveCount, choose, random, decksReady }: {
   seat: Seat; index: number; lobby: LobbyTable; format: Format | undefined; actions: Actions; leaving: boolean; joinable: boolean; avatarCount: number; sleeveCount: number;
-  choose: (kind: Picker['kind']) => void; random: () => void;
+  choose: (kind: Picker['kind']) => void; random: () => void; decksReady: boolean;
 }) {
   // Your own seat is the one the server gave you, whatever type the host has for it
   const mine = seat.mine;
@@ -301,7 +303,7 @@ function Plate({ seat, index, lobby, format, actions, leaving, joinable, avatarC
         )}
         {/* With no deck yet, this row offers a random one. The sleeve beside it already opens the deck chooser */}
         {randomable && !hasDeck && (
-          <button class="deck-row random-row" onClick={random}><Dice />{t('lblRandomDeck')}</button>
+          <button class="deck-row random-row" disabled={!decksReady} onClick={random}><Dice />{t('lblRandomDeck')}</button>
         )}
         <div class="deck-line" hidden={dealt || beforePools || (!hasDeck && !waiting)}>
           <button class={`deck-row${hasDeck ? '' : ' unset'}`} disabled={!seat.mayEdit} onClick={() => choose('deck')}>
@@ -311,7 +313,7 @@ function Plate({ seat, index, lobby, format, actions, leaving, joinable, avatarC
             {hasDeck && seat.bracket != null && <BracketMark level={seat.bracket} />}
           </button>
           {randomable && hasDeck && (
-            <button class="random-deck" title={t('lblWebLobbyDealAnotherDeck')} aria-label={t('lblRandomDeck')} onClick={random}><Dice /></button>
+            <button class="random-deck" disabled={!decksReady} title={t('lblWebLobbyDealAnotherDeck')} aria-label={t('lblRandomDeck')} onClick={random}><Dice /></button>
           )}
         </div>
         <p class="seat-problem" hidden={!seat.problem || !hasDeck}>{seat.problem ?? ''}</p>
