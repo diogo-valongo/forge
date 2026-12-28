@@ -649,6 +649,7 @@ public class QuestController {
         final QuestAchievements achievements = model.getAchievements();
         final List<String> unlockedChallengeIds = new ArrayList<>();
         final List<String> availableChallengeIds = achievements.getCurrentChallenges();
+        final List<String> before = new ArrayList<>(availableChallengeIds);
 
         // clean up challenges potentially coming over from a different quest world
         List<String> nonExistentIds = new ArrayList<>();
@@ -689,7 +690,10 @@ public class QuestController {
         }
 
         achievements.setCurrentChallenges(availableChallengeIds);
-        save();
+        // The web page asks each time it is drawn, so an unchanged offer does not write the save again
+        if (!availableChallengeIds.equals(before)) {
+            save();
+        }
     }
 
     public CardEdition getDefaultLandSet() {

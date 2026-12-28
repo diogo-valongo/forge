@@ -1167,6 +1167,10 @@ public final class WebQuest implements IHasForgeLog {
         final QuestController quest = FModel.getQuest();
         quest.newGame(name, ask.difficulty(), ask.fantasy() ? QuestMode.Fantasy : QuestMode.Classic, prizes, true, startDeck, startFormat,
                 world == null ? null : world.getName(), pool, ask.commander() ? DeckConstructionRules.Commander : DeckConstructionRules.Default);
+        // The deck the quest starts with is the only one, so it is ready for the first duel
+        if (quest.getMyDecks().size() == 1) {
+            quest.setCurrentDeck(quest.getMyDecks().iterator().next().getName());
+        }
         quest.save();
         remember(name);
         return new Outcome(null, true, null);

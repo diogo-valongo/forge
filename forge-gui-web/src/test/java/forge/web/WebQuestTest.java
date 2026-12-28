@@ -139,6 +139,18 @@ public class WebQuestTest extends WebHubTest {
         Assert.assertTrue(standing.get("cards").getAsInt() > 0, "the quest started with no cards");
     }
 
+    // Fails if a quest that starts with a preconstructed deck asks for a deck to be picked before its first duel
+    @Test(timeOut = 120_000)
+    public void aQuestThatStartsWithADeckUsesItInDuels() throws Exception {
+        final TestBrowser host = host();
+        final String precon = QuestController.getPrecons().iterator().next().getName();
+        final JsonObject page = start(host, message("questNew", "name", name(), "difficulty", 1, "fantasy", false, "commander", false,
+                "pool", "precon", "precon", precon, "duplicates", false));
+        final JsonObject standing = page.getAsJsonObject("current");
+        Assert.assertEquals(standing.getAsJsonArray("decks").size(), 1);
+        Assert.assertFalse(standing.get("deck").isJsonNull(), "the starting deck was not picked for the duels");
+    }
+
     // Fails if a Commander fantasy quest loses its rules or mode on the way. Commander adds 20 life to Fantasy's 15
     @Test(timeOut = 120_000)
     public void aCommanderFantasyQuestKeepsItsRules() throws Exception {
