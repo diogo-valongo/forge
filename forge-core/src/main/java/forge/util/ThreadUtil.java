@@ -41,11 +41,11 @@ public class ThreadUtil {
     }
 
     public static void invokeInGameThread(Runnable toRun) {
-        getGameThreadPool().execute(toRun);
+        getGameThreadPool().execute(ThreadScope.wrap(toRun));
     }
 
     public static ScheduledFuture<?> delay(int milliseconds, Runnable inputUpdater) {
-        return getScheduledPool().schedule(inputUpdater, milliseconds, TimeUnit.MILLISECONDS);
+        return getScheduledPool().schedule(ThreadScope.wrap(inputUpdater), milliseconds, TimeUnit.MILLISECONDS);
     }
 
     public static boolean isGameThread() {

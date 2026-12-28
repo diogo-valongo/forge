@@ -128,9 +128,9 @@ export function DeckFinder({ model, actions, seat, close }: {
     const stars = storedJson<unknown>(GUEST_STARS, []);
     return Array.isArray(stars) ? stars : [];
   });
-  const decks = model.host ? model.decks ?? [] : (model.decks ?? []).map(d => ({ ...d, favourite: guestStars.includes(d.key) || undefined }));
+  const decks = model.main ? model.decks ?? [] : (model.decks ?? []).map(d => ({ ...d, favourite: guestStars.includes(d.key) || undefined }));
   const star = (key: string, on: boolean) => {
-    if (model.host) {
+    if (model.main) {
       actions.favouriteDeck(key, on);
       return;
     }

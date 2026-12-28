@@ -1,5 +1,6 @@
 package forge.web.conquest;
 
+import forge.model.PlayerData;
 import forge.deck.Deck;
 import forge.deck.DeckFormat;
 import forge.gamemodes.planarconquest.ConquestCommander;
@@ -343,7 +344,7 @@ public final class WebConquest implements IHasForgeLog {
 
     /** The folders of the saved conquests. A conquest is saved in a folder with its name, with "_" for each space. */
     private static List<File> saves() {
-        final File[] folders = new File(ForgeConstants.CONQUEST_SAVE_DIR).listFiles(f -> f.isDirectory() && new File(f, SAVE_FILE).isFile());
+        final File[] folders = new File(PlayerData.folder(ForgeConstants.CONQUEST_SAVE_DIR, "conquest")).listFiles(f -> f.isDirectory() && new File(f, SAVE_FILE).isFile());
         return folders == null ? List.of() : List.of(folders);
     }
 
@@ -606,7 +607,7 @@ public final class WebConquest implements IHasForgeLog {
         }
         try {
             // Where the system's file names cannot hold the name's letters, say so instead of failing halfway through the save
-            new File(ForgeConstants.CONQUEST_SAVE_DIR, folderName(name)).toPath();
+            new File(PlayerData.folder(ForgeConstants.CONQUEST_SAVE_DIR, "conquest"), folderName(name)).toPath();
         } catch (final InvalidPathException ex) {
             return text("lblWebQuestBadName");
         }

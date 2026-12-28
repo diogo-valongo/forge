@@ -65,13 +65,16 @@ export function Dock({ model, actions, rename }: { model: Model; actions: Action
   };
   const inMatch = model.screen === 'playing';
   // Only the host can reassign a disconnected seat, so the host sees the full roster without opening it
-  const mayReseat = model.host && people.some(p => p.disconnected);
+  const mayReseat = model.host && people.some(p => p.disconnected && p.at === model.playerName);
   // In a match the roster shows only a summary until opened, because the board already names every seated player
   const showList = !inMatch || listed || mayReseat;
-  const waiting = people.filter(p => !p.host && !p.disconnected && (p.doing === 'waiting' || p.doing === 'joining'));
-  const host = people.find(p => p.host);
-  const watching = people.filter(p => p.doing === 'watching').length;
-  const seated = people.filter(p => p.doing !== 'watching');
+  const waiting = people.filter(p => !p.host && !p.settled && !p.disconnected && (p.doing === 'waiting' || p.doing === 'joining'));
+  // Several tables can be open at once, so the match's summary names this table's owner and counts only its people
+  const owner = people.find(p => p.name === model.playerName)?.at ?? model.playerName;
+  const host = people.find(p => p.name === owner);
+  const here = people.filter(p => p.name === owner || p.at === owner);
+  const watching = here.filter(p => p.doing === 'watching').length;
+  const seated = here.filter(p => p.doing !== 'watching');
   const tints = chatTints(model);
   if (!inMatch && !open) {
     const unread = unreadSince(model.chat, lastSeen.current, model.playerName);
@@ -142,7 +145,7 @@ export function Dock({ model, actions, rename }: { model: Model; actions: Action
                 </button>
               )}
               <span class="spacer" />
-              {mayReseat && p.disconnected && (waiting.length > 0 || !model.drafting)
+              {mayReseat && p.disconnected && p.at === model.playerName && (waiting.length > 0 || !model.drafting)
                 ? <SeatMenu name={p.name} waiting={waiting} inMatch={inMatch} mayDrop={!model.drafting} actions={actions} />
                 : <span class="doing">{p.disconnected ? t('lblWebDockDisconnected') : DOING[p.doing] ? t(DOING[p.doing]) : p.doing}</span>}
             </li>

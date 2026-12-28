@@ -1,5 +1,6 @@
 package forge.web.deck;
 
+import forge.localinstance.properties.ForgeConstants;
 import forge.deck.CardPool;
 import forge.deck.Deck;
 import forge.deck.DeckFormat;
@@ -33,6 +34,11 @@ import forge.web.protocol.FromBrowser.*;
 import forge.web.protocol.ToBrowser;
 import forge.web.protocol.ToBrowser.*;
 
+import java.util.Set;
+import java.util.LinkedHashSet;
+import java.nio.file.Path;
+import java.nio.file.Files;
+import java.nio.charset.StandardCharsets;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -56,7 +62,7 @@ public final class DeckWorkspace implements IHasForgeLog {
                 }
             })
             .on(DeviceDecks.class, (d, ch, dd) -> {
-                if (!d.host.getAsBoolean()) {
+                if (!d.main.getAsBoolean()) {
                     d.keepDeviceDecks(dd.decks());
                     d.lobby.sendDecks(ch);
                 }
@@ -70,7 +76,7 @@ public final class DeckWorkspace implements IHasForgeLog {
             .on(DeckDelete.class, (d, ch, del) -> d.deleteDeck(ch, del.key()))
             // The stars belong to the host and are stored where desktop stores them
             .on(DeckFavourite.class, (d, ch, star) -> {
-                if (d.host.getAsBoolean()) {
+                if (d.main.getAsBoolean()) {
                     d.lobby.catalog().setFavourite(star.key(), star.on());
                     d.lobby.sendDecks(ch);
                 }
@@ -90,7 +96,10 @@ public final class DeckWorkspace implements IHasForgeLog {
             .on(Plain.editorClose, edit((d, ch, c) -> d.close(ch)));
     private final Lobby lobby;
     private final WebGuiBase ui;
+    /** Whether this browser's decks are saved on the server. A guest's are saved in its browser. */
     private final BooleanSupplier host;
+    /** Whether it holds the host's seat, whose stars desktop shares. */
+    private final BooleanSupplier main;
     /** The collection of the account holding the host's seat, or null (Forja-Mágica). Its folder's decks open as pools of its cards. */
     private volatile java.util.function.Supplier<Collection> collection = () -> null;
     private final BooleanSupplier atTable;
@@ -112,11 +121,12 @@ public final class DeckWorkspace implements IHasForgeLog {
     /** Where to send a guest's deck. The session updates it as the browser connects and disconnects. */
     private final AtomicReference<BrowserChannel> channelFor = new AtomicReference<>();
 
-    public DeckWorkspace(final Lobby lobby, final WebGuiBase ui, final BooleanSupplier host, final BooleanSupplier atTable,
+    public DeckWorkspace(final Lobby lobby, final WebGuiBase ui, final BooleanSupplier host, final BooleanSupplier main, final BooleanSupplier atTable,
             final Map<String, OnDevice> device) {
         this.lobby = lobby;
         this.ui = ui;
         this.host = host;
+        this.main = main;
         this.atTable = atTable;
         this.device = device;
     }
@@ -664,7 +674,48 @@ public final class DeckWorkspace implements IHasForgeLog {
         channelFor.set(channel);
     }
 
+    /** The browser's decks that were already copied to a player's account, one id on each line. */
+    private static final String FROM_BROWSER = "copied-from-browser.txt";
+
+    /**
+     * Copies the decks that a player saved in the browser, before their decks were kept on the server, into the decks of their account
+     * (Forja-Mágica). Each is copied once, or a deck deleted from the account would come back.
+     */
+    private void copyDeviceDecks(final List<DeviceDeckText> decks) {
+        final Path list = Path.of(FModel.getDecks().folder(ForgeConstants.DECK_BASE_DIR), FROM_BROWSER);
+        synchronized (DeckCatalog.DECKS) {
+            try {
+                final Set<String> known = new LinkedHashSet<>(Files.exists(list) ? Files.readAllLines(list, StandardCharsets.UTF_8) : List.of());
+                boolean copied = false;
+                for (final DeviceDeckText d : decks) {
+                    if (d.id() == null || !d.id().matches("[\\w-]{1,80}") || !known.add(d.id())) {
+                        continue;
+                    }
+                    copied = true;
+                    try {
+                        final Deck deck = parse(d.text());
+                        if (deck != null) {
+                            final IStorage<Deck> home = storages.of(DeckStore.homeOf(Objects.requireNonNullElse(d.format(), GameType.Constructed), deck));
+                            home.add(new Deck(deck, DeckStore.freeName(home, deck.getName(), null)));
+                        }
+                    } catch (final RuntimeException e) {
+                        netLog.warn(e, "A deck kept in a browser could not be copied to its account");
+                    }
+                }
+                if (copied) {
+                    Files.write(list, known, StandardCharsets.UTF_8);
+                }
+            } catch (final IOException e) {
+                netLog.error(e, "Could not copy a browser's decks to its account");
+            }
+        }
+    }
+
     private void keepDeviceDecks(final List<DeviceDeckText> decks) {
+        if (host.getAsBoolean()) {
+            copyDeviceDecks(decks);
+            return;
+        }
         final EventPool p = pendingPool;
         if (p != null && decks.stream().anyMatch(d -> p.id().equals(d.id()))) {
             pendingPool = null;

@@ -497,11 +497,13 @@ public final class FModel {
     }
 
     public static QuestController getQuest() {
-        return quest.get();
+        final PlayerData own = PlayerData.current();
+        return own != null ? own.quest() : quest.get();
     }
 
     public static ConquestController getConquest() {
-        return conquest.get();
+        final PlayerData own = PlayerData.current();
+        return own != null ? own.conquest() : conquest.get();
     }
 
     public static ItemPool<PaperCard> getAllCards() {
@@ -596,16 +598,23 @@ public final class FModel {
     }
 
     public static ForgePreferences getPreferences() {
+        final PlayerData own = PlayerData.current();
+        return own != null ? own.preferences() : preferences.get();
+    }
+    /** The program's own settings, whoever the thread works for (Forja-Mágica). */
+    public static ForgePreferences programPreferences() {
         return preferences.get();
     }
     public static ForgeNetPreferences getNetPreferences() {
         return netPreferences.get();
     }
     public static QuestPreferences getQuestPreferences() {
-        return questPreferences.get();
+        final PlayerData own = PlayerData.current();
+        return own != null ? own.questPreferences() : questPreferences.get();
     }
     public static ConquestPreferences getConquestPreferences() {
-        return conquestPreferences.get();
+        final PlayerData own = PlayerData.current();
+        return own != null ? own.conquestPreferences() : conquestPreferences.get();
     }
 
     public static AchievementCollection getAchievements(GameType gameType) {
@@ -624,21 +633,32 @@ public final class FModel {
     }
 
     public static GauntletData getGauntletData() {
-        return gauntletData;
+        final PlayerData own = PlayerData.current();
+        return own != null ? own.gauntletData() : gauntletData;
     }
 
     public static void setGauntletData(final GauntletData data0) {
+        final PlayerData own = PlayerData.current();
+        if (own != null) {
+            own.gauntletData(data0);
+            return;
+        }
         gauntletData = data0;
     }
 
     public static LimitedMatch getLimitedMatch() {
-        return limitedMatch.get();
+        final PlayerData own = PlayerData.current();
+        return own != null ? own.limitedMatch() : limitedMatch.get();
     }
 
     /** The decks in use in place of the user's, or null (Forja-Mágica: a web account's own decks). */
     private static volatile CardCollections accountDecks;
 
     public static CardCollections getDecks() {
+        final PlayerData player = PlayerData.current();
+        if (player != null) {
+            return player.decks();
+        }
         final CardCollections own = accountDecks;
         return own != null ? own : decks.get();
     }

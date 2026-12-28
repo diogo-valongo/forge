@@ -3,7 +3,6 @@ package forge.web.conquest;
 import forge.game.GameType;
 import forge.game.GameView;
 import forge.gamemodes.match.HostedMatch;
-import forge.gamemodes.net.server.FServerManager;
 import forge.gamemodes.net.server.ServerGameLobby;
 import forge.gamemodes.planarconquest.ConquestAwardPool;
 import forge.gamemodes.planarconquest.ConquestBattle;
@@ -252,7 +251,7 @@ final class ConquestBattles implements IHasForgeLog {
         try {
             final ServerGameLobby table = local.openAlone(session.playerName(), stage.gui());
             final int seat = local.webSeat();
-            ui.playSolo(new WebGuiBase.SoloTable(() -> FServerManager.getInstance().getGui(seat), (match, rules, players, human, begin) -> {
+            ui.playSolo(new WebGuiBase.SoloTable(() -> local.server().getGui(seat), (match, rules, players, human, begin) -> {
                 final Fight fight = new Fight(battle, match);
                 synchronized (WebConquest.LOCK) {
                     playing = fight;

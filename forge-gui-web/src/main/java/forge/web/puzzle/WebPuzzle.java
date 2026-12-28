@@ -8,7 +8,6 @@ import forge.game.GameRules;
 import forge.game.GameType;
 import forge.game.player.RegisteredPlayer;
 import forge.gamemodes.match.HostedMatch;
-import forge.gamemodes.net.server.FServerManager;
 import forge.gamemodes.net.server.ServerGameLobby;
 import forge.gamemodes.puzzle.Puzzle;
 import forge.gamemodes.puzzle.PuzzleIO;
@@ -119,7 +118,7 @@ public final class WebPuzzle implements IHasForgeLog {
         try {
             final ServerGameLobby table = local.openAlone(session.playerName(), playing.gui());
             final int seat = local.webSeat();
-            ui.playSolo(new WebGuiBase.SoloTable(() -> FServerManager.getInstance().getGui(seat), (match, rules, players, human, begin) -> {
+            ui.playSolo(new WebGuiBase.SoloTable(() -> local.server().getGui(seat), (match, rules, players, human, begin) -> {
                 dress(players, human, puzzle);
                 begin.run();
                 table.adopt(match, Map.of(human, table.getSlot(seat)));

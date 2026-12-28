@@ -210,8 +210,10 @@ export function Invite({ model }: { model: Model }) {
       cls={phone ? 'field-value menu-button invite-button' : 'outline invite-button'}>
       {() => (
         <div class="invite">
-          <b>{t('lblWebMatchBarOthersJoinAt')}</b>
-          <Addresses list={model.addresses ?? []} />
+          {/* Only the server's owner is told its addresses. The table of anyone else is found from the start page */}
+          {model.main
+            ? <><b>{t('lblWebMatchBarOthersJoinAt')}</b><Addresses list={model.addresses ?? []} /></>
+            : <><b>{t('lblWebMatchBarRoomInvite')}</b><span>{t('lblWebMatchBarRoomInviteHint')}</span></>}
         </div>
       )}
     </Popup>

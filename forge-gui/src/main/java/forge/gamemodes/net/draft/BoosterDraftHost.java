@@ -17,6 +17,7 @@ import forge.gamemodes.net.event.ReceiveEventPoolEvent;
 import forge.gamemodes.net.server.FServerManager;
 import forge.item.PaperCard;
 import forge.util.IHasForgeLog;
+import forge.util.ThreadScope;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -54,6 +55,7 @@ public final class BoosterDraftHost implements IHasForgeLog {
      */
     private enum SeatConnectionState { LIVE, IN_GRACE, POST_GRACE_AUTO }
 
+    private final FServerManager server;
     private final BoosterDraft draft;
     private final NetworkEvent event;
     private final List<EventParticipant> participants;
@@ -76,13 +78,14 @@ public final class BoosterDraftHost implements IHasForgeLog {
     /** Per-seat grace timers — scheduled on disconnect, cancelled on reconnect. */
     private final Map<Integer, ScheduledFuture<?>> graceTimers = new HashMap<>();
 
-    private final ScheduledExecutorService timerExecutor = Executors.newSingleThreadScheduledExecutor(r -> {
+    private final ScheduledExecutorService timerExecutor = Executors.newSingleThreadScheduledExecutor(ThreadScope.factory(r -> {
         Thread t = new Thread(r, "DraftPickTimer");
         t.setDaemon(true);
         return t;
-    });
+    }));
 
-    public BoosterDraftHost(BoosterDraft draft, NetworkEvent event) {
+    public BoosterDraftHost(BoosterDraft draft, NetworkEvent event, FServerManager server) {
+        this.server = server;
         this.draft = draft;
         this.event = event;
         // Snapshot participants so a lobby-side repopulate after draft start
@@ -314,13 +317,13 @@ public final class BoosterDraftHost implements IHasForgeLog {
         int timerSecs = event.getPickTimerSeconds();
         int slot = participant.getLobbySlotIndex();
 
-        dispatches.add(() -> FServerManager.getInstance().sendToSlot(slot,
+        dispatches.add(() -> server.sendToSlot(slot,
                 new DraftPackArrivedEvent(seatIndex, packCards, packNum, pickNum, timerSecs)));
     }
 
     private void addBroadcastSeatPicked(List<Runnable> dispatches, int seatIndex) {
         int[] queueDepths = computeQueueDepths();
-        dispatches.add(() -> FServerManager.getInstance().broadcast(
+        dispatches.add(() -> server.broadcast(
                 new DraftSeatPickedEvent(seatIndex, queueDepths)));
     }
 
@@ -369,7 +372,7 @@ public final class BoosterDraftHost implements IHasForgeLog {
             Deck pool = new Deck(player.getDeck(), NetworkEvent.poolNameFor(event));
             NetworkEvent.setEventTags(pool, event);
             int slot = participant.getLobbySlotIndex();
-            dispatches.add(() -> FServerManager.getInstance().sendToSlot(slot,
+            dispatches.add(() -> server.sendToSlot(slot,
                     new ReceiveEventPoolEvent(eventId, pool)));
         }
     }
@@ -494,14 +497,14 @@ public final class BoosterDraftHost implements IHasForgeLog {
                 ? String.format("%s disconnected from draft — %ds to reconnect before auto-picking starts.",
                         name, graceSeconds)
                 : String.format("%s disconnected from draft — auto-picking remaining packs.", name);
-        dispatches.add(() -> FServerManager.getInstance().broadcast(new MessageEvent(msg)));
+        dispatches.add(() -> server.broadcast(new MessageEvent(msg)));
     }
 
     private void addBroadcastReconnect(List<Runnable> dispatches, int seatIndex) {
         EventParticipant participant = EventParticipant.findBySeat(participants, seatIndex);
         if (participant == null) return;
         String name = participant.getName();
-        dispatches.add(() -> FServerManager.getInstance().broadcast(new MessageEvent(
+        dispatches.add(() -> server.broadcast(new MessageEvent(
                 String.format("%s reconnected — picking live again.", name))));
     }
 
@@ -509,7 +512,7 @@ public final class BoosterDraftHost implements IHasForgeLog {
         EventParticipant participant = EventParticipant.findBySeat(participants, seatIndex);
         if (participant == null) return;
         String name = participant.getName();
-        dispatches.add(() -> FServerManager.getInstance().broadcast(new MessageEvent(
+        dispatches.add(() -> server.broadcast(new MessageEvent(
                 String.format("%s grace period expired — auto-picking remaining packs.", name))));
     }
 
@@ -548,7 +551,7 @@ public final class BoosterDraftHost implements IHasForgeLog {
         int slot = participant.getLobbySlotIndex();
         int packNumber = currentPackNumber;
         int pickInPack = computePickInPack(picksMadePerSeat[seatIndex]);
-        dispatches.add(() -> FServerManager.getInstance().sendToSlot(slot,
+        dispatches.add(() -> server.sendToSlot(slot,
                 new DraftAutoPickedEvent(seatIndex, card, packNumber, pickInPack)));
     }
 

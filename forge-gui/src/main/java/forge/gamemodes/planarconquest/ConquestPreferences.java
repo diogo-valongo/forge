@@ -69,7 +69,12 @@ public class ConquestPreferences extends AbstractPreferences<ConquestPreferences
     }
 
     public ConquestPreferences() {
-        super(ForgeConstants.CONQUEST_PREFS_FILE, CQPref.class);
+        this(ForgeConstants.CONQUEST_PREFS_FILE);
+    }
+
+    /** Settings kept in another file (Forja-Mágica: one web player's own). */
+    public ConquestPreferences(final String file) {
+        super(file, CQPref.class);
     }
 
     @Override

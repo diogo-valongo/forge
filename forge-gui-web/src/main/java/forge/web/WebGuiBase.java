@@ -21,6 +21,7 @@ import forge.util.BuildInfo;
 import forge.util.FSerializableFunction;
 import forge.util.IHasForgeLog;
 import forge.util.ImageFetcher;
+import forge.util.ThreadScope;
 import forge.web.images.Foil;
 import forge.web.images.WebDownloads;
 import forge.web.images.WebImageFetcher;
@@ -44,43 +45,37 @@ import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-/** Forge's interface to the program it runs in, implemented for the web. One "WebUI" thread takes the place of Swing's event thread. */
+/** Forge's interface to the program it runs in, implemented for the web. One "WebUI" thread in each {@link Room} takes the place of Swing's event thread. */
 public final class WebGuiBase implements IGuiBase, IHasForgeLog {
     /** Forge asks for skin pictures, which the browser loads by itself, so every request gets this placeholder. */
     private static final ISkinImage SKIN_IMAGE = new ISkinImage() { };
-    private volatile Thread uiThread;
-    private final ExecutorService ui = Executors.newSingleThreadExecutor(r -> {
-        // Must not start with "Game": ThreadUtil.isGameThread is a name-prefix test
-        final Thread t = new Thread(r, "WebUI");
-        t.setDaemon(true);
-        uiThread = t;
-        return t;
-    });
+    /** The room of the host's seat. The other rooms are found by the thread's scope (Forja-Mágica). */
+    private final Room main = Room.main();
     private final String assetsDir = resolveAssetsDir();
     private final ImageFetcher imageFetcher = new WebImageFetcher();
-    private volatile Consumer<JsonObject> noticeSink = notice -> { };
-    private final HostQuestions hostQuestions = new HostQuestions();
-    /** Set while a core game mode, such as the limited gauntlet, starts a match for the host's browser. */
-    private volatile SoloTable soloTable;
+
+    /** The room that the current thread works for. */
+    private Room room() {
+        return ThreadScope.get() instanceof Room r ? r : main;
+    }
 
     public void setNoticeSink(final Consumer<JsonObject> sink) {
-        noticeSink = sink;
-        hostQuestions.setSink(sink);
+        room().setNoticeSink(sink);
     }
 
     HostQuestions hostQuestions() {
-        return hostQuestions;
+        return room().questions();
     }
 
     public void playSolo(final SoloTable table) {
-        soloTable = table;
+        room().playSolo(table);
     }
 
     /** The working folder or the nearest parent that holds Forge's res folder, directly or in forge-gui. A git checkout runs from the repository or a module folder. */
@@ -99,23 +94,23 @@ public final class WebGuiBase implements IGuiBase, IHasForgeLog {
     public static Executor worker(final String name) {
         final ExecutorService pool = new ThreadPoolExecutor(0, 1, 1, TimeUnit.SECONDS, new LinkedBlockingQueue<>(),
                 new ThreadFactoryBuilder().setNameFormat(name).setDaemon(true).build());
-        return job -> pool.execute(() -> {
+        return job -> pool.execute(ThreadScope.wrap(() -> {
             try {
                 job.run();
             } catch (final RuntimeException e) {
                 netLog.error(e, "{} work failed", name);
             }
-        });
+        }));
     }
 
     private static Runnable guarded(final Runnable r) {
-        return () -> {
+        return ThreadScope.wrap(() -> {
             try {
                 r.run();
             } catch (final RuntimeException e) {
                 netLog.error(e, "WebUI task failed");
             }
-        };
+        });
     }
 
     @Override public boolean isRunningOnDesktop() { return true; }
@@ -124,20 +119,29 @@ public final class WebGuiBase implements IGuiBase, IHasForgeLog {
     @Override public String getUserAgent() { return "Forge/" + getCurrentVersion() + " (gui-web)"; }
     @Override public String getAssetsDir() { return assetsDir; }
     @Override public ImageFetcher getImageFetcher() { return imageFetcher; }
-    @Override public boolean isGuiThread() { return Thread.currentThread() == uiThread; }
+    @Override public boolean isGuiThread() { return room().onUiThread(); }
+
+    /** A closed room takes no more work. What still arrives, such as the last word of a closing connection, has nobody to act for. */
+    private static void execute(final Room room, final Runnable work) {
+        try {
+            room.ui().execute(work);
+        } catch (final RejectedExecutionException e) {
+            netLog.debug("Work for a closed room was dropped");
+        }
+    }
 
     @Override
     public void invokeInEdtNow(final Runnable runnable) {
         if (isGuiThread()) {
             runnable.run();
         } else {
-            ui.execute(guarded(runnable));
+            execute(room(), guarded(runnable));
         }
     }
 
     @Override
     public void invokeInEdtLater(final Runnable runnable) {
-        ui.execute(guarded(runnable));
+        execute(room(), guarded(runnable));
     }
 
     @Override
@@ -147,7 +151,7 @@ public final class WebGuiBase implements IGuiBase, IHasForgeLog {
             return;
         }
         try {
-            ui.submit(proc).get();
+            room().ui().submit(ThreadScope.wrap(proc)).get();
         } catch (final InterruptedException e) {
             Thread.currentThread().interrupt();
         } catch (final ExecutionException e) {
@@ -166,10 +170,10 @@ public final class WebGuiBase implements IGuiBase, IHasForgeLog {
     public int showOptionDialog(final String message, final String title, final FSkinProp icon, final List<String> options, final int defaultOption) {
         // A single-option dialog is a message box (SOptionPane.showMessageDialog), which needs no answer
         if (options == null || options.size() <= 1) {
-            noticeSink.accept(MessageJson.encode(new Notice(title, message, icon == FSkinProp.ICO_ERROR || icon == FSkinProp.ICO_WARNING)));
+            room().notices().accept(MessageJson.encode(new Notice(title, message, icon == FSkinProp.ICO_ERROR || icon == FSkinProp.ICO_WARNING)));
             return defaultOption;
         }
-        final List<Integer> answer = hostQuestions.ask(HostChoiceKind.confirm, title, message, options, 1, 1, null, null);
+        final List<Integer> answer = hostQuestions().ask(HostChoiceKind.confirm, title, message, options, 1, 1, null, null);
         if (answer != null && !answer.isEmpty()) {
             final int picked = answer.get(0);
             if (picked >= 0 && picked < options.size()) {
@@ -199,7 +203,7 @@ public final class WebGuiBase implements IGuiBase, IHasForgeLog {
         final boolean cards = !all.isEmpty() && all.stream().allMatch(PaperCard.class::isInstance);
         final List<String> images = packs ? all.stream().map(e -> boosterImage((CardEdition) e)).toList()
                 : cards ? all.stream().map(c -> Foil.key((PaperCard) c)).toList() : null;
-        final List<Integer> answer = hostQuestions.ask(HostChoiceKind.choices, null, message, options, min, max, images, packs ? "pack" : cards ? "card" : null);
+        final List<Integer> answer = hostQuestions().ask(HostChoiceKind.choices, null, message, options, min, max, images, packs ? "pack" : cards ? "card" : null);
         final List<T> result = new ArrayList<>();
         if (answer != null) {
             for (final int i : answer) {
@@ -227,7 +231,7 @@ public final class WebGuiBase implements IGuiBase, IHasForgeLog {
         if (list == null || list.isEmpty()) {
             return null;
         }
-        final List<Integer> answer = hostQuestions.ask(HostChoiceKind.choices, title, message,
+        final List<Integer> answer = hostQuestions().ask(HostChoiceKind.choices, title, message,
                 list.stream().map(c -> c.getDisplayName() + " (" + c.getEdition() + ")").toList(), 1, 1,
                 list.stream().map(Foil::key).toList(), "card");
         if (answer != null && !answer.isEmpty() && answer.get(0) >= 0 && answer.get(0) < list.size()) {
@@ -246,12 +250,12 @@ public final class WebGuiBase implements IGuiBase, IHasForgeLog {
     }
 
     @Override public HostedMatch hostMatch() {
-        final SoloTable table = soloTable;
+        final SoloTable table = room().soloTable();
         return table == null ? new HostedMatch() : new SoloMatch(table);
     }
     /** The server's GUI for the browser's seat at the solo table. Outside a core game mode's match, each seat's WebSession builds its GUI. */
     @Override public IGuiGame getNewGuiGame() {
-        final SoloTable table = soloTable;
+        final SoloTable table = room().soloTable();
         if (table == null) {
             throw new UnsupportedOperationException("A web seat's GUI is built by WebSession");
         }
@@ -275,7 +279,7 @@ public final class WebGuiBase implements IGuiBase, IHasForgeLog {
     @Override public float getScreenScale() { return 1f; }
     @Override public void preventSystemSleep(final boolean preventSleep) { }
     @Override public void download(final GuiDownloadService service, final Consumer<Boolean> callback) {
-        WebDownloads.run(service, callback, noticeSink);
+        WebDownloads.run(service, callback, room().notices());
     }
     @Override public void copyToClipboard(final String text) { }
     @Override public void showCardList(final String title, final String message, final List<PaperCard> list) { }

@@ -6,12 +6,15 @@ import forge.game.GameType;
 import forge.gamemodes.match.GameLobby.GameLobbyData;
 import forge.gamemodes.match.NextGameDecision;
 import forge.gamemodes.net.EventFormat;
+import forge.gamemodes.match.LobbySlotType;
+import forge.gamemodes.net.server.FServerManager;
 import forge.gamemodes.net.server.ServerGameLobby;
 import forge.localinstance.properties.ForgePreferences.FPref;
 import forge.model.FModel;
 import forge.util.IHasForgeLog;
 import forge.util.Localizer;
 import forge.util.LogSafe;
+import forge.util.ThreadScope;
 import forge.util.storage.IStorage;
 import forge.web.deck.CardCatalog;
 import forge.web.deck.DeckCatalog;
@@ -68,23 +71,25 @@ public final class WebSession implements IHasForgeLog {
             .on(SetName.class, (s, ch, n) -> s.rename(ch, n.name(), n.avatar(), n.sleeve()))
             // A join that found no seat leaves the browser on the waiting page, which offers to try again
             .on(Plain.join, (s, ch, c) -> s.joinHostGame())
+            .on(JoinTable.class, (s, ch, j) -> s.joinTable(ch, j.owner()))
+            .on(Plain.ownRoom, (s, ch, c) -> s.ownRoom(ch))
             .on(ClaimHost.class, (s, ch, c) -> s.claimHost(ch, c.password()))
             // Opening a game connects a client to the server, which is done on the host UI thread
             .on(Plain.lobby, (s, ch, c) -> s.ui.invokeInEdtLater(() -> s.openLobby(ch, false, null)))
             .on(Invite.class, (s, ch, i) -> s.ui.invokeInEdtLater(() -> s.openLobby(ch, true, i.limited())))
             .on(Plain.leaveLobby, (s, ch, c) -> s.ui.invokeInEdtLater(s::leaveLobby))
-            .on(GiveSeat.class, host((s, ch, g) -> s.sessions.giveSeat(g.from(), g.to())))
-            .on(DropPlayer.class, host((s, ch, d) -> s.sessions.dropPlayer(d.name())))
+            .on(GiveSeat.class, host((s, ch, g) -> s.sessions.giveSeat(s, g.from(), g.to())))
+            .on(DropPlayer.class, host((s, ch, d) -> s.sessions.dropPlayer(s, d.name())))
             .on(Say.class, (s, ch, say) -> {
                 final String text = say.text();
                 if (text != null && !text.isBlank()) {
                     s.sessions.say(s, text.length() > MOST_CHAT_CHARS ? text.substring(0, MOST_CHAT_CHARS) : text);
                 }
             })
-            // One set of host questions serves the whole process, so only the host's browser may answer them
+            // One set of host questions serves each room, so only its owner's browser may answer them
             .on(HostChoiceAnswer.class, host((s, ch, a) -> s.ui.hostQuestions().answer(a.id(), a.value())))
             // Finding the external address is a web request, so it cannot run on the socket thread
-            .on(Plain.addresses, host((s, ch, c) -> s.ui.runBackgroundTask("Addresses", () -> ch.send(new Addresses(s.sessions.inviteUrls())))))
+            .on(Plain.addresses, main((s, ch, c) -> s.ui.runBackgroundTask("Addresses", () -> ch.send(new Addresses(s.sessions.inviteUrls())))))
             .on(Plain.cardSets, (s, ch, c) -> ch.send(CardCatalog.sets()))
             .on(SearchCards.class, (s, ch, q) -> s.decks.inTurn(() -> ch.send(new CardSearch(CardCatalog.searchCardNames(q.query(), CARD_SEARCH_LIMIT)))))
             .on(AskPrintings.class, (s, ch, a) -> s.decks.inTurn(() -> ch.send(new Printings(a.name(), CardCatalog.printings(a.name(),
@@ -109,7 +114,7 @@ public final class WebSession implements IHasForgeLog {
                 }
             })
             // A cheat asks its questions as the game does and waits for the answers, so it runs on its own thread
-            .on(Dev.class, host((s, ch, d) -> {
+            .on(Dev.class, main((s, ch, d) -> {
                 if (s.stage instanceof Playing playing) {
                     s.ui.runBackgroundTask("Dev mode", () -> DevMode.run(s.local, playing.gui(), d, ch));
                 }
@@ -135,8 +140,14 @@ public final class WebSession implements IHasForgeLog {
     private final DeckWorkspace decks;
     private final WebGuiBase ui;
     private final WebHub sessions;
-    /** True for the browser that claimed the host's seat. Only that browser may set up the table. */
-    private volatile boolean isHost;
+    /** True for the browser that claimed the host's seat, which plays with Forge's own data. */
+    private volatile boolean main;
+    /** The room of a player without the host's seat, or null until they have one (Forja-Mágica). */
+    private volatile Room own;
+    /** The owner of the table where this session sits as a guest, or null. Whoever has a room is a guest too while at another's table. */
+    private volatile WebSession at;
+    /** The owner whose next table this session goes back to by itself, because it was at the one that closed. */
+    private volatile WebSession following;
     /** Whether this browser is on the machine running the server. It takes the host's seat without the host password. */
     private final boolean onThisMachine;
     private final NetplaySeat local = new NetplaySeat();
@@ -228,18 +239,18 @@ public final class WebSession implements IHasForgeLog {
         this.ui = ui;
         this.sessions = sessions;
         final Map<String, DeckCatalog.OnDevice> device = new ConcurrentHashMap<>();
-        this.lobby = new Lobby(local, () -> !isHost, device, ui);
-        this.decks = new DeckWorkspace(lobby, ui, () -> isHost, () -> stage instanceof Setup, device);
+        this.lobby = new Lobby(local, () -> !keepsDecks(), device, ui);
+        this.decks = new DeckWorkspace(lobby, ui, this::keepsDecks, () -> main, () -> stage instanceof Setup, device);
         this.limited = new OfflineLimited(this, ui, lobby, decks, local);
-        this.gauntlet = new WebGauntlet(this, ui, local);
+        this.gauntlet = new WebGauntlet(this, ui, local, device);
         this.puzzle = new WebPuzzle(this, ui, local);
         this.quest = new WebQuest(this, ui, decks, local);
         this.conquest = new WebConquest(this, ui, decks, local);
         this.rogue = new WebRogue(this, ui, local);
         this.accounts = new WebAccounts(sessions.logins(), onThisMachine, () -> who);
-        this.collection = new WebCollection(sessions.logins().accounts(), this::account, () -> isHost, decks);
+        this.collection = new WebCollection(sessions.logins().accounts(), this::account, this::keepsDecks, decks);
         decks.useCollection(collection::collection);
-        this.eventSeat = new EventSeat(this, ui, lobby, decks, local, sessions::hostLobby, sessions::seatsChanged);
+        this.eventSeat = new EventSeat(this, ui, lobby, decks, local, this::tableHere, () -> sessions.seatsChanged(owner()));
         this.table = new TableCommands(this, lobby, decks, limited, ui, sessions);
     }
 
@@ -260,7 +271,7 @@ public final class WebSession implements IHasForgeLog {
     void becomeHost() {
         // The host plays with Forge's decks, so a logged-in host gets their account's own decks (Forja-Mágica)
         AccountDecks.use(sessions.logins().accounts(), account());
-        isHost = true;
+        main = true;
         settings = PlayerSettings.saved();
         ui.setNoticeSink(notice -> {
             final BrowserChannel b = browser;
@@ -273,9 +284,105 @@ public final class WebSession implements IHasForgeLog {
     /** Gives up the host's seat, which another browser may then take. */
     void loseHost() {
         AccountDecks.use(sessions.logins().accounts(), null);
-        isHost = false;
+        main = false;
         settings = PlayerSettings.fresh();
         local.disownServer();
+    }
+
+    /** Moves into a room, from which the player opens tables and game modes with their own data (Forja-Mágica). */
+    void takeRoom(final Room room) {
+        local.useServer(room.server());
+        settings = PlayerSettings.of(room);
+        room.setNoticeSink(notice -> {
+            final BrowserChannel b = browser;
+            if (b != null) {
+                b.send(notice);
+            }
+        });
+        own = room;
+    }
+
+    boolean hasRoom() {
+        return own != null;
+    }
+
+    /** Ends what the room is doing and gives it up. The browser, if there is one, is then a guest without a room. */
+    void closeRoom() {
+        final Room room = own;
+        if (room == null) {
+            return;
+        }
+        shutdown();
+        own = null;
+        settings = PlayerSettings.fresh();
+        local.useServer(FServerManager.getInstance());
+    }
+
+    /** Stops the server of a room whose player is away and has no game. It starts again with the next table. */
+    void restRoom() {
+        inRoom(local::shutdown);
+    }
+
+    /** Runs work for this session's player. Every call from outside the session's own threads comes through here. */
+    private void inRoom(final Runnable work) {
+        ThreadScope.run(own, work);
+    }
+
+    /** Whether this session may open tables and game modes now: it has the host's seat or a room, and is not a guest at another table. */
+    private boolean isHost() {
+        return (main || own != null) && at == null;
+    }
+
+    /** Whether this player's decks are saved on the server. Those of a player with no account are saved in the browser, even with a room. */
+    public boolean keepsDecks() {
+        return main || own != null && account() != null;
+    }
+
+    /** The owner of the table where this session sits as a guest, or null. */
+    WebSession at() {
+        return at;
+    }
+
+    /** The owner of this session's table: another player when it sits as a guest. */
+    private WebSession owner() {
+        final WebSession there = at;
+        return there != null ? there : this;
+    }
+
+    private ServerGameLobby tableHere() {
+        return owner().local.hostedLobby();
+    }
+
+    /** This session's table as others see it, or null when it has none that others may join. */
+    OpenTable openTable() {
+        final Stage now = stage;
+        final ServerGameLobby table = local.hostedLobby();
+        if (table == null || !invited(now) || playerName() == null) {
+            return null;
+        }
+        int free = 0;
+        for (int i = 0; i < table.getNumberOfSlots(); i++) {
+            if (table.getSlot(i).getType() == LobbySlotType.OPEN) {
+                free++;
+            }
+        }
+        final GameLobbyData data = table.getData();
+        final GameType type = data != null && data.isLimitedMode() ? data.getLimitedType() == null ? GameType.Draft : data.getLimitedType()
+                : table.getFormatChoice() instanceof GameType t ? t : GameType.Constructed;
+        return new OpenTable(playerName(), avatarIndex(), now instanceof Playing, free, table.getNumberOfSlots(), type.toString());
+    }
+
+    /** Whether the owner's next table takes this session without asking. A browser with no room waits for the host's table. */
+    boolean waitsFor(final WebSession owner) {
+        return following == owner || !main && own == null && owner == sessions.host();
+    }
+
+    /**
+     * Whether this browser may ask for the host's seat, which plays with the data of the server's owner. Once the server has accounts, a guest
+     * elsewhere plays in a room of their own instead, unless the owner set a host password to give out (Forja-Mágica).
+     */
+    private boolean mayClaimHost() {
+        return onThisMachine || accounts.manages() || ServerControl.hostPasswordSet() || sessions.logins().accounts().isEmpty();
     }
 
     private boolean needsHostPassword() {
@@ -306,10 +413,18 @@ public final class WebSession implements IHasForgeLog {
             return false;
         }
         stage = next;
+        if (next instanceof Menu) {
+            at = null;
+        } else if (at == null) {
+            following = null;
+        }
         netLog.info("{}: {} to {}", label(), from.getClass().getSimpleName(), next.getClass().getSimpleName());
         final WebGuiGame old = guiOf(from);
         if (old != null && old != guiOf(next)) {
             old.close();
+        }
+        if (next instanceof Playing p && p.back() != null && !p.spectating() && !(p.back() instanceof PuzzlePage) && p.gui() != old) {
+            payModePacks(p);
         }
         tell(hello());
         // The panel of who is here shows every stage: waiting, joining, at a table or playing
@@ -326,9 +441,13 @@ public final class WebSession implements IHasForgeLog {
 
     /** The host's seat was freed or taken, so a waiting browser is told again what it may do. */
     void hostSeatChanged() {
-        if (!isHost) {
+        if (!main && own == null) {
             tell(hello());
         }
+    }
+
+    void tellHello() {
+        tell(hello());
     }
 
     public PlayerSettings settings() {
@@ -338,7 +457,7 @@ public final class WebSession implements IHasForgeLog {
     /** The saved player name belongs to the host, so only a host that has not chosen a name plays under it. */
     public String playerName() {
         final String chosen = name;
-        return chosen != null || !isHost ? chosen : FModel.getPreferences().getPref(FPref.PLAYER_NAME);
+        return chosen != null || !main ? chosen : FModel.programPreferences().getPref(FPref.PLAYER_NAME);
     }
 
     Lobby lobby() {
@@ -364,12 +483,12 @@ public final class WebSession implements IHasForgeLog {
     /** Whether this guest holds a seat at the host's table. It keeps the seat while its browser is gone. */
     boolean seatedAsGuest() {
         final Stage now = stage;
-        return !isHost && (now instanceof Setup || now instanceof Playing p && p.invited());
+        return at != null && (now instanceof Setup || now instanceof Playing p && p.invited());
     }
 
-    /** Whether this browser holds the host's seat. It can hold the seat before it opens a table, unlike {@link NetplaySeat#isHost}. */
+    /** Whether this browser may open tables and game modes now. It can before it opens a table, unlike {@link NetplaySeat#isHost}. */
     public boolean hosting() {
-        return isHost;
+        return isHost();
     }
 
     /** The avatar chosen on the start page. The first avatar until one is chosen. */
@@ -406,7 +525,11 @@ public final class WebSession implements IHasForgeLog {
     }
 
     /** A browser connected, for the first time or again. It is shown the place that its stage records. */
-    synchronized void connected(final BrowserChannel channel) {
+    void connected(final BrowserChannel channel) {
+        inRoom(() -> connectedInRoom(channel));
+    }
+
+    private synchronized void connectedInRoom(final BrowserChannel channel) {
         final BrowserChannel previous = browser;
         browser = channel;
         decks.attach(channel);
@@ -421,7 +544,7 @@ public final class WebSession implements IHasForgeLog {
         channel.send(hello());
         // These are the same for the whole run, so a browser gets them once instead of with every table change
         channel.send(new Formats(LobbyFormats.choices()));
-        if (isHost) {
+        if (main || own != null) {
             ui.hostQuestions().replay(channel::send);
         }
         decks.reconnected(channel);
@@ -433,7 +556,7 @@ public final class WebSession implements IHasForgeLog {
             // Match setup is drawn from the table, and only these messages describe the table
             lobby.queueDecks(channel, decks::inTurn);
             lobby.sendState(channel);
-            if (isHost && lobby.events().settingUpEvent()) {
+            if (isHost() && lobby.events().settingUpEvent()) {
                 table.sendEventOptions(channel);
             }
             eventSeat.reconnected(channel);
@@ -459,7 +582,7 @@ public final class WebSession implements IHasForgeLog {
                 channel.send(questDraft.latest());
             }
         } else if (now instanceof Menu) {
-            // A guest that arrives while a game is open takes a seat without being asked, once it has a name
+            // A guest without a room that arrives while a game is open takes a seat without being asked, once it has a name
             joinHostGame();
         }
     }
@@ -478,13 +601,26 @@ public final class WebSession implements IHasForgeLog {
 
     private static <T extends Record> Handler<WebSession, T> host(final Handler<WebSession, T> handler) {
         return (s, ch, c) -> {
-            if (s.isHost) {
+            if (s.isHost()) {
                 handler.run(s, ch, c);
             }
         };
     }
 
+    /** A command for whoever holds the host's seat. A player in a room of their own is not told the server's addresses and cannot cheat (Forja-Mágica). */
+    private static <T extends Record> Handler<WebSession, T> main(final Handler<WebSession, T> handler) {
+        return host((s, ch, c) -> {
+            if (s.main) {
+                handler.run(s, ch, c);
+            }
+        });
+    }
+
     void onMessage(final BrowserChannel channel, final JsonObject msg) {
+        inRoom(() -> handle(channel, msg));
+    }
+
+    private void handle(final BrowserChannel channel, final JsonObject msg) {
         final Record command = MessageJson.decode(msg);
         if (command == null) {
             netLog.warn("Unknown browser message {}", LogSafe.forLog(msg.toString(), 200));
@@ -540,7 +676,9 @@ public final class WebSession implements IHasForgeLog {
     }
 
     private void claimHost(final BrowserChannel channel, final String password) {
-        if (needsHostPassword() && !ServerControl.hostPasswordMatches(password)) {
+        if (!mayClaimHost()) {
+            netLog.info("{} may not take the host's seat.", label());
+        } else if (needsHostPassword() && !ServerControl.hostPasswordMatches(password)) {
             channel.send(error(Localizer.getInstance().getMessage("lblWebSessionWrongHostPassword")));
         } else if (!sessions.claimHost(this)) {
             channel.send(error(Localizer.getInstance().getMessage("lblWebSessionAlreadyHosting")));
@@ -550,18 +688,22 @@ public final class WebSession implements IHasForgeLog {
 
     private void leaveLobby() {
         final Stage now = stage;
+        final boolean hosting = isHost();
+        // Whoever leaves by choice does not go back by themselves
+        following = null;
         if (now instanceof Setup && move(now, new Menu())) {
             local.endMatch();
-            if (isHost) {
-                sessions.hostGameClosed();
+            if (hosting) {
+                sessions.tableClosed(this);
             }
+            sessions.announcePresence();
         }
     }
 
     private void openLimited(final BrowserChannel channel, final LimitedOpen open) {
         final EventFormat kind = open.kind() == EventFormat.BOOSTER_DRAFT ? EventFormat.BOOSTER_DRAFT : EventFormat.SEALED;
         final Stage now = stage;
-        if (isHost && ((now instanceof Event e && e.kind() == kind && !open.resume())
+        if (isHost() && ((now instanceof Event e && e.kind() == kind && !open.resume())
                 || ((now instanceof Menu || now instanceof Event)
                     && move(now, new Event(kind, open.resume() ? OfflinePools.latest(kind) : null))))) {
             limited.sendLimited(channel);
@@ -578,7 +720,7 @@ public final class WebSession implements IHasForgeLog {
 
     /** Opens match setup: a game of this machine's own, set up for an event when limited is not null, or a seat in the host's game. Tells the browser the result. */
     private void openLobby(final BrowserChannel channel, final boolean invite, final EventFormat limited) {
-        if (!isHost) {
+        if (!isHost()) {
             joinHostGame();
             return;
         }
@@ -590,7 +732,7 @@ public final class WebSession implements IHasForgeLog {
         }
         // A new table replaces the old one, so anyone seated at the old table is told it has closed before it is removed
         if (from instanceof Setup || from instanceof Playing) {
-            sessions.hostGameClosed();
+            sessions.tableClosed(this);
         }
         final WebGuiGame gui = new WebGuiGame(settings);
         lobby.forget();
@@ -623,18 +765,64 @@ public final class WebSession implements IHasForgeLog {
         }
         lobby.queueDecks(channel, decks::inTurn);
         lobby.sendState(channel);
-        sessions.hostGameOpened();
+        sessions.tableOpened(this);
+        sessions.seatsMayHaveChanged(this);
     }
 
-    /** Takes a seat in the host's game. Runs off the host UI thread, because taking a seat waits for the server. */
+    /** Makes a room for this browser, which then has the whole start page (Forja-Mágica). Without one it can only wait for the host's table. */
+    private void ownRoom(final BrowserChannel channel) {
+        if (main || own != null || !(stage instanceof Menu)) {
+            return;
+        }
+        final String problem = playerName() == null ? Localizer.getInstance().getMessage("lblWebSessionNameEmpty") : sessions.giveRoom(this);
+        channel.send(hello());
+        if (problem != null) {
+            // The hello clears the browser's last error
+            channel.send(error(problem));
+        }
+        sessions.announcePresence();
+    }
+
+    /** Sits down at the open table of the player with this name, if it still takes one more. */
+    private void joinTable(final BrowserChannel channel, final String name) {
+        final WebSession table = sessions.ownerOf(name);
+        if (table == null || table == this || !table.takesOneMore()) {
+            channel.send(error(Localizer.getInstance().getMessage("lblWebTableNotOpen")));
+            return;
+        }
+        join(table);
+    }
+
+    private boolean takesOneMore() {
+        final OpenTable table = openTable();
+        return table != null && !table.playing() && table.free() > 0;
+    }
+
+    /** Takes a seat in the host's game, for a browser with no room to do anything else in. */
     void joinHostGame() {
+        final WebSession host = sessions.host();
+        if (!main && own == null && host != null) {
+            join(host);
+        }
+    }
+
+    /** Takes a seat at another player's table. Runs off the host UI thread, because taking a seat waits for the server. */
+    void join(final WebSession table) {
+        inRoom(() -> joinInRoom(table));
+    }
+
+    private void joinInRoom(final WebSession table) {
         final String seatName = name;
         final Opening joining = new Opening();
-        final Stage from = stage;
         // Only one seat is taken at a time. The stage shows that a join is in progress until it succeeds or fails
-        if (isHost || !(from instanceof Menu) || !sessions.hostHasGame() || sessions.hostPlaying() || browser == null || seatName == null
-                || !move(from, joining)) {
-            return;
+        synchronized (this) {
+            if (table == this || at != null || !(stage instanceof Menu) || !table.takesOneMore() || browser == null || seatName == null) {
+                return;
+            }
+            // Set before the move, whose hello already shows the browser as a guest
+            at = table;
+            following = table;
+            move(stage, joining);
         }
         ui.runBackgroundTask("Joining", () -> {
             ui.invokeInEdtAndWait(lobby::forget);
@@ -642,7 +830,7 @@ public final class WebSession implements IHasForgeLog {
             gui.whenOpened(() -> guestMatchOpened(gui));
             eventSeat.newTable(gui);
             try {
-                local.openGuest(seatName, gui, this::lobbyChanged, this::chatted, this::gameGone);
+                local.openGuest(table.local.server(), seatName, gui, this::lobbyChanged, this::chatted, () -> gameGone(true));
             } catch (final RuntimeException e) {
                 netLog.error(e, "Could not take a seat");
                 gui.close();
@@ -675,7 +863,11 @@ public final class WebSession implements IHasForgeLog {
             return;
         }
         final forge.web.accounts.Collection mine = forge.web.accounts.Collection.of(sessions.logins().accounts(), a);
-        final Rewards.MatchWatch watch = new Rewards.MatchWatch(Rewards.ownedOnly(lobby.deckOf(local.webSeat()), mine));
+        payPacks(gui, mine, Rewards.ownedOnly(lobby.deckOf(local.webSeat()), mine));
+    }
+
+    private void payPacks(final WebGuiGame gui, final forge.web.accounts.Collection mine, final boolean owned) {
+        final Rewards.MatchWatch watch = new Rewards.MatchWatch(owned);
         gui.onGameOver(() -> {
             final Rewards.Prize prize = watch.gameOver(gui.getGameView(), gui.getLocalPlayers(), mine);
             final BrowserChannel b = browser;
@@ -683,6 +875,18 @@ public final class WebSession implements IHasForgeLog {
                 b.send(WebCollection.reward(prize));
             }
         });
+    }
+
+    /** Pays the packs of a game mode's match (Forja-Mágica). The modes that deal or limit the deck count as the player's own cards. A gauntlet's deck is any deck, so it must be made of the cards the account owns, as at a table. */
+    private void payModePacks(final Playing playing) {
+        final forge.web.accounts.Accounts.Account a = account();
+        if (a == null) {
+            return;
+        }
+        final forge.web.accounts.Collection mine = forge.web.accounts.Collection.of(sessions.logins().accounts(), a);
+        final forge.gamemodes.gauntlet.GauntletData gauntletPlayed = playing.back() instanceof GauntletPage ? FModel.getGauntletData() : null;
+        payPacks(playing.gui(), mine, !(playing.back() instanceof GauntletPage)
+                || gauntletPlayed != null && Rewards.ownedOnly(gauntletPlayed.getUserDeck(), mine));
     }
 
     /** The host started the match, so this guest's browser follows its seat into the game. */
@@ -694,19 +898,27 @@ public final class WebSession implements IHasForgeLog {
         }
     }
 
-    /** The host's game ended for this guest. Its seat is removed and its browser waits for the next game. */
-    void gameGone() {
-        final Stage now = stage;
-        if (!(now instanceof Menu) && move(now, new Menu())) {
-            local.endMatch();
-        }
+    /** The table closed for this guest. Its seat is removed and its browser goes back to the start page. With back it also sits down at the owner's next table. */
+    void gameGone(final boolean back) {
+        inRoom(() -> {
+            final Stage now = stage;
+            if (at == null) {
+                return;
+            }
+            if (!back) {
+                following = null;
+            }
+            if (!(now instanceof Menu) && move(now, new Menu())) {
+                local.endMatch();
+            }
+        });
     }
 
     /** The table changed. The browser is shown it only once it is set up. Until then it is still being built. */
     void lobbyChanged() {
-        ui.invokeInEdtLater(() -> {
-            if (isHost) {
-                sessions.seatsMayHaveChanged();
+        inRoom(() -> ui.invokeInEdtLater(() -> {
+            if (isHost()) {
+                sessions.seatsMayHaveChanged(this);
             }
             final BrowserChannel b = browser;
             if (b != null && stage instanceof Setup) {
@@ -714,13 +926,13 @@ public final class WebSession implements IHasForgeLog {
                 lobby.relistDecks(b, decks::inTurn);
                 lobby.sendState(b);
             }
-        });
+        }));
     }
 
     private void chatted(final String from, final String text) {
         if (from == null) {
             tell(new ChatLine(null, text, false));
-        } else if (isHost) {
+        } else if (isHost()) {
             // Lines typed in a browser here already went out through WebHub.say, so relay passes on only desktop and mobile players' lines
             sessions.relay(from, text);
         }
@@ -759,7 +971,7 @@ public final class WebSession implements IHasForgeLog {
             lobby.setAvatar(seat, face);
         }
         // A guest's seat starts with the host's sleeve, because the netplay login reads the host's preferences
-        if (back != null && !isHost) {
+        if (back != null && !isHost()) {
             lobby.setSleeve(seat, back);
         }
     }
@@ -824,12 +1036,19 @@ public final class WebSession implements IHasForgeLog {
     }
 
     public Hello hello() {
+        final Hello[] made = new Hello[1];
+        inRoom(() -> made[0] = helloInRoom());
+        return made[0];
+    }
+
+    private Hello helloInRoom() {
         final Stage now = stage;
+        final boolean isHost = isHost();
         return new Hello(screen(now), now instanceof Playing p && p.spectating(), isHost,
                 // Nobody becomes host by arriving, so a browser is offered the host's seat whenever it is free
-                !isHost && sessions.hostSeatFree(), needsHostPassword(),
+                !main && own == null && sessions.hostSeatFree() && mayClaimHost(), needsHostPassword(),
                 // A game with no invited players has nobody to talk to, so the browser hides the chat completely
-                invited(now) || !isHost,
+                invited(now) || !isHost || own != null,
                 playerName(),
                 // Seat 0 is the player and seat 1 the opponent, as in the desktop lobby's saved choices
                 seatIndices(FPref.UI_AVATARS), seatIndices(FPref.UI_SLEEVES),
@@ -847,7 +1066,7 @@ public final class WebSession implements IHasForgeLog {
                         : now instanceof Playing p && p.back() instanceof QuestPage ? quest.matchKind()
                         : now instanceof Playing p2 && p2.back() instanceof ConquestPage ? QuestMatch.battle : null,
                 // The account's name as it is now, and whether this browser may manage the accounts (Forja-Mágica)
-                account() == null ? null : account().name(), accounts.manages());
+                account() == null ? null : account().name(), accounts.manages(), main, keepsDecks());
     }
 
     private static Screen screen(final Stage stage) {
@@ -903,7 +1122,7 @@ public final class WebSession implements IHasForgeLog {
     }
 
     private void start(final BrowserChannel channel, final Start msg) {
-        if (!isHost) {
+        if (!isHost()) {
             channel.send(error(Localizer.getInstance().getMessage("lblWebSessionHostStarts")));
             return;
         }
@@ -949,7 +1168,7 @@ public final class WebSession implements IHasForgeLog {
             local.endMatch();
             move(playing, new Menu());
             // The table closed with the match, and nothing else tells the guests seated at it
-            sessions.hostGameClosed();
+            sessions.tableClosed(this);
             channel.send(error(Localizer.getInstance().getMessage("lblWebSessionMatchFailed", String.valueOf(e.getMessage()))));
         }
     }
@@ -1004,7 +1223,7 @@ public final class WebSession implements IHasForgeLog {
             }
             return;
         }
-        if (isHost && b != null) {
+        if (isHost() && b != null) {
             // An event's matches follow one another, so the new table plays the same event's decks
             final ServerGameLobby was = local.hostedLobby();
             final GameLobbyData data = was == null ? null : was.getData();
@@ -1023,16 +1242,39 @@ public final class WebSession implements IHasForgeLog {
                 lobby.relistDecks(b, decks::inTurn);
                 lobby.sendState(b);
             }
-        } else if (move(from, new Menu())) {
-            local.endMatch();
-            joinHostGame();
+        } else {
+            final WebSession table = at;
+            final boolean over = playing.gui().getGameView() != null && playing.gui().getGameView().isGameOver();
+            if (move(from, new Menu())) {
+                local.endMatch();
+                // Whoever leaves a match that is over waits for the owner's rematch. Whoever walks out of one has had enough of that table
+                following = over ? table : null;
+                if (table != null && over) {
+                    join(table);
+                }
+                joinHostGame();
+            }
         }
     }
 
     /** Releases this browser's match and seat without stopping the process. */
     void shutdown() {
-        closeGui();
-        local.shutdown();
+        inRoom(() -> {
+            closeGui();
+            at = null;
+            following = null;
+            sessions.tableClosed(this);
+            local.shutdown();
+        });
+        final Room room = own;
+        if (room != null) {
+            room.close();
+        }
+    }
+
+    /** How long the browser has been gone, or 0 while one is attached. */
+    long millisGone() {
+        return attached() || leftAt == 0 ? 0 : System.currentTimeMillis() - leftAt;
     }
 
     /** Each GUI holds its own thread, so a closing session must close its GUI. */

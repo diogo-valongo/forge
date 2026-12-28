@@ -42,12 +42,12 @@ public final class TableCommands {
             .on(SetPlayerCount.class, atSetup((t, ch, p) -> t.lobby.setPlayerCount(p.count(), WebSession.invited(t.session.stage()))))
             .on(SetMatchLength.class, atSetup((t, ch, m) -> {
                 if (t.lobby.setMatchLength(m.games())) {
-                    t.sessions.lobbyChanged();
+                    t.sessions.lobbyChanged(t.session);
                 }
             }))
             .on(SetMaxBracket.class, atSetup((t, ch, b) -> {
                 if (t.lobby.setMaxBracket(b.bracket())) {
-                    t.sessions.lobbyChanged();
+                    t.sessions.lobbyChanged(t.session);
                 }
             }))
             .on(SetSeat.class, atSetup((t, ch, s) -> t.session.applySeat(ch, s)))
@@ -161,7 +161,7 @@ public final class TableCommands {
 
     private void seatCommand(final BrowserChannel channel, final SeatCommand seat) {
         // A guest's seat is emptied by sending the guest away, and the seat itself is removed only once it is empty
-        if (!session.hosting() || seat.t() == SeatAction.aiSeat || !sessions.releaseGuestAt(seat.index())) {
+        if (!session.hosting() || seat.t() == SeatAction.aiSeat || !sessions.releaseGuestAt(session, seat.index())) {
             switch (seat.t()) {
                 case openSeat -> lobby.openSeat(seat.index());
                 case aiSeat -> lobby.aiSeat(seat.index());

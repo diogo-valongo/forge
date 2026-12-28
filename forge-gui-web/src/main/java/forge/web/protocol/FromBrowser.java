@@ -21,7 +21,7 @@ public final class FromBrowser {
     }
 
     /** Messages that are only a name. */
-    public enum Plain { decks, join, lobby, leaveLobby, addresses, cardSets, netDecks, leave, limitedLeave, poolClose, draftDiscard, gauntletNext, gauntletRestart, gauntletLeave, puzzleOpen, puzzleLeave, questOpen, questLeave, conquestOpen, conquestLeave, conquestBattle, conquestChaos, conquestResultSeen, rogueOpen, rogueLeave, rogueAbandon, rogueEnter, rogueReroll, accountsList, collectionOpen, questResultSeen, questShop, questShopSellExtras, questBazaar, questDrafts, questDraftCancel, questDraftDeck, questDraftBegin, questDraftNext, eventStart, eventNew,
+    public enum Plain { decks, join, ownRoom, lobby, leaveLobby, addresses, cardSets, netDecks, leave, limitedLeave, poolClose, draftDiscard, gauntletNext, gauntletRestart, gauntletLeave, puzzleOpen, puzzleLeave, questOpen, questLeave, conquestOpen, conquestLeave, conquestBattle, conquestChaos, conquestResultSeen, rogueOpen, rogueLeave, rogueAbandon, rogueEnter, rogueReroll, accountsList, collectionOpen, questResultSeen, questShop, questShopSellExtras, questBazaar, questDrafts, questDraftCancel, questDraftDeck, questDraftBegin, questDraftNext, eventStart, eventNew,
         ok, cancel, endTurn, stopYield, autoPass, undo, concede, macroRepeat,
         editorClose, editorUndo }
 
@@ -32,6 +32,11 @@ public final class FromBrowser {
     /** Opens a table others can join. When limited is not null, the table is set up from the start for a draft or sealed event. */
     @Command("invite")
     public record Invite(@Nullable EventFormat limited) {
+    }
+
+    /** Sits down at another player's open table (Forja-Mágica). */
+    @Command("joinTable")
+    public record JoinTable(String owner) {
     }
 
     /** Takes the host's seat. A browser on another machine gives the host password when one is set. */

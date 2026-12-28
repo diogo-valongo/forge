@@ -2,7 +2,6 @@ package forge.web.rogue;
 
 import forge.game.GameView;
 import forge.gamemodes.match.HostedMatch;
-import forge.gamemodes.net.server.FServerManager;
 import forge.gamemodes.net.server.ServerGameLobby;
 import forge.gamemodes.rogue.RogueMetaProgress;
 import forge.gamemodes.rogue.RogueRun;
@@ -88,7 +87,7 @@ final class RogueBattles implements IHasForgeLog {
         try {
             final ServerGameLobby table = local.openAlone(session.playerName(), stage.gui());
             final int seat = local.webSeat();
-            ui.playSolo(new WebGuiBase.SoloTable(() -> FServerManager.getInstance().getGui(seat), (hosted, rules, players, human, begin) -> {
+            ui.playSolo(new WebGuiBase.SoloTable(() -> local.server().getGui(seat), (hosted, rules, players, human, begin) -> {
                 final Fight fight = new Fight(hosted);
                 playing = fight;
                 hosted.setEndGameHook(() -> {

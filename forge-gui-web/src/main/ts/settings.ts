@@ -38,6 +38,8 @@ interface SettingBase {
   volume?: boolean;
   /** Only the host has it. A guest's browser leaves it out of the options. */
   hostOnly?: boolean;
+  /** Forge keeps it once for the whole server, so only the server's owner has it. */
+  ownerOnly?: boolean;
   /** Also set in a dialog opened from the game menu. */
   menu?: 'stops' | 'decisions' | 'playmat';
   /** Set from another setting's control or from a dialog, so it has no row of its own in the options. */
@@ -151,7 +153,7 @@ export const SETTINGS: SettingDef[] = [
   },
   {
     // Forge ships only the default set. As on desktop, the choice is shown only after someone adds another set
-    section: t('lblWebOptionsSectionSound'), key: 'soundSet', label: t('cbpSoundSets'), type: 'choice', server: true, hostOnly: true,
+    section: t('lblWebOptionsSectionSound'), key: 'soundSet', label: t('cbpSoundSets'), type: 'choice', server: true, hostOnly: true, ownerOnly: true,
     when: () => (server.soundSets?.length ?? 0) > 1,
     get options(): [string, string][] {
       return (server.soundSets ?? []).map(s => [s, s]);
@@ -184,7 +186,7 @@ export const SETTINGS: SettingDef[] = [
     options: [['ability', t('lblWebOptionsPerAbility')], ['card', t('lblWebOptionsPerCard')]], def: 'ability',
   },
   {
-    section: t('lblWebOptionsSectionTable'), key: 'mulliganRule', label: t('cbpMulliganRule'), type: 'choice', server: true, hostOnly: true,
+    section: t('lblWebOptionsSectionTable'), key: 'mulliganRule', label: t('cbpMulliganRule'), type: 'choice', server: true, hostOnly: true, ownerOnly: true,
     get options(): [string, string][] {
       return (server.mulliganRules ?? []).map(r => [r, r]);
     },
@@ -200,7 +202,7 @@ export const SETTINGS: SettingDef[] = [
   },
   {
     section: t('lblWebOptionsSectionTable'), key: 'filteredHands', label: t('cbFilteredHands'), hint: t('lblWebOptionsFilteredHandsHint'),
-    type: 'toggle', server: true, hostOnly: true, def: false,
+    type: 'toggle', server: true, hostOnly: true, ownerOnly: true, def: false,
   },
   {
     section: t('lblWebOptionsSectionTable'), key: 'ante', label: t('cbAnte'), type: 'toggle', server: true, hostOnly: true, def: false,
@@ -216,7 +218,7 @@ export const SETTINGS: SettingDef[] = [
     section: t('lblAdvanced'), key: 'customCss', label: t('lblWebOptionsCustomCss'), hint: t('lblWebOptionsCustomCssHint'), type: 'css', def: '',
   },
   {
-    section: t('lblAdvanced'), key: 'devMode', label: t('lblDevMode'), type: 'toggle', server: true, hostOnly: true, def: false,
+    section: t('lblAdvanced'), key: 'devMode', label: t('lblDevMode'), type: 'toggle', server: true, hostOnly: true, ownerOnly: true, def: false,
     hint: t('lblWebOptionsDevModeHint'),
   },
 ];
@@ -228,9 +230,21 @@ let saveOnServer: (key: string, value: string) => void = () => {};
 let redraw: () => void = () => {};
 /** The host's server settings are Forge preferences, which persist after the server stops. A guest's do not. */
 let guest = false;
+/** Whether this browser holds the host's seat. */
+let owner = false;
 
-export function setGuest(value: boolean): void {
+export function setGuest(value: boolean, isOwner = !value): void {
   guest = value;
+  owner = isOwner;
+}
+
+/** Whether this browser has a setting: some only a host has, and some only the server's owner. */
+export function has(def: SettingDef): boolean {
+  return !(def.hostOnly && guest) && !(def.ownerOnly && !owner);
+}
+
+export function isOwner(): boolean {
+  return owner;
 }
 
 export function isGuest(): boolean {

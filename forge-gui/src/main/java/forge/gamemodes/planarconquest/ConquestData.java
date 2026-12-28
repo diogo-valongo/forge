@@ -17,6 +17,7 @@
  */
 package forge.gamemodes.planarconquest;
 
+import forge.model.PlayerData;
 import java.io.File;
 import java.util.*;
 import java.util.Map.Entry;
@@ -63,7 +64,7 @@ public final class ConquestData {
 
     public ConquestData(String name0, ConquestPlane startingPlane0, PaperCard startingPlaneswalker0, PaperCard startingCommander0) {
         name = name0;
-        directory = new File(ForgeConstants.CONQUEST_SAVE_DIR, name.replace(' ', '_')); //prevent issue on Android where data won't save if directory name contains spaces
+        directory = new File(PlayerData.folder(ForgeConstants.CONQUEST_SAVE_DIR, "conquest"), name.replace(' ', '_')); //prevent issue on Android where data won't save if directory name contains spaces
         xmlFilename = directory.getPath() + ForgeConstants.PATH_SEPARATOR + XML_FILE;
         aetherShards = FModel.getConquestPreferences().getPrefInt(CQPref.AETHER_START_SHARDS);
         currentLocation = new ConquestLocation(startingPlane0, 0, 0, 0);
@@ -520,7 +521,7 @@ public final class ConquestData {
 
     public void rename(final String newName) {
         name = newName;
-        File directory0 = new File(ForgeConstants.CONQUEST_SAVE_DIR, name.replace(' ', '_'));
+        File directory0 = new File(PlayerData.folder(ForgeConstants.CONQUEST_SAVE_DIR, "conquest"), name.replace(' ', '_'));
         directory.renameTo(directory0);
         directory = directory0;
         xmlFilename = directory.getPath() + ForgeConstants.PATH_SEPARATOR + XML_FILE;

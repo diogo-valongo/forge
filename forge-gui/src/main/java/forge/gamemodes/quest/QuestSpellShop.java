@@ -9,6 +9,7 @@ import java.util.function.Function;
 
 import org.apache.commons.lang3.tuple.Pair;
 
+import forge.util.ThreadScope;
 import forge.deck.CardPool;
 import forge.deck.Deck;
 import forge.deck.DeckFormat;
@@ -36,8 +37,9 @@ import forge.util.Localizer;
 
 public class QuestSpellShop {
     private static Map<String, Integer> mapPrices;
-    private static double multiplier;
-    private static ItemPool<InventoryItem> decksUsingMyCards;
+    // Each web player has their own (Forja-Mágica)
+    private static final ThreadScope.Local<Double> MULTIPLIER = new ThreadScope.Local<>(0d);
+    private static final ThreadScope.Local<ItemPool<InventoryItem>> DECKS_USING_MY_CARDS = new ThreadScope.Local<>(null);
 
     public static Integer getCardValue(final InventoryItem card) {
         String ns, nsArt;
@@ -136,9 +138,9 @@ public class QuestSpellShop {
 
     public static final Function<Entry<InventoryItem, Integer>, Comparable<?>> fnPriceCompare = from -> getCardValue(from.getKey());
     public static final Function<Entry<? extends InventoryItem, Integer>, Object> fnPriceGet = from -> getCardValue(from.getKey());
-    public static final Function<Entry<? extends InventoryItem, Integer>, Object> fnPriceSellGet = from -> Math.max((int) (multiplier * getCardValue(from.getKey())), 1);
-    public static final Function<Entry<InventoryItem, Integer>, Comparable<?>> fnDeckCompare = from -> decksUsingMyCards.count(from.getKey());
-    public static final Function<Entry<? extends InventoryItem, Integer>, Object> fnDeckGet = from -> Integer.toString(decksUsingMyCards.count(from.getKey()));
+    public static final Function<Entry<? extends InventoryItem, Integer>, Object> fnPriceSellGet = from -> Math.max((int) (MULTIPLIER.get() * getCardValue(from.getKey())), 1);
+    public static final Function<Entry<InventoryItem, Integer>, Comparable<?>> fnDeckCompare = from -> DECKS_USING_MY_CARDS.get().count(from.getKey());
+    public static final Function<Entry<? extends InventoryItem, Integer>, Object> fnDeckGet = from -> Integer.toString(DECKS_USING_MY_CARDS.get().count(from.getKey()));
 
     public static long getTotalBuyCost(Iterable<Entry<InventoryItem, Integer>> items) {
         long totalCost = 0;
@@ -279,7 +281,7 @@ public class QuestSpellShop {
         for (Entry<InventoryItem, Integer> itemEntry : items) {
             final InventoryItem item = itemEntry.getKey();
             if (item instanceof PaperCard) {
-                totalValue += itemEntry.getValue() * Math.max(Math.min((int) (multiplier * getCardValue(item)), sellPriceLimit), 1);
+                totalValue += itemEntry.getValue() * Math.max(Math.min((int) (MULTIPLIER.get() * getCardValue(item)), sellPriceLimit), 1);
             }
         }
         return totalValue;
@@ -296,7 +298,7 @@ public class QuestSpellShop {
             if (item instanceof PaperCard) {
                 final int qty = itemEntry.getValue();
                 itemsToSell.add(item, qty);
-                totalReceived += qty * Math.max(Math.min((int) (multiplier * getCardValue(item)), sellPriceLimit), 1);
+                totalReceived += qty * Math.max(Math.min((int) (MULTIPLIER.get() * getCardValue(item)), sellPriceLimit), 1);
             }
         }
 
@@ -319,7 +321,7 @@ public class QuestSpellShop {
         for (Entry<InventoryItem, Integer> itemEntry : itemsToSell) {
 
             final PaperCard card = (PaperCard) itemEntry.getKey();
-            final int pricePerCard = Math.max(Math.min((int) (multiplier * getCardValue(card)),
+            final int pricePerCard = Math.max(Math.min((int) (MULTIPLIER.get() * getCardValue(card)),
                     FModel.getQuest().getCards().getSellPriceLimit()), 1);
 
             sellCard(card, itemEntry.getValue(), pricePerCard);
@@ -374,7 +376,7 @@ public class QuestSpellShop {
             }
 
             PaperCard card = (PaperCard)item.getKey();
-            final int pricePerCard = Math.max(Math.min((int) (multiplier * getCardValue(card)),
+            final int pricePerCard = Math.max(Math.min((int) (MULTIPLIER.get() * getCardValue(card)),
                     FModel.getQuest().getCards().getSellPriceLimit()), 1);
 
             sellCard(card, item.getValue(), pricePerCard);
@@ -389,7 +391,7 @@ public class QuestSpellShop {
 
     // fills number of decks using each card
     public static void updateDecksForEachCard() {
-        decksUsingMyCards = new ItemPool<>(InventoryItem.class);
+        final ItemPool<InventoryItem> decksUsingMyCards = new ItemPool<>(InventoryItem.class);
         for (final Deck deck : FModel.getQuest().getMyDecks()) {
             CardPool main = deck.getMain();
             for (final Entry<PaperCard, Integer> e : main) {
@@ -407,7 +409,7 @@ public class QuestSpellShop {
     }
 
     public static double updateMultiplier() {
-        multiplier = FModel.getQuest().getCards().getSellMultiplier();
-        return multiplier;
+        MULTIPLIER.set(FModel.getQuest().getCards().getSellMultiplier());
+        return MULTIPLIER.get();
     }
 }

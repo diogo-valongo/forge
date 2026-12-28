@@ -1,5 +1,6 @@
 package forge.web.quest;
 
+import forge.model.PlayerData;
 import forge.card.CardEdition;
 import forge.deck.Deck;
 import forge.gamemodes.quest.data.DeckConstructionRules;
@@ -7,7 +8,6 @@ import forge.game.GameFormat;
 import forge.game.GameType;
 import forge.game.GameView;
 import forge.gamemodes.match.HostedMatch;
-import forge.gamemodes.net.server.FServerManager;
 import forge.gamemodes.net.server.ServerGameLobby;
 import forge.gamemodes.quest.QuestEvent;
 import forge.gamemodes.quest.QuestEventChallenge;
@@ -263,12 +263,12 @@ public final class WebQuest implements IHasForgeLog {
     }
 
     private static File[] saves() {
-        final File[] files = new File(ForgeConstants.QUEST_SAVE_DIR).listFiles((dir, name) -> name.endsWith(SAVE_SUFFIX));
+        final File[] files = new File(PlayerData.folder(ForgeConstants.QUEST_SAVE_DIR, "quest")).listFiles((dir, name) -> name.endsWith(SAVE_SUFFIX));
         return files == null ? new File[0] : files;
     }
 
     private static File save(final String name) {
-        return new File(ForgeConstants.QUEST_SAVE_DIR, name + SAVE_SUFFIX);
+        return new File(PlayerData.folder(ForgeConstants.QUEST_SAVE_DIR, "quest"), name + SAVE_SUFFIX);
     }
 
     /** A name the page sent is only ever used to pick one of the saves that exist, never to build a path of its own. */
@@ -737,7 +737,7 @@ public final class WebQuest implements IHasForgeLog {
         try {
             final ServerGameLobby table = local.openAlone(session.playerName(), stage.gui());
             final int seat = local.webSeat();
-            ui.playSolo(new WebGuiBase.SoloTable(() -> FServerManager.getInstance().getGui(seat), (match, rules, players, human, begin) -> {
+            ui.playSolo(new WebGuiBase.SoloTable(() -> local.server().getGui(seat), (match, rules, players, human, begin) -> {
                 final Duel started = new Duel(match, duel.getOpponentName() == null ? duel.getTitle() : duel.getOpponentName());
                 synchronized (QUESTS) {
                     playing = started;

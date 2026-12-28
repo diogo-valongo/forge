@@ -1,5 +1,6 @@
 package forge.gamemodes.rogue;
 
+import forge.model.PlayerData;
 import org.apache.commons.lang3.StringUtils;
 import org.tinylog.Logger;
 
@@ -115,6 +116,10 @@ public class RogueMetaProgress {
      * @throws UncheckedIOException if the file cannot be read. It is left as it is, and the next call tries again.
      */
     public static synchronized RogueMetaProgress getInstance() {
+        final PlayerData own = PlayerData.current();
+        if (own != null) {
+            return own.rogueProgress(RogueMetaProgress::load);
+        }
         if (instance == null) {
             instance = load();
         }
@@ -125,6 +130,11 @@ public class RogueMetaProgress {
      * Force reload from disk (useful after external changes).
      */
     public static synchronized void reload() {
+        final PlayerData own = PlayerData.current();
+        if (own != null) {
+            own.reloadRogueProgress(RogueMetaProgress::load);
+            return;
+        }
         instance = load();
     }
 
@@ -1168,7 +1178,7 @@ public class RogueMetaProgress {
     // ==================== Persistence ====================
 
     private static File getMetaProgressFile() {
-        return new File(RogueIO.ROGUE_SAVE_DIR, META_PROGRESS_FILE);
+        return new File(PlayerData.folder(RogueIO.ROGUE_SAVE_DIR, "rogue"), META_PROGRESS_FILE);
     }
 
     private static XStream getSerializer() {

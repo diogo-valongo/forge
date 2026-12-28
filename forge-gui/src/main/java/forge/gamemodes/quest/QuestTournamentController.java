@@ -449,7 +449,7 @@ public class QuestTournamentController {
             return;
         }
 
-        if (QuestDraftUtils.matchInProgress) {
+        if (QuestDraftUtils.matchInProgress()) {
             SOptionPane.showErrorDialog(localizer.getMessage("lblAlreadyMatchPleaseWait"));
             return;
         }

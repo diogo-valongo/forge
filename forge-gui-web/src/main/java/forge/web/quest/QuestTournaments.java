@@ -9,7 +9,6 @@ import forge.game.GameView;
 import forge.game.player.RegisteredPlayer;
 import forge.gamemodes.limited.BoosterDraft;
 import forge.gamemodes.match.HostedMatch;
-import forge.gamemodes.net.server.FServerManager;
 import forge.gamemodes.net.server.ServerGameLobby;
 import forge.gamemodes.quest.QuestController;
 import forge.gamemodes.quest.QuestDraftUtils;
@@ -395,7 +394,7 @@ final class QuestTournaments implements IHasForgeLog {
             if (mine != null) {
                 decks.openPool(mine, saving(kept), GameType.QuestDraft, session.browser());
             }
-        });
+        }, r -> ui.runBackgroundTask("Draft", r));
     }
 
     /**
@@ -558,7 +557,7 @@ final class QuestTournaments implements IHasForgeLog {
             final List<RegisteredPlayer> players = new ArrayList<>();
             players.add(human);
             players.add(new RegisteredPlayer(theirs).setPlayer(GamePlayerUtil.createAiPlayer(opponent, icon)));
-            ui.playSolo(new WebGuiBase.SoloTable(() -> FServerManager.getInstance().getGui(seat), (match, rules, seated, who, begin) -> {
+            ui.playSolo(new WebGuiBase.SoloTable(() -> local.server().getGui(seat), (match, rules, seated, who, begin) -> {
                 final Bout bout = new Bout(match, opponent, me);
                 synchronized (QUESTS) {
                     playing = bout;

@@ -6,7 +6,6 @@ import com.google.gson.JsonParser;
 import forge.gamemodes.net.WebSocketBytes;
 import forge.gamemodes.net.WebSocketTunnel;
 import forge.gamemodes.net.server.FServerManager;
-import forge.gamemodes.net.server.HostingServer;
 import forge.util.FileUtil;
 import forge.util.IHasForgeLog;
 import forge.util.LogExporter;
@@ -318,7 +317,7 @@ public final class WebServer implements AutoCloseable, IHasForgeLog {
                 // A netplay client is not a page and sends no origin to check, so only its link's token lets it in, never a cookie
                 final boolean admitted = netplay ? admits(param(q, "token")) : who != null || admitted(req, q);
                 // The token keeps other pages out. The origin check stops them from opening a socket with a stolen cookie
-                if (!admitted || (socket && !sameOrigin(req)) || (netplay && !HostingServer.isHosting())) {
+                if (!admitted || (socket && !sameOrigin(req)) || (netplay && !FServerManager.getInstance().isRunning())) {
                     req.release();
                     if (!admitted && !socket && !netplay && "/".equals(q.path()) && !logins.accounts().isEmpty()) {
                         // Someone without the link: the start address leads to the login form

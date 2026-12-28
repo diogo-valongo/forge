@@ -6,7 +6,7 @@ import { buildVersion, ForgeLinks } from './links';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { saveText } from './dom';
 import { keyName, rebind, shortcutCodes, shortcutName } from './keys';
-import { PLAYMATS, SETTINGS, boundKeys, isGuest, resetKeys, set, setKeys, setShortcut, setting, shortcutKeys, shortcutSettings, type SettingDef } from './settings';
+import { PLAYMATS, SETTINGS, boundKeys, has, isGuest, isOwner, resetKeys, set, setKeys, setShortcut, setting, shortcutKeys, shortcutSettings, type SettingDef } from './settings';
 import { normalize, rankByName } from './search';
 import { t, textLanguage, tSentence } from './text';
 import { changeUi, easedLocal } from './ui';
@@ -68,7 +68,7 @@ export function Options({ close }: { close: () => void }) {
   }, []);
   const searching = !!query.trim();
   const tab = tabs[at];
-  const all = [...SETTINGS, ...shortcutSettings()].filter(def => !def.inside && (def.when?.() ?? true) && !(def.hostOnly && isGuest()));
+  const all = [...SETTINGS, ...shortcutSettings()].filter(def => !def.inside && (def.when?.() ?? true) && has(def));
   // A tab lists its sections in its own order. A search covers every tab
   const shown = searching ? matching(all, query)
     : tab.sections.flatMap(section => all.filter(def => def.section === section && !!def.hostOnly === (tab.id === 'host')));
@@ -99,7 +99,7 @@ export function Options({ close }: { close: () => void }) {
         <div class="storage-note" role="note"><b>{t('lblWebOptionsStorageTitle')}</b><p>{t('lblWebOptionsStorageNote')}</p></div>
       )}
       {!searching && tab.id === 'advanced' && <BackupRow />}
-      {!searching && tab.id === 'advanced' && !isGuest() && <LogsRow />}
+      {!searching && tab.id === 'advanced' && isOwner() && <LogsRow />}
       {blocks(shown, searching, tab.name)}
       {!shown.length && <p class="hint">{t('lblWebOptionsNoMatch')}</p>}
     </OptionsDialog>
