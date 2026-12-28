@@ -163,12 +163,25 @@ public final class WebGauntlet implements IHasForgeLog {
         return out;
     }
 
+    /** The opponent's name. A generated deck has an English label from GauntletUtil or no name at all, so it gets one in the player's language. */
+    private static String opponentName(final List<String> names, final int round, final Deck deck) {
+        final String name = round < names.size() ? names.get(round) : deck.getName();
+        final Localizer text = Localizer.getInstance();
+        if (name == null || name.isBlank() || name.equals("Random colors deck")) {
+            return text.getMessage("lblWebGauntletRandomDeck");
+        }
+        if (name.startsWith("Random ") && name.endsWith(" colors deck")) {
+            return text.getMessage("lblWebGauntletRandomDeckOf", name.substring("Random ".length(), name.length() - " colors deck".length()));
+        }
+        return name;
+    }
+
     private static GauntletRow row(final GauntletData gd) {
         final List<String> names = gd.getEventNames() == null ? List.of() : gd.getEventNames();
         final List<String> records = gd.getEventRecords() == null ? List.of() : gd.getEventRecords();
         final List<GauntletRound> rounds = new ArrayList<>();
         for (int i = 0; i < gd.getDecks().size(); i++) {
-            final String name = i < names.size() ? names.get(i) : gd.getDecks().get(i).getName();
+            final String name = opponentName(names, i, gd.getDecks().get(i));
             rounds.add(new GauntletRound(name, i < records.size() && records.get(i) != null ? records.get(i) : ""));
         }
         final Deck deck = gd.getUserDeck();
@@ -314,19 +327,6 @@ public final class WebGauntlet implements IHasForgeLog {
         });
     }
 
-    /** The result screen's Restart round button. */
-    public void restart() {
-        ui.invokeInEdtLater(() -> {
-            if (running) {
-                lastResult = null;
-                final HostedMatch match = local.hostedMatch();
-                if (match != null) {
-                    match.restartMatch();
-                }
-            }
-        });
-    }
-
     /** Leaving ends the gauntlet's play. A won round was saved already, so the gauntlet can be continued from the page. */
     public void stop() {
         running = false;
@@ -387,7 +387,7 @@ public final class WebGauntlet implements IHasForgeLog {
             } else {
                 final int round = gd == null ? 0 : gd.getCompleted();
                 final List<String> names = gd == null || gd.getEventNames() == null ? List.of() : gd.getEventNames();
-                final String name = round < names.size() ? names.get(round) : player.getDeck().getName();
+                final String name = opponentName(names, round, player.getDeck());
                 dressed = GamePlayerUtil.createAiPlayer(name, NetplaySeat.storedIndex(FPref.UI_AVATARS, 1), NetplaySeat.storedIndex(FPref.UI_SLEEVES, 1));
             }
             dressed.setSleeveArtKey(player.getDeck().getSleeveArtKey());
@@ -434,7 +434,7 @@ public final class WebGauntlet implements IHasForgeLog {
             }
         }
         lastResult = new LimitedResult(round + 1, rounds, matchWon ? round + 1 : round, matchOver && !matchWon ? 1 : 0,
-                matchOver, matchWon && round + 1 < rounds);
+                matchOver, matchWon && round + 1 < rounds, false);
         session.tell(lastResult);
     }
 }

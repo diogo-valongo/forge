@@ -195,7 +195,9 @@ export function renderGameOver(model: Model, g: GameView, actions: Actions): voi
   if (winner) face.style.backgroundImage = cssUrl(playerAvatarUrl(winner));
   face.hidden = !winner;
   q(root, '.word').textContent = word;
-  q(root, '.sub').textContent = limited
+  q(root, '.sub').textContent = limited && won && matchOver && limited.round === limited.rounds
+    ? t('lblWebBoardGauntletWon', limited.rounds)
+    : limited
     ? t('lblWebBoardGauntletResult', sub, limited.round, limited.rounds, limited.wins, limited.losses)
     : sub;
   const line = q(root, '.pack-reward');
@@ -216,7 +218,7 @@ export function renderGameOver(model: Model, g: GameView, actions: Actions): voi
   if (limited?.nextRound) add(t('lblWebBoardNextRound', limited.round + 1, limited.rounds), true, () => actions.gauntletNext());
   if (!matchOver) add(t('btnNextGame'), true, () => actions.nextGame());
   add(t('lblReconnectViewBattlefield'), false, () => view(true));
-  if (limited) add(t('btnRestartRound'), false, () => actions.gauntletRestart());
+  if (limited?.restart) add(t('btnRestartRound'), false, () => actions.gauntletRestart());
   add(t(limited ? 'lblQuit' : matchOver ? (model.questMatch === 'battle' ? 'lblWebConquestBackToMap' : 'lblWebBoardReturnToLobby') : 'btnQuitMatch'), matchOver && !limited?.nextRound, () => {
     // A quest match that is left before it is over is lost, so the player is asked first
     if (!matchOver && model.questMatch) { changeUi(u => { u.questLeaveAsk = true; }); return; }

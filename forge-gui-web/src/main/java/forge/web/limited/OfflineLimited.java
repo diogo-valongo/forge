@@ -407,7 +407,7 @@ public final class OfflineLimited implements IHasForgeLog {
             gauntlet.addLoss();
         }
         lastResult = new LimitedResult(gauntlet.getCurrentRound(), gauntlet.getRounds(), gauntlet.getWins(), gauntlet.getLosses(),
-                match.isMatchOver(), match.isWonBy(me) && gauntlet.getCurrentRound() < gauntlet.getRounds());
+                match.isMatchOver(), match.isWonBy(me) && gauntlet.getCurrentRound() < gauntlet.getRounds(), true);
         session.tell(lastResult);
     }
 

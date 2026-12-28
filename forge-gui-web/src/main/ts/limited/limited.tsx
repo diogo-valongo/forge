@@ -7,6 +7,7 @@ import { draftCombo, draftSteps, draftTicket, sealedAction, sealedSteps, sealedT
 import { BackButton, backStep, HeadControls, PageHeader, PhoneHead, SetupHead, WAY_NAMES } from '../header';
 import { isPortrait } from '../form';
 import { COLOUR_NAMES, Pips } from '../symbols';
+import { store, stored } from '../storage';
 import { changeUi } from '../ui';
 import type { Actions } from '../actions';
 import type { Model } from '../model';
@@ -16,6 +17,9 @@ import { t, tNodes, shortDay } from '../text';
 /** A limited deck needs at least forty cards, as on desktop. */
 const DECK_SIZE = 40;
 const GAMES = [1, 3, 5];
+/** The page is built again after each match, so the chosen match length is stored. */
+const GAMES_KEY = 'forge.limitedGames';
+const storedGames = () => { const n = Number(stored(GAMES_KEY)); return GAMES.includes(n) ? n : 3; };
 
 export function Limited({ model, actions }: { model: Model; actions: Actions }) {
   const [creating, setCreating] = useState(false);
@@ -157,7 +161,7 @@ function YourDeck({ pool, actions }: { pool: PoolRow; actions: Actions }) {
 function Opponents({ pool, draft, actions }: { pool: PoolRow; draft: boolean; actions: Actions }) {
   const cap = severalCap(pool.opponents.length);
   const [count, setCount] = useState(Math.min(3, cap));
-  const [games, setGames] = useState(3);
+  const [games, setGames] = useState(storedGames);
   const short = pool.deckSize < DECK_SIZE;
   const several = draft && cap >= 2;
   const play = (mode: PoolPlayMode, opponent = 0) => actions.poolPlay(pool.name, mode, opponent, count, games);
@@ -167,7 +171,7 @@ function Opponents({ pool, draft, actions }: { pool: PoolRow; draft: boolean; ac
         <span class="kicker">{t('lblWebSetupOpponents')}</span>
         <span class="kicker">{t('lblWebLimitedGames')}</span>
         <span class="count" role="group" aria-label={t('lblGamesInMatch')}>
-          {GAMES.map(n => <button key={n} aria-pressed={games === n} onClick={() => setGames(n)}>
+          {GAMES.map(n => <button key={n} aria-pressed={games === n} onClick={() => { setGames(n); store(GAMES_KEY, String(n)); }}>
             {n === 1 ? t('lblWebLimitedOneGame') : t('lblWebLimitedBestOf', n)}</button>)}
         </span>
       </div>

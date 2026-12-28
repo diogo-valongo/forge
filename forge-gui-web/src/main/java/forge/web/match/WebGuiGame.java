@@ -54,6 +54,7 @@ import forge.trackable.TrackableProperty;
 import forge.trackable.TrackableTypes;
 import forge.trackable.TrackableTypes.TrackableType;
 import forge.trackable.Tracker;
+import forge.util.CardTranslation;
 import forge.util.FSerializableFunction;
 import forge.util.ITriggerEvent;
 import forge.util.Localizer;
@@ -817,6 +818,12 @@ public class WebGuiGame extends NetworkGuiGame {
             // A player knows the cards of their own hand, so when an opponent looks at them a passing notice is enough
             if (allInOwnHand(choices)) {
                 send(new Notice(message, choices.stream().map(c -> ((CardView) c).getCurrentState().getTranslatedName()).collect(Collectors.joining(", ")), false));
+                return new ArrayList<>();
+            }
+            // The cards that the AI plays badly are only for information, so the match starts without an answer to them
+            if (message != null && message.contains(Localizer.getInstance().getMessage("lblAICantPlayCards"))) {
+                send(new Notice(message, choices.stream().filter(PaperCard.class::isInstance).map(c -> CardTranslation.getTranslatedName(((PaperCard) c).getName()))
+                        .collect(Collectors.joining(", ")), false));
                 return new ArrayList<>();
             }
             ask(choicesRequest(ChoiceKind.reveal, message, min, max, choices, selected, display, null, null, List.of()), v -> true);
