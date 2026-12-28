@@ -1494,13 +1494,8 @@ public class Player extends GameEntity implements Comparable<Player> {
         params.put(AbilityKey.EffectOnly, effect);
         final Card newCard = game.getAction().moveToGraveyard(c, sa, params);
 
-        StringBuilder sb = new StringBuilder();
-        sb.append(this).append(" discards ").append(c);
-        //sb.append(" to the library");
-        //sb.append(" with Madness");
-        sb.append(".");
         // Play the Discard sound
-        game.fireEvent(new GameEventAddLog(GameLogEntryType.DISCARD, sb.toString(), c));
+        game.fireEvent(new GameEventAddLog(GameLogEntryType.DISCARD, Localizer.getInstance().getMessage("lblLogPlayerDiscards", this, c), c));
 
         newCard.setDiscarded(true);
 
@@ -2609,15 +2604,19 @@ public class Player extends GameEntity implements Comparable<Player> {
     }
 
     public final PlayerController getController() {
-        if (!controlledBy.isEmpty()) {
-            return controlledBy.lastEntry().getValue().getValue();
+        // Read once: the check for available plays swaps in a controller for a moment while other threads ask
+        final Entry<Long, Pair<Player, PlayerController>> last = controlledBy.lastEntry();
+        if (last != null) {
+            return last.getValue().getValue();
         }
         return controller;
     }
 
     public final Player getControllingPlayer() {
-        if (!controlledBy.isEmpty()) {
-            return controlledBy.lastEntry().getValue().getKey();
+        // Read once: the check for available plays swaps in a controller for a moment while other threads ask
+        final Entry<Long, Pair<Player, PlayerController>> last = controlledBy.lastEntry();
+        if (last != null) {
+            return last.getValue().getKey();
         }
         return null;
     }

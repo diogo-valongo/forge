@@ -1203,7 +1203,7 @@ public final class FServerManager implements IHasForgeLog, HostingServer.Server 
                         client.setIndex(index);
                         client.setLibgdx(event.isLibgdx());
                         if (index > 0) {
-                            broadcast(new MessageEvent(String.format("%s joined the lobby.", username)));
+                            broadcast(new MessageEvent(Localizer.getInstance().getMessage("lblPlayerJoinedLobby", username)));
                             broadcastTo(new MessageEvent(formatAfkTimeoutMessage()),
                                     Collections.singleton(client));
                         }
@@ -1331,7 +1331,7 @@ public final class FServerManager implements IHasForgeLog, HostingServer.Server 
             } else if (client.hasValidSlot()) {
                 // Peer completed registration but match isn't active (or slot was freed earlier)
                 localLobby.disconnectPlayer(playerIndex);
-                broadcast(new MessageEvent(String.format("%s left the lobby.", username)));
+                broadcast(new MessageEvent(Localizer.getInstance().getMessage("lblPlayerLeftLobby", username)));
                 broadcast(new LogoutEvent(username));
             } else {
                 // Peer disconnected before completing registration — probe, crashed handshake, or rejection

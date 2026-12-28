@@ -21,6 +21,7 @@ import forge.util.BuildInfo;
 import forge.util.FSerializableFunction;
 import forge.util.IHasForgeLog;
 import forge.util.ImageFetcher;
+import forge.util.Localizer;
 import forge.util.ThreadScope;
 import forge.web.images.Foil;
 import forge.web.images.WebDownloads;
@@ -284,7 +285,12 @@ public final class WebGuiBase implements IGuiBase, IHasForgeLog {
     @Override public void copyToClipboard(final String text) { }
     @Override public void showCardList(final String title, final String message, final List<PaperCard> list) { }
     @Override public boolean showBoxedProduct(final String title, final String message, final List<PaperCard> list) { return false; }
-    @Override public void showBugReportDialog(final String title, final String text, final boolean showExitAppBtn) { netLog.error("{}: {}", title, text); }
+    @Override public void showBugReportDialog(final String title, final String text, final boolean showExitAppBtn) {
+        netLog.error("{}: {}", title, text);
+        // After an error on the game thread no more prompts come, so the page would show "waiting" for ever without a word
+        room().notices().accept(MessageJson.encode(new Notice(Localizer.getInstance().getMessage("lblWebGameError"),
+                Localizer.getInstance().getMessage("lblWebGameErrorHelp"), true)));
+    }
     @Override public void showImageDialog(final ISkinImage image, final String message, final String title) { }
     @Override public String showFileDialog(final String title, final String defaultDir) { return null; }
     @Override public File getSaveFile(final File defaultFile) { return null; }

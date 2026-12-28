@@ -43,6 +43,7 @@ public abstract class Lang {
             case "ko" -> new LangKorean();
             case "fr" -> new LangFrench();
             case "ru" -> new LangRussian();
+            case "pt" -> new LangPortuguese();
             default -> new LangEnglish();
         });
     }
@@ -181,6 +182,11 @@ public abstract class Lang {
     public abstract String getPossesive(final String name);
 
     public abstract String getPossessedObject(final String owner, final String object);
+
+    /** The card scripts write what a spell may target in English. A language that can translate that sentence does so here. */
+    public String translateTargetPrompt(final String prompt) {
+        return prompt;
+    }
 
     public static boolean startsWithVowel(final String word) {
         return isVowel(word.trim().charAt(0));
