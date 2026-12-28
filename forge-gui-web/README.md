@@ -21,6 +21,8 @@ The web GUI adds no game logic and no game protocol of its own. Every player, th
 
 The host's browser starts Forge's netplay server inside the process, on a Netty local channel with no socket of its own, and joins it as a client. Each guest's browser joins the same server the same way. Desktop and mobile Forge can join too, through a WebSocket tunnel on the web port that the netplay server adopts as an ordinary client. The lobby, drafts, state updates and `IGuiGame` calls are the ones desktop netplay uses, so a fix to netplay reaches the web, and the web cannot drift from the other clients' rules.
 
+A player without the host's seat has a `Room` of their own: their own data, netplay server and stand-in UI thread. All work done for that player runs in the room's `ThreadScope`, so `FModel` and the other shared places answer with that player's decks, preferences and saves, and several rooms can run tables and game modes at once. The host's seat has no scope and uses Forge's own data. A room of a player with no account is deleted when they leave.
+
 ```
 browser ──WebSocket──▶ WebServer ─▶ WebSession ─▶ WebGuiGame (IGuiGame) ◀─ netplay client ─┐
 browser ──WebSocket──▶ WebServer ─▶ WebSession ─▶ WebGuiGame (IGuiGame) ◀─ netplay client ─┤ in-process
