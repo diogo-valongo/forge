@@ -95,6 +95,21 @@ describe('the preview tells what the game has changed from a card\'s printed rul
     expect(added.lostKeywords).toEqual([]);
   });
 
+  it('does not take a translated rule as lost, only a keyword the card no longer has', () => {
+    const c = changesOf('Flying, persist\nWhen Kitchen Finks enters, you gain 2 life.', 'Persistir\nQuando Informantes de Cozinha entra em jogo, você ganha 2 pontos de vida.', none,
+      [{ title: 'Persist', reminder: '' }], 'pt-BR');
+    expect(c).toEqual({ gained: new Set(), lostKeywords: ['Flying'], lostText: [] });
+  });
+
+  it('does not take a keyword named inside a translated rule as lost', () => {
+    const c = changesOf('Creatures you control get +1/+1 if they have flying, haste, menace, and reach.', 'Voar', none, [], 'pt-BR');
+    expect(c.lostKeywords).toEqual([]);
+  });
+
+  it('turns a translated line of keywords into chips', () => {
+    expect(sortRulesText(lines('Voar, iniciativa, vigilância, ímpeto')).blocks.map(b => b.kind)).toEqual(['keywords']);
+  });
+
   it('takes nothing as lost when only the reminder text was left out', () => {
     const c = changesOf('Haste (This creature can attack and {T} as soon as it comes under your control.)', 'Haste', none, [{ title: 'Haste', reminder: '' }]);
     expect(c).toEqual({ gained: new Set(), lostKeywords: [], lostText: [] });

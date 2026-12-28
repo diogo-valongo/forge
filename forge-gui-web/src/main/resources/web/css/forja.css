@@ -576,3 +576,16 @@ html[data-form="portrait"] #hand .card .cost-badge:is([data-shift="down"], [data
 
 /* A long label such as AUTOMÁTICO ran out of its button. The buttons keep to their text, and go on two rows when both do not fit */
 html:not([data-form="portrait"]) #prompt .buttons :is(.ok, .cancel) { min-width: max-content; padding: 0 6px; letter-spacing: 0; }
+
+/* What each keyword on the previewed card means, beside the preview (glossary.ts). The preview takes no pointer events, so it never blocks the board */
+#zoom > .glossary { position: absolute; left: 100%; top: 0; box-sizing: border-box; width: 264px; max-height: calc(100vh - 16px); overflow: hidden; display: grid; gap: 6px; font: 400 13px/1.38 system-ui, sans-serif; }
+#zoom > .glossary:empty { display: none; }
+#zoom > .glossary.two { width: 534px; display: block; columns: 2; column-gap: 6px; }
+#zoom > .glossary.two .gl-term { break-inside: avoid; margin-bottom: 6px; }
+#zoom .gl-term { padding: 7px 10px 8px; border: 1px solid var(--line-bright); border-radius: 9px; background: var(--surface); color: var(--text); box-shadow: 0 4px 14px #000a; }
+#zoom .gl-name { display: block; margin-bottom: 2px; color: var(--accent-2); font-size: 13.5px; font-weight: 700; }
+#zoom .gl-name small { margin-left: 3px; color: var(--muted); font-size: 11.5px; font-weight: 500; }
+#zoom .gl-term img.sym { width: 14px; height: 14px; vertical-align: -2px; border-radius: 0; box-shadow: none; aspect-ratio: auto; }
+/* In the sheet a long press opens, the explanations go under the card and scroll, so the buttons stay on screen */
+#zoom.sheet > .glossary { position: static; width: 100%; min-width: min(var(--zoom-w), 90vw); max-width: 440px; max-height: 20dvh; flex: none; overflow-y: auto; overscroll-behavior: contain; visibility: visible !important; }
+html[data-form="portrait"] #zoom.sheet:has(> .glossary:not(:empty)) { --zoom-w: min(62vw, calc((80dvh - var(--dock-h, 110px) - 258px) * 63 / 88)); }

@@ -138,6 +138,17 @@ public class WebServerTest {
         Assert.assertEquals(Foil.seed(Foil.key(plain)), 0);
     }
 
+    // Fails if a card picture outside a match has no rules for the page to explain, or a picture of no card is an error
+    @Test
+    public void rulesOfAPictureAreItsCards() throws Exception {
+        final String angel = get("/rules?key=c:Serra+Angel&token=secret", null).body();
+        Assert.assertTrue(angel.contains("Serra Angel") && angel.contains("Flying"), angel);
+        final HttpResponse<String> none = get("/rules?key=t:no_such_token&token=secret", null);
+        Assert.assertEquals(none.statusCode(), 200);
+        Assert.assertEquals(none.body(), "{\"names\":[],\"text\":\"\"}");
+        Assert.assertEquals(get("/rules?key=c:Serra+Angel", null).statusCode(), 403);
+    }
+
     // Fails if a missing card image or a path that climbs out of the web folder gets anything but a 404
     @Test
     public void missingImageAndPathTraversalAre404() throws Exception {
