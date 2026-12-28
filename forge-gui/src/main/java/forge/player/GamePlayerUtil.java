@@ -1,5 +1,6 @@
 package forge.player;
 
+import forge.util.ThreadScope;
 import forge.LobbyPlayer;
 import forge.ai.AIOption;
 import forge.ai.AiProfileUtil;
@@ -19,12 +20,17 @@ import java.util.Set;
 public final class GamePlayerUtil {
     private GamePlayerUtil() { }
     private static Localizer localizer = Localizer.getInstance();
-    private static final LobbyPlayer guiPlayer = new LobbyPlayerHuman("Human");
-    public static LobbyPlayer getGuiPlayer() {
-        return guiPlayer;
+    // Each web player has their own (Forja-Mágica)
+    private static final ThreadScope.Local<LobbyPlayer> GUI_PLAYER = new ThreadScope.Local<>(null);
+    public static synchronized LobbyPlayer getGuiPlayer() {
+        if (GUI_PLAYER.get() == null) {
+            GUI_PLAYER.set(new LobbyPlayerHuman("Human"));
+        }
+        return GUI_PLAYER.get();
     }
     public static LobbyPlayer getGuiPlayer(final String name, final int avatarIndex, final int sleeveIndex, final boolean writePref) {
         if (writePref) {
+            final LobbyPlayer guiPlayer = getGuiPlayer();
             if (!name.equals(guiPlayer.getName())) {
                 guiPlayer.setName(name);
                 FModel.getPreferences().setPref(FPref.PLAYER_NAME, name);
@@ -40,7 +46,7 @@ public final class GamePlayerUtil {
     }
 
     public static LobbyPlayer getQuestPlayer() {
-        return guiPlayer; //TODO: Make this a separate player
+        return getGuiPlayer(); //TODO: Make this a separate player
     }
 
     public static LobbyPlayer createAiPlayer() {

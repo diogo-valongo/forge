@@ -48,6 +48,8 @@ public final class Options implements IHasForgeLog {
     /** The sound sets in Forge's sound folder. They are read only once, because every settings update sends them. */
     private static final Supplier<List<String>> SOUND_SETS = Suppliers.memoize(() -> List.of(SoundSystem.instance.getAvailableSoundSets()));
     private static final List<String> TABLE_SETTINGS = List.of("filteredHands", "mulliganRule", "aiProfile", "ante", "undoMode");
+    /** The table settings that Forge keeps once for the whole process, so only the server's owner may change them (Forja-Mágica). */
+    private static final List<String> SERVER_RULES = List.of("filteredHands", "mulliganRule");
     private static final List<String> UNDO_MODES = List.of(ForgeConstants.UNDO_MODE_OFF, ForgeConstants.UNDO_MODE_SINGLE, ForgeConstants.UNDO_MODE_FREE);
 
     private Options() {
@@ -74,10 +76,10 @@ public final class Options implements IHasForgeLog {
                 player.getBoolean(FPref.UI_ENABLE_SOUNDS) ? player.getInt(FPref.UI_VOL_SOUNDS) : 0,
                 player.getBoolean(FPref.UI_ENABLE_MUSIC) ? player.getInt(FPref.UI_VOL_MUSIC) : 0,
                 // The host serves every player's sounds, so a guest is sent the host's sound set, not its own
-                FModel.getPreferences().getPref(FPref.UI_CURRENT_SOUND_SET),
+                FModel.programPreferences().getPref(FPref.UI_CURRENT_SOUND_SET),
                 SOUND_SETS.get(),
-                player.getBoolean(FPref.FILTERED_HANDS),
-                MulliganDefs.GetRuleByName(player.get(FPref.MULLIGAN_RULE)),
+                FModel.programPreferences().getPrefBoolean(FPref.FILTERED_HANDS),
+                MulliganDefs.GetRuleByName(FModel.programPreferences().getPref(FPref.MULLIGAN_RULE)),
                 List.of(MulliganDefs.MulliganRule.values()),
                 player.get(FPref.UI_CURRENT_AI_PROFILE),
                 AiProfileUtil.getProfilesDisplayList(),
@@ -96,15 +98,19 @@ public final class Options implements IHasForgeLog {
         } else if (SCOPE_PREFS.containsKey(key)) {
             setEverywhere(player, controller, SCOPE_PREFS.get(key), DeclineScope.fromPref(value).name());
         } else if ("devMode".equals(key)) {
+            // A cheat at a player's own table would earn packs, so only the server's owner has dev mode (Forja-Mágica)
+            if (player.shared() && !player.programs()) {
+                return;
+            }
             final boolean on = Boolean.parseBoolean(value);
             player.set(FPref.DEV_MODE_ENABLED, on);
             // Desktop also keeps this setting in a static field, which the draft code and debug output read
-            if (player.shared()) {
+            if (player.programs()) {
                 ForgePreferences.DEV_MODE = on;
             }
         } else if (TABLE_SETTINGS.contains(key)) {
             // These are the rules of the host's table, so a guest's browser cannot change them
-            if (!player.shared() || !setTableRule(player, key, value)) {
+            if (!player.shared() || !player.programs() && SERVER_RULES.contains(key) || !setTableRule(player, key, value)) {
                 return;
             }
         } else if ("autoYieldMode".equals(key)) {
@@ -123,7 +129,7 @@ public final class Options implements IHasForgeLog {
             player.set(FPref.DEV_LOG_ENTRY_TYPE, GameLogVerbosity.fromString(value).toString());
         } else if ("soundSet".equals(key)) {
             // The host serves the sounds, so only its own choice counts
-            if (!player.shared()) {
+            if (!player.programs()) {
                 return;
             }
             if (!SOUND_SETS.get().contains(value)) {

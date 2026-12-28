@@ -1,5 +1,6 @@
 package forge.gamemodes.planarconquest;
 
+import forge.model.PlayerData;
 import java.util.*;
 import java.util.Map.Entry;
 import java.util.function.Predicate;
@@ -109,7 +110,7 @@ public class ConquestUtil {
                 SOptionPane.showMessageDialog(Localizer.getInstance().getMessage("lblPleaseSpecifyConquestName"));
                 continue;
             }
-            if (FileUtil.doesFileExist(ForgeConstants.CONQUEST_SAVE_DIR + name + ".dat")) {
+            if (FileUtil.doesFileExist(PlayerData.folder(ForgeConstants.CONQUEST_SAVE_DIR, "conquest") + name + ".dat")) {
                 SOptionPane.showMessageDialog(Localizer.getInstance().getMessage("lblConquestNameExistsPleasePickAnotherName"));
                 continue;
             }

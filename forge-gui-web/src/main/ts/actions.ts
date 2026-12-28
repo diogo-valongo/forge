@@ -57,6 +57,10 @@ export interface PageActions {
   claimHost(password?: string): void;
   /** Tries again to take a seat after a join found no free seat. */
   join(): void;
+  /** Sits down at another player's open table. */
+  joinTable(owner: string): void;
+  /** Asks for a room of this browser's own, from which it can open tables and game modes. */
+  ownRoom(): void;
 
   limitedOpen(kind: EventFormat, resume: boolean): void;
   draftStart(d: Omit<DraftStart, 't'>): void;
@@ -300,6 +304,8 @@ export function createActions(send: Send): PageActions {
     openLobby: invite => send({ t: invite ? 'invite' : 'lobby' }),
     claimHost: (password?: string) => send({ t: 'claimHost', password }),
     join: () => send({ t: 'join' }),
+    joinTable: owner => send({ t: 'joinTable', owner }),
+    ownRoom: () => send({ t: 'ownRoom' }),
     leaveLobby: () => send({ t: 'leaveLobby' }),
     openLimitedTable: kind => send({ t: 'invite', limited: kind }),
     setLimited: kind => send(kind ? { t: 'setLimited', kind } : { t: 'setLimited' }),

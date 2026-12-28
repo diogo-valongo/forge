@@ -18,6 +18,7 @@
 package forge.gamemodes.quest;
 
 import com.google.common.collect.ImmutableMap;
+import forge.util.ThreadScope;
 import forge.LobbyPlayer;
 import forge.card.CardEdition;
 import forge.card.CardRules;
@@ -252,8 +253,9 @@ public class QuestUtil {
         qCtrl.save();
     }
 
-    private static QuestEvent event;
-    private static QuestEventDraft draftEvent;
+    // Each web player has their own (Forja-Mágica)
+    private static final ThreadScope.Local<QuestEvent> EVENT = new ThreadScope.Local<>(null);
+    private static final ThreadScope.Local<QuestEventDraft> DRAFT_EVENT = new ThreadScope.Local<>(null);
 
     /**
      * <p>
@@ -466,15 +468,15 @@ public class QuestUtil {
      * @param event0 {@link forge.gamemodes.quest.QuestEvent}
      */
     public static void setEvent(final QuestEvent event0) {
-        event = event0;
+        EVENT.set(event0);
     }
 
     public static void setDraftEvent(final QuestEventDraft event0) {
-        draftEvent = event0;
+        DRAFT_EVENT.set(event0);
     }
 
     public static QuestEventDraft getDraftEvent() {
-        return draftEvent;
+        return DRAFT_EVENT.get();
     }
 
     public static boolean checkActiveQuest(final String location) {
@@ -535,6 +537,7 @@ public class QuestUtil {
     }
 
     public static void finishStartingGame() {
+        final QuestEvent event = EVENT.get();
         final QuestController qData = FModel.getQuest();
 
         FThreads.invokeInBackgroundThread(() -> {
@@ -637,6 +640,7 @@ public class QuestUtil {
     }
 
     private static Deck getDeckForNewGame() {
+        final QuestEvent event = EVENT.get();
         Deck deck = null;
         if (event instanceof QuestEventChallenge) {
             // Predefined HumanDeck
@@ -654,6 +658,7 @@ public class QuestUtil {
      * @return True if a game can be started.
      */
     public static boolean canStartGame() {
+        final QuestEvent event = EVENT.get();
         final Localizer localizer = Localizer.getInstance();
         if (!checkActiveQuest(localizer.getMessage("lblStartADuel")) || null == event) {
             return false;
@@ -679,6 +684,7 @@ public class QuestUtil {
     }
 
     public static String getDeckConformanceProblemsBeforeGame(Deck deck){
+        final QuestEvent event = EVENT.get();
         // Challenges with fixed decks override conformance settings
         if(event instanceof QuestEventChallenge && ((QuestEventChallenge) event).getHumanDeck() != null)
             return null;

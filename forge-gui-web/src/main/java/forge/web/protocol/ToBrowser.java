@@ -47,6 +47,8 @@ public final class ToBrowser {
     /**
      * eventKind is set on the event screen.
      * hostPassword says the host's seat needs the password from this browser.
+     * host says this browser may open tables and game modes: it holds the host's seat (main) or has a room of its own (Forja-Mágica).
+     * keepsDecks says its decks are saved on the server, not in the browser.
      * account is the account this browser is logged in to (Forja-Mágica), and manageAccounts says it may manage the accounts.
      */
     @Message("hello")
@@ -55,7 +57,7 @@ public final class ToBrowser {
             int sleeveCount, List<SavedSleeveArt> sleeveArt, @Nullable String eventPool, int sealedPools,
             @Nullable EventFormat eventKind, boolean drafting, int draftPools,
             @Nullable String version, ServerSettings settings, int session, @Nullable QuestMatch questMatch,
-            @Nullable String account, boolean manageAccounts) {
+            @Nullable String account, boolean manageAccounts, boolean main, boolean keepsDecks) {
     }
 
     /**
@@ -139,8 +141,22 @@ public final class ToBrowser {
 
     public enum Doing { waiting, joining, table, playing, watching }
 
-    /** disconnected is true for a guest whose browser has disconnected while the guest holds a seat. */
-    public record Person(String name, int avatar, Doing doing, boolean host, boolean disconnected) {
+    /**
+     * host marks whoever holds the host's seat. disconnected is true for a guest whose browser has disconnected while the guest holds a seat.
+     * at names the owner of the table where a guest sits, and settled is true for a player with an account or a room, who cannot take over
+     * another guest's seat (Forja-Mágica).
+     */
+    public record Person(String name, int avatar, Doing doing, boolean host, boolean disconnected,
+            @Nullable String at, boolean settled) {
+    }
+
+    /** The tables that this server's players have open to others (Forja-Mágica). */
+    @Message("openTables")
+    public record OpenTables(List<OpenTable> tables) {
+    }
+
+    /** One open table: whose it is, whether its match has started, how many of its seats are free, and what it plays. */
+    public record OpenTable(String owner, int avatar, boolean playing, int free, int seats, String format) {
     }
 
     @Message("error")

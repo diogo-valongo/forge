@@ -10,7 +10,6 @@ import forge.gamemodes.gauntlet.GauntletData;
 import forge.gamemodes.gauntlet.GauntletIO;
 import forge.gamemodes.gauntlet.GauntletUtil;
 import forge.gamemodes.match.HostedMatch;
-import forge.gamemodes.net.server.FServerManager;
 import forge.localinstance.properties.ForgePreferences.FPref;
 import forge.model.FModel;
 import forge.player.GamePlayerUtil;
@@ -76,9 +75,12 @@ public final class WebGauntlet implements IHasForgeLog {
     private volatile LimitedResult lastResult;
     private volatile LobbyPlayer matchPlayer;
     private volatile GauntletPage back;
+    /** The decks saved in the browser of a player without an account. */
+    private final Map<String, DeckCatalog.OnDevice> device;
 
-    public WebGauntlet(final WebSession session, final WebGuiBase ui, final NetplaySeat local) {
+    public WebGauntlet(final WebSession session, final WebGuiBase ui, final NetplaySeat local, final Map<String, DeckCatalog.OnDevice> device) {
         this.session = session;
+        this.device = device;
         this.ui = ui;
         this.local = local;
     }
@@ -135,7 +137,7 @@ public final class WebGauntlet implements IHasForgeLog {
         }
         final List<DeckSummary> decks;
         synchronized (DeckCatalog.DECKS) {
-            decks = catalog.refresh(commander ? GameType.Commander : GameType.Constructed, null, false, Map.of(), null);
+            decks = catalog.refresh(commander ? GameType.Commander : GameType.Constructed, null, !session.keepsDecks(), device, null);
         }
         final List<GauntletKind> kinds = (commander ? Kinds.COMMANDER : Kinds.CONSTRUCTED).stream()
                 .map(k -> new GauntletKind(k.name(), k.toString())).toList();
@@ -356,7 +358,7 @@ public final class WebGauntlet implements IHasForgeLog {
         try {
             final ServerGameLobby table = local.openAlone(session.playerName(), playing.gui());
             final int seat = local.webSeat();
-            ui.playSolo(new WebGuiBase.SoloTable(() -> FServerManager.getInstance().getGui(seat), (match, rules, players, human, begin) -> {
+            ui.playSolo(new WebGuiBase.SoloTable(() -> local.server().getGui(seat), (match, rules, players, human, begin) -> {
                 dress(players, human);
                 begin.run();
                 table.adopt(match, Map.of(human, table.getSlot(seat)));

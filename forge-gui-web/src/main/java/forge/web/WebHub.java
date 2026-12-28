@@ -1,12 +1,14 @@
 package forge.web;
 
+import forge.model.PlayerData;
+import forge.web.accounts.AccountDecks;
+import forge.web.accounts.Accounts.Account;
 import forge.web.accounts.Logins;
 import com.google.gson.JsonObject;
 import forge.gamemodes.match.LobbySlot;
 import forge.gamemodes.match.LobbySlotType;
 import forge.gamemodes.net.event.MessageEvent;
 import forge.gamemodes.net.server.FServerManager;
-import forge.gamemodes.net.server.HostingServer;
 import forge.gamemodes.net.server.ServerGameLobby;
 import forge.util.IHasForgeLog;
 import forge.util.Localizer;
@@ -15,14 +17,20 @@ import forge.web.lobby.Lobby;
 import forge.web.protocol.BrowserChannel;
 import forge.web.protocol.ToBrowser.Address;
 import forge.web.protocol.ToBrowser.ChatLine;
+import forge.web.protocol.ToBrowser.OpenTable;
+import forge.web.protocol.ToBrowser.OpenTables;
 import forge.web.protocol.ToBrowser.Person;
 import forge.web.protocol.ToBrowser.Presence;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledFuture;
 import java.util.function.Consumer;
@@ -35,6 +43,10 @@ final class WebHub implements WebServer.Endpoint, IHasForgeLog {
     private static final int HOST_GRACE_MILLIS = 20_000;
     /** How long a drafting seat's browser may be gone before the draft host is told the player left. */
     private static final int DRAFT_HOLD_MILLIS = 15_000;
+    /** How long a room's game waits for its player, who may have closed the browser for good. */
+    private static final int ROOM_GRACE_MILLIS = 30 * 60_000;
+    /** The most rooms at once. Each may run a match of its own on this machine. */
+    static final int MOST_ROOMS = Integer.getInteger("forge.web.mostRooms", 12);
     /** Enough of the conversation for a browser that arrives late to see what was said. */
     private static final int CHAT_KEPT = 60;
     private final WebGuiBase ui;
@@ -55,6 +67,11 @@ final class WebHub implements WebServer.Endpoint, IHasForgeLog {
     /** Whether the router has agreed to forward the port. This decides how the internet link is described. */
     private volatile boolean portForwarded;
     private final Deque<ChatLine> said = new ArrayDeque<>();
+    /** Each account's data, by account id. Two rooms of one account must never hold two copies of its saves. */
+    private final Map<String, PlayerData> dataOf = new ConcurrentHashMap<>();
+    private final Object tablesLock = new Object();
+    /** The open tables as the browsers were last told. */
+    private OpenTables toldTables = new OpenTables(List.of());
 
     WebHub(final WebGuiBase ui, final long idleMillis, final Runnable onQuit) {
         this.ui = ui;
@@ -131,6 +148,12 @@ final class WebHub implements WebServer.Endpoint, IHasForgeLog {
         if (host != null) {
             return host == session;
         }
+        if (session.hasRoom()) {
+            if (session.hasGame()) {
+                return false;
+            }
+            session.closeRoom();
+        }
         host = session;
         session.becomeHost();
         netLog.info("A browser has taken the host's seat.");
@@ -140,20 +163,88 @@ final class WebHub implements WebServer.Endpoint, IHasForgeLog {
     }
 
     /**
-     * A player who logs in gets the start page with every way to play, instead of waiting for a table (Forja-Mágica). The seat is taken
-     * when it is free. On the machine running Forge it is also taken from a browser there that holds it without an account and is not
-     * playing, such as the window Forge opened at launch, so the owner can log in on the same machine.
+     * A player who logs in gets the start page with every way to play, instead of waiting for a table (Forja-Mágica). The owner, who is
+     * on the machine running Forge or has an admin account, gets the host's seat, and a friend gets a room of their own.
      */
     private synchronized void seatLoggedIn(final WebSession session, final boolean local) {
-        if (session.account() == null || host == session) {
+        if (session.account() == null || host == session || session.hasRoom()) {
             return;
         }
+        if (local || session.account().admin()) {
+            takeHostSeat(session, local);
+        }
+        if (host != session) {
+            giveRoom(session);
+        }
+    }
+
+    /**
+     * Gives a session a room if it can have one now, and otherwise returns why not. A player with an account plays with that account's data,
+     * and one without an account gets a room that is thrown away when they leave (Forja-Mágica).
+     */
+    synchronized String giveRoom(final WebSession session) {
+        if (stopping || host == session || session.hasRoom()) {
+            return null;
+        }
+        final Account account = session.account();
+        if (account != null) {
+            final WebSession other = byId.values().stream().filter(s -> s != session && s.hasRoom() && s.account() != null
+                    && s.account().id().equals(account.id())).findFirst().orElse(null);
+            if (other != null) {
+                // The account's saves are open in one place at a time. The browser the player came to last gets them, unless a game runs in the other
+                if (other.attached() && other.hasGame()) {
+                    return Localizer.getInstance().getMessage("lblWebRoomElsewhere");
+                }
+                other.closeRoom();
+                other.tellHello();
+            }
+        }
+        if (byId.values().stream().filter(WebSession::hasRoom).count() >= MOST_ROOMS) {
+            return Localizer.getInstance().getMessage("lblWebRoomsFull");
+        }
+        final Room room;
+        try {
+            room = account != null ? Room.of(dataOf.computeIfAbsent(account.id(), id -> new PlayerData(
+                    logins().accounts().dataDir(account).toFile(), AccountDecks.decks(logins().accounts(), account))))
+                    : Room.temporary(Files.createTempDirectory("forge-guest").toFile());
+        } catch (final IOException e) {
+            netLog.error(e, "Could not make a guest's room");
+            return Localizer.getInstance().getMessage("lblWebRoomFailed");
+        }
+        session.takeRoom(room);
+        netLog.info("{} has a room of their own.", session.label());
+        return null;
+    }
+
+    /** Stops what an empty room keeps running, and closes a room whose player has been gone for long, game and all. */
+    private void restRoom(final WebSession session) {
+        if (stopping || !session.hasRoom() || session.attached()) {
+            return;
+        }
+        if (!session.hasGame()) {
+            session.restRoom();
+        } else if (session.millisGone() >= ROOM_GRACE_MILLIS && byId.values().stream().noneMatch(s -> s.at() == session && s.attached())) {
+            netLog.info("{} has not come back. Their game is closed.", session.label());
+            synchronized (this) {
+                byId.values().remove(session);
+            }
+            session.closeRoom();
+        }
+    }
+
+    /**
+     * Takes the host's seat for the owner when it is free. On the machine running Forge it is also taken from a browser there that holds it
+     * without an account and is not playing, such as the window Forge opened at launch. The owner's other browser gives it up too, unless it is
+     * in a game.
+     */
+    private void takeHostSeat(final WebSession session, final boolean local) {
         final WebSession holder = host;
         if (holder != null) {
-            if (!local || !holder.onThisMachine() || holder.account() != null || holder.hasGame()) {
+            final boolean own = holder.account() != null && holder.account().id().equals(session.account().id());
+            if (holder.hasGame() || !own && (!local || !holder.onThisMachine() || holder.account() != null)) {
                 return;
             }
-            netLog.info("{} logged in on this machine and takes the host's seat from {}.", session.label(), holder.label());
+            netLog.info("{} logged in and takes the host's seat from {}.", session.label(), holder.label());
             holder.loseHost();
             host = null;
             final BrowserChannel b = holder.browser();
@@ -220,12 +311,31 @@ final class WebHub implements WebServer.Endpoint, IHasForgeLog {
         // A browser that logs in to another account gets another session, so it never continues as the account before (Forja-Mágica)
         final String key = (local ? "local:" : "remote:") + (who == null ? "" : "account:" + who.account().id() + ":") + id;
         final WebSession known = byId.get(key);
+        if (known == null && who != null) {
+            // A player who comes back in another browser goes on with the game they left (Forja-Mágica)
+            final String account = key.substring(0, key.length() - id.length());
+            for (final Map.Entry<String, WebSession> e : byId.entrySet()) {
+                final WebSession left = e.getValue();
+                if (e.getKey().startsWith(account) && !left.attached() && left.hasGame()) {
+                    byId.remove(e.getKey());
+                    byId.put(key, left);
+                    left.loggedIn(who);
+                    return left;
+                }
+            }
+        }
         if (known != null) {
             known.loggedIn(who);
             return known;
         }
         if (byId.size() >= MOST_SESSIONS) {
-            byId.values().removeIf(s -> !s.attached() && !s.hasGame() && s != host);
+            byId.values().removeIf(s -> {
+                final boolean idle = !s.attached() && !s.hasGame() && s != host;
+                if (idle) {
+                    s.closeRoom();
+                }
+                return idle;
+            });
             if (byId.size() >= MOST_SESSIONS) {
                 return null;
             }
@@ -253,6 +363,10 @@ final class WebHub implements WebServer.Endpoint, IHasForgeLog {
         letGo();
         // A seat held by a browser that never comes back would leave nobody able to set up the table
         ThreadUtil.delay(HOST_GRACE_MILLIS, this::releaseHostIfAbandoned);
+        if (session != null && session.hasRoom()) {
+            ThreadUtil.delay(HOST_GRACE_MILLIS, () -> restRoom(session));
+            ThreadUtil.delay(ROOM_GRACE_MILLIS + 1_000, () -> restRoom(session));
+        }
     }
 
     @Override
@@ -263,32 +377,35 @@ final class WebHub implements WebServer.Endpoint, IHasForgeLog {
         }
     }
 
-    /** The seated guest with this name. A session whose browser left can still hold the seat. */
-    private WebSession seatedGuest(final String name) {
+    /** The guest with this name at the owner's table. A session whose browser left can still hold the seat. */
+    private WebSession seatedGuest(final WebSession owner, final String name) {
         for (final WebSession session : byId.values()) {
-            if (session.seatedAsGuest() && name != null && name.equalsIgnoreCase(session.playerName())) {
+            if (session.at() == owner && session.seatedAsGuest() && name != null && name.equalsIgnoreCase(session.playerName())) {
                 return session;
             }
         }
         return null;
     }
 
-    private boolean drafting() {
-        final ServerGameLobby table = hostLobby();
+    private static boolean drafting(final WebSession owner) {
+        final ServerGameLobby table = owner.local().hostedLobby();
         return table != null && Lobby.drafting(table);
     }
 
-    /** The host gives a disconnected guest's seat to a waiting browser. That browser takes over the session that holds the seat. */
-    void giveSeat(final String from, final String to) {
+    /**
+     * A table's owner gives a disconnected guest's seat to a waiting browser. That browser takes over the session that holds the seat, so it
+     * cannot have an account or a room, which belong to another session.
+     */
+    void giveSeat(final WebSession owner, final String from, final String to) {
         final WebSession seat;
         final WebSession taker;
         final BrowserChannel channel;
         synchronized (this) {
-            seat = seatedGuest(from);
-            taker = byId.values().stream().filter(s -> s.attached() && s != host && !s.hasGame() && to != null && to.equalsIgnoreCase(s.playerName()))
+            seat = seatedGuest(owner, from);
+            taker = byId.values().stream().filter(s -> s.attached() && s != host && !s.hasRoom() && s.account() == null && !s.hasGame() && to != null && to.equalsIgnoreCase(s.playerName()))
                     .findFirst().orElse(null);
             channel = taker == null ? null : taker.browser();
-            if (seat == null || channel == null || seat.attached()) {
+            if (seat == null || channel == null || seat.attached() || seat.account() != null || seat.hasRoom()) {
                 return;
             }
             // Otherwise the browser that left would come back to a seat it no longer has
@@ -303,30 +420,29 @@ final class WebHub implements WebServer.Endpoint, IHasForgeLog {
         announcePresence();
     }
 
-    /** The host takes a disconnected guest's seat away, and the guest's name with it. */
-    void dropPlayer(final String name) {
-        final WebSession seat = seatedGuest(name);
-        final WebSession h = host;
+    /** A table's owner takes a disconnected guest's seat away, and the guest's name with it. */
+    void dropPlayer(final WebSession owner, final String name) {
+        final WebSession seat = seatedGuest(owner, name);
         // The draft host handles a drafter who has left. It holds the seat until the player returns
-        if (seat == null || h == null || seat.attached() || drafting()) {
+        if (seat == null || seat.attached() || drafting(owner)) {
             return;
         }
         // A match cannot lose a player, so the AI keeps playing. A table's seat opens when the guest's connection closes
-        h.local().handToAi(seat.local().webSeat());
-        seat.gameGone();
+        owner.local().handToAi(seat.local().webSeat());
+        seat.gameGone(false);
         announcePresence();
     }
 
-    /** Sends the guest in this seat of the host's table back to the waiting screen, which opens the seat. Returns false when no guest holds it. */
-    boolean releaseGuestAt(final int index) {
-        final ServerGameLobby table = hostLobby();
-        if (table == null || drafting() || index < 0 || index >= table.getNumberOfSlots()) {
+    /** Sends the guest in this seat of the owner's table back to the start page, which opens the seat. Returns false when no guest holds it. */
+    boolean releaseGuestAt(final WebSession owner, final int index) {
+        final ServerGameLobby table = owner.local().hostedLobby();
+        if (table == null || drafting(owner) || index < 0 || index >= table.getNumberOfSlots()) {
             return false;
         }
         // Find the guest by name, because a client keeps its original seat number when a seat below it is removed
-        final WebSession guest = seatedGuest(table.getSlot(index).getName());
+        final WebSession guest = seatedGuest(owner, table.getSlot(index).getName());
         if (guest != null) {
-            guest.gameGone();
+            guest.gameGone(false);
         }
         return guest != null;
     }
@@ -337,23 +453,35 @@ final class WebHub implements WebServer.Endpoint, IHasForgeLog {
         return h == null ? null : h.local().hostedLobby();
     }
 
-    /** Sends the table to every browser again, after a change that no lobby update carries. */
-    void lobbyChanged() {
-        byId.values().forEach(WebSession::lobbyChanged);
+    /** Sends the owner's table to every browser at it again, after a change that no lobby update carries. */
+    void lobbyChanged(final WebSession owner) {
+        forEachAt(owner, WebSession::lobbyChanged);
     }
 
-    /** Redraws every seat's dial after a pod player left or came back. */
-    void seatsChanged() {
-        byId.values().forEach(s -> s.eventSeat().seatsChanged());
+    /** Redraws the dial of every seat at the owner's table after a pod player left or came back. */
+    void seatsChanged(final WebSession owner) {
+        forEachAt(owner, s -> s.eventSeat().seatsChanged());
+    }
+
+    /** Everyone at a table, its owner included. */
+    private void forEachAt(final WebSession owner, final Consumer<WebSession> action) {
+        for (final WebSession session : byId.values()) {
+            if (session == owner || session.at() == owner) {
+                action.accept(session);
+            }
+        }
     }
 
     /** Shuts down every session. Guests go first, so no guest session stays open after its game. */
     synchronized void shutdown() {
         stopping = true;
         holdOpen();
-        for (final WebSession session : byId.values()) {
-            if (session != host) {
-                session.shutdown();
+        // A guest leaves its table before the table's owner closes it
+        for (final boolean guests : new boolean[] {true, false}) {
+            for (final WebSession session : byId.values()) {
+                if (session != host && guests == (session.at() != null)) {
+                    session.shutdown();
+                }
             }
         }
         if (host != null) {
@@ -368,15 +496,33 @@ final class WebHub implements WebServer.Endpoint, IHasForgeLog {
         return (int) byId.values().stream().filter(WebSession::attached).count();
     }
 
-    /** Whether the host's table is in a match. A table in a match takes no new players. */
-    boolean hostPlaying() {
-        final ServerGameLobby table = hostLobby();
-        return table != null && table.isMatchActive();
+    /** Whoever holds the host's seat, or null. A browser with no room of its own sits down at that table by itself. */
+    WebSession host() {
+        return host;
     }
 
-    boolean hostHasGame() {
-        final WebSession h = host;
-        return h != null && h.local().isHost();
+    /** The owner of an open table, by name, or null. */
+    WebSession ownerOf(final String name) {
+        return byId.values().stream().filter(s -> s.openTable() != null && name != null && name.equalsIgnoreCase(s.playerName())).findFirst().orElse(null);
+    }
+
+    /** The tables that others may sit down at, or could once their match is over. */
+    private OpenTables openTables() {
+        return new OpenTables(byId.values().stream().map(WebSession::openTable).filter(Objects::nonNull)
+                .sorted(Comparator.comparing(OpenTable::owner, String.CASE_INSENSITIVE_ORDER)).toList());
+    }
+
+    /** Tells every browser which tables are open, if that has changed. */
+    private void announceTables() {
+        final OpenTables now;
+        synchronized (tablesLock) {
+            now = openTables();
+            if (now.equals(toldTables)) {
+                return;
+            }
+            toldTables = now;
+        }
+        byId.values().forEach(session -> session.tell(now));
     }
 
     /** Whether another player here or a computer at the host's table has this name, ignoring case. */
@@ -403,9 +549,10 @@ final class WebHub implements WebServer.Endpoint, IHasForgeLog {
         return seats;
     }
 
-    /** The host's table changed. This is the only notice that a desktop or mobile player arrived or left. */
-    void seatsMayHaveChanged() {
-        if (!appSeats().stream().map(LobbySlot::getName).toList().equals(appSeatNames)) {
+    /** An owner's table changed. This is the only notice that a desktop or mobile player arrived or left. */
+    void seatsMayHaveChanged(final WebSession owner) {
+        announceTables();
+        if (owner == host && !appSeats().stream().map(LobbySlot::getName).toList().equals(appSeatNames)) {
             announcePresence();
         }
     }
@@ -418,7 +565,7 @@ final class WebHub implements WebServer.Endpoint, IHasForgeLog {
         }
         spread(new ChatLine(who, text, false));
         // Desktop and mobile players at the table read netplay's chat, and relay skips the copy that comes back because the line was already sent here
-        if (HostingServer.isHosting()) {
+        if (FServerManager.getInstance().isRunning()) {
             FServerManager.getInstance().broadcast(new MessageEvent(who, text));
         }
     }
@@ -443,6 +590,7 @@ final class WebHub implements WebServer.Endpoint, IHasForgeLog {
     /** Sends a newly arrived browser the list of who is here and the recent chat. */
     private synchronized void greet(final WebSession session) {
         session.tell(presence());
+        session.tell(openTables());
         for (final ChatLine line : said) {
             session.tell(new ChatLine(line.from(), line.text(), true));
         }
@@ -451,17 +599,18 @@ final class WebHub implements WebServer.Endpoint, IHasForgeLog {
     /** Who is on this server. Anyone still unnamed is left out. */
     private Presence presence() {
         final List<Person> people = new ArrayList<>();
+        final WebSession h = host;
         for (final WebSession session : byId.values()) {
             final String who = session.playerName();
             final boolean disconnected = !session.attached() && session.seatedAsGuest();
             if (who != null && (session.attached() || disconnected)) {
-                people.add(new Person(who, session.avatarIndex(), session.doing(), session.hosting(), disconnected));
+                people.add(new Person(who, session.avatarIndex(), session.doing(), session == h, disconnected, session.at() == null ? null : session.at().playerName(),
+                        session.hasRoom() || session.account() != null));
             }
         }
-        final WebSession h = host;
         final List<LobbySlot> apps = appSeats();
         for (final LobbySlot seat : apps) {
-            people.add(new Person(seat.getName(), seat.getAvatarIndex(), h.doing(), false, false));
+            people.add(new Person(seat.getName(), seat.getAvatarIndex(), h.doing(), false, false, h.playerName(), true));
         }
         appSeatNames = apps.stream().map(LobbySlot::getName).toList();
         return new Presence(people);
@@ -470,6 +619,7 @@ final class WebHub implements WebServer.Endpoint, IHasForgeLog {
     void announcePresence() {
         final Presence now = presence();
         byId.values().forEach(session -> session.tell(now));
+        announceTables();
     }
 
     /** Tells every browser except the host's that the host's seat has a new holder or is free. */
@@ -477,20 +627,20 @@ final class WebHub implements WebServer.Endpoint, IHasForgeLog {
         byId.values().forEach(WebSession::hostSeatChanged);
     }
 
-    /** Tells the guests waiting for a game that there is now one to join. */
-    void hostGameOpened() {
-        forEachGuest(WebSession::joinHostGame);
-    }
-
-    /** Tells the guests that their game has closed. The server stays up, so nothing else would tell them. */
-    void hostGameClosed() {
-        forEachGuest(WebSession::gameGone);
-    }
-
-    private void forEachGuest(final Consumer<WebSession> action) {
+    /** Tells the guests who wait for this owner's table that there is now one to join. */
+    void tableOpened(final WebSession owner) {
         for (final WebSession session : byId.values()) {
-            if (session != host) {
-                action.accept(session);
+            if (session != owner && session.waitsFor(owner)) {
+                session.join(owner);
+            }
+        }
+    }
+
+    /** Tells the guests at a table that it has closed. Its server stays up, so nothing else would tell them. */
+    void tableClosed(final WebSession owner) {
+        for (final WebSession session : byId.values()) {
+            if (session.at() == owner) {
+                session.gameGone(true);
             }
         }
     }

@@ -1,5 +1,6 @@
 package forge.gamemodes.puzzle;
 
+import forge.model.PlayerData;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
@@ -36,7 +37,7 @@ public class PuzzleIO {
                 final List<String> pfData = FileUtil.readFile(directory + element);
 
                 String filename = element.replace(SUFFIX_DATA, "");
-                boolean completed = FileUtil.doesFileExist(ForgeConstants.USER_PUZZLE_DIR + element.replace(SUFFIX_DATA, SUFFIX_COMPLETE));
+                boolean completed = FileUtil.doesFileExist(PlayerData.folder(ForgeConstants.USER_PUZZLE_DIR, "puzzle") + element.replace(SUFFIX_DATA, SUFFIX_COMPLETE));
 
                 // Pass file name into Puzzle so it can save the completed name to match
                 puzzles.add(new Puzzle(FileSection.parseSections(pfData), filename, completed));

@@ -2,6 +2,7 @@ package forge.gamemodes.match;
 
 import com.google.common.collect.*;
 
+import forge.util.ThreadScope;
 import forge.deck.Deck;
 import forge.game.Game;
 import forge.game.GameEndReason;
@@ -492,10 +493,7 @@ public abstract class AbstractGuiGame implements IGuiGame, IMayViewCards {
     public void awaitNextInput() {
         checkAwaitNextInputTimer();
         //delay updating prompt to await next input briefly so buttons don't flicker disabled then enabled
-        awaitNextInputTask = new TimerTask() {
-            @Override
-            public void run() {
-                FThreads.invokeInEdtLater(() -> {
+        final Runnable await = ThreadScope.wrap(() -> FThreads.invokeInEdtLater(() -> {
                     checkAwaitNextInputTimer();
                     synchronized (awaitNextInputTimer) {
                         if (awaitNextInputTask != null) {
@@ -506,7 +504,11 @@ public abstract class AbstractGuiGame implements IGuiGame, IMayViewCards {
                             awaitNextInputTask = null;
                         }
                     }
-                });
+                }));
+        awaitNextInputTask = new TimerTask() {
+            @Override
+            public void run() {
+                await.run();
             }
         };
         awaitNextInputTimer.schedule(awaitNextInputTask, 250);
@@ -573,15 +575,17 @@ public abstract class AbstractGuiGame implements IGuiGame, IMayViewCards {
         // Capture timer so stale EDT tick runnables detect cancel/restart and skip
         final Timer myTimer = new Timer("waitingTimer");
         waitingTimer = myTimer;
+        // A timer's thread has no scope of its own
+        final Runnable tick = ThreadScope.wrap(() -> FThreads.invokeInEdtLater(() -> {
+            if (waitingTimer != myTimer) {
+                return; // canceled or replaced before the EDT got to us
+            }
+            updateWaitingDisplay(forPlayer, waitingForPlayerName);
+        }));
         myTimer.schedule(new TimerTask() {
             @Override
             public void run() {
-                FThreads.invokeInEdtLater(() -> {
-                    if (waitingTimer != myTimer) {
-                        return; // canceled or replaced before the EDT got to us
-                    }
-                    updateWaitingDisplay(forPlayer, waitingForPlayerName);
-                });
+                tick.run();
             }
         }, 1000, 1000);
     }

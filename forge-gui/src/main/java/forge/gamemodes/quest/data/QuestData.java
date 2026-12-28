@@ -17,6 +17,7 @@
  */
 package forge.gamemodes.quest.data;
 
+import forge.model.PlayerData;
 import java.io.File;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -180,12 +181,12 @@ public class QuestData {
      *            the new name to set
      */
     public void rename(final String newName) {
-        File newpath = new File(ForgeConstants.QUEST_SAVE_DIR, newName + ".dat");
-        File oldpath = new File(ForgeConstants.QUEST_SAVE_DIR, this.name + ".dat");
+        File newpath = new File(PlayerData.folder(ForgeConstants.QUEST_SAVE_DIR, "quest"), newName + ".dat");
+        File oldpath = new File(PlayerData.folder(ForgeConstants.QUEST_SAVE_DIR, "quest"), this.name + ".dat");
         oldpath.renameTo(newpath);
 
-        newpath = new File(ForgeConstants.QUEST_SAVE_DIR, newName + ".dat.bak");
-        oldpath = new File(ForgeConstants.QUEST_SAVE_DIR, this.name + ".dat.bak");
+        newpath = new File(PlayerData.folder(ForgeConstants.QUEST_SAVE_DIR, "quest"), newName + ".dat.bak");
+        oldpath = new File(PlayerData.folder(ForgeConstants.QUEST_SAVE_DIR, "quest"), this.name + ".dat.bak");
         oldpath.renameTo(newpath);
 
         this.name = newName;

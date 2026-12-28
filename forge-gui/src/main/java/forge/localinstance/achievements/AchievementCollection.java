@@ -24,6 +24,7 @@ import forge.gui.GuiBase;
 import forge.gui.interfaces.IComboBox;
 import forge.localinstance.properties.ForgeConstants;
 import forge.model.FModel;
+import forge.model.PlayerData;
 import forge.player.PlayerControllerHuman;
 import forge.util.FileUtil;
 import forge.util.Localizer;
@@ -42,6 +43,10 @@ public abstract class AchievementCollection implements Iterable<Achievement> {
     public static void updateAll(final PlayerControllerHuman controller) {
         //don't update achievements if player cheated during game
         if (controller.hasCheated()) {
+            return;
+        }
+        //the achievements belong to the program's owner, not to another player it serves (Forja-Mágica)
+        if (PlayerData.current() != null) {
             return;
         }
 

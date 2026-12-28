@@ -9,6 +9,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
+import forge.util.ThreadScope;
 import forge.ImageKeys;
 import forge.LobbyPlayer;
 import forge.card.CardTypeView;
@@ -78,6 +79,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.Executor;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -146,7 +148,7 @@ public class WebGuiGame extends NetworkGuiGame {
             .on(NextGame.class, play((g, controller, n) -> controller.nextGameDecision(n.decision())));
     private final ReentrantLock mirrorLock = new ReentrantLock();
     private final ExecutorService dispatch = Executors.newSingleThreadExecutor(
-            new ThreadFactoryBuilder().setNameFormat("WebClient").setDaemon(true).build());
+            ThreadScope.factory(new ThreadFactoryBuilder().setNameFormat("WebClient").setDaemon(true).build()));
     private volatile boolean seesAll;
     /** Every card key the browser was sent in this game. The visible list is chosen from these. */
     private final Set<Integer> cardKeys = new LinkedHashSet<>();
@@ -176,15 +178,15 @@ public class WebGuiGame extends NetworkGuiGame {
     // The last of each that the browser was sent. A reloading browser gets them again, because they are sent only when they change
     private volatile Playable playable;
     private volatile ToBrowser.DrawOffer drawOffer;
-    /** Run once, when this seat's game ends. */
-    private volatile Runnable onGameOver;
+    /** Run when a game of this seat ends. */
+    private final List<Runnable> onGameOver = new CopyOnWriteArrayList<>();
     /** What the game did since the last state message, in order. Only the dispatch thread fills and empties it. */
     private final List<Record> events = new ArrayList<>();
     /** Run when the game opens. For a guest, the host decides when that happens. */
     private volatile Runnable onOpen = () -> { };
 
     public void onGameOver(final Runnable listener) {
-        onGameOver = listener;
+        onGameOver.add(listener);
     }
 
     public WebGuiGame(final PlayerSettings settings) {
@@ -390,10 +392,7 @@ public class WebGuiGame extends NetworkGuiGame {
             // Replaces finishGame from FControlGameEventHandler, which does not run here
             gameOver = true;
             send(new GameOver(score));
-            final Runnable listener = onGameOver;
-            if (listener != null) {
-                listener.run();
-            }
+            onGameOver.forEach(Runnable::run);
         }
     }
 

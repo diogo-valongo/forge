@@ -17,6 +17,7 @@
  */
 package forge.gamemodes.quest.io;
 
+import forge.model.PlayerData;
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.converters.Converter;
 import com.thoughtworks.xstream.converters.MarshallingContext;
@@ -74,7 +75,7 @@ import java.util.zip.GZIPOutputStream;
 public class QuestDataIO {
     static {
         //ensure save directory exists if this class is used
-        FileUtil.ensureDirectoryExists(ForgeConstants.QUEST_SAVE_DIR);
+        FileUtil.ensureDirectoryExists(PlayerData.folder(ForgeConstants.QUEST_SAVE_DIR, "quest"));
     }
 
     /**
@@ -413,7 +414,7 @@ public class QuestDataIO {
         try {
             final XStream xStream = QuestDataIO.getSerializer(false);
 
-            final File f = new File(ForgeConstants.QUEST_SAVE_DIR, qd.getName());
+            final File f = new File(PlayerData.folder(ForgeConstants.QUEST_SAVE_DIR, "quest"), qd.getName());
             //Copy the save file in case the save fails
             FileUtil.copyFile(f + ".dat", f + ".dat.bak");
             QuestDataIO.savePacked(f + ".dat", xStream, qd);

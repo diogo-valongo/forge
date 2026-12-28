@@ -1,5 +1,6 @@
 package forge.gamemodes.gauntlet;
 
+import forge.model.PlayerData;
 import java.io.File;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
@@ -54,8 +55,8 @@ public final class GauntletData {
     }
 
     public void rename(final String newName) {
-        File newpath = new File(ForgeConstants.GAUNTLET_DIR.userPrefLoc, newName + ".dat");
-        File oldpath = new File(ForgeConstants.GAUNTLET_DIR.userPrefLoc, name + ".dat");
+        File newpath = new File(PlayerData.folder(ForgeConstants.GAUNTLET_DIR.userPrefLoc, "gauntlet"), newName + ".dat");
+        File oldpath = new File(PlayerData.folder(ForgeConstants.GAUNTLET_DIR.userPrefLoc, "gauntlet"), name + ".dat");
         oldpath.renameTo(newpath);
 
         name = newName;

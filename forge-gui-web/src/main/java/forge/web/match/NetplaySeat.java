@@ -17,7 +17,6 @@ import forge.gamemodes.net.client.FGameClient;
 import forge.gamemodes.net.event.NetEvent;
 import forge.gamemodes.net.event.UpdateLobbyPlayerEvent;
 import forge.gamemodes.net.server.FServerManager;
-import forge.gamemodes.net.server.HostingServer;
 import forge.gamemodes.net.server.RemoteClient;
 import forge.gamemodes.net.server.RemoteClientGuiGame;
 import forge.gamemodes.net.server.ServerGameLobby;
@@ -52,7 +51,8 @@ public final class NetplaySeat implements IHasForgeLog {
     /** More seats than any table has, so the check covers every connection a table can hold. */
     private static final int MOST_SEATS = 16;
 
-    private final FServerManager server = FServerManager.getInstance();
+    /** The server of the tables this seat hosts. A session with its own room has its own (Forja-Mágica). */
+    private volatile FServerManager server = FServerManager.getInstance();
     // The fields below are set on the host UI thread or a joining task, and read from the web server's and netplay client's threads
     /** The lobby this session owns, or null when another browser is hosting the game. */
     private volatile ServerGameLobby hosted;
@@ -80,6 +80,15 @@ public final class NetplaySeat implements IHasForgeLog {
         }
     }
 
+    /** Changes the server this seat hosts tables on. The seat must be at no table. */
+    public void useServer(final FServerManager own) {
+        server = own;
+    }
+
+    public FServerManager server() {
+        return server;
+    }
+
     public ServerGameLobby hostedLobby() {
         return hosted;
     }
@@ -104,7 +113,7 @@ public final class NetplaySeat implements IHasForgeLog {
         endMatch();
         awaitOldSeatsFreed();
         // The server costs nothing to leave running, so it stays up between games
-        if (!HostingServer.isHosting()) {
+        if (!server.isRunning()) {
             NetworkLogConfig.activateNetworkLogging();
             server.startLoopbackServer();
         }
@@ -125,7 +134,7 @@ public final class NetplaySeat implements IHasForgeLog {
 
     private void openHosted(final String playerName, final WebGuiGame gui, final Runnable onUpdate,
             final BiConsumer<String, String> onChat) {
-        hosted = new ServerGameLobby();
+        hosted = new ServerGameLobby(server);
         server.setLobby(hosted);
         // The host's seat opens each game of the match, so every game is watched
         gui.whenOpened(() -> {
@@ -143,12 +152,12 @@ public final class NetplaySeat implements IHasForgeLog {
         });
         server.setLobbyListener(new HostChat(onChat));
         // The host gets chat through its own listener. A client listener would only repeat each message
-        connect(playerName, gui, onUpdate, (from, text) -> { }, () -> { });
+        connect(server, playerName, gui, onUpdate, (from, text) -> { }, () -> { });
     }
 
     /** Waits for the last table's connections to close. A seat that closes late is freed in whichever lobby is current at that time. */
     private void awaitOldSeatsFreed() {
-        if (!HostingServer.isHosting()) {
+        if (!server.isRunning()) {
             return;
         }
         final long giveUp = System.currentTimeMillis() + FREE_SEATS_TIMEOUT_MILLIS;
@@ -175,21 +184,21 @@ public final class NetplaySeat implements IHasForgeLog {
         return false;
     }
 
-    /** Takes a seat in a game another browser on this machine is hosting. Nothing is served from here. */
-    public void openGuest(final String playerName, final WebGuiGame gui,
+    /** Takes a seat in a game another browser is hosting on this server. Nothing is served from here. */
+    public void openGuest(final FServerManager table, final String playerName, final WebGuiGame gui,
             final Runnable onUpdate, final BiConsumer<String, String> onChat, final Runnable onClosed) {
         endMatch();
-        connect(playerName, gui, onUpdate, onChat, onClosed);
+        connect(table, playerName, gui, onUpdate, onChat, onClosed);
     }
 
     /** Every seat, including the host's, connects to the game as a netplay client. */
-    private void connect(final String playerName, final WebGuiGame gui,
+    private void connect(final FServerManager table, final String playerName, final WebGuiGame gui,
             final Runnable onUpdate, final BiConsumer<String, String> onChat, final Runnable onClosed) {
         joined = new ClientGameLobby();
         // AbstractGuiGame.getDeckForPlayer reads the client lobby
         gui.setClientLobby(joined);
         final CountDownLatch ready = new CountDownLatch(1);
-        client = new FGameClient(playerName, gui, FServerManager.LOOPBACK);
+        client = new FGameClient(playerName, gui, table.loopback());
         client.setDispatchExecutor(gui.dispatchExecutor());
         client.setDraftHandler(draftHandler);
         client.addLobbyListener(new ClientListener(joined, ready, onChat, onClosed, seat -> {
@@ -335,7 +344,7 @@ public final class NetplaySeat implements IHasForgeLog {
             // A draft still running keeps its timers. It would deal packs to the players at the next table
             hosted.clearCurrentEvent();
             // Late disconnects go to an empty lobby. Otherwise this table's seats would be held for a reconnect at the next table
-            server.setLobby(new ServerGameLobby());
+            server.setLobby(new ServerGameLobby(server));
         }
         if (client != null) {
             client.close();

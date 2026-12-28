@@ -1,5 +1,6 @@
 package forge.gamemodes.rogue;
 
+import forge.model.PlayerData;
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.converters.ConversionException;
 import com.thoughtworks.xstream.converters.Converter;
@@ -112,7 +113,7 @@ public class RogueIO {
 
     public static File getRogueFile(final String name) {
         ensureRogueDirectoryExists();
-        return new File(ROGUE_SAVE_DIR, name + SUFFIX_DATA);
+        return new File(PlayerData.folder(ROGUE_SAVE_DIR, "rogue"), name + SUFFIX_DATA);
     }
 
     public static File getRogueFile(final RogueRun rd) {
@@ -120,7 +121,7 @@ public class RogueIO {
     }
 
     private static void ensureRogueDirectoryExists() {
-        File dir = new File(ROGUE_SAVE_DIR);
+        File dir = new File(PlayerData.folder(ROGUE_SAVE_DIR, "rogue"));
         if (!dir.exists()) {
             dir.mkdirs();
         }
@@ -134,7 +135,7 @@ public class RogueIO {
             name.endsWith(SUFFIX_DATA) &&
             !name.startsWith(PREFIX_LOCKED) &&
             !name.equals(META_PROGRESS_FILE);
-        final File folder = new File(ROGUE_SAVE_DIR);
+        final File folder = new File(PlayerData.folder(ROGUE_SAVE_DIR, "rogue"));
         return folder.listFiles(filter);
     }
 

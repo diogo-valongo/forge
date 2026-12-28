@@ -151,7 +151,7 @@ public final class EventSeat {
         final NetworkEventView event = eventView();
         final GameType type = event != null && event.getFormat() == EventFormat.SEALED ? GameType.Sealed : GameType.Draft;
         final BrowserChannel b = session.browser();
-        if (session.hosting()) {
+        if (session.keepsDecks()) {
             final IStorage<Deck> eventDecks = FModel.getDecks().getNetworkEventDecks();
             final Deck kept;
             synchronized (DeckCatalog.DECKS) {

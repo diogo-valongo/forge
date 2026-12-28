@@ -59,7 +59,7 @@ public class WebCollectionTest extends WebHubTest {
     public void collectionDecksUseOnlyOwnedCards() throws Exception {
         final TestBrowser browser = new TestBrowser();
         browsers.add(browser);
-        sessions.connected(browser, "ana", false, new Logins.Who(ana, logins.newLogin(ana)));
+        sessions.connected(browser, "ana", true, new Logins.Who(ana, logins.newLogin(ana)));
         browser.awaitNewest("hello", h -> h.get("host").getAsBoolean(), "the logged-in player did not get the host's seat");
 
         send(browser, message("collectionOpen"));
@@ -96,7 +96,7 @@ public class WebCollectionTest extends WebHubTest {
         final int before = mine.cards().countAll();
         final TestBrowser browser = new TestBrowser();
         browsers.add(browser);
-        sessions.connected(browser, "ana", false, new Logins.Who(ana, logins.newLogin(ana)));
+        sessions.connected(browser, "ana", true, new Logins.Who(ana, logins.newLogin(ana)));
         browser.awaitNewest("hello", h -> h.get("host").getAsBoolean(), "the logged-in player did not get the host's seat");
 
         send(browser, message("collectionOpenPack", "kind", "booster:M10"));
@@ -120,7 +120,7 @@ public class WebCollectionTest extends WebHubTest {
         final int before = mine.cards().countAll();
         final TestBrowser browser = new TestBrowser();
         browsers.add(browser);
-        sessions.connected(browser, "ana", false, new Logins.Who(ana, logins.newLogin(ana)));
+        sessions.connected(browser, "ana", true, new Logins.Who(ana, logins.newLogin(ana)));
         browser.awaitNewest("hello", h -> h.get("host").getAsBoolean(), "the logged-in player did not get the host's seat");
         send(browser, message("collectionOpen"));
         final JsonObject offered = browser.awaitMatching("collection", p -> p.getAsJsonArray("starters").size() == 5,

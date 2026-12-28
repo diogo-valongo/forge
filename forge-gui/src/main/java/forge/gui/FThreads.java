@@ -1,5 +1,6 @@
 package forge.gui;
 
+import forge.util.ThreadScope;
 import forge.util.ThreadUtil;
 
 public class FThreads {
@@ -54,7 +55,7 @@ public class FThreads {
     private static int backgroundThreadCount;
     public static void invokeInBackgroundThread(final Runnable proc) {
         //start thread name with "Game" so isGuiThread() returns false on GuiMobile
-        Thread t = new Thread(proc, "Game BT" + backgroundThreadCount);
+        Thread t = new Thread(ThreadScope.wrap(proc), "Game BT" + backgroundThreadCount);
         t.setDaemon(true);
         t.start();
         backgroundThreadCount++;

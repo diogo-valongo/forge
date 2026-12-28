@@ -444,7 +444,12 @@ public class ForgePreferences extends AbstractPreferences<ForgePreferences.FPref
 
     /** Instantiates a ForgePreferences object. */
     public ForgePreferences() {
-        super(ForgeConstants.MAIN_PREFS_FILE, FPref.class);
+        this(ForgeConstants.MAIN_PREFS_FILE);
+    }
+
+    /** Settings kept in another file (Forja-Mágica: one web player's own). */
+    public ForgePreferences(final String file) {
+        super(file, FPref.class);
         // the removed Un-card setting became an exclusion of the Funny tag; saving drops the old line
         if (FileUtil.readFile(ForgeConstants.MAIN_PREFS_FILE).contains("UI_LOAD_NONLEGAL_CARDS=false")) {
             Set<String> excluded = getPrefSet(FPref.UI_EXCLUDED_SETS);

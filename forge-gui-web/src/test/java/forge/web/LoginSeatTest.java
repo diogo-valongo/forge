@@ -52,6 +52,8 @@ public class LoginSeatTest extends WebHubTest {
         window.awaitNewest("hello", h -> !h.get("host").getAsBoolean(), "Forge's window was not told it gave up the seat");
 
         final TestBrowser ana = connectAs("ana", false, "Ana");
-        Assert.assertFalse(ana.awaitNewest("hello", "the friend was never greeted").get("host").getAsBoolean(), "a friend took the owner's seat");
+        final JsonObject anaHello = ana.awaitNewest("hello", h -> h.get("host").getAsBoolean(), "the friend's login did not get a menu of its own");
+        Assert.assertFalse(anaHello.get("main").getAsBoolean(), "a friend took the owner's seat");
+        Assert.assertTrue(diogo.hello.get("main").getAsBoolean(), "the owner lost the seat to a friend");
     }
 }

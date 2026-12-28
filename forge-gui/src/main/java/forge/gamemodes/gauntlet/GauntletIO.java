@@ -1,5 +1,6 @@
 package forge.gamemodes.gauntlet;
 
+import forge.model.PlayerData;
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.converters.ConversionException;
 import com.thoughtworks.xstream.converters.Converter;
@@ -76,7 +77,7 @@ public class GauntletIO {
     }
 
     public static File getGauntletFile(final String name) {
-        return new File(ForgeConstants.GAUNTLET_DIR.userPrefLoc, name + SUFFIX_DATA);
+        return new File(PlayerData.folder(ForgeConstants.GAUNTLET_DIR.userPrefLoc, "gauntlet"), name + SUFFIX_DATA);
     }
 
     public static File getGauntletFile(final GauntletData gd) {
@@ -86,7 +87,7 @@ public class GauntletIO {
     public static File[] getGauntletFilesUnlocked(final String prefix) {
         final FilenameFilter filter = (dir, name) -> ((prefix == null || name.startsWith(prefix)) && name.endsWith(SUFFIX_DATA));
 
-        final File folder = new File(ForgeConstants.GAUNTLET_DIR.userPrefLoc);
+        final File folder = new File(PlayerData.folder(ForgeConstants.GAUNTLET_DIR.userPrefLoc, "gauntlet"));
         return folder.listFiles(filter);
     }
 

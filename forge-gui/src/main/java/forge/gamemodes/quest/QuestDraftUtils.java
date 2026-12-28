@@ -1,6 +1,7 @@
 package forge.gamemodes.quest;
 
 import com.google.common.collect.Lists;
+import forge.util.ThreadScope;
 import forge.deck.Deck;
 import forge.deck.DeckGroup;
 import forge.deck.DeckSection;
@@ -31,8 +32,18 @@ public class QuestDraftUtils {
     public static boolean TOURNAMENT_TOGGLE = false;
     public static boolean AI_BACKGROUND = false;
 
-    public static boolean matchInProgress = false;
-    private static boolean waitForUserInput = false;
+    // Each web player has their own (Forja-Mágica)
+    private static final ThreadScope.Local<Boolean> MATCH_IN_PROGRESS = new ThreadScope.Local<>(false);
+    private static final ThreadScope.Local<Boolean> WAIT_FOR_USER_INPUT = new ThreadScope.Local<>(false);
+
+    /** Whether a match of the tournament is being played or simulated. */
+    public static boolean matchInProgress() {
+        return MATCH_IN_PROGRESS.get();
+    }
+
+    public static void setMatchInProgress(final boolean value) {
+        MATCH_IN_PROGRESS.set(value);
+    }
     private static final List<DraftMatchup> matchups = new ArrayList<>();
 
     public enum Mode {
@@ -264,7 +275,7 @@ public class QuestDraftUtils {
             return;
         }
 
-        if (waitForUserInput || matchInProgress) {
+        if (WAIT_FOR_USER_INPUT.get() || matchInProgress()) {
             return;
         }
 
@@ -273,16 +284,16 @@ public class QuestDraftUtils {
         final DraftMatchup nextMatch = matchups.remove(0);
 
         if (nextMatch.hasHumanPlayer()) {
-            waitForUserInput = true;
+            WAIT_FOR_USER_INPUT.set(true);
         } else {
             if (FModel.getQuestPreferences().getPrefInt(QuestPreferences.QPref.SIMULATE_AI_VS_AI_RESULTS) == 1 || GuiBase.getInterface().isLibgdxPort()) {
                 return;
             }
             gui.disableOverlay();
-            waitForUserInput = false;
+            WAIT_FOR_USER_INPUT.set(false);
         }
 
-        matchInProgress = true;
+        MATCH_IN_PROGRESS.set(true);
 
         GameRules rules = createQuestDraftRuleset();
 
@@ -306,7 +317,7 @@ public class QuestDraftUtils {
     @SuppressWarnings("unused")
     private static void updateFromTournament(final IGuiGame gui) {
         // If Human involved launch into a UI, if not show a "Simulating" screen. And simulate the game off-thread
-        if (waitForUserInput || matchInProgress || gui == null) {
+        if (WAIT_FOR_USER_INPUT.get() || matchInProgress() || gui == null) {
             return;
         }
 
@@ -326,7 +337,7 @@ public class QuestDraftUtils {
             return;
         }
 
-        matchInProgress = true;
+        MATCH_IN_PROGRESS.set(true);
         final DeckGroup decks = FModel.getQuest().getAssets().getDraftDeckStorage().get(QuestEventDraft.DECK_NAME);
 
         boolean waitForUserInput = pairing.hasPlayer(GamePlayerUtil.getGuiPlayer());
@@ -381,13 +392,13 @@ public class QuestDraftUtils {
     }
 
     public static void continueMatches(final IGuiGame gui) {
-        waitForUserInput = false;
+        WAIT_FOR_USER_INPUT.set(false);
         update(gui);
     }
 
     public static void cancelFurtherMatches() {
-        matchInProgress = false;
-        waitForUserInput = false;
+        MATCH_IN_PROGRESS.set(false);
+        WAIT_FOR_USER_INPUT.set(false);
         matchups.clear();
         if (TOURNAMENT_TOGGLE) {
             final QuestEventDraft draft = FModel.getQuest().getAchievements().getCurrentDraft();
@@ -431,14 +442,14 @@ public class QuestDraftUtils {
     }
 
     public static boolean injectRandomMatchOutcome(boolean simHumanMatches) {
-        matchInProgress = true; // prevent the player from trying to start another match before we finish simulating results
+        MATCH_IN_PROGRESS.set(true); // prevent the player from trying to start another match before we finish simulating results
         
         QuestEventDraft qd = FModel.getQuest().getAchievements().getCurrentDraft();
 
         int pos = Arrays.asList(qd.getStandings()).indexOf(QuestEventDraft.UNDETERMINED);
         if (pos == -1) {
             // no more matches left to play
-            matchInProgress = false;
+            MATCH_IN_PROGRESS.set(false);
             return true;
         }
 
@@ -449,7 +460,7 @@ public class QuestDraftUtils {
 
         if (sid1.equals(QuestEventDraft.HUMAN) || sid2.equals(QuestEventDraft.HUMAN)) {
             if (!simHumanMatches) {
-                matchInProgress = false;
+                MATCH_IN_PROGRESS.set(false);
                 return false;
             }
         }
@@ -465,7 +476,7 @@ public class QuestDraftUtils {
 
         FModel.getQuest().save();
 
-        matchInProgress = false;
+        MATCH_IN_PROGRESS.set(false);
 
         return true;
     }

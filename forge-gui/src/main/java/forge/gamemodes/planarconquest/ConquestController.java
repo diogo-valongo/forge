@@ -17,6 +17,7 @@
  */
 package forge.gamemodes.planarconquest;
 
+import forge.model.PlayerData;
 import forge.LobbyPlayer;
 import forge.card.CardType;
 import forge.deck.CardPool;
@@ -75,7 +76,7 @@ public class ConquestController {
 
         File decksDir = new File(model.getDirectory(), "decks");
         FileUtil.ensureDirectoryExists(decksDir);
-        DeckStorage storage = new DeckStorage(decksDir, ForgeConstants.CONQUEST_SAVE_DIR);
+        DeckStorage storage = new DeckStorage(decksDir, PlayerData.folder(ForgeConstants.CONQUEST_SAVE_DIR, "conquest"));
         decks = new StorageImmediatelySerialized<>(model.getName() + " decks", storage);
     }
 
