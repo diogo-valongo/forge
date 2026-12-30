@@ -1,5 +1,6 @@
 package forge.web;
 
+import com.google.common.net.InetAddresses;
 import com.google.common.primitives.Ints;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -43,15 +44,19 @@ import io.netty.util.concurrent.GlobalEventExecutor;
 
 import java.io.File;
 import java.io.IOException;
+import java.net.Inet6Address;
+import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
 import java.util.zip.CRC32;
 
 /** The HTTP and WebSocket server on the web port. It serves the page, card images, sounds, the browsers' sockets and the netplay tunnel for desktop and mobile Forge. It listens on every interface so that a player on another machine can open a link. The token in the link is new on each launch and keeps everyone else out. */
@@ -59,6 +64,13 @@ public final class WebServer implements AutoCloseable, IHasForgeLog {
     private static final String COOKIE = "forge_token";
     /** Whether a request came from a browser on this machine, not from another machine or through a tunnel. */
     private static final AttributeKey<Boolean> LOCAL = AttributeKey.valueOf("forge.local");
+    /** Headers that only a proxy adds. Any one of them means the browser may be on another machine. */
+    private static final List<String> PROXY_HEADERS = List.of("X-Forwarded-For", "X-Forwarded-Host", "X-Forwarded-Proto", "Forwarded", "X-Real-Ip", "Via",
+            "Cf-Connecting-Ip", "Tailscale-User-Login", "Tailscale-Funnel-Request");
+    /** The names by which a browser on this machine reaches the server over loopback. */
+    private static final Pattern LOCAL_HOST = Pattern.compile("(?i)(localhost|127\\.\\d+\\.\\d+\\.\\d+|\\[::1])(:\\d+)?");
+    /** Whether the browser reached a proxy over HTTPS, so that the cookie it is given is only sent over HTTPS. */
+    private static final AttributeKey<Boolean> SECURE = AttributeKey.valueOf("forge.secure");
     private static final AttributeKey<Boolean> KEEP_ALIVE = AttributeKey.valueOf("forge.keepAlive");
     /** The account the browser is logged in to, or null (Forja-Mágica). */
     private static final AttributeKey<Logins.Who> WHO = AttributeKey.valueOf("forge.who");
@@ -163,10 +175,43 @@ public final class WebServer implements AutoCloseable, IHasForgeLog {
         return presented != null && MessageDigest.isEqual(presented.getBytes(StandardCharsets.UTF_8), token.getBytes(StandardCharsets.UTF_8));
     }
 
-    /** A loopback request that no proxy forwarded. A proxy on this machine also connects from loopback, but adds these headers. */
+    /**
+     * A loopback request that no proxy forwarded. A proxy on this machine, such as Tailscale Funnel's, also connects from loopback. It adds
+     * one of these headers, and the browser behind it asked for a public name, not for this machine's own (Forja-Mágica).
+     */
     private static boolean fromThisMachine(final ChannelHandlerContext ctx, final FullHttpRequest req) {
-        return ctx.channel().remoteAddress() instanceof InetSocketAddress a && a.getAddress() != null && a.getAddress().isLoopbackAddress()
-                && !req.headers().contains("Cf-Connecting-Ip") && !req.headers().contains("X-Forwarded-For") && !req.headers().contains("Forwarded");
+        return overLoopback(ctx) && PROXY_HEADERS.stream().noneMatch(req.headers()::contains) && LOCAL_HOST.matcher(req.headers().get(HttpHeaderNames.HOST, "")).matches();
+    }
+
+    private static boolean overLoopback(final ChannelHandlerContext ctx) {
+        return ctx.channel().remoteAddress() instanceof InetSocketAddress a && a.getAddress() != null && a.getAddress().isLoopbackAddress();
+    }
+
+    /**
+     * The address whose wrong passwords are counted together (Forja-Mágica). Through a proxy on this machine every browser connects from
+     * loopback, so the address the proxy itself added, the last one, is used. Only such a proxy is believed. An IPv6 address is cut to its
+     * first half, because one home has all the addresses under it.
+     */
+    static String clientAddress(final ChannelHandlerContext ctx, final FullHttpRequest req) {
+        final List<String> forwarded = req.headers().getAll("X-Forwarded-For");
+        if (overLoopback(ctx) && !forwarded.isEmpty()) {
+            final String chain = forwarded.get(forwarded.size() - 1);
+            final String last = chain.substring(chain.lastIndexOf(',') + 1).trim();
+            if (InetAddresses.isInetAddress(last)) {
+                return grouped(InetAddresses.forString(last));
+            }
+        }
+        return ctx.channel().remoteAddress() instanceof InetSocketAddress a && a.getAddress() != null ? grouped(a.getAddress()) : "?";
+    }
+
+    private static String grouped(final InetAddress address) {
+        return address instanceof Inet6Address && !address.isLoopbackAddress()
+                ? HexFormat.of().formatHex(address.getAddress(), 0, 8) + "::/64" : address.getHostAddress();
+    }
+
+    /** A proxy in front of the server that speaks HTTPS says so, and a cookie is then only sent over HTTPS. */
+    static boolean secure(final FullHttpRequest req) {
+        return "https".equalsIgnoreCase(req.headers().get("X-Forwarded-Proto"));
     }
 
     private static String param(final QueryStringDecoder q, final String name) {
@@ -250,6 +295,7 @@ public final class WebServer implements AutoCloseable, IHasForgeLog {
             final DefaultCookie cookie = new DefaultCookie(COOKIE, cookieToken);
             cookie.setPath("/");
             cookie.setHttpOnly(true);
+            cookie.setSecure(Boolean.TRUE.equals(ctx.channel().attr(SECURE).get()));
             cookie.setSameSite(CookieHeaderNames.SameSite.Strict);
             resp.headers().set(HttpHeaderNames.SET_COOKIE, ServerCookieEncoder.STRICT.encode(cookie));
         }
@@ -329,6 +375,7 @@ public final class WebServer implements AutoCloseable, IHasForgeLog {
                 }
                 ctx.channel().attr(WHO).set(who);
                 ctx.channel().attr(LOCAL).set(fromThisMachine(ctx, req));
+                ctx.channel().attr(SECURE).set(secure(req));
                 ctx.channel().attr(KEEP_ALIVE).set(HttpUtil.isKeepAlive(req));
                 if (!routed) {
                     routed = true;

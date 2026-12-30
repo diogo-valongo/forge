@@ -146,6 +146,11 @@ public final class Logins implements IHasForgeLog {
         }
     }
 
+    /** Forgets the wrong passwords counted for an address or other source, after a right one. */
+    public synchronized void succeeded(final String address) {
+        failures.remove(address);
+    }
+
     /** Starts a login for an account without a password, as when the admin's own browser logs in after making the first account. */
     public synchronized String newLogin(final Account account) {
         final byte[] b = new byte[32];
@@ -159,7 +164,8 @@ public final class Logins implements IHasForgeLog {
         return key;
     }
 
-    private void failed(final String address) {
+    /** Counts a wrong password from an address, or from anything else that is guessed at, such as the host password. */
+    public synchronized void failed(final String address) {
         if (failures.size() >= MOST_TRACKED && !failures.containsKey(address)) {
             failures.entrySet().stream().min((a, b) -> Long.compare(a.getValue().last, b.getValue().last))
                     .ifPresent(oldest -> failures.remove(oldest.getKey()));

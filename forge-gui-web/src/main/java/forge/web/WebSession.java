@@ -64,6 +64,8 @@ public final class WebSession implements IHasForgeLog {
     private static final int MOST_CHAT_CHARS = 500;
     /** Long enough for any name a player types, short enough to fit on a seat plate. */
     static final int MAX_NAME_LENGTH = 24;
+    /** What wrong host passwords are counted under. */
+    private static final String HOST_PASSWORD = "host-password";
     private static final AtomicInteger SESSIONS = new AtomicInteger();
     /** The commands the session handles itself. The rest belong to the table, the deck editor, the Limited pages or the match. */
     public static final Commands<WebSession> COMMANDS = new Commands<WebSession>()
@@ -675,7 +677,11 @@ public final class WebSession implements IHasForgeLog {
     private void claimHost(final BrowserChannel channel, final String password) {
         if (!mayClaimHost()) {
             netLog.info("{} may not take the host's seat.", label());
+        } else if (needsHostPassword() && sessions.logins().waitMillis(HOST_PASSWORD) > 0) {
+            channel.send(error(Localizer.getInstance().getMessage("lblWebLoginWait", (sessions.logins().waitMillis(HOST_PASSWORD) + 999) / 1000)));
         } else if (needsHostPassword() && !ServerControl.hostPasswordMatches(password)) {
+            // Counted for everyone together, because one guesser can open many browsers (Forja-Mágica)
+            sessions.logins().failed(HOST_PASSWORD);
             channel.send(error(Localizer.getInstance().getMessage("lblWebSessionWrongHostPassword")));
         } else if (!sessions.claimHost(this)) {
             channel.send(error(Localizer.getInstance().getMessage("lblWebSessionAlreadyHosting")));

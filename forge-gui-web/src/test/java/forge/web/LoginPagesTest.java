@@ -127,6 +127,31 @@ public class LoginPagesTest {
         Assert.assertEquals(post("/login", "name=Ana&password=segredo2", "http://evil.example", null).statusCode(), 403);
     }
 
+    private HttpResponse<String> postThrough(final String forwardedFor, final String password) throws Exception {
+        return http.send(HttpRequest.newBuilder(URI.create(origin() + "/login")).header("Origin", origin())
+                .header("X-Forwarded-For", forwardedFor).header("X-Forwarded-Proto", "https")
+                .POST(HttpRequest.BodyPublishers.ofString("name=Ana&password=" + password)).build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    // Fails if a stranger's wrong passwords through a tunnel lock out the friends who come through the same tunnel, or a made-up address escapes the wait
+    @Test
+    public void guessingThroughATunnelSlowsOnlyTheGuesser() throws Exception {
+        for (int i = 0; i < 5; i++) {
+            // The proxy puts the real address last. Whatever comes before it was sent by the browser
+            postThrough("198.51.100." + i + ", 203.0.113.9", "errada" + i);
+        }
+        Assert.assertEquals(postThrough("198.51.100.77, 203.0.113.9", "segredo2").statusCode(), 200, "the guesser got in with a made-up address");
+        final HttpResponse<String> friend = postThrough("203.0.113.50", "segredo2");
+        Assert.assertEquals(friend.statusCode(), 303, "a friend was locked out by someone else's guesses");
+        Assert.assertTrue(friend.headers().firstValue("Set-Cookie").orElse("").contains("; Secure"), "the login could be sent without HTTPS");
+        // One home has every IPv6 address under its first half
+        for (int i = 0; i < 5; i++) {
+            postThrough("2001:db8:1:2::" + (i + 1), "errada" + i);
+        }
+        Assert.assertEquals(postThrough("2001:db8:1:2:9:9:9:9", "segredo2").statusCode(), 200, "a guesser got in by changing its IPv6 address");
+        Assert.assertEquals(postThrough("2001:db8:1:3::1", "segredo2").statusCode(), 303);
+    }
+
     // Fails if logging out leaves the old cookie working
     @Test
     public void logoutEndsTheLogin() throws Exception {

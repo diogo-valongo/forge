@@ -127,10 +127,18 @@ public final class WebAccounts implements IHasForgeLog {
             return;
         }
         // The current password is asked for, so a browser left logged in cannot be used to take the account over
+        final String source = "account:" + me.id();
+        final long wait = logins.waitMillis(source);
+        if (wait > 0) {
+            channel.send(new ErrorMessage(Localizer.getInstance().getMessage("lblWebLoginWait", (wait + 999) / 1000)));
+            return;
+        }
         if (logins.accounts().check(me.name(), c.current()) == null) {
+            logins.failed(source);
             channel.send(error("lblWebAccountWrongPassword"));
             return;
         }
+        logins.succeeded(source);
         if (attempt(channel, () -> logins.accounts().setPassword(me, c.password()))) {
             logins.logOutEverywhere(me, who.get().key());
             channel.send(new Notice(Localizer.getInstance().getMessage("lblWebAccountPasswordChanged"), null, false));

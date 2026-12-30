@@ -37,6 +37,10 @@ public final class ImageFiles {
         final boolean backFace = key.endsWith(ImageKeys.BACKFACE_POSTFIX);
         if (backFace) {
             key = key.substring(0, key.length() - ImageKeys.BACKFACE_POSTFIX.length());
+            // The marker can hide a ".." at the end from the first check
+            if (!safeKey(key)) {
+                return null;
+            }
         }
         if (key.startsWith(ImageKeys.CARD_PREFIX)) {
             final PaperCard card = ImageUtil.getPaperCardFromImageKey(key);
