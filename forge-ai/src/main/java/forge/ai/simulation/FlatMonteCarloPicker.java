@@ -2954,6 +2954,9 @@ public final class FlatMonteCarloPicker {
                 continue;
             }
             final Card c = (Card) e;
+            if (hurtsOwnCreature(player, ts, c, combat)) {
+                continue;
+            }
             final int rank;
             if (defending) {
                 if (!combat.isBlocking(c)) {
@@ -2976,6 +2979,32 @@ public final class FlatMonteCarloPicker {
             return null; // the pump changes nothing: the creature wins (or dies) anyway, and the trick is worth more later
         }
         return best != null && applyTarget(sa, best) ? best : null;
+    }
+
+    /**
+     * Whether aiming this at the AI's own creature in a fight only loses it: removal, damage, tapping, a curse. With no
+     * opposing target Path to Exile was offered as a "trick" for the AI's own unblocked attacker, and the rollouts liked
+     * it, because an early land scores more than a small creature. Two kinds of play that leave the battlefield are for
+     * the AI's own creatures: a blink, and a bounce that saves a card that would die in this combat.
+     */
+    static boolean hurtsOwnCreature(final Player player, final SpellAbility ts, final Card mine,
+                                    final forge.game.combat.Combat combat) {
+        final ApiType api = ts.getApi();
+        if (api == ApiType.Destroy || api == ApiType.DealDamage || api == ApiType.Tap || api == ApiType.Sacrifice || ts.isCurse()) {
+            return true;
+        }
+        if (api != ApiType.ChangeZone || !ts.getParamOrDefault("Origin", "").contains("Battlefield")) {
+            return false;
+        }
+        for (SpellAbility sub = ts.getSubAbility(); sub != null; sub = sub.getSubAbility()) {
+            if (sub.getApi() == ApiType.DelayedTrigger || sub.getApi() == ApiType.ChangeZone
+                    && "Battlefield".equals(sub.getParam("Destination"))
+                    && !sub.getParamOrDefault("Origin", "").contains("Library")) {
+                return false; // it comes back
+            }
+        }
+        return !"Hand".equals(ts.getParam("Destination")) || mine.isToken() || !player.equals(mine.getOwner())
+                || !ComputerUtilCombat.combatantWouldBeDestroyed(player, mine, combat);
     }
 
     /**
@@ -3004,7 +3033,7 @@ public final class FlatMonteCarloPicker {
                 continue;
             }
             final Card c = (Card) e;
-            if (defending ? !combat.isBlocking(c) : !combat.isAttacking(c)) {
+            if ((defending ? !combat.isBlocking(c) : !combat.isAttacking(c)) || hurtsOwnCreature(player, ts, c, combat)) {
                 continue;
             }
             final boolean fighting = defending || combat.isBlocked(c) || !combat.getBlockers(c).isEmpty();
