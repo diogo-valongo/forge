@@ -20,12 +20,15 @@ import io.netty.handler.codec.http.cookie.CookieHeaderNames;
 import io.netty.handler.codec.http.cookie.DefaultCookie;
 import io.netty.handler.codec.http.cookie.ServerCookieDecoder;
 import io.netty.handler.codec.http.cookie.ServerCookieEncoder;
+import io.netty.util.concurrent.DefaultThreadFactory;
 import org.apache.commons.text.StringEscapeUtils;
 
 import java.io.IOException;
-import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -38,6 +41,14 @@ final class LoginPages implements IHasForgeLog {
     static final String LOGOUT = "/logout";
     /** The picture on the login page, which a browser that is not logged in may load. */
     static final String ICON = "/icon-192.png";
+
+    private static final int BUSY_SECONDS = 10;
+    /**
+     * Checks passwords one at a time, away from the threads that carry the games, because a check is slow on purpose. One at a time also
+     * means that guesses sent all at once are counted before the next is checked. Past the queue's end a login is turned away.
+     */
+    private static final ThreadPoolExecutor PASSWORD_CHECKS = new ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS, new ArrayBlockingQueue<>(20),
+            new DefaultThreadFactory("PasswordChecks", true));
 
     private LoginPages() {
     }
@@ -82,7 +93,7 @@ final class LoginPages implements IHasForgeLog {
                 logins.logOut(who.key());
                 netLog.info("{} logged out.", who.account().name());
             }
-            redirectWithCookie(ctx, LOGIN, "", 0, secure(req));
+            redirectWithCookie(ctx, LOGIN, "", 0, WebServer.secure(req));
             return;
         }
         if (!post) {
@@ -92,33 +103,42 @@ final class LoginPages implements IHasForgeLog {
         final QueryStringDecoder form = new QueryStringDecoder("?" + req.content().toString(StandardCharsets.UTF_8), StandardCharsets.UTF_8);
         final String name = field(form, "name");
         final String password = field(form, "password");
-        final String address = address(ctx);
+        final String address = WebServer.clientAddress(ctx, req);
         final long wait = logins.waitMillis(address);
         if (wait > 0) {
             page(ctx, name, Localizer.getInstance().getMessage("lblWebLoginWait", (wait + 999) / 1000));
             return;
         }
-        final String key = logins.logIn(address, name, password);
-        if (key == null) {
-            page(ctx, name, Localizer.getInstance().getMessage("lblWebLoginWrong"));
-            return;
+        final boolean secure = WebServer.secure(req);
+        try {
+            PASSWORD_CHECKS.execute(() -> check(ctx, logins, address, name, password, secure));
+        } catch (final RejectedExecutionException e) {
+            // More people are guessing than the server checks. The players' own sockets are not held up by it
+            page(ctx, name, Localizer.getInstance().getMessage("lblWebLoginWait", BUSY_SECONDS));
         }
-        netLog.info("{} logged in from {}.", logins.account(key).name(), address);
-        redirectWithCookie(ctx, "/", key, TimeUnit.MILLISECONDS.toSeconds(Logins.LIFETIME_MILLIS), secure(req));
+    }
+
+    /** Checks a password and answers. The answer returns to the connection's own thread by itself. */
+    private static void check(final ChannelHandlerContext ctx, final Logins logins, final String address, final String name, final String password, final boolean secure) {
+        try {
+            final String key = logins.logIn(address, name, password);
+            if (key == null) {
+                final long wait = logins.waitMillis(address);
+                page(ctx, name, wait > 0 ? Localizer.getInstance().getMessage("lblWebLoginWait", (wait + 999) / 1000)
+                        : Localizer.getInstance().getMessage("lblWebLoginWrong"));
+                return;
+            }
+            netLog.info("{} logged in from {}.", logins.account(key).name(), address);
+            redirectWithCookie(ctx, "/", key, TimeUnit.MILLISECONDS.toSeconds(Logins.LIFETIME_MILLIS), secure);
+        } catch (final IOException | RuntimeException e) {
+            netLog.warn(e, "Could not answer a login");
+            WebServer.respond(ctx, HttpResponseStatus.INTERNAL_SERVER_ERROR, new byte[0], "text/plain");
+        }
     }
 
     private static String field(final QueryStringDecoder form, final String name) {
         final List<String> values = form.parameters().get(name);
         return values == null || values.isEmpty() ? "" : values.get(0);
-    }
-
-    private static String address(final ChannelHandlerContext ctx) {
-        return ctx.channel().remoteAddress() instanceof InetSocketAddress a && a.getAddress() != null ? a.getAddress().getHostAddress() : "?";
-    }
-
-    /** A proxy in front of the server that speaks HTTPS says so, and the cookie is then only sent over HTTPS. */
-    private static boolean secure(final FullHttpRequest req) {
-        return "https".equalsIgnoreCase(req.headers().get("X-Forwarded-Proto"));
     }
 
     /** The login form, with the name typed last and an error line. */

@@ -18,13 +18,17 @@ import org.testng.annotations.Test;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
+import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.io.InputStreamReader;
+import java.net.Socket;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.net.http.WebSocket;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -94,6 +98,36 @@ public class WebServerTest {
         final HttpResponse<String> r = http.send(HttpRequest.newBuilder(URI.create(origin() + "/logs?token=secret"))
                 .header("X-Forwarded-For", "203.0.113.7").build(), HttpResponse.BodyHandlers.ofString());
         Assert.assertEquals(r.statusCode(), 403);
+    }
+
+    private String statusFor(final String host, final String moreHeaders) throws Exception {
+        // Java's own client does not let a test choose the Host header
+        try (Socket socket = new Socket("127.0.0.1", server.port())) {
+            socket.getOutputStream().write(("GET /logs?token=secret HTTP/1.1\r\nHost: " + host + "\r\n" + moreHeaders + "Connection: close\r\n\r\n")
+                    .getBytes(StandardCharsets.US_ASCII));
+            return new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.ISO_8859_1)).readLine();
+        }
+    }
+
+    // Fails if a browser that asked for a public name counts as this machine when its proxy names no address, or a browser on this machine does not
+    @Test
+    public void onlyThisMachinesOwnNamesCountAsThisMachine() throws Exception {
+        for (final String host : new String[] {"pc.example.ts.net", "127.0.0.1.evil.example", "localhost.evil.example", "192.168.0.5:" + server.port(), ""}) {
+            Assert.assertTrue(statusFor(host, "").contains(" 403"), host);
+        }
+        for (final String host : new String[] {"127.0.0.1:" + server.port(), "localhost:" + server.port(), "[::1]:" + server.port()}) {
+            Assert.assertFalse(statusFor(host, "").contains(" 403"), host);
+            Assert.assertTrue(statusFor(host, "X-Forwarded-Proto: https\r\n").contains(" 403"), host + " through a proxy");
+        }
+    }
+
+    // Fails if the link's token could be sent over plain HTTP by a browser that came over HTTPS
+    @Test
+    public void theTokenCookieIsSecureOverHttps() throws Exception {
+        final HttpResponse<String> r = http.send(HttpRequest.newBuilder(URI.create(origin() + "/?token=secret"))
+                .header("X-Forwarded-Proto", "https").build(), HttpResponse.BodyHandlers.ofString());
+        Assert.assertTrue(r.headers().firstValue("set-cookie").orElse("").contains("; Secure"));
+        Assert.assertFalse(get("/?token=secret", null).headers().firstValue("set-cookie").orElse("").contains("; Secure"));
     }
 
     // Fails if a proxied socket, such as one through a Cloudflare tunnel, counts as a browser on this machine, or a direct one does not
