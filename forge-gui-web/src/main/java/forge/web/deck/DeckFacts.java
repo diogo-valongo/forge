@@ -14,6 +14,7 @@ import forge.game.GameType;
 import forge.item.PaperCard;
 import forge.model.FModel;
 import forge.util.Localizer;
+import forge.util.TextTranslation;
 import forge.web.protocol.ToBrowser.DeckStats;
 import forge.web.protocol.ToBrowser.TypeCount;
 
@@ -109,7 +110,7 @@ public final class DeckFacts {
         if (deck == null) {
             return Localizer.getInstance().getMessage("lblWebDeckCatalogNoDeck");
         }
-        final String outOfPool = pool == null ? null : pool.getDeckConformanceProblem(deck);
+        final String outOfPool = pool == null ? null : TextTranslation.translate(pool.getDeckConformanceProblem(deck));
         if (outOfPool != null) {
             // GameFormat lists the cards on separate lines
             return Localizer.getInstance().getMessage("lblNotLegalInFormat", pool.getName(), outOfPool.replaceFirst("\n+", " ").replace("\n", ", "));
@@ -118,8 +119,8 @@ public final class DeckFacts {
             return null;
         }
         // A planar deck has no main deck, so its planes are checked instead
-        return format == GameType.Planechase ? DeckFormat.getPlaneSectionConformanceProblem(deck.get(DeckSection.Planes))
-                : format.getDeckFormat().getDeckConformanceProblem(deck);
+        return TextTranslation.translate(format == GameType.Planechase ? DeckFormat.getPlaneSectionConformanceProblem(deck.get(DeckSection.Planes))
+                : format.getDeckFormat().getDeckConformanceProblem(deck));
     }
 
     /** The cards a deck plays with: its main deck and its commanders. A Commander deck's 100 cards include both. */

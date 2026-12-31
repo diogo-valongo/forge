@@ -2,7 +2,6 @@ package forge.web.rogue;
 
 import forge.gamemodes.rogue.AetherUpgrade;
 import forge.gamemodes.rogue.RogueMetaProgress;
-import forge.gamemodes.rogue.TextHelper;
 import forge.gamemodes.rogue.effect.AetherEffect;
 import forge.web.protocol.FromBrowser.RogueAether;
 import forge.web.protocol.ToBrowser.RogueAetherUpgrade;
@@ -29,7 +28,7 @@ final class RogueAethers {
             final int rank = progress.getAetherEffectRank(work);
             final boolean open = work.isAccessibleAt(level);
             final int cost = open ? progress.nextRankCost(work) : -1;
-            works.add(new RogueWork(work.getId(), work.getDisplayName(), TextHelper.stripPreviewMarkers(work.getDescriptionWithAllRanks(rank, level)),
+            works.add(new RogueWork(work.getId(), WebRogue.translated(work.getDisplayName()), WebRogue.translated(work.getDescriptionWithAllRanks(rank, level)),
                     rank, work.getEffectiveMaxRank(level), cost < 0 ? null : cost, open && progress.canAffordNextRank(work), active.contains(work),
                     open && progress.canToggleAether(work), !open));
         }
@@ -37,7 +36,7 @@ final class RogueAethers {
         final AetherUpgrade next = progress.isDescensionModeUnlocked() ? AetherUpgrade.forLevel(level + 1) : null;
         return new RogueAetherView(progress.getTotalEchoes(), progress.getTotalSparks(), progress.getActiveAetherEffectCount(),
                 progress.getActiveAetherEffectSlots(), level, AetherUpgrade.getMaxLevel(), works,
-                next == null ? null : new RogueAetherUpgrade(next.name, next.description, next.sparkCost, next.echoCost, progress.canAffordUpgrade(next)),
+                next == null ? null : new RogueAetherUpgrade(WebRogue.translated(next.name), WebRogue.translated(next.description), next.sparkCost, next.echoCost, progress.canAffordUpgrade(next)),
                 progress.isDescensionModeUnlocked());
     }
 
@@ -62,7 +61,7 @@ final class RogueAethers {
             case "upgrade" -> {
                 final AetherUpgrade next = progress.isDescensionModeUnlocked() ? AetherUpgrade.forLevel(progress.getAetherUpgradeLevel() + 1) : null;
                 if (next != null && progress.purchaseAetherUpgrade(next.level)) {
-                    return new String[] { WebRogue.text("lblRogueAetherUpgradeUnlocked"), WebRogue.text("lblRogueUnlockedAetherUpgrade", next.name, next.description) };
+                    return new String[] { WebRogue.text("lblRogueAetherUpgradeUnlocked"), WebRogue.text("lblRogueUnlockedAetherUpgrade", WebRogue.translated(next.name), WebRogue.translated(next.description)) };
                 }
             }
             case "reset" -> {

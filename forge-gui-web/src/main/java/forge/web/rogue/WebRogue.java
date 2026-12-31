@@ -15,6 +15,7 @@ import forge.gamemodes.rogue.flow.RogueStart;
 import forge.item.PaperCard;
 import forge.util.IHasForgeLog;
 import forge.util.Localizer;
+import forge.util.TextTranslation;
 import forge.web.WebGuiBase;
 import forge.web.WebSession;
 import forge.web.WebSession.Menu;
@@ -272,8 +273,8 @@ public final class WebRogue implements IHasForgeLog {
             final PaperCard card = deck.getCommanderCard();
             final String commander = deck.getCommanderCardName();
             commanders.add(new RogueCommanderRow(deck.getName(), commander, card == null ? null : card.getImageKey(false),
-                    blankToNull(deck.getDescription()), blankToNull(deck.getThemeDescription()), deck.isUnlocked(),
-                    deck.isUnlocked() ? null : deck.getUnlockDescription(),
+                    blankToNull(translated(deck.getDescription())), blankToNull(translated(deck.getThemeDescription())), deck.isUnlocked(),
+                    deck.isUnlocked() ? null : translated(deck.getUnlockDescription()),
                     deck.getStartDeck() == null ? 0 : deck.getStartDeck().getMain().countAll(), progress.getRunsWonWithCommander(commander),
                     progress.isDescensionModeUnlocked() ? progress.getMaxDescensionUnlocked(commander) : 0));
         }
@@ -324,6 +325,11 @@ public final class WebRogue implements IHasForgeLog {
 
     static String blankToNull(final String text) {
         return text == null || text.isBlank() ? null : text;
+    }
+
+    /** What the mode's rules word in English, without the markers of the card previews and in the player's language. */
+    static String translated(final String text) {
+        return text == null ? null : TextTranslation.translate(TextHelper.stripPreviewMarkers(text).replace("**", ""));
     }
 
     static String text(final String key, final Object... args) {

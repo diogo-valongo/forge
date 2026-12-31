@@ -1,0 +1,1050 @@
+# Portuguese (Brazil) texts for content that Forge holds in English: stories, events, tutorials and effects of the game modes.
+# One text per line: the English text exactly as the game writes it, a tab, and the translation. \n is a line break.
+# {0}, {1}... stand for a part that changes, such as a number or a name. A text without a line here stays in English.
+After Dusk	Depois do Crepúsculo
+Rain drives you into an isolated mansion after midnight. Claw marks score the doors along the upper hall, and something heavy paces inside the walls.	A chuva leva você a uma mansão isolada depois da meia-noite. Marcas de garras riscam as portas do corredor de cima, e algo pesado anda por dentro das paredes.
+Turn insane	Enlouquecer
+By dawn, the house has filled your sleep with nightmares that follow you outside.	Ao amanhecer, a casa encheu o seu sono de pesadelos que seguem você até lá fora.
+Explore mansion	Explorar a mansão
+The mansion's traps draw blood before you reach the front door again.	As armadilhas da mansão tiram sangue antes que você alcance de novo a porta da frente.
+Feed monsters	Alimentar os monstros
+You cast every scrap of white magic into the walls. Some ancient horrors, now feeling kind of sated, crawl free and follow you.	Você lança nas paredes cada resto de magia branca. Alguns horrores antigos, agora meio saciados, rastejam para fora e seguem você.
+Ambush!	Emboscada!
+An Omenpath tears open across the Trail. Armed raiders pour through, and their leader levels a blade at you. "Your Gold or your life, Commander. Choose."	Uma Trilha dos Presságios se abre no meio da Senda. Saqueadores armados saem dele aos montes, e o líder aponta uma lâmina para você. "Seu Ouro ou sua vida, Comandante. Escolha."
+Fight	Lutar
+You drive the ambushers back through the Omenpath.	Você empurra os saqueadores de volta pela Trilha dos Presságios.
+Bribe	Subornar
+The leader pockets your payment. "Good choice, maggot." He orders the raiders back through the Omenpath.	O líder embolsa o pagamento. "Boa escolha, verme." Ele manda os saqueadores voltarem pela Trilha dos Presságios.
+Among Murderers	Entre Assassinos
+A noble lies dead beside an overturned goblet in a candlelit manor. The guests lock the doors while servants search the halls, and each accusation points to a different suspect.	Um nobre jaz morto ao lado de uma taça virada em uma mansão à luz de velas. Os convidados trancam as portas enquanto os criados vasculham os corredores, e cada acusação aponta para um suspeito diferente.
+Investigate	Investigar
+You find an object that ties one guest to the murder with no doubt and keep it as evidence.	Você encontra um objeto que liga, sem nenhuma dúvida, um dos convidados ao assassinato e o guarda como prova.
+Confess	Confessar
+You give the guests the confession they want. Word of your suspected guilt follows you into every battle.	Você dá aos convidados a confissão que eles querem. A notícia da sua suposta culpa segue você em todas as batalhas.
+Hire	Contratar
+After a few discreet payments, the sharp-eyed detectives give their answers before you leave the manor.	Depois de alguns pagamentos discretos, os detetives de olhar afiado dão suas respostas antes que você deixe a mansão.
+Bending Destiny	Dobrando o Destino
+At a weathered roadside shrine, a traveler unrolls a set of lesson scrolls beside the fire. They offer to share the road or leave the scrolls in your care.	Em um santuário desgastado à beira da estrada, alguém em viagem desenrola um conjunto de pergaminhos de lições ao lado do fogo e se oferece para dividir a estrada ou deixar os pergaminhos com você.
+Walk together	Caminhar em companhia
+The traveler shoulders their pack and joins you as an Ally.	A pessoa põe a mochila nas costas e se junta a você como Aliado.
+Study	Estudar
+You pack the lesson scrolls for the road ahead.	Você guarda os pergaminhos de lições para a estrada adiante.
+Breaking the Old Laws	Quebrando as Velhas Leis
+A horned demon waits beside a cracked lawstone, its surface scored where binding runes were cut away. "All these laws, all these rules... for what?" the demon asks. "I think it's time for me to break these chains for you. Just for a little price."	Um demônio de chifres espera ao lado de uma pedra da lei rachada, com a superfície marcada onde as runas de selamento foram arrancadas. "Todas essas leis, todas essas regras... para quê?", pergunta o demônio. "Acho que está na hora de eu quebrar essas correntes para você. Só por um precinho."
+Duplicate	Duplicar
+The demon cuts your palm and presses the chosen card into the blood. Copies peel away from it.	O demônio corta a palma da sua mão e pressiona a carta escolhida contra o sangue. Cópias se desprendem dela.
+Black Market	Mercado Negro
+The demon seals the hidden market again when your business is done.	O demônio volta a selar o mercado oculto quando você termina seus negócios.
+Partner Up	Formar parceria
+The pact scars you for life. But a legendary partner answers your command.	O pacto deixa em você uma cicatriz para a vida toda. Mas um parceiro lendário atende ao seu comando.
+Burrowed into Trouble	Encrenca na Toca
+A trader's caravan creaks beneath the weight of iron cages. Squirrels, otters, raccoons, and other small woodland creatures peer out with wide, mournful eyes while the trader smiles and watches you closely.	A caravana de um mercador range sob o peso de gaiolas de ferro. Esquilos, lontras, guaxinins e outros bichinhos da floresta espiam com olhos arregalados e tristes, enquanto o mercador sorri e observa você de perto.
+Browse	Ver as ofertas
+The trader bolts the cages after your bargaining ends, then sends the caravan rattling down the Trail.	O mercador tranca as gaiolas quando a negociação termina e manda a caravana sacolejando pela Senda.
+Free	Libertar
+You smash the cages and scare the trader away, screaming and sobbing. With wounded pride, you let the cute Woodland leaders follow you.	Você arrebenta as gaiolas e espanta o mercador, que foge aos gritos e soluços. Com o orgulho ferido, você deixa os fofos líderes da floresta seguirem você.
+Sell	Vender
+The trader leads away the creatures you surrender eagerly, laughing a little, and presses a purse into your hand.	O mercador leva, animado, as criaturas que você entrega, rindo um pouco, e põe uma bolsa de moedas na sua mão.
+Crooked Counsel	Conselho Tortuoso
+An old wizard, once a cherished friend, blocks the road beneath a black stone tower. "The shadow rises in the east," he murmurs. "Stand against it if you must... but it wouldn't be wise, my friend."	Um velho mago, um dia um amigo querido, bloqueia a estrada ao pé de uma torre de pedra preta. "A sombra se ergue no leste", murmura ele. "Resista a ela, se precisar... mas não seria sábio."
+Rally the Free Peoples	Reunir os Povos Livres
+You reject the wizard's offer and send word to those still willing to resist.	Você recusa a oferta do mago e manda avisar quem ainda está disposto a resistir.
+Join with the Dark Lord	Unir-se ao Senhor do Escuro
+Dark riders close around you. Allies that once followed your banner abandon the road.	Cavaleiros sombrios fecham o cerco ao seu redor. Aliados que antes seguiam o seu estandarte abandonam a estrada.
+Keep to your own path	Seguir o seu próprio caminho
+The ring burns cold against your palm, yours, your precious, as you leave the wizard behind without even looking back.	O anel queima frio contra a palma da sua mão, seu, seu precioso, enquanto você deixa o mago sem nem olhar para trás.
+Distortion	Distorção
+The Trail folds back on itself. Loose stones hang in the air while the Omenpath ahead opens sideways across the ground.	A Senda se dobra sobre si mesma. Pedras soltas pairam no ar, enquanto a Trilha dos Presságios à frente se abre de lado no chão.
+Embrace	Aceitar
+The distortion races down the Trail. Side paths collapse, leaving chests where their entrances stood, and a curse marks the Planebounds ahead.	A distorção corre pela Senda. Caminhos laterais desabam, deixando baús onde ficavam as entradas, e uma maldição marca os Planebounds à frente.
+Endure	Resistir
+You force the Trail straight. A trace of the distortion remains, leaving less to claim from the battles ahead.	Você endireita a Senda à força. Um vestígio da distorção permanece e deixa menos a ganhar nas próximas batalhas.
+Drifted Away	À Deriva
+Smoke rises from a fresh crash site beside the Trail. The pilot lies unconscious near the wreck, blood soaking through a torn flight suit, while the vehicle's engine still hums.	Sobe fumaça de um local de queda recente ao lado da Senda. O piloto está inconsciente perto dos destroços, com sangue encharcando o traje rasgado, enquanto o motor do veículo ainda ronca.
+Rescue	Resgatar
+Pulling the pilot clear leaves you bleeding. They wake before sunset and choose to follow you.	Puxar o piloto para longe deixa você sangrando. Ele acorda antes do pôr do sol e decide seguir você.
+Steal	Roubar
+You coax the damaged vehicle back to life and take it with you, leaving the pilot helpless on the road.	Com jeito, você faz o veículo danificado voltar à vida e o leva embora, deixando o piloto indefeso na estrada.
+Eternal Crusade	Cruzada Eterna
+Armored giants march wordless through a shattered outpost beneath failing lumen lights. Something claws from inside a sealed chamber while soldiers kneel before a throne wired into the wall.	Gigantes de armadura marcham calados por um posto avançado destruído, sob luzes que falham. Algo arranha por dentro de uma câmara lacrada, enquanto soldados se ajoelham diante de um trono ligado por fios à parede.
+Secure Specimen	Capturar o espécime
+You open the containment chamber. The Tyranid inside is obedient enough (for now) to lower its claws and follows you.	Você abre a câmara de contenção. O Tiranídeo lá dentro é obediente o bastante (por enquanto) para baixar as garras e seguir você.
+Join Space Marines	Juntar-se aos Space Marines
+You kneel with the crusade. It accepts your oath and drills you in the Codex Astartes.	Você se ajoelha com a cruzada. Ela aceita o seu juramento e treina você no Codex Astartes.
+Offer Sacrifice	Oferecer um sacrifício
+The throne literally consumes the creatures you chose. Its ancient machinery starts with a low, steady hum.	O trono literalmente consome as criaturas que você escolheu. O maquinário antigo começa a funcionar com um zumbido grave e constante.
+Final Preparations	Últimos Preparativos
+At the edge of the world, crystal light spills across the city, still glowing as if nothing could ever end. Mercenaries laugh over cheap drinks and weary travelers barter for one last advantage. Every smile carries the quiet knowledge that by morning, you and half these folks may be gone.	Na borda do mundo, uma luz de cristal se derrama sobre a cidade, ainda brilhando como se nada pudesse acabar. Mercenários riem tomando bebidas baratas, e viajantes cansados barganham por uma última vantagem. Cada sorriso carrega a certeza silenciosa de que, pela manhã, você e metade dessa gente podem não estar mais aqui.
+Visit Smith	Visitar a ferraria
+When you step away, the smith banks the forge and closes the stall.	Quando você se afasta, a ferraria apaga a forja e fecha a barraca.
+Learn Summoning	Aprender invocação
+You complete the summoning circle. A summoned creature steps across its boundary and waits for your order.	Você completa o círculo de invocação. Uma criatura invocada atravessa o limite dele e espera a sua ordem.
+Level Up	Subir de nível
+The mercenaries drill you until your legs shake. After a full night's rest, you wake stronger.	Os mercenários treinam você até as suas pernas tremerem. Depois de uma noite inteira de descanso, você acorda mais forte.
+A suspicious figure in a patched coat spreads your deck across a roadside table. "Worthless" they sneer. "Let me show you the cards that change games."	Uma figura suspeita com um casaco remendado espalha o seu deck sobre uma mesa à beira da estrada. "Inútil", zomba. "Deixe eu mostrar as cartas que mudam o jogo."
+Trust blindly	Confiar cegamente
+The cardsharp sweeps your discarded cards from the table and hands over your replacements.	A figura recolhe da mesa as cartas descartadas e entrega as substitutas.
+Choose wisely	Escolher com cuidado
+The figure folds the roadside table and slips into the next Omenpath.	A figura dobra a mesa e some na próxima Trilha dos Presságios.
+Ground Zero	Marco Zero
+A rusted vault door juts from a crater beside the Trail. Inside, bobbleheads rattle in a cracked display case beside a humming workbench, while fresh tracks lead back into the irradiated wasteland.	Uma porta enferrujada de abrigo desponta de uma cratera ao lado da Senda. Lá dentro, bonecos cabeçudos chacoalham em uma vitrine rachada, ao lado de uma bancada que zumbe, enquanto rastros recentes levam de volta ao ermo irradiado.
+Loot something S.P.E.C.I.A.L.	Saquear algo S.P.E.C.I.A.L.
+The bobbleheads knock together as you carry them out of the vault.	Os bonecos cabeçudos batem uns nos outros enquanto você os carrega para fora do abrigo.
+Use Workbench	Usar a bancada
+The workbench sparks to life. Repaired robots climb down and follow you into the wasteland.	A bancada ganha vida em meio a faíscas. Robôs consertados descem dela e seguem você pelo ermo.
+Explore Wasteland	Explorar o ermo
+Radioactive dust settles over the tracks behind you. Anything that followed you into the wasteland returns changed.	A poeira radioativa cobre os rastros atrás de você. Tudo o que seguiu você até o ermo volta mudado.
+Once Upon a Time at an Infamous Junction	Era uma Vez em uma Junção Infame
+Wanted posters cover the walls of a badlands town. The sheriff watches the bank from an empty street while a rancher offers payment for cattle lost in the scrub.	Cartazes de procurado cobrem as paredes de uma cidade dos ermos. O xerife vigia o banco de uma rua vazia, enquanto um rancheiro oferece pagamento por gado perdido no mato.
+Raise a Gang	Montar um bando
+By sundown your crew prepared for life as outlaws, ready to take what's rightfully theirs.	Ao pôr do sol, seu grupo já está preparado para a vida fora da lei e para tomar o que é seu por direito.
+Rob the Local Bank	Roubar o banco local
+You ride out under gunfire with a torn coat and the bank's strongbox strapped behind your saddle.	Você sai a galope debaixo de tiros, com o casaco rasgado e o cofre do banco amarrado atrás da sela.
+Rope the Lost Cattle	Laçar o gado perdido
+Lost, But not Forgotten	Perdidos, mas Não Esquecidos
+Fresh boot prints cross the dust ahead of your torch in the dungeon. Voices carry from a side passage, while a narrow stairway descends beyond the edge of the light.	Pegadas recentes cruzam a poeira à frente da sua tocha na masmorra. Vozes chegam de uma passagem lateral, enquanto uma escada estreita desce para além do limite da luz.
+Stumble Into Party	Topar com um grupo
+An adventuring party steps from the side passage. After a wary exchange, they agree to travel with you.	Um grupo de aventureiros sai da passagem lateral. Depois de uma conversa desconfiada, eles concordam em viajar com você.
+A veteran adventurer drills you beside the dying torch. When the lesson ends, they pocket their fee and leave.	Um aventureiro veterano treina você ao lado da tocha quase apagada. Quando a lição termina, ele embolsa o pagamento e vai embora.
+Venture deeper	Aventurar-se mais fundo
+You descend until the last torchlit step disappears overhead.	Você desce até que o último degrau iluminado pela tocha desapareça lá em cima.
+Lost	À Perdição
+The Omenpath tears at your body. Your hands turn transparent, and each step leaves a fading copy behind you.	A Trilha dos Presságios rasga o seu corpo. Suas mãos ficam transparentes, e cada passo deixa para trás uma cópia sua que se desfaz.
+Depart	Partir
+You let the distortion pull you from the Trail. Your forces continue without you until you return.	Você deixa a distorção puxar você para fora da Senda. Suas forças continuam sem você até a sua volta.
+Persist	Persistir
+You force yourself to remain. The distortion leaves a weakness that does not fade.	Você se obriga a ficar. A distorção deixa uma fraqueza que não passa.
+Replace	Substituir
+Merchant Caravan	Caravana de Mercadores
+A line of painted wagons pulls off the Trail and unfolds into a roadside market. Merchants raise canvas awnings over crates from distant planes.	Uma fila de carroças pintadas sai da Senda e se transforma em um mercado de beira de estrada. Mercadores erguem toldos de lona sobre caixotes de planos distantes.
+Browse Their Wares	Ver as mercadorias
+The merchants fold their awnings when you step away, and the caravan returns to the Trail.	Os mercadores recolhem os toldos quando você se afasta, e a caravana volta para a Senda.
+Rob Them	Roubar os mercadores
+The merchants fight back. When the wagons retreat, their strongbox is in your hands and blood runs down your sleeve.	Os mercadores reagem. Quando as carroças recuam, o cofre deles está nas suas mãos e o sangue escorre pela sua manga.
+Rain runs down the neon signs of Towashi. Steel rings in an alley below the rooftops, and incense drifts from a shrine wedged between chrome towers.	A chuva escorre pelos letreiros de neon de Towashi. O aço ressoa em um beco abaixo dos telhados, e o incenso flutua de um santuário espremido entre torres cromadas.
+Path of the Samurai	Caminho do Samurai
+At dawn, the dojo master closes the doors and bows you back onto the street.	Ao amanhecer, o mestre do dojo fecha as portas e, com uma reverência, devolve você à rua.
+Path of the Ninja	Caminho do Ninja
+The rooftop trials leave scars. The clan teaches you how to strike unseen.	As provações nos telhados deixam cicatrizes. O clã ensina você a atacar sem ser visto.
+Path of Inner Peace	Caminho da Paz Interior
+You let the shrine's wisdom settle over you as you step back into the rain.	Você deixa a sabedoria do santuário assentar enquanto volta para a chuva.
+On the Edge	No Limite
+A city-sized spacecraft drifts beyond the Omenpath, its running lights still blinking across a scarred hull. An open docking bay passes close enough to reach before the ship slides back into the dark.	Uma nave do tamanho de uma cidade flutua além da Trilha dos Presságios, com as luzes ainda piscando no casco marcado. Uma doca aberta passa perto o bastante para ser alcançada antes que a nave volte para a escuridão.
+Hijack	Sequestrar
+You catch the drifting craft before it shears away and make it your own.	Você alcança a nave à deriva antes que ela se afaste e toma posse dela.
+Board	Embarcar
+You invoke the ship's still functioning hyperdrive and come back out somewhere else on the route entirely.	Você aciona o hiperpropulsor da nave, que ainda funciona, e sai em um ponto completamente diferente da rota.
+Scavenge	Vasculhar
+Sharp hull plates cut through your gear before you make it back to the airlock.	Placas afiadas do casco cortam o seu equipamento antes que você consiga voltar à câmara de ar.
+Planar Exchange	Troca Planar
+A circular portal opens beside the Trail. Beyond it, unfamiliar relics and sealed scrolls cover a stone counter beside an empty offering tray.	Um portal circular se abre ao lado da Senda. Do outro lado, relíquias desconhecidas e pergaminhos lacrados cobrem um balcão de pedra, ao lado de uma bandeja de oferendas vazia.
+Make the Exchange	Fazer a troca
+The portal takes the cards you chose and drops unfamiliar replacements at your feet.	O portal leva as cartas que você escolheu e larga substitutas desconhecidas aos seus pés.
+Stay Put	Ficar onde está
+You decide not to risk it.	Você decide não arriscar.
+Planar Rift	Fenda Planar
+A jagged rift splits the air beside the Trail. Heat rolls from its center while glassy residue hardens along the edges.	Uma fenda irregular parte o ar ao lado da Senda. O calor sai do centro, enquanto um resíduo vítreo endurece nas bordas.
+Enter the Rift	Entrar na fenda
+You step through. Rift energy settles into your muscles and remains, even after the tear closes.	Você atravessa. A energia da fenda se assenta nos seus músculos e permanece, mesmo depois que o rasgo se fecha.
+Harvest the Energy	Colher a energia
+You scrape the hardened residue into a pouch and sell it before it cools.	Você raspa o resíduo endurecido para dentro de uma bolsinha e o vende antes que esfrie.
+Planar Tribute	Tributo Planar
+An altar of fused stone blocks the Trail. Its empty slots flare whenever you draw near. It seems to demand something before letting you pass.	Um altar de pedra fundida bloqueia a Senda. Os encaixes vazios brilham sempre que você se aproxima. Ele parece exigir algo antes de deixar você passar.
+Sacrifice	Sacrificar
+The altar swallows the cards you chose and sinks back into the road.	O altar engole as cartas que você escolheu e afunda de volta na estrada.
+Give and take	Dar e receber
+After the exchange, unfamiliar cards lie where the altar stood.	Depois da troca, há cartas desconhecidas onde ficava o altar.
+Satchel	Bolsa
+A leather satchel lies beneath a fallen pillar, its clasp stamped with a Planeswalker symbol. Dust covers everything except the handle.	Uma bolsa de couro está debaixo de um pilar caído, com o fecho marcado por um símbolo de Planeswalker. A poeira cobre tudo, menos a alça.
+Open the Satchel	Abrir a bolsa
+You return to the Trail after opening the hidden chest.	Você volta para a Senda depois de abrir o baú escondido.
+Street of Concealment	Rua da Ocultação
+Rain beads on the brass doors of a shuttered club while brass horns mutter somewhere. Capenna....again... In the cellar of the club, a devil in a tailored coat slides a new contract across the table. "Missed me?" he says with a grin.	Gotas de chuva se juntam nas portas de latão de um clube fechado, enquanto metais murmuram em algum lugar. Capenna... de novo... No porão do clube, um diabo de casaco sob medida desliza um novo contrato pela mesa. "Sentiu minha falta?", diz ele com um sorriso.
+Accept	Aceitar
+The devil signs beneath your name. Your forces slip through every battle line and lose the power to hold one.	O diabo assina embaixo do seu nome. Suas forças passam por qualquer linha de batalha e perdem o poder de defender uma.
+Decline	Recusar
+You leave the contract unsigned and climb back to the rain-soaked avenue.	Você deixa o contrato sem assinar e sobe de volta para a avenida encharcada de chuva.
+Street of Greed	Rua da Ganância
+Coins cover a roulette table in the back room of a New Capenna casino. Not this again... A devil taps the contract beside them. "Well if it isn't my favourite Teferi puppet." they say. "Only the best deals for you, my friend."	Moedas cobrem uma roleta na sala dos fundos de um cassino de Nova Capenna. De novo isso... Um diabo bate com o dedo no contrato ao lado delas. "Ora, se não é o meu fantoche favorito do Teferi", diz ele. "Só os melhores negócios para você."
+You put your signature. From then on, every attempt to restore your strength fails.	Você põe a sua assinatura. Daí em diante, toda tentativa de recuperar as suas forças falha.
+You push the contract back across the table and leave the casino for good.	Você empurra o contrato de volta pela mesa e deixa o cassino para sempre.
+Street of Forcefulness	Rua da Força Bruta
+How...how do you always end up here?? Behind a New Capenna fight club, a devil lays a contract across a scarred desk. "Surprise. It's your favourite devil offering your favourite deals."	Como... como é que você sempre acaba aqui?? Atrás de um clube de luta de Nova Capenna, um diabo põe um contrato sobre uma mesa marcada. "Surpresa. É o seu diabo favorito com os seus negócios favoritos."
+The devil stamps the contract, and your spells come more easily.	O diabo carimba o contrato, e as suas mágicas ficam mais fáceis.
+You leave the contract on the desk and walk back through the club.	Você deixa o contrato na mesa e volta pelo clube.
+Shrine	Santuário à Beira da Senda
+A crumbling shrine pulses faintly beside the Trail. Near its base, warm light escapes through symbols cut too low to read while standing.	Um santuário em ruínas pulsa fraco ao lado da Senda. Perto da base, uma luz quente escapa por símbolos gravados baixo demais para serem lidos em pé.
+Kneel	Ajoelhar-se
+You leave the hidden Sanctum as the shrine wall seals behind you.	Você deixa o Santuário escondido enquanto a parede se fecha atrás de você.
+Trapped in the Lair	Sem Saída no Covil
+You stumble into a dark tunnel as black flesh closes across the passage behind you. Ahead, a massive beast prowls among clusters of living tissue rooted in the floor.	Você entra aos tropeços em um túnel escuro, e uma carne preta fecha a passagem atrás de você. À frente, uma fera enorme ronda entre aglomerados de tecido vivo enraizados no chão.
+Slay	Matar
+The beast's claws tear into you before it falls. You butcher the carcass and carry its meat back to the Trail.	As garras da fera rasgam você antes que ela caia. Você corta a carcaça e leva a carne de volta para a Senda.
+Tame	Domar
+The beast wounds you as you approach. You hold your ground until it lets you rest a hand against its muzzle, then it follows you from the lair.	A fera fere você quando você se aproxima. Você se mantém firme até que ela deixe você apoiar a mão no focinho dela, e então ela segue você para fora do covil.
+Examine	Examinar
+You press a sample from the tunnel floor against your arm. It burrows beneath your skin, and the creatures you summon can merge with other bodies.	Você pressiona contra o braço uma amostra do chão do túnel. Ela se enterra sob a sua pele, e as criaturas que você invoca passam a poder se fundir a outros corpos.
+Wandering Healer	Curandeiro Andarilho
+A healer has pitched a canvas tent beside the Trail. Bottles clink inside a wooden case as they inspect your injuries and name their price.	Um curandeiro montou uma tenda de lona ao lado da Senda. Frascos tilintam em uma caixa de madeira enquanto ele examina as suas feridas e diz o preço.
+Receive Healing Potion	Tomar a poção de cura
+The potion tastes disgustingly of rust and bitter roots. Warmth returns to your limbs.	A poção tem um gosto nojento de ferrugem e raízes amargas. O calor volta aos seus membros.
+Treat Wounds	Tratar os ferimentos
+The healer cleans each wound and binds it with silver-threaded cloth.	O curandeiro limpa cada ferimento e o enfaixa com um tecido de fios de prata.
+Strengthen	Fortalecer
+The healer traces a ward across your skin. Once the glow fades, you shoulder your gear without its usual strain.	O curandeiro traça uma proteção sobre a sua pele. Quando o brilho some, você põe o equipamento nas costas sem o esforço de sempre.
+You wave the healer away.	Você dispensa o curandeiro com um gesto.
+Map Navigation	Navegação no mapa
+Rogue Commander is a roguelite deckbuilding format. Start with an open-ended start deck, then embark on a Run, battling against the Planebounds to earn new cards, Gold and other rewards as you go.	Rogue Commander é um formato roguelite de construção de deck. Você começa com um deck inicial aberto e parte em uma Jornada, lutando contra os Planebounds para ganhar novas cartas, Ouro e outras recompensas pelo caminho.
+Win matches to progress until the final Boss, but I have to warn you: lost life is not restored after each battle!	Vença partidas para avançar até o Chefe final, mas preciso avisar: a vida perdida não é restaurada depois de cada batalha!
+Before you lies the Trail I found for you. A network of so-called 'Omenpaths', letting you travel between Planes. Yes, even without a Spark. Thank you, Phyrexian Invasion.\nYou can use the mouse wheel to zoom in on the Plane cards.\nEach Run will be a different Trail, with different opponents, encounters and Planes.	À sua frente está a Senda que encontrei para você. Uma rede das chamadas 'Trilhas dos Presságios', que permitem viajar entre os Planos. Sim, até sem uma Centelha. Obrigado, Invasão Phyrexiana.\nVocê pode usar a roda do mouse para ampliar as cartas de Plano.\nCada Jornada é uma Senda diferente, com oponentes, encontros e Planos diferentes.
+Choose your route through the Trail carefully; some might be harder than others. Each Trail is divided into rows, alternating between ones where you will battle an opponent on a Plane-node, and ones that offer healing, bazaars, and other encounters via Side-nodes.	Escolha com cuidado a sua rota pela Senda; algumas podem ser mais difíceis que outras. Cada Senda é dividida em fileiras, que alternam entre as de batalha contra um oponente em um nó de Plano e as que oferecem cura, bazares e outros encontros em Nós Laterais.
+Whenever you complete a node, you unlock the next row of your path. If there is more than one accessible node in that row, you can select your next destination.\nOh, and before I forget: The more Plane rows you complete, the more life your opponents will start with.	Ao completar um nó, você libera a próxima fileira do caminho. Se houver mais de um nó acessível nessa fileira, você pode escolher o próximo destino.\nAh, e antes que eu me esqueça: quanto mais fileiras de Planos você completar, mais vida os oponentes terão no começo.
+Planebound Battles	Batalhas contra Planebounds
+Battles on Plane-Nodes are played as a 1v1 match of 'Commander' (you against the Planebound) with added 'Planechase' rules. Other than in a normal Planechase Match, you will stay on the current Plane throughout the battle. 'Chaos' and 'When you Planeswalk...' effects will be resolved as normal, but no effect will cause a plane change.	As batalhas nos nós de Plano são partidas 1 contra 1 de 'Commander' (você contra o Planebound) com regras adicionais de 'Planechase'. Diferente de uma partida normal de Planechase, você fica no Plano atual durante toda a batalha. Efeitos de 'Caos' e de 'Quando você transplanar...' são resolvidos normalmente, mas nenhum efeito muda o plano.
+I'm sure you won't disappoint me, Commander.	Tenho certeza de que você não vai me decepcionar, Comandante.
+After a battle	Depois de uma batalha
+Saw that Gold you were awarded after the Battle? You can spend it at any Bazaar, but any unspent Gold at the end of a Run will be lost.\nThe Echoes you earned are memories of the Aether before the Phyrexian invasion. They persist between Runs and can be used to rebuild its lost Aetherworks. Don't worry, I'll show you when you're back here.	Viu o Ouro que você recebeu depois da Batalha? Você pode gastá-lo em qualquer Bazar, mas o Ouro que sobrar no fim da Jornada será perdido.\nOs Ecos que você ganhou são memórias do Éter de antes da invasão phyrexiana. Eles continuam com você entre as Jornadas e servem para reconstruir os Etermecanismos perdidos. Não se preocupe, eu mostro quando você voltar aqui.
+The cards you earned were added to your deck. You can view your deck at any time by clicking 'Edit Rogue Deck'.\nIf you gained life above your Run's Max Life during the battle, it will reset back to your Max Life after the battle.	As cartas que você ganhou foram adicionadas ao seu deck. Você pode ver o deck a qualquer momento clicando em 'Editar Rogue Deck'.\nSe durante a batalha a sua vida passar da Vida Máxima da Jornada, ela volta para a Vida Máxima depois da batalha.
+Your progress is saved automatically when you finish a node. If you need a break, Commander, choose 'Save and Quit' on the map. You'll find 'Continue Run' in the main sidebar when you're ready to pick up where you left off.	Seu progresso é salvo automaticamente quando você termina um nó. Se precisar de uma pausa, Comandante, escolha 'Salvar e Sair' no mapa. Você encontra 'Continuar Jornada' no menu principal quando quiser retomar de onde parou.
+Elite Planebounds	Planebounds de Elite
+An Elite awaits in the next row on the Trail (marked with a star)! Elite Planebounds are tougher than regular opponents but offer greater rewards:\ndouble Echoes, double Gold, and an additional Mythic card reward. Risk-reward, Commander, and of course your choice to make.	Há um Elite na próxima fileira da Senda (marcado com uma estrela)! Os Planebounds de Elite são mais fortes que os oponentes normais, mas dão recompensas maiores:\no dobro de Ecos, o dobro de Ouro e uma recompensa a mais de carta Mítica. Risco e recompensa, Comandante, e, claro, a escolha é sua.
+You won!	Você venceu!
+You made it! You survived your first battle! I knew I could count on you, Commander.	Você conseguiu! Sobreviveu à sua primeira batalha! Eu sabia que podia contar com você, Comandante.
+After winning a battle, choose cards from your Reward Pool to add to your deck.\nBy default, 7 random cards are offered, of which 1 is guaranteed to be of mythic rarity.	Depois de vencer uma batalha, escolha cartas do seu Conjunto de Recompensas para adicionar ao deck.\nPor padrão, são oferecidas 7 cartas aleatórias, e 1 delas é sempre mítica.
+You can reroll for a new set of cards once per reward by spending Gold.\nUnchosen or rerolled cards leave the active Reward Pool and only return when there are not enough cards left to offer.	Você pode gastar Ouro para sortear um novo conjunto de cartas uma vez por recompensa.\nCartas não escolhidas ou trocadas saem do Conjunto de Recompensas ativo e só voltam quando não houver cartas suficientes para oferecer.
+For each card added, you will also gain a 'Removal Credit' to remove an unwanted card from your deck.	Para cada carta adicionada, você também ganha um 'Crédito de Remoção' para tirar do deck uma carta que não quer mais.
+The Bazaar	O Bazar
+Spend your earned Gold at the Bazaar to purchase new cards, price depending on Card rarity.	Gaste no Bazar o Ouro que você ganhou para comprar novas cartas. O preço depende da raridade da carta.
+You can reroll for a new set of cards once per Bazaar by spending Gold.\nUnbought or rerolled cards leave the active Reward Pool and only return when there are not enough cards left to offer.	Você pode gastar Ouro para sortear um novo conjunto de cartas uma vez por Bazar.\nCartas não compradas ou trocadas saem do Conjunto de Recompensas ativo e só voltam quando não houver cartas suficientes para oferecer.
+Events	Eventos
+Events are random encounters that can have a variety of choices and outcomes for your Run.\nSome events may offer powerful rewards, but often at a cost.	Eventos são encontros aleatórios que podem ter várias escolhas e resultados para a sua Jornada.\nAlguns oferecem recompensas poderosas, mas muitas vezes com um custo.
+Chests	Baús
+Chests contain two random Loot rewards - gold, cards from your Reward Pool, or permanent positive Traits that last for the rest of the Run.	Os baús contêm dois Espólios aleatórios: ouro, cartas do seu Conjunto de Recompensas ou Traços positivos permanentes, que duram pelo resto da Jornada.
+Choose which one to keep.	Escolha com qual deles ficar.
+The Sanctum	O Santuário
+The Sanctum offers various services: resting, cooking and reflecting.\nGain life (up until your Max. Life) and cure all wounds, craft a random Food item or gain 3 Removal Credits.	O Santuário oferece vários serviços: descansar, cozinhar e refletir.\nGanhe vida (até a sua Vida Máxima) e cure todos os ferimentos, prepare um item de Comida aleatório ou ganhe 3 Créditos de Remoção.
+You may use only one of them.	Você só pode usar um deles.
+Run Complete	Jornada concluída
+You completed your first Run! Win or lose, you've earned Echoes: persistent memories of the Aether before the Phyrexian invasion. Use them to rebuild lost Aetherworks that strengthen future Runs.	Você concluiu a sua primeira Jornada! Na vitória ou na derrota, você ganhou Ecos: memórias persistentes do Éter de antes da invasão phyrexiana. Use-os para reconstruir Etermecanismos perdidos que fortalecem as próximas Jornadas.
+Open the 'Codex' to view and reset your overall game progress, stats, unlocked cards and tutorials.\nView all your past Runs and Rogue Decks in the 'History'.	Abra o 'Códex' para ver e redefinir seu progresso geral, estatísticas, cartas desbloqueadas e tutoriais.\nVeja todas as suas Jornadas e Rogue Decks anteriores no 'Histórico'.
+The Aether	O Éter
+Welcome to my realm. Before the Phyrexian invasion, the Aether was filled with buildings and machines that have since been lost. The Echoes you recover preserve memories of what once stood here. Spend them to rebuild and upgrade these Aetherworks.	Este é o meu domínio. Antes da invasão phyrexiana, o Éter era cheio de construções e máquinas que depois se perderam. Os Ecos que você recupera preservam memórias do que existia aqui. Gaste-os para reconstruir e aprimorar esses Etermecanismos.
+There is one limitation, though. Each active Aetherwork uses one unit of Aether Energy, so you can initially activate up to three at the same time. Activate or deactivate an Aetherwork by selecting it.	Mas há um limite. Cada Etermecanismo ativo usa uma unidade de Energia do Éter, então no começo você pode ativar até três ao mesmo tempo. Ative ou desative um Etermecanismo selecionando-o.
+Find Sparks to restore more Aetherworks and increase the Aether's Energy capacity.	Encontre Centelhas para restaurar mais Etermecanismos e aumentar a capacidade de Energia do Éter.
+Descension Mode	Modo Descensão
+Descension Mode adds stacking difficulty modifiers to your Runs. Select a Commander you have already won with to enable it.	O Modo Descensão adiciona às suas Jornadas modificadores de dificuldade que se acumulam. Para ativá-lo, selecione um Comandante com o qual você já venceu.
+Winning at a Descension Level unlocks the next level for that Commander and earns you a Spark. Sparks can restore more Aetherworks and expand the Aether's Energy capacity.	Vencer em um Nível de Descensão libera o próximo nível para aquele Comandante e dá uma Centelha a você. As Centelhas podem restaurar mais Etermecanismos e ampliar a capacidade de Energia do Éter.
+Deeper Into Descension	Mais fundo na Descensão
+Descension Level 2 is now unlocked for the Commander who earned this victory.	O Nível de Descensão 2 foi liberado para o Comandante que conquistou esta vitória.
+Remember: each Descension Level includes the modifiers of every previous level. Level 2 adds its own challenge on top of Level 1, and that pattern continues as you descend.	Lembre-se: cada Nível de Descensão inclui os modificadores de todos os níveis anteriores. O nível 2 soma o próprio desafio ao do nível 1, e assim por diante conforme você desce.
+You also earned a Spark. Bring it to the Aether, where Sparks and Echoes can restore Aetherworks and expand the energy that keeps them active. Prepare well. There is more for us to discover.	Você também ganhou uma Centelha. Leve-a ao Éter, onde Centelhas e Ecos podem restaurar Etermecanismos e ampliar a energia que os mantém ativos. Prepare-se bem. Ainda há muito para descobrirmos.
+Endless Mode	Modo Infinito
+An endless Run? Well, I suppose you assumed it but I know one or another thing about endless timeloops.\nIt looks this is still the same Run, but a new Trail: your deck, Gold, Traits and Carry Cards are still with you. After each Trail victory, you can complete the Run or go on to the next Trail.	Uma Jornada infinita? Bem, você deve ter imaginado, mas eu sei uma coisa ou outra sobre ciclos temporais sem fim.\nPelo visto, ainda é a mesma Jornada, mas em uma nova Senda: seu deck, Ouro, Traços e Cartas Carregadas continuam com você. Depois de vencer cada Senda, você pode concluir a Jornada ou seguir para a próxima.
+Each Endless Level makes the next Trail harder. Opponents start with more life and cards, cast spells for less Mana, and deal more damage or cause more life loss. Bazaar offers cost more Gold, too. You can check the current modifiers in the map header and on the Endless Mode card in the match.	Cada Nível Infinito deixa a próxima Senda mais difícil. Os oponentes começam com mais vida e mais cartas, conjuram mágicas com menos mana e causam mais dano ou perda de vida. As ofertas do Bazar também custam mais Ouro. Você pode conferir os modificadores atuais no topo do mapa e na carta do Modo Infinito durante a partida.
+Defeat the final Planebound to complete a level. Then you may end the Run or continue. I suppose we will see how far you can go.	Derrote o Planebound final para completar um nível. Depois você pode encerrar a Jornada ou continuar. Vamos ver até onde você consegue ir.
+Carry Cards	Cartas Carregadas
+You have acquired a carry card! Carry cards persist across matches and can be cast from your command zone.	Você conseguiu uma Carta Carregada! Cartas Carregadas continuam com você entre as partidas e podem ser conjuradas da zona de comando.
+There are three types:\n- Items: Artifacts such as equipment and vehicles.\n- Fellows: Creatures that fight alongside you.\n- Scrolls: Instants and sorceries kept in your command zone until used.	Há três tipos:\n- Itens: artefatos, como equipamentos e veículos.\n- Companheiros: criaturas que lutam ao seu lado.\n- Pergaminhos: mágicas instantâneas e feitiços guardados na zona de comando até serem usados.
+Items and fellows are lost permanently if they are neither in the command zone nor on the battlefield after a match.\nScrolls are lost if they end a match outside the command zone.	Itens e companheiros são perdidos para sempre se, depois de uma partida, não estiverem na zona de comando nem no campo de batalha.\nPergaminhos são perdidos se terminarem a partida fora da zona de comando.
+Codex	Códex
+The Codex tracks your Rogue Commander progress.\nGlobal Stats shows run and match records, Rogue Commanders shows each commander's reward cards, Planebounds shows encountered planes and their decks, and Traits shows discovered Run Trait cards.	O Códex acompanha o seu progresso no Rogue Commander.\nAs Estatísticas Globais mostram os registros de jornadas e partidas, Rogue Commanders mostra as cartas de recompensa de cada comandante, Planebounds mostra os planos encontrados e seus decks, e Traços mostra as cartas de Traço descobertas.
+Entries have 3 states:\nUnknown entries never appeared during a Run.\nSeen entries were offered or revealed.\nAcquired entries were added to your deck or gained during a Run.	Os registros têm 3 estados:\nDesconhecidos nunca apareceram em uma Jornada.\nVistos foram oferecidos ou revelados.\nObtidos foram adicionados ao seu deck ou ganhos em uma Jornada.
+Aether Upgrade 1	Aprimoramento do Éter 1
+Increase Aether Energy capacity by 1.	Aumenta em 1 a capacidade de Energia do Éter.
+Aether Upgrade 2	Aprimoramento do Éter 2
+Unlock new Aetherworks.	Desbloqueia novos Etermecanismos.
+Aether Upgrade 3	Aprimoramento do Éter 3
+Aether Upgrade 4	Aprimoramento do Éter 4
+Aetherworks gain +1 maximum rank.	O nível máximo dos Etermecanismos aumenta em 1.
+Have {0}+ life at the end of any match.	Termine uma partida com {0} ou mais de vida.
+Earn {0} gold in a run.	Ganhe {0} de ouro em uma jornada.
+Have {0}+ creature types in your deck.	Tenha {0} ou mais tipos de criatura no deck.
+Have {0}+ artifacts in your deck.	Tenha {0} ou mais artefatos no deck.
+Have {0}+ creatures that share a creature type in your deck.	Tenha no deck {0} ou mais criaturas com um tipo em comum.
+Have {0}+ legendary permanents in your deck.	Tenha {0} ou mais permanentes lendárias no deck.
+Have {0}+ nonbasic lands in your deck.	Tenha {0} ou mais terrenos não básicos no deck.
+Start {0} Run(s).	Inicie {0} Jornada(s).
+Win {0} matches.	Vença {0} partidas.
+Lose {0} matches.	Perca {0} partidas.
+Complete {0} Run(s).	Conclua {0} Jornada(s).
+Win a Run.	Vença uma Jornada.
+Always available	Sempre disponível
+Locked	Bloqueado
+A figure steps out from behind the bazaar stall, eyes wide with both disbelief and fascination. "You... you actually bought it? Ha!! That thing has been sitting there for ages! I had almost stopped thinking of it as stock."	Uma figura sai de trás da barraca do bazar, com os olhos arregalados de incredulidade e fascínio. "Você... você comprou mesmo isso? Há!! Essa coisa está parada aí há séculos! Eu já quase nem contava como mercadoria."
+They turn to you. "I'm Gonti. And anyone willing to pay that much for that worthless piece of junk deserves my personal attention.	A figura se vira para você. "Eu sou Gonti. E quem aceita pagar tudo isso por essa tralha inútil merece a minha atenção pessoal.
+How about this... I'll have a few discounts for you whenever you set foot in here again."	Que tal assim... Vou ter uns descontos para você sempre que voltar a pôr os pés aqui."
+Gonti wraps the relic in a square of fine cloth. "Oh, and feel free to buy other stuff nobody else wants, I'll promise you won't regret it."	Gonti embrulha a relíquia em um pedaço de tecido fino. "Ah, e fique à vontade para comprar outras coisas que ninguém mais quer. Prometo que não vai se arrepender."
+Gonti freezes when the bauble changes hands, then leans over the stall with a grin that is far too sharp for such a harmless sale. "Again? You bought another one?	Gonti paralisa quando a bugiganga muda de mãos, depois se inclina sobre a barraca com um sorriso afiado demais para uma venda tão inofensiva. "De novo? Você comprou mais uma?
+I was certain even you would notice that this one does even less than the last. Remarkable. Truly remarkable."	Eu tinha certeza de que até você notaria que esta faz ainda menos do que a anterior. Notável. Realmente notável."
+He lowers his voice. "Very well. Next time you find me at a bazaar, ask for the special selection. I keep the stranger pieces away from ordinary customers."	Gonti baixa a voz. "Muito bem. Da próxima vez que me encontrar em um bazar, peça a seleção especial. As peças mais estranhas eu escondo da clientela comum."
+Gonti stares at the contraption in your hands, then counts your coins a second time. "No. No, that cannot be right."	Gonti encara a engenhoca nas suas mãos e conta as suas moedas pela segunda vez. "Não. Não, isso não pode estar certo."
+"That device doesn't do anything. I didn't even try to hide the painted wheel!"	"Esse aparelho não faz nada. Eu nem tentei esconder a roda pintada!"
+They laugh, delighted. "You are almost as incomprehensible as the contraption, my friend. Very well. From now on, the strangest shelf gets the same generous treatment as the ordinary wares. Discounts, even there. Do try not to make me regret encouraging this."	Gonti ri, em êxtase. "Você é quase tão incompreensível quanto a engenhoca. Muito bem. De agora em diante, a prateleira mais estranha recebe o mesmo tratamento generoso das mercadorias comuns. Descontos, até lá. Tente não fazer com que eu me arrependa de incentivar isso."
+Henzie checks the buckles on your pack. "Heading out already? Hold on. I've been putting a few things aside for you. Take a look before you go getting yourself killed with somebody else's stuff."	Henzie confere as fivelas da sua mochila. "Já vai sair? Espera aí. Andei separando umas coisas para você. Dá uma olhada antes de ir morrer por aí usando as tralhas dos outros."
+Henzie folds a supplier's letter and pockets it with a grin. "Took a little asking around, but I've got stuff for you. Take your time. I already did the part where we hurry."	Henzie dobra a carta de um fornecedor e a guarda no bolso com um sorriso. "Tive que perguntar por aí, mas consegui umas coisas para você. Sem pressa. A parte da correria eu já fiz."
+Henzie pulls up a chair. "What do you need, Commander? Let me guess...Illegal stuff the whole goddamn Multiverse is after? Well, you're in luck. Best offers since a long time."	Henzie puxa uma cadeira. "Do que você precisa, Comandante? Deixa eu adivinhar... Coisas ilegais que o maldito Multiverso inteiro está procurando? Pois você deu sorte. Faz tempo que não tenho ofertas tão boas."
+The devil folds the signed contract and slips it inside his coat. "Smarter than I thought. Name's Henzie 'Toolbox' Torre. You need something acquired, come find me."	O diabo dobra o contrato assinado e o guarda dentro do casaco. "Você é mais esperto do que eu pensava. Meu nome é Henzie 'Toolbox' Torre. Precisou arranjar alguma coisa, me procure."
+He glances over your belongings and outfit. "Actually, find me before your next trip. I can get you better than that. First lot's on me. You keep coming back from places most people won't go near, I reckon we'll have plenty of business."	Ele passa os olhos pelos seus pertences e pela sua roupa. "Aliás, me procure antes da próxima viagem. Arranjo coisa melhor que isso para você. O primeiro lote é por minha conta. Você vive voltando de lugares de onde a maioria nem chega perto. Acho que vamos fazer muitos negócios."
+The unsigned contract begins to fade, but the devil catches it between two claws and studies you with theatrical disappointment.	O contrato não assinado começa a desaparecer, mas o diabo o segura entre duas garras e observa você com uma decepção teatral.
+"Bad choice. Would've guessed you Commanders were a little smarter than that. All right, I guess no meta-progression for this one. No unlocked mobster devil at the start of each Run offering crazy starting boons until a contract gets signed. You do you, pal."	"Má escolha. Eu achava que vocês, Comandantes, eram um pouco mais espertos que isso. Tudo bem, acho que desta vez fica sem metaprogressão. Nada de desbloquear um diabo mafioso que oferece bênçãos iniciais malucas no começo de cada Jornada, até alguém assinar um contrato. Você é quem sabe, parceiro."
+The devil spots you and puts away the contract he was reaching for. "All right. I've spent enough on ink trying to sell you something. Let's try letting you see what I can do."	O diabo vê você e guarda o contrato que ia pegar. "Tá bom. Já gastei tinta demais tentando te vender alguma coisa. Vamos fazer assim: eu mostro do que sou capaz."
+He holds out a hand. "Henzie 'Toolbox' Torre. Come see me before you head out. I'll set you up with a sample. You like the results, keep coming back. I've got plenty more where that came from."	Ele estende a mão. "Henzie 'Toolbox' Torre. Passa aqui antes de sair. Eu te arranjo uma amostra. Se gostar do resultado, é só voltar. Tem muito mais de onde veio essa."
+Out of nowhere, an Omenpath opens at the edge of the battlefield. A woman in travel-worn Jeskai robes stumbles out of it. She catches herself with one hand and looks back as the passage closes.\n"That was closer than I intended." She rises, her attention already on the last flicker of strange magic above the ground.	Do nada, uma Trilha dos Presságios se abre na beira do campo de batalha. Dele sai aos tropeços uma mulher com vestes Jeskai gastas pela viagem. Ela se apoia com uma das mãos e olha para trás enquanto a passagem se fecha.\n"Foi mais por pouco do que eu pretendia." Ela se levanta, já com a atenção no último lampejo de magia estranha acima do chão.
+"There! On the other Plane, it lasted long enough for me to..." The distortion vanishes. She lets out a disappointed sigh, then notices you watching her.\n"Forgive me. You've just fought a battle, and I'm just complaining about problems that are clearly not yours. Are you hurt? I'm Narset."	"Ali! No outro Plano, durou tempo suficiente para eu..." A distorção desaparece. Ela solta um suspiro decepcionado e só então percebe que você a observa.\n"Desculpe. Você acabou de sair de uma batalha e eu aqui reclamando de problemas que claramente não são seus. Você se feriu? Eu sou Narset."
+She puts away the scroll she was reaching for.\n"I've been following these disturbances. I want to understand them before too many people step through these affected Omenpaths and, well... never come back.\nLooks like you had to fight through one. I'd like to hear how you managed, when you've caught your breath."\nWhen you tell her about the Aether, she listens closely. "I'd like to join you there. I've learned a few things on my travels that could help with yours."	Ela guarda o pergaminho que ia pegar.\n"Tenho seguido essas perturbações. Quero entendê-las antes que mais gente atravesse as Trilhas dos Presságios afetadas e, bem... nunca mais volte.\nParece que você teve que lutar para passar por uma delas. Gostaria de ouvir como conseguiu, quando recuperar o fôlego."\nQuando você conta a ela sobre o Éter, ela escuta com atenção. "Gostaria de me juntar a você lá. Aprendi algumas coisas nas minhas viagens que podem ajudar nas suas."
+Narset closes her book as you approach, keeping a finger between the pages.\n"I once thought I understood a Plane because I'd read everything I could find about it. I had to abandon quite a few of those conclusions when I actually got there."\nShe gives you her full attention. "Let me share what proved actually useful."	Narset fecha o livro quando você se aproxima, mantendo um dedo entre as páginas.\n"Já pensei que entendia um Plano porque tinha lido tudo o que encontrei sobre ele. Tive que abandonar várias dessas conclusões quando finalmente cheguei lá."\nEla dá a você toda a atenção. "Deixe-me contar o que se mostrou útil de verdade."
+"I'd like to hear about the next world that surprises you. Even if it proves everything I've told you wrong. Especially then." Narset makes room for you beside her.\n"Before you go, there's something from my travels I'd like to share. See what you can use."	"Gostaria de ouvir sobre o próximo mundo que surpreender você. Mesmo que ele prove que tudo o que eu disse está errado. Principalmente nesse caso." Narset abre espaço para você ao lado dela.\n"Antes de você ir, quero compartilhar uma coisa das minhas viagens. Veja o que consegue aproveitar."
+Narset is halfway through a slow sequence of strikes when you arrive. She finishes the movement and lowers her hands. "Leaving already? Wait a moment."\nShe comes to meet you. "On some worlds, the land itself can turn a battle against you. Let me show you what helped me survive out there. It may help you on this Trail too."	Narset está no meio de uma lenta sequência de golpes quando você chega. Ela termina o movimento e baixa as mãos. "Já está de saída? Espere um momento."\nEla vem até você. "Em alguns mundos, a própria terra pode virar uma batalha contra você. Deixe-me mostrar o que me ajudou a sobreviver lá fora. Pode ajudar nesta Senda também."
+Meeting Teferi	Encontro com Teferi
+A dark-skinned man in blue robes looks up from a dismantled machine, slightly surprised. He sets down his tool and comes to meet you, smiling.\n"Commander. You came." He offers his hand. "I'm Teferi. Forgive me, I keep forgetting we haven't met."	Um homem de pele escura e vestes azuis ergue os olhos de uma máquina desmontada, um pouco surpreso. Ele larga a ferramenta e vem até você, sorrindo.\n"Comandante. Você veio." Ele estende a mão. "Eu sou Teferi. Perdão, vivo esquecendo que ainda não nos conhecemos."
+"Come in. Welcome to the Aether." He leads you past a broken archway, keeping to the cleared side of the passage. "I built it outside ordinary space and time. Thought I could give people somewhere the Phyrexian invasion wouldn't reach them." He stops beside a scar in the stone.\n"Well, I was wrong. The invasion is over, but the Aether was heavily damaged despite fighting the Phyrexians off from here. Don't worry. I think we can put the place back together."	"Entre. Aqui é o Éter." Ele conduz você por um arco quebrado, seguindo pelo lado desobstruído da passagem. "Eu o construí fora do espaço e do tempo comuns. Achei que poderia dar às pessoas um lugar que a invasão phyrexiana não alcançasse." Ele para ao lado de uma cicatriz na pedra.\n"Bem, eu estava errado. A invasão acabou, mas o Éter sofreu muitos danos, mesmo depois de repelirmos os phyrexianos daqui. Não se preocupe. Acho que conseguimos reconstruir o lugar."
+"But to be honest, that's not why I asked you here. I'm deeply concerned about the Omenpaths, the passages that let us travel between worlds. The leaders of those worlds are suddenly becoming hostile, turning on anyone who crosses their lands, and the paths themselves are behaving... strangely. I've found... disturbances along many Omenpaths leading to entirely different worlds. I wanted to see where this was leading. So I looked ahead."	"Mas, para ser sincero, não foi por isso que chamei você aqui. Estou muito preocupado com as Trilhas dos Presságios, as passagens que nos permitem viajar entre os mundos. Os líderes desses mundos estão ficando hostis de repente e atacando quem atravessa suas terras, e os próprios caminhos estão se comportando de um jeito... estranho. Encontrei... perturbações em muitas Trilhas dos Presságios que levam a mundos completamente diferentes. Eu queria saber aonde isso ia dar. Então olhei para o futuro."
+Teferi turns to face you. "I've seen streets full of bodies, Commander. People who survived the invasion, killed outside their own homes. Whole populations of the Multiverse wiped out. I kept looking for a future where they lived. And I found one. You kept turning up in it." He lets you take that in.\n"Now you know why I'm glad to see you. I don't know what you did to help those people. That's something we'll have to work out together."	Teferi se vira para você. "Vi ruas cheias de corpos, Comandante. Gente que sobreviveu à invasão, morta na porta de casa. Populações inteiras do Multiverso dizimadas. Continuei procurando um futuro em que vivessem. E encontrei um. Você não parava de aparecer nele." Ele espera você absorver aquilo.\n"Agora você sabe por que fico feliz em ver você. Não sei o que você fez para ajudar aquelas pessoas. Isso nós vamos ter que descobrir juntos."
+"We can start with the leaders of the Planes, the ones we call Planebounds. Follow the Trail of Omenpaths and see what's happened to them. Bring back anything you think I should see.\nAnd Commander... Take care of yourself out there. When you feel ready, press 'Start Run'."	"Podemos começar pelos líderes dos Planos, os que chamamos de Planebounds. Siga a Senda das Trilhas dos Presságios e veja o que aconteceu com eles. Traga de volta tudo o que achar que eu deva ver.\nE, Comandante... Cuide-se lá fora. Quando sentir que chegou a hora, clique em 'Iniciar Jornada'."
+First Evidence	Primeira evidência
+Teferi rises to meet you, a broad smile on his face. "You made it through! Come, sit with me. I want to hear how it went."\nHe pulls up a chair and listens as you recount the battles along the Trail. "You fought your way through all of that and still brought back something we can use. Thank you, Commander."	Teferi se levanta para receber você, com um grande sorriso no rosto. "Você conseguiu! Venha, sente-se comigo. Quero saber como foi."\nEle puxa uma cadeira e escuta enquanto você relata as batalhas ao longo da Senda. "Você lutou contra tudo isso e ainda trouxe algo que podemos usar. Obrigado, Comandante."
+You show him the black residue you brought back from one of the battles.\n"This was near one of the Planebounds?" He brings it closer to the light, careful not to touch it. For a while, he says nothing.\n"Leave this with me, Commander. I don't recognize it well enough to tell you whether it's dangerous. Not yet, that is."	Você mostra a ele o resíduo preto que trouxe de uma das batalhas.\n"Isto estava perto de um dos Planebounds?" Ele o aproxima da luz, com cuidado para não tocá-lo. Por um tempo, não diz nada.\n"Deixe isto comigo, Comandante. Não o reconheço o bastante para dizer se é perigoso. Quer dizer, ainda não."
+"We need to try another Trail. If people on other worlds are facing the same thing, we need to know. And hope that it didn't spread too far already." He sets the residue aside.\n"If you find more of this near the Planebounds there, bring some back. I'll see what I can learn from what you've already brought us."	"Precisamos tentar outra Senda. Se em outros mundos estão enfrentando a mesma coisa, precisamos saber. E torcer para que ainda não tenha se espalhado demais." Ele deixa o resíduo de lado.\n"Se encontrar mais disto perto dos Planebounds de lá, traga um pouco. Vou ver o que consigo aprender com o que você já nos trouxe."
+Pattern Spreads	O padrão se espalha
+"You're back! Here, let me take that." Teferi sets the black material you've brought back beside the first sample. He listens as you describe the Planebounds you fought. "You went through different worlds and found the same thing. I was hoping you'd come back and tell me we'd picked a particularly unpleasant Trail the first time." He makes room beside the earlier sample.\n"Different worlds, different Planebounds, and this keeps turning up around them. Something has reached all of them. Good God..."	"Você voltou! Deixe-me pegar isso." Teferi coloca o material preto que você trouxe ao lado da primeira amostra. Ele escuta enquanto você descreve os Planebounds que enfrentou. "Você passou por mundos diferentes e encontrou a mesma coisa. Eu esperava que você voltasse dizendo que da primeira vez só tínhamos escolhido uma Senda especialmente desagradável." Ele abre espaço ao lado da amostra anterior.\n"Mundos diferentes, Planebounds diferentes, e isto continua aparecendo perto deles. Alguma coisa alcançou todos eles. Meu Deus..."
+Teferi studies the black residue. "It reminds me of something. And I can't say I'm pleased about that." He looks back at you.\n"You keep finding it around the hostile Planebounds, along the same Trails where the Omenpaths are going wrong. I'd be surprised if we're dealing with two separate troubles."	Teferi examina o resíduo preto. "Isto me lembra alguma coisa. E não posso dizer que isso me agrada." Ele volta a olhar para você.\n"Você continua encontrando isto perto dos Planebounds hostis, nas mesmas Sendas em que as Trilhas dos Presságios estão dando errado. Eu ficaria surpreso se fossem dois problemas separados."
+He pauses before looking back at you. "I have a suspicion, Commander. A bad one. I'd like to be certain before I put a name to it. If you find more along this next Trail, bring it back. And be extra careful, Commander. It could be even worse than I thought."	Ele faz uma pausa antes de voltar a olhar para você. "Tenho uma suspeita, Comandante. Uma suspeita ruim. Quero ter certeza antes de dar nome a ela. Se encontrar mais na próxima Senda, traga de volta. E tome muito cuidado, Comandante. Pode ser ainda pior do que pensei."
+"It's glistening oil, Commander. Phyrexian."\nTeferi leaves the new sample sealed. "With the same signs coming back from a third Trail, I can't keep hoping I'm wrong."	"É óleo brilhante, Comandante. Phyrexiano."\nTeferi deixa a nova amostra lacrada. "Com os mesmos sinais vindos de uma terceira Senda, não posso continuar torcendo para estar errado."
+"When New Phyrexia was cut off from the Multiverse after their failed invasion, the Phyrexians left behind stopped moving. Their oil went inert with them. This here should be no different." He watches the black material shift inside the glass. "This should be inert too." Inside the vessel, the black residue contracts. Teferi watches it.\n"But this here is still active. Something is still giving it instructions."	"Quando Nova Phyrexia foi isolada do Multiverso após a invasão fracassada, os phyrexianos que ficaram para trás pararam de se mover. O óleo deles ficou inerte junto. Este aqui não deveria ser diferente." Ele observa o material preto se mexer dentro do vidro. "Isto também deveria estar inerte." Dentro do recipiente, o resíduo preto se contrai. Teferi o observa.\n"Mas este aqui ainda está ativo. Alguma coisa ainda está dando instruções a ele."
+He faces you. "There's something else I should have told you. After the fighting here, I found signs that something Phyrexian in the Aether had survived. Perhaps even escaped. I couldn't find it, or prove it was still active. I thought I could settle that myself before involving anyone else." He keeps his eyes on yours.\n"Then I asked you to go out there without telling you what I was afraid of.\nI'm sorry, Commander. You should have known."	Ele encara você. "Há outra coisa que eu deveria ter contado. Depois da luta aqui, encontrei sinais de que algo phyrexiano tinha sobrevivido no Éter. Talvez até escapado. Não consegui encontrá-lo nem provar que ainda estava ativo. Achei que poderia resolver isso sozinho antes de envolver mais alguém." Ele mantém os olhos nos seus.\n"Depois pedi que você fosse até lá sem contar do que eu tinha medo.\nSinto muito, Comandante. Você deveria saber."
+"While you were away, I felt the same pulse in the oil we kept here and in the disturbed Omenpaths. I can follow it further now. It gets stronger along the more damaged passages." He looks at the sample you've brought back.\n"That's where we need to go next. It'll be a harder journey, but we finally have a chance to find what's keeping this oil active. I'll help you prepare."	"Enquanto você estava fora, senti o mesmo pulso no óleo que guardamos aqui e nas Trilhas dos Presságios perturbadas. Agora consigo segui-lo mais longe. Ele fica mais forte nas passagens mais danificadas." Ele olha para a amostra que você trouxe.\n"É para lá que precisamos ir agora. Será uma jornada mais difícil, mas finalmente temos a chance de descobrir o que mantém este óleo ativo. Vou ajudar você a se preparar."
+Relay	Retransmissor
+"This was inside the Planebound?" Teferi looks at the broken casing you've brought back, at the black filaments trailing from it. "Phyrexian work. Someone put this in them and let it take root." He listens as you describe the fight.\n"How much of what they did was even their own choice?"	"Isto estava dentro do Planebound?" Teferi olha para o invólucro quebrado que você trouxe e para os filamentos pretos que saem dele. "Trabalho phyrexiano. Alguém colocou isto neles e deixou criar raízes." Ele escuta enquanto você descreve a luta.\n"Quanto do que eles fizeram foi mesmo escolha deles?"
+"There's still some of the Planebound's mana caught in this structure. It was drawing power from the Planebound, and through their connection to the Plane, from the land around them." When you tell Teferi that the disturbances in the surrounding Omenpaths stopped after the battle, he looks up.\n"Then you stopped it when you defeated them. Whatever it was doing to those passages, it couldn't continue without its host."	"Ainda há um pouco do mana do Planebound preso nesta estrutura. Ela tirava poder do Planebound e, pela ligação dele com o Plano, da terra ao redor." Quando você conta a Teferi que as perturbações nas Trilhas dos Presságios próximas pararam depois da batalha, ele ergue os olhos.\n"Então você interrompeu isso ao vencer. O que quer que estivesse fazendo com aquelas passagens, não podia continuar sem o hospedeiro."
+"And the oil forces the Planebound to attack anyone who gets close, so these things can keep drawing power from them. They're being forced to protect the very thing that's feeding on them." Teferi sits beside you.\n"If you find another implant in a Planebound, bring back what you can recover. Someone is forcing these people to power something, Commander. We need to find out what before more of them suffer the same fate."	"E o óleo força o Planebound a atacar quem chega perto, para que essas coisas possam continuar tirando poder dele. Eles estão sendo forçados a proteger justamente aquilo que se alimenta deles." Teferi se senta ao seu lado.\n"Se encontrar outro implante em um Planebound, traga o que conseguir recuperar. Alguém está forçando essas pessoas a alimentar alguma coisa, Comandante. Precisamos descobrir o que é antes que mais delas tenham o mesmo destino."
+Network	Rede
+As you set down the recovered implant, black filaments twitch inside one of the older casings. A moment later, the new arrival twitches too.\n"You see that?" Teferi watches the casings closely. "They answer each other. They communicate! They're built to pass power and instructions between them. Relays... Spread across the Planes, with the Planebounds keeping them supplied."	Quando você larga o implante recuperado, filamentos pretos se contorcem dentro de um dos invólucros mais antigos. Um instante depois, o recém-chegado se contorce também.\n"Está vendo?" Teferi observa os invólucros de perto. "Eles respondem uns aos outros. Eles se comunicam! Foram feitos para passar poder e instruções entre si. Retransmissores... Espalhados pelos Planos, com os Planebounds mantendo tudo abastecido."
+"I've been watching the pulses through the Omenpaths while you were out." Teferi sits back.\n"Something is working to keep this running, making adjustments as you damage it. I'd like to know who's taking such an interest in your work."	"Observei os pulsos pelas Trilhas dos Presságios enquanto você estava fora." Teferi se recosta.\n"Alguma coisa está trabalhando para manter isso funcionando e faz ajustes conforme você causa danos. Eu gostaria de saber quem tem tanto interesse no seu trabalho."
+He spreads out his chart of the Omenpaths and makes room for you beside him. "We know how they're drawing power now, and how they're passing it around. We still need to find out what it's all for. And we should do it quickly..."	Ele abre o mapa das Trilhas dos Presságios e abre espaço para você ao lado dele. "Agora sabemos como eles obtêm poder e como o distribuem. Ainda precisamos descobrir para que serve tudo isso. E é melhor sermos rápidos..."
+Artificial Route	Rota artificial
+"This gets more and more awkward. Someone is using the Planebounds to build a road between worlds." Teferi draws a line across the charts on the wall, through the places you've fought your way across. "The relays steal their mana and use it to force Omenpaths open where they would never normally lead. One passage after another, all the way to somewhere this creature wants to reach." His chalk stops at the edge of the chart.\n"I don't know what's on the other end. But every relay you've broken has torn a piece out of that road. You've been holding it back, Commander. People are still rebuilding their homes after the last invasion. I won't stand here and watch something Phyrexian open a path into their lives again."	"Isto está cada vez mais complicado. Alguém está usando os Planebounds para construir uma estrada entre mundos." Teferi traça uma linha pelos mapas na parede, passando pelos lugares que você atravessou lutando. "Os retransmissores roubam o mana deles e o usam para abrir à força Trilhas dos Presságios para onde normalmente nunca levariam. Uma passagem após a outra, até algum lugar que essa criatura quer alcançar." O giz para na borda do mapa.\n"Não sei o que há do outro lado. Mas cada retransmissor que você quebrou arrancou um pedaço dessa estrada. Você a tem contido, Comandante. As pessoas ainda estão reconstruindo suas casas depois da última invasão. Não vou ficar parado vendo algo phyrexiano abrir caminho para a vida delas outra vez."
+"It's clear to me now what's causing all of this. A Conductor! A nasty Phyrexian creature, bred to keep armies moving between worlds. Realmbreaker, the tree they used to invade us, opened the way. Conductors kept those passages working together." Teferi puts down the chalk.\n"Now it's doing the same job with the Omenpaths."	"Agora está claro para mim o que causa tudo isso. Um Condutor! Uma criatura phyrexiana terrível, criada para manter exércitos em movimento entre mundos. A Quebra-reinos, a árvore que usaram para nos invadir, abriu o caminho. Os Condutores mantinham aquelas passagens funcionando juntas." Teferi larga o giz.\n"Agora ele faz o mesmo trabalho com as Trilhas dos Presságios."
+His eyes turn to the shattered archway. "One of them survived here. While the Phyrexians outside fell still, it was sheltered in the Aether, beyond ordinary space and time. That's why it could keep moving. That's how it got away." He walks to the archway and presses his palm against the broken stone. "I built this place to keep people safe from Phyrexia. And when the invasion ended, my refuge protected one of the creatures that are responsible for all of this. It's... my fault that this is happening." He turns back to you.\n"You've already damaged its work, Commander. Now we know what we're hunting. I'll help you find it."	Os olhos dele se voltam para o arco despedaçado. "Um deles sobreviveu aqui. Enquanto os phyrexianos lá fora paravam, ele estava abrigado no Éter, além do espaço e do tempo comuns. Por isso conseguiu continuar se movendo. Foi assim que escapou." Ele caminha até o arco e apoia a palma da mão na pedra quebrada. "Construí este lugar para proteger as pessoas de Phyrexia. E, quando a invasão acabou, meu refúgio protegeu uma das criaturas responsáveis por tudo isso. É... culpa minha que isso esteja acontecendo." Ele se volta para você.\n"Você já danificou o trabalho dele, Comandante. Agora sabemos o que estamos caçando. Vou ajudar você a encontrá-lo."
+Directive	Diretriz
+"Wait. That part's still receiving something." Teferi holds a hand above the open relay you brought back. Deep inside its casing, a knot of black fibers pulses. "You kept enough of it intact. Give me a moment."	"Espere. Essa parte ainda está recebendo alguma coisa." Teferi estende a mão sobre o retransmissor aberto que você trouxe. Bem no fundo do invólucro, um nó de fibras pretas pulsa. "Você preservou o bastante dele. Me dê um momento."
+Teferi studies the repeating pulses for a moment, then translates:\n"SOURCE LOST. RESTORE CONNECTION TO NEW PHYREXIA."\nHe looks up at you. "That's where the road leads. Back to New Phyrexia. Good God... The Conductor lost contact when we cut that world off, and it's been trying to open a way back ever since. Every Planebound it took, all that stolen mana... it's using them to break through!"	Teferi estuda os pulsos repetidos por um momento e então traduz:\n"FONTE PERDIDA. RESTAURAR CONEXÃO COM NOVA PHYREXIA."\nEle ergue os olhos para você. "É para lá que a estrada leva. De volta a Nova Phyrexia. Meu Deus... O Condutor perdeu contato quando isolamos aquele mundo e, desde então, tenta abrir um caminho de volta. Cada Planebound que tomou, todo aquele mana roubado... ele está usando tudo para atravessar!"
+A fresh pulse runs through the fibers. "It's still sending that order." He draws his hand away. "We survived that invasion because New Phyrexia was cut off. If this creature opens a passage, we could face it all again. I don't know whether it can reach that far. Let's find out immediately!"	Um novo pulso percorre as fibras. "Ele ainda está enviando essa ordem." Ele afasta a mão. "Sobrevivemos àquela invasão porque Nova Phyrexia foi isolada. Se essa criatura abrir uma passagem, podemos ter que enfrentar tudo de novo. Não sei se ela consegue chegar tão longe. Vamos descobrir imediatamente!"
+First Breach	Primeira brecha
+Teferi lets you finish describing the tear that opened along the Trail. The relays flared together, and for a few moments you could see another world: white towers rising from black sinew, with metal branches stretched across the sky. Then the opening crumpled and vanished.\n"I've seen that place, Commander. That was New Phyrexia." He sits down slowly. "It reached them."	Teferi deixa você terminar de descrever o rasgo que se abriu ao longo da Senda. Os retransmissores brilharam juntos e, por alguns instantes, você pôde ver outro mundo: torres brancas erguendo-se de tendões pretos, com galhos de metal estendidos pelo céu. Depois a abertura se desfez e sumiu.\n"Eu já vi aquele lugar, Comandante. Aquilo era Nova Phyrexia." Ele se senta devagar. "Ele conseguiu alcançá-los."
+"I hoped the distance would defeat it. That no amount of stolen mana could reach a world cut off from us like that." He looks back at you.\n"But those relays worked together long enough to tear a way beyond the Multiverse. It collapsed because they couldn't hold it open. Next time, it may last longer. Long enough for something to cross."	"Eu esperava que a distância o derrotasse. Que nenhuma quantidade de mana roubado pudesse alcançar um mundo tão isolado de nós." Ele volta a olhar para você.\n"Mas aqueles retransmissores funcionaram juntos por tempo suficiente para abrir um rasgo para além do Multiverso. Ele desabou porque não conseguiram mantê-lo aberto. Da próxima vez, pode durar mais. Tempo suficiente para alguma coisa atravessar."
+For a moment Teferi says nothing. Then he leans forward. "I'm glad you came straight back. If you see it open again, stay on this side. I know how much I'm asking of you, but I won't ask you to set foot in that world. We should focus on the Planebounds instead. Let's break their network before it's too late!"	Por um momento, Teferi não diz nada. Depois ele se inclina para a frente. "Que bom que você voltou direto para cá. Se vir aquilo se abrir de novo, fique deste lado. Sei o quanto estou pedindo de você, mas não vou pedir que ponha os pés naquele mundo. Vamos nos concentrar nos Planebounds. Vamos quebrar a rede deles antes que seja tarde demais!"
+Synchronization	Sincronização
+Teferi meets you before you've had time to set down your things. "The breach is still open. I've been watching it since you left. I can see New Phyrexia through it, and each time the remaining relays send their power together, the tear widens." He waits until he has your full attention.\n"Its edges are still breaking apart. That's all that's keeping the Conductor from giving them a permanent way out."	Teferi vem ao seu encontro antes que você consiga largar suas coisas. "A brecha ainda está aberta. Tenho observado desde que você saiu. Consigo ver Nova Phyrexia através dela e, cada vez que os retransmissores restantes enviam seu poder juntos, o rasgo aumenta." Ele espera até ter toda a sua atenção.\n"As bordas ainda estão se desfazendo. É só isso que impede o Condutor de dar a eles uma saída permanente."
+"One Planebound is holding that opening in place. Every surge from its relay forces the tear wider, and the others are gathering their power around it. That's the one you have to reach. Defeat that Planebound and break its relay before they can hold the whole passage steady. Once they do, we'll have an open road to New Phyrexia."	"Um Planebound está mantendo aquela abertura no lugar. Cada descarga do retransmissor dele alarga o rasgo, e os outros estão reunindo seu poder em volta dele. É a esse que você precisa chegar. Derrote esse Planebound e quebre o retransmissor antes que consigam estabilizar a passagem inteira. Se conseguirem, teremos uma estrada aberta para Nova Phyrexia."
+"The breach has exposed a Trail to that last Planebound. I can point you to its entrance. You'll be fighting on our side of the tear, with New Phyrexia just beyond it." Teferi steps aside to let you pass. "We've only got one last chance, Commander."	"A brecha revelou uma Senda até esse último Planebound. Posso mostrar a entrada. Você vai lutar do nosso lado do rasgo, com Nova Phyrexia logo além dele." Teferi dá um passo para o lado para você passar. "Só temos uma última chance, Comandante."
+Nemesis	Nêmesis
+The captive Conductor stirs as you set it down. Pale porcelain plates unfold around a knot of black flesh. Long, rootlike limbs strain against its bonds, and something pulses between its metal ribs. Teferi steps in front of you.\n"You broke the last relay. The breach is closing." His eyes stay on the creature. "And you brought it back. All right. Step away, Commander."	O Condutor capturado se mexe quando você o põe no chão. Placas de porcelana pálida se abrem em torno de um nó de carne preta. Membros longos como raízes forçam as amarras, e algo pulsa entre as costelas de metal. Teferi se coloca na sua frente.\n"Você quebrou o último retransmissor. A brecha está se fechando." Ele não tira os olhos da criatura. "E você o trouxe de volta. Muito bem. Afaste-se, Comandante."
+The Conductor claws at the stone, trying to drag itself toward the ruins. Teferi raises his hand. Time races through the creature. Its limbs wither beneath cracking armor. The pulse in its chest falters as the metal ribs crumble inward. Teferi keeps his hand raised until the last of the black tissue and oil has dried to dust. Only then does he let the spell go.	O Condutor arranha a pedra, tentando se arrastar até as ruínas. Teferi ergue a mão. O tempo dispara através da criatura. Os membros murcham sob a armadura que racha. O pulso no peito falha enquanto as costelas de metal desmoronam para dentro. Teferi mantém a mão erguida até que o último resto de tecido preto e óleo vire pó. Só então ele encerra a magia.
+He waits beside the remains, watching for any movement. "The relays have stopped. The breach is shut." He looks back at you.\n"New Phyrexia is cut off again. This time, the thing trying to bring it back is gone."	Ele espera ao lado dos restos, atento a qualquer movimento. "Os retransmissores pararam. A brecha se fechou." Ele volta a olhar para você.\n"Nova Phyrexia está isolada de novo. E, desta vez, a coisa que tentava trazê-la de volta se foi."
+Teferi comes over and clasps your hand in both of his. For a moment he has no words.\n"Thank you. I asked you to face something I let escape, and you came back with it. You've given people a chance to live without facing another invasion." He releases your hand and looks around the Aether.\n"You still have a home here, Commander. I think I'd like to spend tomorrow fixing something."	Teferi se aproxima e segura a sua mão entre as dele. Por um momento, faltam palavras.\n"Obrigado. Pedi que você enfrentasse algo que eu deixei escapar, e você voltou com ele. Você deu às pessoas a chance de viver sem enfrentar outra invasão." Ele solta a sua mão e olha ao redor do Éter.\n"Você ainda tem um lar aqui, Comandante. Acho que amanhã quero passar o dia consertando alguma coisa."
+"Oh, and by the way, this concludes the current state of the game. Our story is not finished though. Rogue Commander is still in development, with more updates and content planned, including Challenges and a second Trail beyond the final boss. Stay tuned for what comes next.\nThank you so much for playing and supporting the game!!"	"Ah, e, a propósito, isto encerra o estado atual do jogo. Mas a nossa história ainda não acabou. Rogue Commander continua em desenvolvimento, com mais atualizações e conteúdo planejados, incluindo Desafios e uma segunda Senda depois do chefe final. Fique de olho no que vem por aí.\nMuito obrigado por jogar e apoiar o jogo!!"
+Teferi offers you his hand. "Easy, Commander. You're back in the Aether. Take a moment."	Teferi estende a mão para você. "Calma, Comandante. Você está de volta ao Éter. Respire um pouco."
+He traces a small circle in the air between you. For a moment, its light holds still against your skin. "A temporal link, anchored here. I establish it just before you leave. If you're killed, or the expedition is lost, I'll revert the time and bring you back here as you were before you left. It sounds weirder than it is, trust me. That's how I brought you back this time. We'll both remember what happened."	Ele traça um pequeno círculo no ar entre vocês. Por um momento, a luz fica parada sobre a sua pele. "Um elo temporal, ancorado aqui. Eu o crio logo antes de você sair. Se você morrer, ou se a expedição se perder, reverto o tempo e trago você de volta para cá como estava antes de partir. Parece mais estranho do que é, confie em mim. Foi assim que eu trouxe você de volta desta vez. Nós vamos lembrar do que aconteceu."
+And what's even more important: You'll keep the Echoes gained in all Runs, Win or Loss. Use these memories of the Aether to rebuild lost Aetherworks that make you stronger in future Runs.	E o mais importante: você mantém os Ecos ganhos em todas as Jornadas, na vitória ou na derrota. Use essas memórias do Éter para reconstruir Etermecanismos perdidos que fortalecem você nas próximas Jornadas.
+He lowers his hand. "Well, at least now you know why I have to stay here. Someone has to be here to bring you back. Just in case you were wondering why I just keep talking instead of coming with you."	Ele baixa a mão. "Bem, pelo menos agora você sabe por que preciso ficar aqui. Alguém tem que estar aqui para trazer você de volta. Caso estivesse se perguntando por que eu só fico falando em vez de ir junto."
+Back already? I meant...keep it up, Commander. You're getting stronger every second that I am watching you.	Já de volta? Quer dizer... continue assim, Comandante. Você fica mais forte a cada segundo que observo.
+Oh, and did you know that I try to keep track of your memories and findings during your Runs?\nOpen the 'Codex' to view and reset your overall game progress, stats, unlocked cards and tutorials.\nView all your past Runs and Rogue Decks in the 'History'.	Ah, e você sabia que tento registrar as suas memórias e descobertas durante as Jornadas?\nAbra o 'Códex' para ver e redefinir seu progresso geral, estatísticas, cartas desbloqueadas e tutoriais.\nVeja todas as suas Jornadas e Rogue Decks anteriores no 'Histórico'.
+Umm...It might be a bad timing but...Just a quick reminder that you can (and probably should) check 'Content Downloaders' (on the left) and then select 'Check for Updates' from time to time.\nThat way you won't miss any new features, fixes and content.	Hum... Talvez não seja a melhor hora, mas... Só um lembrete rápido de que você pode (e provavelmente deveria) abrir 'Baixar Conteúdo' (à esquerda) e selecionar 'Verificar Atualizações' de vez em quando.\nAssim você não perde novos recursos, correções e conteúdo.
+If Forge asks which update channel to check, choose 'Release' for a release build or 'Snapshot' for a snapshot build. You can also set the channel under 'Auto updater' in 'Preferences'.	Se o Forge perguntar qual canal de atualização verificar, escolha 'Release' para uma versão estável ou 'Snapshot' para uma versão de testes. Você também pode definir o canal em 'Atualizador automático', nas 'Preferências'.
+If a new version is available, choose 'Update Now' and follow Forge's prompts to download and install it.	Se houver uma nova versão, escolha 'Atualizar Agora' e siga as instruções do Forge para baixá-la e instalá-la.
+That...probably sounded more complicated than it is...	Isso... provavelmente pareceu mais complicado do que é...
+Stranger	Desconhecido
+A man in torn clothes drags himself across the Sanctum's stone floor, leaving a thin trail of blood. He reaches for a pillar, but his arm gives way.	Um homem com roupas rasgadas se arrasta pelo chão de pedra do Santuário, deixando um fino rastro de sangue. Ele tenta alcançar um pilar, mas o braço cede.
+He presses a hand against his side and looks up at you. "Here. Help me keep pressure on it. I can't stop the bleeding."	Ele pressiona a mão contra o próprio lado e olha para você. "Aqui. Me ajude a manter a pressão. Não consigo parar o sangramento."
+The stranger eases himself upright against the pillar. "You needed this rest yourself, didn't you? And you spent it on me." He offers his hand. "Tyvar Kell. I'm glad you found me."	O desconhecido se endireita contra o pilar. "Você também precisava deste descanso, não é? E o gastou comigo." Ele estende a mão. "Tyvar Kell. Que bom que você me encontrou."
+He tries to stand, winces, and settles back with a short laugh. "Give me a little time. I'll meet you in the Aether. Come find me before you head out, and we'll get you ready for a proper fight. As often as you need, friend. I owe you more than a thank-you."	Ele tenta se levantar, faz uma careta e se recosta com uma risada curta. "Me dê um tempinho. Encontro você no Éter. Venha me ver antes de sair, e vamos preparar você para uma luta de verdade. Quantas vezes precisar. Eu lhe devo mais do que um obrigado."
+Help Stranger	Ajudar o desconhecido
+Tyvar waves you over to a bench piled with gear. "There you are! I've been sorting through this for you. You can thank me by coming back to tell me how the fight went. In detail, mind you."	Tyvar acena, chamando você para um banco cheio de equipamentos. "Aí está você! Andei separando isto para você. Pode me agradecer voltando para contar como foi a luta. Em detalhes, viu?"
+Tyvar rests a hand on the stone wall. Gray spreads across his knuckles, then fades as he pulls away. "A good place to fight, stone underfoot. Plenty to work with. Come, let's see what we can put to use for you."	Tyvar apoia a mão na parede de pedra. O cinza se espalha pelos nós dos dedos e some quando ele a afasta. "Um bom lugar para lutar, com pedra sob os pés. Muita coisa para usar. Venha, vamos ver o que podemos aproveitar para você."
+Tyvar grins as you approach. "Ready? Good. I've a few ideas, and I want to hear yours. If you find a better use for what I give you, I'll want the whole story when you get back."	Tyvar sorri quando você se aproxima. "Tudo pronto? Ótimo. Tenho algumas ideias e quero ouvir as suas. Se encontrar um uso melhor para o que eu lhe der, quero a história completa na volta."
+Zhalfirin Sanctuary	Santuário Zhalfirino
+Begin each Run with +{0} Max Life.	Comece cada Jornada com +{0} de Vida Máxima.
+Aether Exchange	Câmbio do Éter
+Gain +{0} starting Gold.	Ganhe +{0} de Ouro inicial.
+Restoration Chamber	Câmara de Restauração
+Gain {0} life after each match victory.	Ganhe {0} de vida depois de cada vitória em partida.
+Spectral Expander	Expansor Espectral
+Gain {0} additional reroll(s) per Card Reward or Bazaar. The first reroll in each is free.	Ganhe {0} novo(s) sorteio(s) adicional(is) por Recompensa de Cartas ou Bazar. O primeiro de cada um é grátis.
+Tolarian Archive	Arquivo Tolariano
+See +{0} more mythic cards in Rewards and Bazaar.	Veja +{0} cartas míticas nas Recompensas e no Bazar.
+Continuum Engine	Motor do Contínuo
+Survive defeat and revive with {0} Life once.	Sobreviva à derrota e reviva com {0} de Vida, uma vez.
+Memory Cache	Reserva de Memórias
+See 1 more card in standard Card Rewards. Keep up to {0} extra cards from Card Rewards.	Veja 1 carta a mais nas Recompensas de Cartas comuns. Fique com até {0} cartas extras das Recompensas de Cartas.
+Bracket Breaker	Quebra-Níveis
+Replace {0} non-mythic card(s) of Card Rewards with cards from the Gamechanger list.	Troque {0} carta(s) não mítica(s) das Recompensas de Cartas por cartas da lista Gamechanger.
+Zhalfirin Ward	Salvaguarda Zhalfirina
+Fellows and Items you control have hexproof and indestructible. Start each Run by choosing {0} from up to 20 legendary rare Fellows and rare Items.	Os Companheiros e Itens que você controla têm resistência a magia e são indestrutíveis. Comece cada Jornada escolhendo {0} entre até 20 Companheiros raros lendários e Itens raros.
+Spellwright's Press	Prensa do Escriba de Magias
+Whenever you cast a Scroll, copy the spell. You may choose new targets for the copy. Start each Run by choosing {0} from up to 20 rare Scrolls.	Toda vez que você conjura um Pergaminho, copie a mágica. Você pode escolher novos alvos para a cópia. Comece cada Jornada escolhendo {0} entre até 20 Pergaminhos raros.
+Fatebender	Dobrador do Destino
+Reroll NPC Boons, Chest Loot and Events up to {0} time(s) during the Run.	Sorteie de novo Bênçãos de NPCs, Espólios de Baús e Eventos até {0} vez(es) durante a Jornada.
+Planebender	Dobrador de Planos
+Reroll Planebound Nodes and their Wrathful / Cursed markers in the next row on the map up to {0} time(s) during the Run.	Sorteie de novo os Nós de Planebound da próxima fileira do mapa e seus marcadores Furioso / Amaldiçoado até {0} vez(es) durante a Jornada.
+Card Cache	Caixa de Cartas
+Gain a Card Reward.	Ganhe uma Recompensa de Cartas.
+Mythic Card Cache	Caixa de Cartas Míticas
+Gain a mythic Card Reward.	Ganhe uma Recompensa de Cartas míticas.
+Gamechanging Card Cache	Caixa de Cartas Gamechanger
+Gain a Card Reward from the Gamechanger list.	Ganhe uma Recompensa de Cartas da lista Gamechanger.
+Forbidden Card Cache	Caixa de Cartas Proibidas
+Gain a Card Reward from the Commander Banlist.	Ganhe uma Recompensa de Cartas da lista de banidas do Commander.
+Potion Of Vitality	Poção da Vitalidade
+Gain 10 Max. Life.	Ganhe 10 de Vida Máxima.
+Potion Of Mercy	Poção da Misericórdia
+Your life total becomes equal to your Max. Life total.	Seu total de vida passa a ser igual à sua Vida Máxima.
+Treasure	Tesouro
+Gain 10 Gold and 10 Echoes.	Ganhe 10 de Ouro e 10 Ecos.
+Banner Of Champions	Estandarte dos Campeões
+Banner Of Chrysalis	Estandarte da Crisálida
+Banner Of Fervor	Estandarte do Fervor
+Banner Of Rites	Estandarte dos Ritos
+Banner Of Stensia	Estandarte de Stensia
+Banner Of War	Estandarte da Guerra
+Charm Of Ascendancy	Amuleto da Ascendência
+Charm Of High Score	Amuleto do Recorde
+Charm Of The God-Pharaoh	Amuleto do Deus-Faraó
+Charm Of Fae	Amuleto das Fadas
+Charm Of The Dead	Amuleto dos Mortos
+Charm Of The Traveler	Amuleto do Viajante
+Charm Of The Wasteland	Amuleto do Ermo
+Charm Of Wilderness	Amuleto da Natureza Selvagem
+Idol Of Darkness	Ídolo da Escuridão
+Idol Of Broodhearts	Ídolo dos Corações da Prole
+Idol Of Dread	Ídolo do Pavor
+Idol Of Embers	Ídolo das Brasas
+Idol Of Luck	Ídolo da Sorte
+Idol Of Ivory	Ídolo de Marfim
+Idol Of Many Eyes	Ídolo dos Muitos Olhos
+Idol Of The Ringcaller	Ídolo do Invocador do Anel
+Omen Of Burgeoning	Presságio do Florescimento
+Omen Of Counterbalance	Presságio do Contrapeso
+Omen Of Dissipation	Presságio da Dissipação
+Omen Of Nightmares	Presságio dos Pesadelos
+Omen Of Powerbalance	Presságio do Equilíbrio de Poder
+Omen Of Splendor	Presságio do Esplendor
+Relic Of Agility	Relíquia da Agilidade
+Relic Of Arts	Relíquia das Artes
+Relic Of Charisma	Relíquia do Carisma
+Relic Of Endless Water	Relíquia da Água Infinita
+Relic Of Exploration	Relíquia da Exploração
+Relic Of Ichor	Relíquia do Icor
+Relic Of Insight	Relíquia da Percepção
+Relic Of Monuments	Relíquia dos Monumentos
+Relic Of Obedience	Relíquia da Obediência
+Relic Of Pathfinding	Relíquia do Desbravamento
+Relic Of Prisms	Relíquia dos Prismas
+Relic Of Regeneration	Relíquia da Regeneração
+Relic Of Strength	Relíquia da Força
+Relic Of Telepathy	Relíquia da Telepatia
+Relic Of Vigor	Relíquia do Vigor
+Relic Of Wealth	Relíquia da Riqueza
+Gain the Trait {0}.	Ganhe o Traço {0}.
+Relic Of Wisdom	Relíquia da Sabedoria
+Shield Of Care	Escudo do Cuidado
+Shield Of Convalescence	Escudo da Convalescença
+Shield Of Faith	Escudo da Fé
+Shield Of Ghosts	Escudo dos Fantasmas
+Shield Of Machination	Escudo da Maquinação
+Shield Of The Gods	Escudo dos Deuses
+Sigil Of Abzan	Sigilo dos Abzan
+Sigil Of Brighthearth	Sigilo de Brighthearth
+Sigil Of Jeskai	Sigilo dos Jeskai
+Sigil Of Multicolor	Sigilo Multicolorido
+Sigil Of The Beanstalk	Sigilo do Pé de Feijão
+Sigil Of The Flame	Sigilo da Chama
+Sigil Of The Goblin	Sigilo do Goblin
+Sigil Of The Kingdom	Sigilo do Reino
+Sigil Of The Military	Sigilo Militar
+Sigil Of The Molten	Sigilo do Magma
+Sigil Of The Veil	Sigilo do Véu
+Sigil Of Welcome	Sigilo da Acolhida
+Asceticism	Ascetismo
+Creatures Planebound controls have hexproof.	As criaturas que o Planebound controla têm resistência a magia.
+Assault	Assalto
+Creatures Planebound controls get +2/+2 and have deathtouch.	As criaturas que o Planebound controla recebem +2/+2 e têm toque mortífero.
+Avaricious	Avarento
+At the beginning of Planebound's draw step, that player draws an additional card.	No início da etapa de compra do Planebound, ele compra um card adicional.
+Bargain	Barganha
+Planebound's spells cost {2} less to cast.	As mágicas do Planebound custam {2} a menos para serem conjuradas.
+Berserker	Amoque
+Attacking creatures Planebound controls have double strike.	As criaturas atacantes que o Planebound controla têm golpe duplo.
+Crusader	Cruzado
+Whenever a creature Planebound controls enters, put a +1/+1 counter on each creature Planebound controls.	Toda vez que uma criatura que o Planebound controla entra no campo de batalha, coloque um marcador +1/+1 em cada criatura que ele controla.
+Demonic	Demoníaco
+At the beginning of Planebound's end step, if Planebound controls exactly one creature, they create a 5/5 black Demon creature token with flying.	No início da etapa final do Planebound, se ele controlar exatamente uma criatura, ele cria uma ficha de criatura preta 5/5 do tipo Demônio com voar.
+Dictator	Ditador
+Whenever a creature Planebound controls dies, you sacrifice a creature.	Toda vez que uma criatura que o Planebound controla morre, você sacrifica uma criatura.
+Bloodthirsty	Sanguinário
+Creatures Planebound controls have indestructible.	As criaturas que o Planebound controla são indestrutíveis.
+Graceful	Gracioso
+At the beginning of Planebound's upkeep, they create a 1/1 white Spirit creature token with flying.	No início da manutenção do Planebound, ele cria uma ficha de criatura branca 1/1 do tipo Espírito com voar.
+Overlord	Soberano
+At the beginning of Planebound's upkeep, they may create a token that's a copy of up to one target nonland permanent they control.	No início da manutenção do Planebound, ele pode criar uma ficha que é uma cópia de até uma permanente alvo que não seja um terreno e que ele controla.
+Summon	Invocação
+At the beginning of Planebound's first upkeep, they reveal cards from the top of their library until they reveal two nonland permanent cards with mana value 3 or less. They put those cards onto the battlefield, then shuffle the rest into their library.	No início da primeira manutenção do Planebound, ele revela cards do topo do próprio grimório até revelar dois cards de permanente que não sejam terrenos com valor de mana igual ou inferior a 3. Ele coloca esses cards no campo de batalha e depois embaralha o restante no grimório.
+Tyrant	Tirano
+Planebound may play an additional land on each of their turns.	O Planebound pode jogar um terreno adicional em cada um dos próprios turnos.
+Wrathful	Furioso
+Some Planebounds on the path become Wrathful, gaining random buffs for the match. Beaten Planebounds grant +1 Gold per Wrathful marker.	Alguns Planebounds do caminho ficam Furiosos e ganham bônus aleatórios na partida. Planebounds derrotados dão +1 de Ouro por marcador Furioso.
+Cursed	Amaldiçoado
+Some Planebounds on the path become Cursed, gaining powerful buffs for the opponent. Beaten Planebounds grant +2 Gold per Cursed marker.	Alguns Planebounds do caminho ficam Amaldiçoados e dão bônus poderosos ao oponente. Planebounds derrotados dão +2 de Ouro por marcador Amaldiçoado.
+Wounded	Com Ferimento
+Start the run with a random Wound.	Comece a jornada com um Ferimento aleatório.
+2 random Normal Planes of the Path are replaced by Elite Planes.	2 Planos Normais aleatórios do Caminho são trocados por Planos de Elite.
+Hardened	Endurecido
+All Planebounds have +5 starting life.	Todos os Planebounds têm +5 de vida inicial.
+Crisis	Crise
+Healing at a Sanctum only cures all Wounds, all Bazaar offers cost 2 more Gold.	Curar-se em um Santuário só cura todos os Ferimentos, e todas as ofertas do Bazar custam 2 de Ouro a mais.
+Bosses have +15 starting life and an additional instance of Cursed.	Os Chefes têm +15 de vida inicial e um Amaldiçoado a mais.
+Opponent strength and Bazaar prices increase with each Endless Level.	A força dos oponentes e os preços do Bazar aumentam a cada Nível Infinito.
+Turn Insane	Enlouquecer
+Add 3 random Nightmare cards to your deck.	Adicione 3 cartas de Pesadelo aleatórias ao seu deck.
+Explore Mansion	Explorar a mansão
+Lose 3 Life. Choose up to 5 Room cards to add to your deck.	Perca 3 de Vida. Escolha até 5 cartas de Sala para adicionar ao seu deck.
+Feed Monsters	Alimentar os monstros
+Remove all white cards from your deck. Gain 2 random legendary Horror Fellows.	Remova todas as cartas brancas do seu deck. Ganhe 2 Companheiros lendários aleatórios do tipo Horror.
+Fight!	Lutar!
+Fight a random Planebound on a random Plane!	Lute contra um Planebound aleatório em um Plano aleatório!
+Lose 4 Gold	Perder 4 de Ouro
+You lose 4 gold.	Você perde 4 de ouro.
+Gain a random Clue Item.	Ganhe um Item aleatório do tipo Pista.
+Pay 4 Gold. Choose up to 5 out of 20 Detectives to add to your deck.	Pague 4 de Ouro. Escolha até 5 de 20 Detetives para adicionar ao seu deck.
+No detectives are available for your commander.	Não há detetives disponíveis para o seu comandante.
+Walk with a Companion	Caminhar em companhia
+Gain a random Ally Fellow.	Ganhe um Companheiro aleatório do tipo Aliado.
+Study the Scrolls	Estudar os pergaminhos
+Gain 3 random Lesson Scrolls.	Ganhe 3 Pergaminhos aleatórios do tipo Lição.
+Lose 3 Life. Choose a card from your deck. Add 3 copies of the chosen card to your deck.	Perca 3 de Vida. Escolha uma carta do seu deck. Adicione ao deck 3 cópias da carta escolhida.
+Shop from a selection of cards from the Commander Banlist at doubled prices. Opens a Bazaar.	Compre de uma seleção de cartas da lista de banidas do Commander pelo dobro do preço. Abre um Bazar.
+Lose 4 Max. Life.	Perca 4 de Vida Máxima.
+Choose 1 out of 20 Partners for your commander.	Escolha 1 de 20 Parceiros para o seu comandante.
+Shop from a selection of Woodland creatures.	Compre de uma seleção de criaturas da Floresta.
+Woodland Caravan	Caravana da Floresta
+Gain a random Wound. Gain 3 random legendary Woodland Fellows.	Receba um Ferimento aleatório. Ganhe 3 Companheiros lendários aleatórios da Floresta.
+Sell all non-Human creatures from your deck for 2 Gold each.	Venda todas as criaturas do seu deck que não sejam Humanos por 2 de Ouro cada.
+Your deck has no non-Human creatures to sell.	Seu deck não tem criaturas que não sejam Humanos para vender.
+Caravan Plunder	Pilhagem da caravana
+Lose 3 Life, gain 8 Gold.	Perca 3 de Vida e ganhe 8 de Ouro.
+Browse Wares	Ver as mercadorias
+Opens a Bazaar.	Abre um Bazar.
+Remove all black cards from your deck. Choose up to 9 creatures from a set of legendary Halflings, Humans, Elves, Dwarves, and Wizards to add to your deck.	Remova todas as cartas pretas do seu deck. Escolha até 9 criaturas de um conjunto de Pequeninos, Humanos, Elfos, Anões e Magos lendários para adicionar ao seu deck.
+Lose 5 Life. Gain the legendary artifact Item {0}.	Perca 5 de Vida. Ganhe o Item artefato lendário {0}.
+You already have The One Ring in your deck or as an active Item.	Você já tem O Um Anel no seu deck ou como Item ativo.
+Join with the dark lord	Unir-se ao Senhor do Escuro
+Remove 9 random creatures from your deck. When you do, add 9 copies of Nazgûl to your deck.	Remova 9 criaturas aleatórias do seu deck. Ao fazer isso, adicione ao deck 9 cópias de Nazgûl.
+You need at least 9 creatures in your deck.	Você precisa de pelo menos 9 criaturas no deck.
+Your commander or deck does not allow Nazgûl.	Seu comandante ou deck não permite Nazgûl.
+Distortion - Embrace	Distorção - Aceitar
+Turn all uncompleted future Side Nodes into Chest Nodes. All Planebounds of the next 2 rows gain an additional instance of Cursed.	Transforme todos os Nós Laterais futuros não concluídos em Baús. Todos os Planebounds das próximas 2 fileiras ganham mais um Amaldiçoado.
+Distorted Reality	Realidade Distorcida
+Rescue Pilot	Resgatar o piloto
+Lose 3 Life. Gain a random legendary Human Fellow.	Perca 3 de Vida. Ganhe um Companheiro lendário aleatório do tipo Humano.
+Steal Vehicle	Roubar o veículo
+Gain a random Vehicle Item.	Ganhe um Item aleatório do tipo Veículo.
+Gain a random Tyranid Fellow.	Ganhe um Companheiro aleatório do tipo Tiranídeo.
+All future Planebounds gain 2 additional instances of Wrathful. Gain the Trait {0}.	Todos os próximos Planebounds ganham mais 2 Furiosos. Ganhe o Traço {0}.
+Choose 3 creatures to remove from your deck. When you do, gain the legendary Item The Golden Throne.	Escolha 3 criaturas para remover do seu deck. Ao fazer isso, ganhe o Item lendário O Trono Dourado.
+You need at least 3 creatures in your deck.	Você precisa de pelo menos 3 criaturas no deck.
+You already have The Golden Throne in your deck or as an active Item.	Você já tem O Trono Dourado no seu deck ou como Item ativo.
+Gain a random Summon Fellow.	Ganhe um Companheiro de Invocação aleatório.
+Gain 3 Max. Life.	Ganhe 3 de Vida Máxima.
+Shop from a selection of legendary Equipment cards. Opens a Bazaar.	Compre de uma seleção de cartas lendárias de Equipamento. Abre um Bazar.
+Last-Stop Smithy	Ferraria da Última Parada
+Trade for Gamechangers	Trocar por Gamechangers
+Remove 3 random cards from your deck. Choose 3 out of 20 cards from the Gamechanger list to add to your deck.	Remova 3 cartas aleatórias do seu deck. Escolha 3 de 20 cartas da lista Gamechanger para adicionar ao seu deck.
+Browse Gamechangers	Ver os Gamechangers
+Shop from a selection of Gamechanger cards at doubled prices. Opens a Bazaar.	Compre de uma seleção de cartas Gamechanger pelo dobro do preço. Abre um Bazar.
+Gamechanger Shop	Loja Gamechanger
+You're S.P.E.C.I.A.L.	Você é S.P.E.C.I.A.L.
+Add all 7 Bobblehead artifacts to your deck.	Adicione ao seu deck os 7 artefatos Bobblehead.
+Remove all artifact cards from your deck and lose all Items. Gain 3 random Robot Fellows.	Remova todas as cartas de artefato do seu deck e perca todos os Itens. Ganhe 3 Companheiros aleatórios do tipo Robô.
+Remove 5 random creatures from your deck. For each creature removed this way, add a random radiation mutant to your deck.	Remova 5 criaturas aleatórias do seu deck. Para cada criatura removida desta forma, adicione ao deck um mutante de radiação aleatório.
+Healer's Potion	Poção do curandeiro
+Pay 5 Gold, gain 8 Life.	Pague 5 de Ouro e ganhe 8 de Vida.
+You are already at maximum Life.	Você já está com a Vida Máxima.
+Healer's Treatment	Tratamento do curandeiro
+Pay 3 Gold, clear all Wounds.	Pague 3 de Ouro e cure todos os Ferimentos.
+You have no active wounds.	Você não tem ferimentos ativos.
+Healer's Strength	Força do curandeiro
+Pay 7 Gold, gain 10 Max. Life.	Pague 7 de Ouro e ganhe 10 de Vida Máxima.
+Lose All Gold	Perder todo o Ouro
+You lose all your Gold.	Você perde todo o seu Ouro.
+Lose All Echoes	Perder todos os Ecos
+You lose all your Echoes.	Você perde todos os seus Ecos.
+Remove all Human creatures from your deck. For each card removed this way, choose a Rogue or Mercenary to add to your deck.	Remova todas as criaturas do tipo Humano do seu deck. Para cada carta removida desta forma, escolha um Ladino ou Mercenário para adicionar ao deck.
+Lose 3 Life. Gain 8 Gold.	Perca 3 de Vida. Ganhe 8 de Ouro.
+Gain a random Mount Fellow.	Ganhe um Companheiro aleatório do tipo Montaria.
+Add a random legendary Wizard, Warrior, Cleric and Rogue to your deck.	Adicione ao seu deck um Mago, um Guerreiro, um Clérigo e um Ladino lendários aleatórios.
+Pay 4 Gold. Choose up to 5 Classes to add to your deck.	Pague 4 de Ouro. Escolha até 5 Classes para adicionar ao seu deck.
+Roll a d20.\n1: Trap - Gain a random Wound.\n2-9: Enemies - Fight a random Planebound on a random Plane.\n10-19: Find Loot - Gain the Item {0}.\n20: Find Treasure Vault - Gain 20 Gold and find a Chest.	Role um d20.\n1: Armadilha - Receba um Ferimento aleatório.\n2-9: Inimigos - Lute contra um Planebound aleatório em um Plano aleatório.\n10-19: Espólio - Ganhe o Item {0}.\n20: Cofre do tesouro - Ganhe 20 de Ouro e encontre um Baú.
+Treasure Chest	Baú do Tesouro
+A floor plate drops under your boot. Darts strike before you can reach cover.	Uma placa do chão cede sob a sua bota. Dardos atingem você antes que consiga se proteger.
+You pry a loose stone from the wall and find a sealed coffer behind it.	Você solta uma pedra da parede e encontra um cofre lacrado atrás dela.
+Lost Connection - Depart	Conexão perdida - Partir
+You may not cast your Commander in the next match.	Você não pode conjurar o seu Comandante na próxima partida.
+Lost Connection - Commander Weakened	Conexão perdida - Comandante enfraquecido
+Lost Connection - Replace	Conexão perdida - Substituir
+Choose a new Commander for your deck for the rest of the Run.	Escolha um novo Comandante para o seu deck pelo resto da Jornada.
+Remove all Human creatures from your deck. For each creature removed this way, choose a Samurai to add to your deck.	Remova todas as criaturas do tipo Humano do seu deck. Para cada criatura removida desta forma, escolha um Samurai para adicionar ao deck.
+Lose 6 Max. Life.	Perca 6 de Vida Máxima.
+For each color of your commander, add a random legendary Shrine to your deck.	Para cada cor do seu comandante, adicione ao deck um Sacrário lendário aleatório.
+Move to a random other location on the map and enter it.	Vá para outro local aleatório do mapa e entre nele.
+Gain a random Spacecraft Item.	Ganhe um Item aleatório do tipo Espaçonave.
+Lose 3 Life. Choose up to 5 out of 20 Robots to add to your deck.	Perca 3 de Vida. Escolha até 5 de 20 Robôs para adicionar ao seu deck.
+Nothing	Nada
+No effect.	Sem efeito.
+Choose 3 cards to remove (excluding basic lands), then receive 3 random cards from your Reward Pool.	Escolha 3 cartas para remover (exceto terrenos básicos) e receba 3 cartas aleatórias do seu Conjunto de Recompensas.
+Planar Rift Energy	Fenda planar - Energia
+Gain 5 Gold.	Ganhe 5 de Ouro.
+Planar Rift - Commander Boost	Fenda planar - Reforço do comandante
+Planar Shuffle	Embaralhamento planar
+Remove 3 random cards (excluding basic lands) from your deck. Add 3 random cards from your Reward Pool.	Remova 3 cartas aleatórias (exceto terrenos básicos) do seu deck. Adicione 3 cartas aleatórias do seu Conjunto de Recompensas.
+Planar Sacrifice	Sacrifício planar
+Choose 3 cards (excluding basic lands) to remove from your deck.	Escolha 3 cartas (exceto terrenos básicos) para remover do seu deck.
+You find a hidden Chest.	Você encontra um Baú escondido.
+Gain 666 Gold.	Ganhe 666 de Ouro.
+You cannot gain Life during the Run in any way.	Você não pode ganhar Vida de nenhuma forma durante a Jornada.
+You discover a hidden Sanctum.	Você descobre um Santuário escondido.
+Gain Wound	Receber Ferimento
+Gain a random Wound.	Receba um Ferimento aleatório.
+You already bear all wounds.	Você já tem todos os ferimentos.
+Lose 4 Life	Perder 4 de Vida
+You lose 4 Life.	Você perde 4 de Vida.
+You don't have enough Max. Life.	Você não tem Vida Máxima suficiente.
+Gain a random Wound. Gain 3 random Food Items.	Receba um Ferimento aleatório. Ganhe 3 Itens de Comida aleatórios.
+Lose 3 Life. Gain a random legendary Beast Fellow.	Perca 3 de Vida. Ganhe um Companheiro lendário aleatório do tipo Besta.
+Henzie's Containment	Contenção de Henzie
+Gain the Item Mana Vault and the Fellow Emrakul, the Aeons Torn.	Ganhe o Item Cofre de Mana e o Companheiro Emrakul, o Fragmento dos Éons.
+Henzie's Contraband	Contrabando de Henzie
+Lose 3 Max. Life. Remove 3 random cards from your deck. Choose 3 out of 20 cards from the Commander Banlist to add to your deck.	Perca 3 de Vida Máxima. Remova 3 cartas aleatórias do seu deck. Escolha 3 de 20 cartas da lista de banidas do Commander para adicionar ao seu deck.
+Henzie's Precious	Preciosidades de Henzie
+Exquisite Traits	Traços Refinados
+Gain 2 random Chest Traits.	Ganhe 2 Traços de Baú aleatórios.
+Henzie's Gamechangers	Gamechangers de Henzie
+Henzie's Mythics	Míticas de Henzie
+Gain 3 random mythic rare cards from your Reward Pool.	Ganhe 3 cartas míticas raras aleatórias do seu Conjunto de Recompensas.
+Henzie's Cherished	Queridinhas de Henzie
+Add Mana Crypt and Ugin, the Spirit Dragon to your deck.	Adicione Mana Crypt e Ugin, o Dragão Espírito ao seu deck.
+Henzie's City	Cidade de Henzie
+Henzie's Field	Campo de Henzie
+Dramatic Entrance	Entrada Dramática
+Street Smart	Malícia das Ruas
+So Moderate	Tão Moderado
+Henzie's Tomb	Tumba de Henzie
+Tormentor	Atormentador
+Henzie's Connections	Contatos de Henzie
+Narset's Sins	Pecados de Narset
+Gain the Items Corrupted Powerstone and Chaos Capsule.	Ganhe os Itens Pedra de Energia Corrompida e Cápsula do Caos.
+Narset's Utensils	Utensílios de Narset
+Gain the Items Fractured Powerstone and Ichor Elixir.	Ganhe os Itens Pedra de Energia Fraturada e Elixir de Icor.
+Narset's Escorts	Escoltas de Narset
+Gain the Fellows Roaming Throne and Walking Ballista.	Ganhe os Companheiros Trono Errante e Balista Ambulante.
+Narset's Travelogue	Diário de Viagem de Narset
+Add Horizon of Progress and Talon Gates of Madara to your deck.	Adicione Horizon of Progress e Talon Gates of Madara ao seu deck.
+Farsight	Visão Distante
+Narset's Passage	Passagem de Narset
+Narset's Tower	Torre de Narset
+Narset's Vault	Cofre de Narset
+Narset's Wolf Run	Corrida dos Lobos de Narset
+Chaoswalker	Andarilho do Caos
+Darkwalker	Andarilho das Trevas
+Lightwalker	Andarilho da Luz
+Matterwalker	Andarilho da Matéria
+Mindwalker	Andarilho da Mente
+Chaos's Protection	Proteção do Caos
+Chaotic Tithe	Dízimo Caótico
+Chaotic Tutor	Tutor Caótico
+Negation of Chaos	Negação do Caos
+Wrath of Chaos	Ira do Caos
+Tyvar's Companions	Companheiros de Tyvar
+Gain the Fellows Loyal Apprentice and Loyal Unicorn.	Ganhe os Companheiros Aprendiz Leal e Unicórnio Leal.
+Tyvar's Followers	Seguidores de Tyvar
+Gain the Fellows Loyal Guardian and Loyal Subordinate.	Ganhe os Companheiros Guardião Leal e Subordinado Leal.
+Tyvar's Pets	Mascotes de Tyvar
+Gain the Fellows Loyal Drake and Loyal Unicorn.	Ganhe os Companheiros Dragonete Leal e Unicórnio Leal.
+Tyvar's Armory	Arsenal de Tyvar
+Gain the Items Commander's Sphere and Commander's Plate.	Ganhe os Itens Esfera do Comandante e Armadura do Comandante.
+Tyvar's Loadout	Equipamento de Tyvar
+Gain the Items Skullclamp and Swiftfoot Boots.	Ganhe os Itens Pinça Craniana e Botas Pé-ligeiro.
+Tyvar's Respite	Descanso de Tyvar
+Gain the Items Campfire and Tome of Legends.	Ganhe os Itens Fogueira e Tome of Legends.
+Tyvar's Staples	Essenciais de Tyvar
+Add a Sol Ring and Arcane Signet to your deck.	Adicione um Anel Solar e um Sinete Arcano ao seu deck.
+Augmented Commander	Comandante Aprimorado
+Bastion Commander	Comandante Bastião
+Bloodsworn Commander	Comandante do Juramento de Sangue
+Brawler Commander	Comandante Brigão
+Charlatan Commander	Comandante Charlatão
+Master Chef Commander	Comandante Mestre-Cuca
+Criminal Commander	Comandante Criminoso
+Cultist Commander	Comandante Cultista
+Flame Commander	Comandante da Chama
+Sage Commander	Comandante Sábio
+Tyvar's Beacon	Farol de Tyvar
+Tyvar's Palace	Palácio de Tyvar
+Tyvar's Sanctum	Santuário de Tyvar
+Tyvar's War Room	Sala de Guerra de Tyvar
+Gain the Item {0}.	Ganhe o Item {0}.
+You don't have enough Gold.	Você não tem Ouro suficiente.
+Arm	Braço
+Whenever you cast your second spell each turn, this Trait deals 3 damage to you.	Toda vez que você conjura a sua segunda mágica em cada turno, este Traço causa 3 pontos de dano a você.
+Left Leg	Perna esquerda
+Spells you cast from the command zone cost {1} more to cast.	As mágicas que você conjura da zona de comando custam {1} a mais para serem conjuradas.
+Right Leg	Perna direita
+Artifacts and creatures you control enter tapped.	Os artefatos e as criaturas que você controla entram no campo de batalha virados.
+Head	Cabeça
+Start each match with one fewer card in hand. Your maximum hand size is reduced by one.	Comece cada partida com um card a menos na mão. Seu tamanho máximo de mão é reduzido em um.
+Eye	Olho
+Planes on the path are not revealed when you reach them.	Os planos do caminho não são revelados quando você chega até eles.
+Aggression	Agressão
+Whenever one or more creatures Planebound controls deal combat damage to you, Planebound draws a card.	Toda vez que uma ou mais criaturas que o Planebound controla causam dano de combate a você, ele compra um card.
+Efficiency	Eficiência
+Planebound Commander costs {1} less to cast.	O Comandante do Planebound custa {1} a menos para ser conjurado.
+Feasting	Banquete
+Whenever a creature Planebound controls enters, Planebound gains 1 life.	Toda vez que uma criatura que o Planebound controla entra no campo de batalha, ele ganha 1 ponto de vida.
+Creatures Planebound controls have haste.	As criaturas que o Planebound controla têm ímpeto.
+Foresight	Previdência
+At the beginning of each of Planebound's upkeeps, they scry 1.	No início de cada manutenção do Planebound, ele usa vidência 1.
+Kingdom	Reino
+Landfall - Whenever a land Planebound controls enters, put a +1/+1 counter on target creature Planebound controls.	Aterragem - Toda vez que um terreno que o Planebound controla entra no campo de batalha, coloque um marcador +1/+1 na criatura alvo que ele controla.
+Machination	Maquinação
+At the beginning of combat on Planebound's turn, target creature Planebound controls gains indestructible until end of turn.	No início do combate no turno do Planebound, a criatura alvo que ele controla ganha indestrutível até o final do turno.
+Ramp	Aceleração
+At the beginning of Planebound's first upkeep, they reveal cards from the top of their library until they reveal a land card. They put that card onto the battlefield, then shuffle the rest into their library.	No início da primeira manutenção do Planebound, ele revela cards do topo do próprio grimório até revelar um card de terreno. Ele coloca esse card no campo de batalha e depois embaralha o restante no grimório.
+Resilience	Resiliência
+Planebound gains 1 life at the beginning of each of their upkeeps.	O Planebound ganha 1 ponto de vida no início de cada uma das próprias manutenções.
+Strength	Força
+Planebound Commander gets +2/+2 and has trample.	O Comandante do Planebound recebe +2/+2 e tem atropelar.
+Whenever a permanent Planebound controls enters tapped, untap it.	Toda vez que uma permanente que o Planebound controla entra no campo de batalha virada, desvire-a.
+Watching	Vigia
+Creatures Planebound controls get +1/+1 and have vigilance.	As criaturas que o Planebound controla recebem +1/+1 e têm vigilância.
+Wildness	Selvageria
+At the beginning of Planebound's end step, untap all lands they control.	No início da etapa final do Planebound, desvire todos os terrenos que ele controla.
+Boss	Chefe
+Plane	Plano
+Go wide with Artifact Tokens and burn down your opponents with spells that care about entering creatures.	Encha a mesa com fichas de artefato e queime os oponentes com mágicas que se importam com criaturas entrando no campo de batalha.
+Tokens, Artifacts, Aggro, Burn	Fichas, Artefatos, Aggro, Dano direto
+Unleash an army of human soldiers, scry with all-seeing elves, or rule with legends.	Liberte um exército de soldados humanos, use vidência com elfos que tudo veem ou governe com lendas.
+Colors, Legendary, Tokens, Scry, Counters	Cores, Lendárias, Fichas, Vidência, Marcadores
+Buff your creatures with +1/+1 Counters, let the enemy rot with phyrexian poison, or gather an army of mighty planeswalkers.	Fortaleça suas criaturas com marcadores +1/+1, deixe o inimigo apodrecer com veneno phyrexiano ou reúna um exército de planeswalkers poderosos.
+Counters, Poison, Planeswalkers	Marcadores, Veneno, Planeswalkers
+Put creatures into graveyards for tons of value and reanimate mighty creatures to dominate the battlefield.	Coloque criaturas em cemitérios para ganhar muito valor e reanime criaturas poderosas para dominar o campo de batalha.
+Graveyard, Self-Mill, Reanimator, Sacrifice, Voltron	Cemitério, Autotrituração, Reanimação, Sacrifício, Voltron
+Space the final frontier, station your ships and scout the stars.	Espaço, a fronteira final: use estação nas suas naves e explore as estrelas.
+Spaceships, Star Trek, Charge Counters	Espaçonaves, Star Trek, Marcadores de carga
+Cheat lifebringing angels, sadistic demons, or annihilating dragons into combat.	Coloque em combate, sem pagar o preço, anjos que trazem vida, demônios sádicos ou dragões aniquiladores.
+Flying, Cheat-Into-Play, Aggro, Lifegain	Voar, Trapaça de mana, Aggro, Ganho de vida
+Sacrifice or mill creatures into graveyards for value or reanimate them to dominate the battlefield.	Sacrifique ou triture criaturas para ganhar valor ou reanime-as para dominar o campo de batalha.
+Graveyard, Self-Mill, Reanimator, Sacrifice	Cemitério, Autotrituração, Reanimação, Sacrifício
+Wield the power of premodern by stealing your opponent's creatures, locking down and milling them out, or playing a removal-heavy tempo game	Use o poder do pré-moderno: roube as criaturas do oponente, trave o jogo e triture o grimório dele ou jogue um tempo cheio de remoções
+Theft, Control, Tempo, Mill	Roubo, Controle, Tempo, Trituração
+He got long claws, have you seen his cute claws.	Ele tem garras compridas. Já viu que garras fofas?
+Voltron / Wizards / Merfolk / Shapeshifters	Voltron / Magos / Tritões / Metamorfos
+Swarm with interlocking Slivers, unleash devastating Eldrazi, or master every creature type through Shapeshifters.	Forme um enxame de Fractius interligados, liberte Eldrazis devastadores ou domine todos os tipos de criatura com Metamorfos.
+Tribal, Shapeshifters, Colorless	Tribal, Metamorfos, Incolor
+Sacrifice or mill cards into your graveyard and pull them out again for endless value.	Sacrifique ou triture cartas para o seu cemitério e traga-as de volta para um valor sem fim.
+Graveyard, Mill, Sacrifice, Lands	Cemitério, Trituração, Sacrifício, Terrenos
+Fight with the mightiest of all heroes, equip deadly equipments and crew powerful vehicles.	Lute ao lado dos maiores heróis, equipe equipamentos letais e tripule veículos poderosos.
+Heroes, Equipments, Vehicles, Counters, Tokens	Heróis, Equipamentos, Veículos, Marcadores, Fichas
+Ramp with powerful lands and smash your opponents with mighty tribal lords.	Acelere com terrenos poderosos e esmague os oponentes com lordes tribais imponentes.
+Land Types and Creature Types Matter / Ramp / Midrange	Tipos de terreno e de criatura importam / Aceleração / Midrange
+Protect and maximize the monarchy, command an outlaw army, or gather and spend treasure	Proteja e aproveite a monarquia, comande um exército fora da lei ou reúna e gaste tesouros
+Outlaws, Monarch, Aikido, Treasure	Foras da lei, Monarca, Aikido, Tesouro
+Harvest and unleash energy, assemble powerful artifacts, or make tons of value by letting creatures enter the battlefield.	Colha e libere energia, monte artefatos poderosos ou ganhe muito valor com criaturas entrando no campo de batalha.
+Energy, Artifacts, ETB / LTB	Energia, Artefatos, Entradas e saídas do campo de batalha
+The lean mean infinite machine. Warning!: Thinky Gameplay Ahead! Also a couple tips from someone who has piloted the commander a decent bit: Don't underestimate Moonglove Extract, Wall of Roots is one of your best cards, Devoted Druid goes infinite with a ham sandwich, you can untap lands with Tayam + Sylvan Safekeeper or Zuran Orb, and Gaea's Cradle is absurdly broken (and only available from events).	A máquina infinita, enxuta e implacável. Atenção: jogo que exige pensar! E algumas dicas de quem já pilotou bastante este comandante: não subestime Moonglove Extract; Wall of Roots é uma das suas melhores cartas; Devoted Druid fica infinito com qualquer coisa; você pode desvirar terrenos com Tayam + Sylvan Safekeeper ou Zuran Orb; e Gaea's Cradle é absurdamente forte (e só aparece em eventos).
+Three-animator, Counters, Landfall, Self-Mill, Enchantress, Aristocrats, and General Abzan Shenanigans	Reanimação de custo três, Marcadores, Aterragem, Autotrituração, Encantamentos, Aristocratas e travessuras Abzan em geral
+Rally your soldiers, revive and flashback powerful creatures and spells, or swarm with tokens	Reúna seus soldados, reviva criaturas poderosas, recapitule mágicas ou forme um enxame de fichas
+Soldiers, Tokens, Reanimator, Flashback	Soldados, Fichas, Reanimação, Recapitular
+Bring out fishy friends, play and recur spells from the grave, and get powerful effects from tapping your creatures.	Traga seus amigos peixes, jogue e recupere mágicas do cemitério e consiga efeitos poderosos ao virar suas criaturas.
+Merfolk, Artifacts, Flashback, Survivial/Uninspired	Tritões, Artefatos, Recapitular, Sobrevivência/Inspirado
+Burn the enemy and boost your own life whenever you cast a non-creature spell.	Queime o inimigo e aumente a sua própria vida sempre que conjurar uma mágica que não seja de criatura.
+Spellslinger, Enchantments, Artifacts, Burn, Lifegain	Mágicas, Encantamentos, Artefatos, Dano direto, Ganho de vida
+Win a Run with {0}	Vença uma Jornada com {0}
+{0} AND {1}	{0} E {1}
+{0} - Choose {1} Carry Card.	{0} - Escolha {1} Carta Carregada.
+{0} - Choose {1} Carry Cards.	{0} - Escolha {1} Cartas Carregadas.
+Opponents start with +{0} Life.	Os oponentes começam com +{0} de Vida.
+They get up to +{0} opening cards and maximum hand size (capped at 30% of their main deck size).	Eles recebem até +{0} cards na mão inicial e no tamanho máximo da mão (limitado a 30% do deck principal).
+Their spells cost {0} less.	As mágicas deles custam {0} a menos.
+Their sources deal +{0} damage to you.	As fontes deles causam +{0} de dano a você.
+Whenever their spells or abilities make you lose life, you lose {0} more life.	Toda vez que as mágicas ou habilidades deles fazem você perder vida, você perde {0} a mais.
+Bazaar offers cost +{0} Gold.	As ofertas do Bazar custam +{0} de Ouro.
+Confession	Confissão
+Partnership	Parceria
+Commander Weakened	Comandante Enfraquecido
+Commander Boost	Reforço do Comandante
+Ninjutsu Mastery	Maestria em Ninjutsu
+Concealment	Ocultação
+Forcefulness	Força Bruta
+Greed	Ganância
+Mutagen	Mutagênico
+Fury	Fúria
+Might	Poderio
+Eternal	Eterno
+Fractured Binding	Vínculo Fraturado
+Opening Vision	Visão Inicial
+Spark Kindle	Centelha Acesa
+Carry Card Enabler	Cartas Carregadas
+Tarnished Relic	Relíquia Manchada
+Dusty Bauble	Bugiganga Empoeirada
+Incomprehensible Contraption	Engenhoca Incompreensível
+Chaos Capsule	Cápsula do Caos
+Corrupted Powerstone	Pedra de Energia Corrompida
+# Quest, Planar Conquest and the problems of a deck
+is not selected	não foi escolhido
+should have at least {0} cards	deve ter pelo menos {0} cards
+should have no more than {0} cards	deve ter no máximo {0} cards
+contains the following illegal cards:	contém estes cards ilegais:
+contains a Custom Card: {0}	contém um card personalizado: {0}
+Please Enable Custom Cards in Forge Preferences to use this deck.	Ative os cards personalizados nas preferências do Forge para usar este deck.
+contains the nonexisting card {0}	contém um card que não existe: {0}
+must not contain more than 2 copies of any Scheme, but has {0} of {1}	não pode ter mais de 2 cópias de nenhum Ardil, mas tem {0} de {1}
+must not contain more than {0} copies of the card {1}	não pode ter mais de {0} cópias do card {1}
+must have a sideboard of {0} to {1} cards or no sideboard at all	deve ter uma reserva de {0} a {1} cards ou não ter reserva
+must have a sideboard of {0} cards or no sideboard at all	deve ter uma reserva de {0} cards ou não ter reserva
+is missing an oathbreaker	está sem o Oathbreaker
+is missing a signature spell	está sem a mágica de assinatura
+is missing a commander	está sem comandante
+has too many commanders	tem comandantes demais
+has an illegal commander	tem um comandante ilegal
+has an illegal commander partnership	tem uma parceria de comandantes ilegal
+contains one or more cards that do not match the commanders color identity:	contém um ou mais cards fora da identidade de cor do comandante:
+must contain at least 3 attractions, or none at all	deve ter pelo menos 3 atrações, ou nenhuma
+must contain at least 10 attractions, or none at all	deve ter pelo menos 10 atrações, ou nenhuma
+contains more than 1 copy of the attraction {0}	contém mais de 1 cópia da atração {0}
+must contain no more than {0} sticker sheets	deve ter no máximo {0} cartelas de adesivos
+must contain at least 10 sticker sheets, or none at all	deve ter pelo menos 10 cartelas de adesivos, ou nenhuma
+contains more than 1 copy of the sticker sheet {0}	contém mais de 1 cópia da cartela de adesivos {0}
+must contain at least 15 contraptions, or none at all	deve ter pelo menos 15 geringonças, ou nenhuma
+contains more than 1 copy of the contraption {0}	contém mais de 1 cópia da geringonça {0}
+should have at least 10 planes	deve ter pelo menos 10 planos
+must not contain multiple copies of any Plane or Phenomena	não pode ter mais de uma cópia de nenhum Plano ou Fenômeno
+must not contain more than 2 Phenomena	não pode ter mais de 2 Fenômenos
+must contain at least 20 schemes	deve ter pelo menos 20 ardis
+Play the Specified Permanent	Jogar a permanente indicada
+Win Before Opponent's Next Turn	Vencer antes do próximo turno do oponente
+Gain Control of Specified Permanents	Ganhar o controle das permanentes indicadas
+Destroy Specified Creatures	Destruir as criaturas indicadas
+A Wolf in Sheep's Clothing	Um Lobo em Pele de Cordeiro
+A caravan is transporting silk across the desert. While setting up camp for the night you are attacked by thieves. Defend yourself.	Uma caravana leva seda pelo deserto. Ao montar acampamento para a noite, vocês são atacados por ladrões. Defenda-se.
+A druid saves your life and the two of you take a blood oath. It is now time to fulfill your oath.	Um druida salva sua vida e vocês dois fazem um juramento de sangue. Chegou a hora de cumprir o juramento.
+A drunken giant of a man takes a swing at you, your brew spills and a fight breaks out.	Um homem enorme e bêbado tenta acertar você, sua cerveja derrama e começa uma briga.
+A mysterious man threatens to flood the land with a relentless stream of hungry rats. Cross his plan before it's too late.	Um homem misterioso ameaça inundar a terra com uma torrente sem fim de ratos famintos. Impeça o plano dele antes que seja tarde demais.
+Against All Odds	Contra Todas as Chances
+Ancient Battlefield	Antigo Campo de Batalha
+Avert the impending disaster	Evite o desastre iminente
+Barroom Brawl	Briga de Bar
+Be sure not to strike incautiously	Cuidado para não atacar sem pensar
+Blood Oath	Juramento de Sangue
+Bushwhacked!	Emboscada no Mato!
+Clever sorcerers draw energy from countless sources - can you outwit them?	Feiticeiros astutos tiram energia de incontáveis fontes. Você consegue ser mais esperto que eles?
+Crows are eating the seed planted in the local farm fields. The farmers are scared. Those crows are big, you will need some help.	Corvos estão comendo as sementes plantadas nos campos da região. Os fazendeiros estão com medo. Esses corvos são grandes, você vai precisar de ajuda.
+Crows in the Field	Corvos no Campo
+Delusions of Mediocrity	Delírios de Mediocridade
+Don't Play With Matches	Não Brinque com Fósforos
+Dungeon Crawling (Black)	Explorando a Masmorra (Preto)
+Dungeon Crawling (Blue)	Explorando a Masmorra (Azul)
+Dungeon Crawling (Colorless)	Explorando a Masmorra (Incolor)
+Dungeon Crawling (Gold)	Explorando a Masmorra (Multicolorido)
+Dungeon Crawling (Green)	Explorando a Masmorra (Verde)
+Dungeon Crawling (Red)	Explorando a Masmorra (Vermelho)
+Dungeon Crawling (White)	Explorando a Masmorra (Branco)
+During your travels, you accidentally stumble upon the domain of an evil, powerful wizard. A fight to the death ensues.	Durante suas viagens, você entra sem querer no domínio de um mago maligno e poderoso. Começa uma luta até a morte.
+Fight the terrors of the deep.	Lute contra os terrores das profundezas.
+Gnarled, twisting, sinister growths slowly rend the walls in twain and try to silence all who cross their path.	Plantas nodosas, retorcidas e sinistras vão rasgando as paredes ao meio e tentam silenciar todos que cruzam seu caminho.
+Helm of Awakening	Elmo do Despertar
+House Party	Festa em Casa
+Keep off the Grass	Não Pise na Grama
+Land Extravaganza	Extravagância de Terrenos
+Lands with basic land types are frowned upon here	Terrenos com tipos de terreno básico não são bem-vindos aqui
+Mines of Kazum Durl	Minas de Kazum Durl
+Orb of Dreams	Orbe dos Sonhos
+Play as Sorin vs Tibalt the Pain Mage. NOTE: This challenge uses a preselected deck and ignores specific Bazaar settings.	Jogue como Sorin contra Tibalt, o Mago da Dor. OBSERVAÇÃO: este desafio usa um deck já escolhido e ignora algumas configurações do Bazar.
+Play as Tibalt vs Sorin, Lord of Innistrad. NOTE: This challenge uses a preselected deck and ignores specific Bazaar settings.	Jogue como Tibalt contra Sorin, Lorde de Innistrad. OBSERVAÇÃO: este desafio usa um deck já escolhido e ignora algumas configurações do Bazar.
+Private Domain	Domínio Particular
+Protect your Delusions of Mediocrity or they will destroy you!	Proteja seus Delírios de Mediocridade ou eles destruirão você!
+Quest for Ula's Temple	Busca pelo Templo de Ula
+Reactor Meltdown	Derretimento do Reator
+Repressed Magic	Magia Reprimida
+Shrouded Masks	Máscaras Veladas
+Some kinds of magic are not welcome here	Alguns tipos de magia não são bem-vindos aqui
+Somehow everything seems to move sluggishly here	De algum modo, tudo parece se mover devagar aqui
+Sorin (as Tibalt)	Sorin (como Tibalt)
+Summoning creatures feels different here.	Conjurar criaturas é diferente aqui.
+The Backlash Machine	A Máquina de Retaliação
+The Court Jester	O Bobo da Corte
+The Court Jester pulls a prank on you. Will you laugh it off or pay him back?	O Bobo da Corte prega uma peça em você. Você vai rir ou dar o troco?
+The Desert Caravan	A Caravana do Deserto
+The Great Wall	A Grande Muralha
+The King's Contest	O Torneio do Rei
+The Opponent starts with lots of cards that makes using creatures impossible. Try to build a deck that wins without using creatures!	O oponente começa com muitos cards que tornam impossível usar criaturas. Tente montar um deck que vença sem criaturas!
+The Pied Piper	O Flautista
+The Torpor Orb	O Orbe do Torpor
+The dead cannot be silenced, and want you to join their ranks.	Os mortos não podem ser silenciados e querem que você se junte a eles.
+The game starts with four copies of Helm of Awakening on the battlefield, which reduces the cost of all spells by 4 generic mana. Put lots of expensive spells into your deck and enjoy the discount!	O jogo começa com quatro cópias de Helm of Awakening no campo de batalha, o que reduz o custo de todas as mágicas em 4 manas genéricas. Coloque muitas mágicas caras no seu deck e aproveite o desconto!
+The goblins are battling the elves. Those pesky elves, will they ever learn. Do not play with fire!	Os goblins estão lutando contra os elfos. Esses elfos chatos não aprendem nunca. Não brinque com fogo!
+The inhabitants of this plane tread with a light step.	Os habitantes deste plano andam com passos leves.
+The king is holding a contest. You are invited to participate and compete against other legends of this era.	O rei está promovendo um torneio. Você foi convidado a participar e competir com outras lendas desta era.
+The local sheep farm is under attack by a pack of wolves. Kill the wolves, save the sheep!	A fazenda de ovelhas da região está sendo atacada por uma matilha de lobos. Mate os lobos, salve as ovelhas!
+The village of Haven is getting attacked by the Zombie horde! Protect the village.	A vila de Haven está sendo atacada pela horda de zumbis! Proteja a vila.
+This realm holds knowledge so vast it can overburden the unwary.	Este reino guarda um conhecimento tão vasto que pode sobrecarregar os desavisados.
+This realm is guarded by a divine entity laying his protecting hand on each living being.	Este reino é guardado por uma entidade divina que estende sua mão protetora sobre cada ser vivo.
+Tibalt (as Sorin)	Tibalt (como Sorin)
+Untold treasure awaits you, should you successfully dodge the lightning and lava.	Tesouros incalculáveis esperam por você, se conseguir desviar dos raios e da lava.
+While exploring a mine with a group of dwarves the mine caves in. You start to dig out and then realize that your group is not alone.	Você explora uma mina com um grupo de anões quando ela desaba. Vocês começam a cavar a saída e então percebem que o grupo não está sozinho.
+You and your opponent both start the game with copies of Ivory Mask which grants shroud. In addition your opponent starts with Privileged Position and Greater Auramancy, so you won't be able to target you, your opponent or your opponents permanents. Keep that in mind when building your deck!	Você e seu oponente começam o jogo com cópias de Ivory Mask, que concede manto. Além disso, seu oponente começa com Privileged Position e Greater Auramancy, então você não poderá escolher como alvo você, seu oponente nem as permanentes dele. Lembre-se disso ao montar o deck!
+You find yourself surrounded by carnivorous plants and poisonous vines. Cut your way out of this foresty mess and make it home safe.	Você está cercado por plantas carnívoras e trepadeiras venenosas. Abra caminho para fora dessa mata e volte para casa a salvo.
+You have the most sought-after treasures, the world has everything else	Você tem os tesouros mais cobiçados, o mundo tem todo o resto
+You visit an ancient battlefield at midnight. It is overgrown and dark. You trip on a root, utter a curse and wish that you could see.	Você visita um antigo campo de batalha à meia-noite. Está escuro e tomado pelo mato. Você tropeça em uma raiz, solta uma maldição e deseja poder enxergar.
+Your friends decide to hold a house party at your home tonight. Later that night uninvited guests show up and disrupt the party.	Seus amigos decidem dar uma festa na sua casa hoje à noite. Mais tarde, convidados indesejados aparecem e estragam a festa.
+Your opponent starts the game with lots of creatures with defender to block your attacks. His deck on the other hand is designed to counter and prevent any non-creature spell you want to play. His offense is weak though, so you might find a way to break his defense...	Seu oponente começa o jogo com muitas criaturas com defensor para bloquear seus ataques. Já o deck dele foi feito para anular e impedir qualquer mágica que não seja de criatura que você queira jogar. Mas o ataque dele é fraco, então talvez você ache um jeito de furar a defesa...
+Zombie Attack!	Ataque Zumbi!
+Orim, Samite Healer	Orim, Curandeira Samita
+Bank of Sarpadia	Banco de Sarpádia
+Beleren's Books	Livros do Beleren
+The Rope and Axe	A Corda e o Machado
+Force of Nature Nursery	Viveiro Força da Natureza
+The Hive	A Colmeia
+The walls of this alchemist's stall are covered with shelves with potions, oils, powders, poultices and elixirs, each meticulously labeled.	As paredes da loja do alquimista são cobertas de prateleiras com poções, óleos, pós, cataplasmas e elixires, todos etiquetados com cuidado.
+A large book large enough to be seen from the outside rests on the Banker's desk.	Um livro tão grande que dá para ver de fora repousa na mesa do banqueiro.
+Tomes of different sizes are stacked in man-high towers.	Livros de tamanhos variados estão empilhados em torres da altura de uma pessoa.
+This adventurer's market has a tool for every need ... or so the plaque on the wall claims.	Este mercado de aventureiros tem uma ferramenta para cada necessidade... ou é o que diz a placa na parede.
+The smells of the one hundred and one different plants forms a unique fragrance.	O cheiro das cento e uma plantas diferentes forma um perfume único.
+This large menagerie echoes with a multitude of animal noises.	Este grande viveiro de animais ecoa com uma multidão de ruídos.
+Sleight of Hand Vol. I	Prestidigitação Vol. I
+Adventurer's Map	Mapa do Aventureiro
+Lucky Coin	Moeda da Sorte
+Estates	Propriedades
+Zeppelin	Zepelim
+Pound of Flesh	Libra de Carne
+Elixir of Life	Elixir da Vida
+Charm of Vim	Amuleto da Energia
+Charm of Vigor	Amuleto do Vigor
+Cash Stakes	Aposta em Dinheiro
+Bank Membership	Conta no Banco
+Plant	Planta
+Wolf	Lobo
+Bird	Pássaro
+Hound	Cão
+Crocodile	Crocodilo
+Ape	Símio
+These volumes explain how to perform the most difficult of sleights.	Estes livros explicam como fazer os truques mais difíceis.
+Effect: Your first mulligan is free.	Efeito: seu primeiro mulligan é grátis.
+These ancient charts should facilitate navigation during your travels significantly.	Estes mapas antigos devem facilitar bastante a navegação nas suas viagens.
+Effect: Quest challenges become available more frequently.	Efeito: os desafios da missão aparecem com mais frequência.
+This coin is believed to give good luck to its owner.	Dizem que esta moeda dá sorte ao dono.
+Effect: Improves the chance of getting a random rare after each match by 15%.	Efeito: aumenta em 15% a chance de ganhar uma rara aleatória depois de cada partida.
+Land owners have a strong voice in community matters.	Donos de terras têm voz forte nos assuntos da comunidade.
+Effect: Gives a bonus of {0}% to match winnings.	Efeito: dá um bônus de {0}% nos ganhos das partidas.
+Effect: Improves sell percentage by {0}%.	Efeito: melhora em {0}% o preço de venda.
+This extremely comfortable airship allows for more efficient and safe travel to faraway destinations.	Este dirigível muito confortável permite viagens mais rápidas e seguras a destinos distantes.
+Effect: +3 life	Efeito: +3 pontos de vida
+Effect: Activate once for a new set of challenges (re-fuels after a challenge is attempted).	Efeito: ative uma vez para ter um novo conjunto de desafios (reabastece depois de tentar um desafio).
+The Alchemist welcomes contributions to his famous Elixir.	O Alquimista aceita contribuições para seu famoso Elixir.
+But beware, you may build an immunity to its effects...	Mas cuidado, você pode criar imunidade aos efeitos dele...
+Effect: Alchemist gives you {0} credits.	Efeito: o Alquimista dá a você {0} créditos.
+Effect: Reduces maximum life by 1.	Efeito: reduz a vida máxima em 1.
+A salty sweet smell rises from the vials bubbling behind the counter.	Um cheiro doce e salgado sobe dos frascos que borbulham atrás do balcão.
+Effect: Gives +1 to maximum life.	Efeito: dá +1 de vida máxima.
+Fine Print: Loses effectiveness after 15 uses.	Letras miúdas: perde o efeito depois de 15 usos.
+A charm fills you with energy, speeding your movements.	Um amuleto que enche você de energia e acelera seus movimentos.
+Effect: You may have each match be best of 1 instead of 3.	Efeito: você pode jogar cada partida em melhor de 1 em vez de 3.
+A charm to ward off the fatigue of battle.	Um amuleto que afasta o cansaço da batalha.
+Effect: You may have each match be best of 5 instead of 3.	Efeito: você pode jogar cada partida em melhor de 5 em vez de 3.
+A written agreement with the Spell Shop to acquire cards you lose in an ante match from quest opponents.	Um acordo por escrito com a Loja de Mágicas para recuperar os cards que você perder para oponentes da missão em partidas com aposta.
+Effect: Cards lost in an ante match will be available immediately following the match in the Card Shop.	Efeito: os cards perdidos em uma partida com aposta ficam à venda na Loja de Cards logo depois da partida.
+A token certifying you as a member of the bank, giving you a greater selection of booster packs when you win.	Uma ficha que certifica você como cliente do banco e dá mais opções de boosters quando você vence.
+Effect: Adds one more booster pack to the pack selection after you win.	Efeito: acrescenta mais um booster à escolha depois que você vence.
+Current stats:	Atributos atuais:
+Upgraded stats:	Atributos depois da melhoria:
+Start each of your battles with this lush, verdant plant on your side.	Comece cada batalha com esta planta verde e viçosa ao seu lado.
+Excellent at blocking the nastiest of critters!	Excelente para bloquear os bichos mais terríveis!
+This ferocious animal may have been raised in captivity, but it has been trained to kill.	Este animal feroz pode ter sido criado em cativeiro, mas foi treinado para matar.
+Unmatched in speed, agility and awareness, this trained hawk makes a fantastic hunter.	Sem igual em velocidade, agilidade e atenção, este falcão treinado é um caçador fantástico.
+Dogs are said to be man's best friend. Definitely not this one.	Dizem que o cão é o melhor amigo do homem. Este aqui com certeza não é.
+With its razor sharp teeth, this monster is extremely dangerous and hard to track.	Com dentes afiados como navalhas, este monstro é muito perigoso e difícil de rastrear.
+This beast swells up to deal some hearty damage.	Esta fera incha para causar um dano caprichado.
+You do not own a plant	Você não tem uma planta
+You do not own a wolf	Você não tem um lobo
+You do not own a bird	Você não tem um pássaro
+You do not own a hound	Você não tem um cão
+You do not own a crocodile	Você não tem um crocodilo
+You do not own an Ape	Você não tem um símio
+0/1 {G} Defender	0/1 {G} Defensor
+0/2 {G} Defender	0/2 {G} Defensor
+0/3 {G} Defender	0/3 {G} Defensor
+1/3 {G} Defender	1/3 {G} Defensor
+1/3 {G} Defender Wither	1/3 {G} Defensor, Definhar
+1/4 {G} Defender Wither {T}: Gain 1 life	1/4 {G} Defensor, Definhar, {T}: ganhe 1 ponto de vida
+1/1 {W} Lifelink	1/1 {W} Vínculo com a vida
+2/1 {W} Lifelink	2/1 {W} Vínculo com a vida
+2/1 {W} Lifelink Vigilance	2/1 {W} Vínculo com a vida, Vigilância
+1/1 {U} Flying	1/1 {U} Voar
+1/2 {U} Flying	1/2 {U} Voar
+1/3 {U} Flying Scry	1/3 {U} Voar, Vidência
+1/1 {R} Haste	1/1 {R} Ímpeto
+2/1 {R} Haste	2/1 {R} Ímpeto
+2/1 {R} Haste Burst Into Flames	2/1 {R} Ímpeto, Explode em Chamas
+2/1 {B} Hides	2/1 {B} Esconde-se
+2/2 {B} Hides	2/2 {B} Esconde-se
+2/2 {B} Hides Deathtouch	2/2 {B} Esconde-se, Toque mortífero
+2/1 {G} Trample	2/1 {G} Atropelar
+2/1 {G} Trample Pump	2/1 {G} Atropelar, Fica mais forte
+As the boundaries between the shards dissolve, cultures clash and wars ensue.	À medida que as fronteiras entre os fragmentos se dissolvem, culturas se chocam e guerras começam.
+On the surface, Amonkhet seems like a marvelous place to live, but something unsettling and nefarious lurks behind the grand facade.	À primeira vista, Amonkhet parece um lugar maravilhoso para viver, mas algo inquietante e nefasto espreita por trás da fachada grandiosa.
+The legendary plane, once the Nexus of the Multiverse. With the last Time Rift closed, Dominaria's mana flowed back into the land instantaneously, and the world healed and rejuvenated quickly with that infusion of power. After generations of peaceful development, much of Dominaria has managed to rebuild the cultures of its past. Yet, shortly after the Mending, the Cabal began to grow in strength and came under the control of the Demonlord Belzenlok. Legends say that a mysterious Time Vault is hidden somewhere deep in this plane, though no one knows if this rumor is true...	O plano lendário, que já foi o Nexo do Multiverso. Com a última Fenda Temporal fechada, a mana de Dominária voltou à terra num instante, e o mundo se curou e rejuvenesceu depressa com essa infusão de poder. Depois de gerações de desenvolvimento pacífico, boa parte de Dominária conseguiu reconstruir as culturas do passado. Mas, pouco depois da Reparação, a Cabala começou a se fortalecer e caiu sob o controle do Lorde Demônio Belzenlok. As lendas dizem que um misterioso Cofre do Tempo está escondido nas profundezas deste plano, embora ninguém saiba se o boato é verdadeiro...
+Welcome to Eldraine — a storybook land of castles and cauldrons, of chivalrous knights and trickster faeries. But like the devious creatures and beguiling magic that lurk among the shadows, this world is not all that it seems. Join the five courts of the Realm on an epic adventure for honor and glory, or venture a darker path into the mysterious Wilds. Which path will you choose?	Boas-vindas a Eldraine, uma terra de contos de fadas com castelos e caldeirões, cavaleiros honrados e fadas trapaceiras. Mas, como as criaturas ardilosas e a magia sedutora que espreitam nas sombras, este mundo não é só o que parece. Junte-se às cinco cortes do Reino em uma aventura épica por honra e glória, ou siga um caminho mais sombrio pelas misteriosas Selvas. Qual caminho você vai escolher?
+A world where medieval and urban fantasy combine with science fiction to create an unforgettable and atmospheric journey with unforgettable characters.	Um mundo em que fantasia medieval e urbana se juntam à ficção científica para criar uma jornada inesquecível e cheia de clima, com personagens inesquecíveis.
+A world of strange lands, dangerous creatures, and mighty deities, where magic and supernatural phenomena are quite real. Battle with iconic monsters like beholders, mimics, mind flayers, and — of course — legendary dragons!	Um mundo de terras estranhas, criaturas perigosas e divindades poderosas, onde a magia e os fenômenos sobrenaturais são bem reais. Lute contra monstros icônicos como observadores, mímicos, devoradores de mentes e, claro, dragões lendários!
+On the treacherous world of Ikoria, gargantuan beasts fight for survival while humans hide at the bottom of the food chain—forever in fear of the creatures beyond the walls and the human traitors known as “bonders” who believe the monsters misunderstood. Will you fight the behemoths at your door, or fight alongside them?	No mundo traiçoeiro de Ikoria, feras gigantescas lutam para sobreviver enquanto os humanos se escondem no fim da cadeia alimentar, sempre com medo das criaturas além dos muros e dos traidores humanos conhecidos como "vinculadores", que acreditam que os monstros são incompreendidos. Você vai enfrentar os colossos à sua porta ou lutar ao lado deles?
+On this plane, humanity is terrorized by vampires, werewolves, zombies, and ghouls.	Neste plano, a humanidade é aterrorizada por vampiros, lobisomens, zumbis e carniçais.
+On Ixalan, the untamed jungles have hidden a coveted secret: Orazca, the city of gold, and rivals embark on a journey to claim the plane's greatest fortune for themselves.	Em Ixalan, as selvas indomadas esconderam um segredo cobiçado: Orazca, a cidade de ouro. Rivais partem em uma jornada para tomar para si a maior fortuna do plano.
+Kaladesh is a living work of art. Aether is inextricably woven into the world's culture of inspired invention.	Kaladesh é uma obra de arte viva. O éter está entrelaçado de forma inseparável à cultura de invenção inspirada deste mundo.
+For hundreds of years, Kamigawa's denizens peacefully worshipped the spirits of their world. Then suddenly their gods attacked, forcing the world into brutal war.	Por centenas de anos, os habitantes de Kamigawa adoraram em paz os espíritos do seu mundo. Então, de repente, os deuses atacaram e lançaram o mundo em uma guerra brutal.
+A sunny utopia with a thriving storybook community, or a battle-wrought land cursed to perpetual gloom.	Uma utopia ensolarada com uma próspera comunidade de contos de fadas, ou uma terra marcada pela guerra e amaldiçoada com a escuridão eterna.
+Join the Fellowship. Journey with familiar favorites on a whole new adventure, there and back again, filled with valor, courage, and second breakfast.	Junte-se à Sociedade. Viaje com velhos conhecidos em uma aventura toda nova, lá e de volta outra vez, cheia de valor, coragem e segundo café da manhã.
+A dark contagion is taking over this metal planet, breeding wave after wave of Phyrexian horrors.	Um contágio sombrio toma conta deste planeta de metal e gera onda após onda de horrores phyrexianos.
+A worldwide cityscape of grand halls, decrepit slums, and ancient ruins.	Uma cidade que cobre o mundo todo, com salões grandiosos, favelas decrépitas e ruínas antigas.
+A plane dominated by five powerful clans... or five powerful dragon lords.	Um plano dominado por cinco clãs poderosos... ou por cinco poderosos senhores dragões.
+The action, adventure, and spirit of Avatar: The Last Airbender awaken in Magic: The Gathering. Aang's got a lot to learn before he's ready to save anyone, so start at the beginning and journey with the Gaang to master the elements and save the world.	A ação, a aventura e o espírito de Avatar: A Lenda de Aang despertam em Magic: The Gathering. Aang tem muito que aprender antes de estar pronto para salvar alguém, então comece do início e viaje com a turma do Aang para dominar os elementos e salvar o mundo.
+Mortals tremble before an awe-inspiring pantheon of gods.	Os mortais tremem diante de um impressionante panteão de deuses.
+A mysterious and legendary Time Vault, allowing one to travel back in time and revisit the ages long past and challenge the legends of Dominaria.	Um misterioso e lendário Cofre do Tempo, que permite viajar ao passado, revisitar eras distantes e desafiar as lendas de Dominária.
+The portal to this plane is unstable and will close soon, so hasten your step, planeswalker, while you have the chance...	O portal para este plano é instável e vai se fechar logo, então apresse o passo, planeswalker, enquanto há tempo...
+A realm so unstable that it seems like the planeswalker daring to travel to it could easily become unhinged. Creatures lurking inside appear to be unglued. Using this portal is strictly unsanctioned, so anything from hurt feelings to lost sanity due to traveling through this portal is the planeswalker's own responsibility.	Um reino tão instável que o planeswalker que ousar viajar até ele pode facilmente perder o juízo. As criaturas que espreitam lá dentro parecem desmontar. Usar este portal não é nada oficial, então qualquer coisa, de mágoas à perda da sanidade, é responsabilidade do próprio planeswalker.
+This land of primal mana was lethal even before its Eldrazi prisoners escaped.	Esta terra de mana primitiva já era letal antes mesmo de seus prisioneiros Eldrazi escaparem.
+This is the Classic version of the plane, without newer sets and with original events.	Esta é a versão Clássica do plano, sem as coleções mais novas e com os eventos originais.
+This plane requires Non-Legal cards to be enabled, make sure you enable this option before playing.	Este plano exige que os cards não oficiais estejam ativados. Ative essa opção antes de jogar.
+Consists of {0} events.	Tem {0} eventos.
+A sure-footed animal follows your rope back to town, then refuses to leave your side.	Um animal de passo firme segue a sua corda até a cidade e depois se recusa a sair do seu lado.
+A new legend answers the call, to continue what you couldn't.	Uma nova lenda atende ao chamado para continuar o que você não conseguiu.
+Contains cards from AFR and AFC.	Contém cards de AFR e AFC.
+Contains cards from AKH, HOU, some C17, and Amonkhet Invocations.	Contém cards de AKH, HOU, parte de C17 e Amonkhet Invocations.
+Contains cards from ALA, CON, ARB, C13, and more.	Contém cards de ALA, CON, ARB, C13 e outras.
+Contains cards from CHK, BOK, and SOK.	Contém cards de CHK, BOK e SOK.
+Contains cards from DOM and most of M19 and C18.	Contém cards de DOM e a maior parte de M19 e C18.
+Contains cards from ELD, M20, and C19.	Contém cards de ELD, M20 e C19.
+Contains cards from FIN, FIC, and FCA.	Contém cards de FIN, FIC e FCA.
+Contains cards from IKO, M21, and C20.	Contém cards de IKO, M21 e C20.
+Contains cards from ISD, DKA, AVR, SOI, EMN, and C14.	Contém cards de ISD, DKA, AVR, SOI, EMN e C14.
+Contains cards from KLD, AER, some C17, and Kaladesh Inventions.	Contém cards de KLD, AER, parte de C17 e Kaladesh Inventions.
+Contains cards from KTK, FRF, DTK, CMD, CNS/CN2, some C17.	Contém cards de KTK, FRF, DTK, CMD, CNS/CN2, parte de C17.
+Contains cards from LRW, MOR, SHM, EVE, CNS/CN2, and C14.	Contém cards de LRW, MOR, SHM, EVE, CNS/CN2 e C14.
+Contains cards from LTR, LTC.	Contém cards de LTR, LTC.
+Contains cards from MRD, DST, 5DN, SOM, MBS, NPH, and more.	Contém cards de MRD, DST, 5DN, SOM, MBS, NPH e outras.
+Contains cards from RAV, GPT, DIS, RTR, GTC, DGM, GRN, GK1, RNA, WAR, and C15.	Contém cards de RAV, GPT, DIS, RTR, GTC, DGM, GRN, GK1, RNA, WAR e C15.
+Contains cards from RAV, GPT, DIS, RTR, GTC, DGM, and C15.	Contém cards de RAV, GPT, DIS, RTR, GTC, DGM e C15.
+Contains cards from THS, BNG, JOU, HOP, PCA, THB, and more.	Contém cards de THS, BNG, JOU, HOP, PCA, THB e outras.
+Contains cards from THS, BNG, JOU, HOP, PCA, and more.	Contém cards de THS, BNG, JOU, HOP, PCA e outras.
+Contains cards from TLA, TLE.	Contém cards de TLA, TLE.
+Contains cards from UGL, UNH, UST, UND, CMB1, PAST, and PCEL.	Contém cards de UGL, UNH, UST, UND, CMB1, PAST e PCEL.
+Contains cards from XLN, RIX.	Contém cards de XLN, RIX.
+Contains cards from ZEN, WWK, ROE, BFZ, OGW, C16, ZNR, ZNC, and ZNE.	Contém cards de ZEN, WWK, ROE, BFZ, OGW, C16, ZNR, ZNC e ZNE.
+Contains cards from ZEN, WWK, ROE, BFZ, OGW, and C16.	Contém cards de ZEN, WWK, ROE, BFZ, OGW e C16.
+Contains cards from the early core sets up to 9th edition, Dominaria-themed expansions (Ice Age, Mirage, Urza's Saga, Invasion, Odyssey, Onslaught, and Time Spiral blocks), the original Commander, and Modern Horizons.	Contém cards das coleções básicas até a 9ª edição, expansões de Dominária (blocos Ice Age, Mirage, Urza's Saga, Invasion, Odyssey, Onslaught e Time Spiral), o Commander original e Modern Horizons.

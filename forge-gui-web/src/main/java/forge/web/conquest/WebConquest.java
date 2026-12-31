@@ -19,6 +19,7 @@ import forge.model.FModel;
 import forge.util.FileUtil;
 import forge.util.IHasForgeLog;
 import forge.util.Localizer;
+import forge.util.TextTranslation;
 import forge.web.WebGuiBase;
 import forge.web.WebSession;
 import forge.web.WebSession.ConquestPage;
@@ -257,7 +258,7 @@ public final class WebConquest implements IHasForgeLog {
         final List<ConquestWorld> worlds = new ArrayList<>();
         for (final ConquestPlane plane : startingPlanes()) {
             final PaperCard picture = plane.getPlaneCards().isEmpty() ? null : plane.getPlaneCards().get(0);
-            worlds.add(new ConquestWorld(plane.getName(), plane.getName().replace('_', ' '), plane.getDescription().replace("\\n", "\n"),
+            worlds.add(new ConquestWorld(plane.getName(), plane.getName().replace('_', ' '), TextTranslation.translate(plane.getDescription().replace("\\n", "\n")),
                     plane.getEventCount(), model.isPlaneUnlocked(plane), plane == model.getCurrentPlane(), picture == null ? null : picture.getImageKey(false)));
         }
         // The plane the conquest is on, then the ones it can travel to, then the rest
@@ -460,7 +461,7 @@ public final class WebConquest implements IHasForgeLog {
         final List<ConquestPlaneChoice> planes = new ArrayList<>();
         for (final ConquestPlane plane : startingPlanes()) {
             final PaperCard picture = plane.getPlaneCards().isEmpty() ? null : plane.getPlaneCards().get(0);
-            planes.add(new ConquestPlaneChoice(plane.getName(), plane.getName().replace('_', ' '), plane.getDescription().replace("\\n", "\n"),
+            planes.add(new ConquestPlaneChoice(plane.getName(), plane.getName().replace('_', ' '), TextTranslation.translate(plane.getDescription().replace("\\n", "\n")),
                     plane.getEventCount(), picture == null ? null : picture.getImageKey(false)));
         }
         return new Conquests(saved, current == null ? null : standing(current), current == null ? List.of() : commanders(current), planes, made,
@@ -520,7 +521,7 @@ public final class WebConquest implements IHasForgeLog {
     /** Why the commander's deck cannot be played, as the mobile app's commander screen says it, or null. */
     static String deckProblem(final ConquestCommander commander) {
         final String problem = DeckFormat.PlanarConquest.getDeckConformanceProblem(commander.getDeck());
-        return problem == null ? null : text("lblCantSelectDeckBecause", commander.getName(), problem);
+        return problem == null ? null : text("lblCantSelectDeckBecause", commander.getName(), TextTranslation.translate(problem));
     }
 
     /** Puts a commander in use for the battles, or opens its deck in the deck editor. */

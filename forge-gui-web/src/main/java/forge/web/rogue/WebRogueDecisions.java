@@ -4,7 +4,6 @@ import forge.gamemodes.rogue.RogueEvent;
 import forge.gamemodes.rogue.RogueMetaProgress;
 import forge.gamemodes.rogue.RogueRun;
 import forge.gamemodes.rogue.RogueTutorial;
-import forge.gamemodes.rogue.TextHelper;
 import forge.gamemodes.rogue.effect.BazaarItem;
 import forge.gamemodes.rogue.effect.ChestEffect;
 import forge.gamemodes.rogue.effect.ChoiceRerollContext;
@@ -82,7 +81,7 @@ final class WebRogueDecisions implements RogueDecisions {
         for (final PaperCard card : cards) {
             shown.add(new RogueCard(card.getName(), card.getImageKey(false), null, null, null, null));
         }
-        return ask(new RogueQuestion(ids.incrementAndGet(), title == null ? "" : title, speaker, plain(text), choices, shown, min, max, buttons, null));
+        return ask(new RogueQuestion(ids.incrementAndGet(), title == null ? "" : plain(title), speaker == null ? null : plain(speaker), plain(text), choices, shown, min, max, buttons, null));
     }
 
     private RogueAnswer ask(final RogueQuestion question) {
@@ -101,9 +100,9 @@ final class WebRogueDecisions implements RogueDecisions {
         return ask(title, speaker, text, List.of(), List.of(), 0, 0, buttons).button();
     }
 
-    /** The text without the markers that desktop turns into card previews. */
+    /** The text without the markers that desktop turns into card previews, in the player's language. */
     private static String plain(final String text) {
-        return text == null ? "" : TextHelper.stripPreviewMarkers(text);
+        return text == null ? "" : WebRogue.translated(text);
     }
 
     private static String ok() {
@@ -318,7 +317,7 @@ final class WebRogueDecisions implements RogueDecisions {
                 case TRAIT -> WebRogue.text("lblRogueTrait");
                 case CARRY_CARD -> item.carryCardType() == null ? null : item.carryCardType().label();
             };
-            final String does = item.traitEffect() == null ? null : WebRogue.blankToNull(item.traitEffect().getDescription());
+            final String does = item.traitEffect() == null ? null : WebRogue.blankToNull(plain(item.traitEffect().getDescription()));
             shown.add(new RogueCard(card.getName(), card.getImageKey(false), item.getPrice(), item.isDiscounted() ? item.getBasePrice() : null, tag, does));
         }
         final List<String> buttons = new ArrayList<>(List.of(WebRogue.text("lblWebRogueBazaarBuy")));
@@ -327,7 +326,7 @@ final class WebRogueDecisions implements RogueDecisions {
         }
         // Asked again while the answer is not one the bazaar takes, such as more than the gold pays for
         while (true) {
-            final RogueAnswer answer = ask(new RogueQuestion(ids.incrementAndGet(), offer.title() == null ? "" : offer.title(), null,
+            final RogueAnswer answer = ask(new RogueQuestion(ids.incrementAndGet(), plain(offer.title()), null,
                     WebRogue.text("lblWebRogueBazaarText", offer.gold()), List.of(), shown, 0, items.size(), buttons, offer.gold()));
             final Set<BazaarItem> bought = new LinkedHashSet<>();
             if (answer.button() == 0) {

@@ -27,6 +27,7 @@ import forge.localinstance.skin.FSkinProp;
 import forge.model.FModel;
 import forge.util.IHasForgeLog;
 import forge.util.Localizer;
+import forge.util.TextTranslation;
 import forge.web.WebGuiBase;
 import forge.web.match.WebGuiGame;
 import forge.web.WebSession;
@@ -156,7 +157,7 @@ final class ConquestBattles implements IHasForgeLog {
             variants.add(variant.toString());
         }
         final PaperCard avatar = event.getAvatarCard();
-        final String about = event.getDescription();
+        final String about = TextTranslation.translate(event.getDescription());
         final ConquestSpot spot = new ConquestSpot(here.getRegionIndex(), here.getRow(), here.getCol(), event.getName(), here.getRegion().getName(),
                 variants, event.getOpponentName(), avatar == null ? null : new ConquestCard(avatar.getName(), avatar.getImageKey(false)),
                 about == null || about.isBlank() ? null : about, record != null && record.hasConquered(),

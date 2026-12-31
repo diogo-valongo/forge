@@ -42,6 +42,7 @@ import forge.localinstance.properties.ForgeConstants;
 import forge.model.FModel;
 import forge.util.IHasForgeLog;
 import forge.util.Localizer;
+import forge.util.TextTranslation;
 import forge.web.WebGuiBase;
 import forge.web.WebSession;
 import forge.web.WebSession.Menu;
@@ -434,7 +435,7 @@ public final class WebQuest implements IHasForgeLog {
         final List<QuestDuelRow> rows = new ArrayList<>();
         for (final QuestEventDuel duel : offered) {
             // The duel against an opponent picked at random hides who it is and how hard, as on desktop
-            rows.add(new QuestDuelRow(duel.getTitle(), duel.getDifficulty().name(), duel.getDescription(), duel.getIsRandomMatch() || !duel.showDifficulty()));
+            rows.add(new QuestDuelRow(duel.getTitle(), duel.getDifficulty().name(), TextTranslation.translate(duel.getDescription()), duel.getIsRandomMatch() || !duel.showDifficulty()));
         }
         return rows;
     }
@@ -455,7 +456,7 @@ public final class WebQuest implements IHasForgeLog {
                 }
                 now.add(c);
                 final List<InventoryItem> cards = c.getCardRewardList();
-                rows.add(new QuestChallengeRow(c.getTitle(), c.getDifficulty().name(), c.getDescription(), c.getCreditsReward(),
+                rows.add(new QuestChallengeRow(TextTranslation.translate(c.getTitle()), c.getDifficulty().name(), TextTranslation.translate(c.getDescription()), c.getCreditsReward(),
                         cards == null ? 0 : cards.size(), c.getHumanLife(), c.getAILife(), c.getHumanDeck() == null, c.isRepeatable(), c.isPersistent()));
             }
         } catch (final RuntimeException ex) {
@@ -574,7 +575,7 @@ public final class WebQuest implements IHasForgeLog {
                         IQuestBazaarItem wanted = null;
                         if (buy.stall() != null && quest.getBazaar().getStallNames().contains(buy.stall())) {
                             for (final IQuestBazaarItem item : quest.getBazaar().getItems(quest, buy.stall())) {
-                                if (item.getPurchaseName().equals(buy.item())) {
+                                if (TextTranslation.translate(item.getPurchaseName()).equals(buy.item())) {
                                     wanted = item;
                                 }
                             }
@@ -587,7 +588,7 @@ public final class WebQuest implements IHasForgeLog {
                         } else {
                             // Desktop's purchase: it pays, applies the item and saves the quest
                             QuestUtil.buyQuestItem(wanted);
-                            bought = wanted.getPurchaseName();
+                            bought = TextTranslation.translate(wanted.getPurchaseName());
                         }
                     }
                     final List<QuestStall> stalls = new ArrayList<>();
@@ -595,10 +596,11 @@ public final class WebQuest implements IHasForgeLog {
                         final QuestStallDefinition stall = quest.getBazaar().getStall(name);
                         final List<QuestBazaarItem> items = new ArrayList<>();
                         for (final IQuestBazaarItem item : quest.getBazaar().getItems(quest, name)) {
-                            items.add(new QuestBazaarItem(item.getPurchaseName(), String.valueOf(item.getPurchaseDescription(assets)), item.getBuyingPrice(assets),
+                            items.add(new QuestBazaarItem(TextTranslation.translate(item.getPurchaseName()),
+                                    TextTranslation.translate(String.valueOf(item.getPurchaseDescription(assets))), item.getBuyingPrice(assets),
                                     item.getSellingPrice(assets)));
                         }
-                        stalls.add(new QuestStall(name, stall.getDisplayName(), stall.getFluff(), items));
+                        stalls.add(new QuestStall(name, TextTranslation.translate(stall.getDisplayName()), TextTranslation.translate(stall.getFluff()), items));
                     }
                     channel.send(new QuestBazaar(assets.getCredits(), assets.getLife(quest.getMode()), stalls, bought));
                 } catch (final RuntimeException ex) {
@@ -723,7 +725,7 @@ public final class WebQuest implements IHasForgeLog {
             final String problem = FModel.getPreferences().getPrefBoolean(FPref.ENFORCE_DECK_LEGALITY)
                     ? QuestUtil.getDeckConformanceProblemsBeforeGame(deck) : null;
             if (problem != null) {
-                session.tell(WebSession.error(text("lblInvalidDeckDesc").replace("%n", problem)));
+                session.tell(WebSession.error(text("lblInvalidDeckDesc").replace("%n", TextTranslation.translate(problem))));
                 return;
             }
             result = null;

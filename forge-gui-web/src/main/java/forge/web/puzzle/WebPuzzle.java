@@ -17,6 +17,7 @@ import forge.localinstance.properties.ForgePreferences.FPref;
 import forge.player.GamePlayerUtil;
 import forge.util.IHasForgeLog;
 import forge.util.Localizer;
+import forge.util.TextTranslation;
 import forge.web.WebGuiBase;
 import forge.web.WebSession;
 import forge.web.WebSession.Menu;
@@ -90,11 +91,16 @@ public final class WebPuzzle implements IHasForgeLog {
         return puzzles;
     }
 
+    /** The page words the two usual goals itself, by their English names. */
+    private static String goal(final String goal) {
+        return "win".equalsIgnoreCase(goal) || "survive".equalsIgnoreCase(goal) ? goal : TextTranslation.translate(goal);
+    }
+
     private static Puzzles page() {
         final List<PuzzleRow> rows = new ArrayList<>();
         for (final Puzzle p : load()) {
-            rows.add(new PuzzleRow(p.getFilename(), p.getName() == null ? p.getFilename() : p.getName(), p.getGoal(), p.getDifficulty(),
-                    p.getTurns(), p.getDescription(), p.getAIName(), p.isHumanControl(), p.getCompleted()));
+            rows.add(new PuzzleRow(p.getFilename(), p.getName() == null ? p.getFilename() : p.getName(), goal(p.getGoal()), p.getDifficulty(),
+                    p.getTurns(), TextTranslation.translate(p.getDescription()), p.getAIName(), p.isHumanControl(), p.getCompleted()));
         }
         return new Puzzles(rows);
     }
