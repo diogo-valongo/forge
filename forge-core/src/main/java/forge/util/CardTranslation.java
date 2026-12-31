@@ -273,6 +273,7 @@ public class CardTranslation {
 
     public static void preloadTranslation(String language, String languagesDirectory) {
         languageSelected = language;
+        TextTranslation.load(language, languagesDirectory);
 
         if (needsTranslation()) {
             translatednames = new HashMap<>();

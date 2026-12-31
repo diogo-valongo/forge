@@ -31,6 +31,7 @@ import forge.model.FModel;
 import forge.player.GamePlayerUtil;
 import forge.util.Localizer;
 import forge.util.NameGenerator;
+import forge.util.TextTranslation;
 
 import java.io.Serializable;
 import java.io.UnsupportedEncodingException;
@@ -631,7 +632,7 @@ public abstract class GameLobby implements IHasGameType {
             final DeckFormat deckFormat = data.isLimitedMode() ? DeckFormat.Limited : GameType.Constructed.getDeckFormat();
             for (final LobbySlot slot : activeSlots) {
                 final Deck deck = deckOf.apply(data.slots.indexOf(slot));
-                final String errMsg = deck == null ? null : deckFormat.getDeckConformanceProblem(deck);
+                final String errMsg = TextTranslation.translate(deck == null ? null : deckFormat.getDeckConformanceProblem(deck));
                 if (null != errMsg) {
                     legalityProblems.add(legalityProblemEntry(slot.getName(), errMsg));
                 }
@@ -642,7 +643,7 @@ public abstract class GameLobby implements IHasGameType {
         if (format != null && autoGenerateVariant == null && !data.isLimitedMode()) {
             for (final LobbySlot slot : activeSlots) {
                 final Deck deck = deckOf.apply(data.slots.indexOf(slot));
-                final String errMsg = deck == null ? null : format.getDeckConformanceProblem(deck);
+                final String errMsg = TextTranslation.translate(deck == null ? null : format.getDeckConformanceProblem(deck));
                 if (errMsg != null) {
                     legalityProblems.add(legalityProblemEntry(slot.getName(),
                             Localizer.getInstance().getMessage("lblNotLegalInFormat", format.getName(), errMsg)));
@@ -666,7 +667,7 @@ public abstract class GameLobby implements IHasGameType {
                                 variantTypes.contains(GameType.Brawl) ? GameType.Brawl :
                                     baseGameType == GameType.CommanderDraft ? GameType.CommanderDraft :
                                         GameType.Commander;
-                final String errMsg = commanderGameType.getDeckFormat().getDeckConformanceProblem(deck);
+                final String errMsg = TextTranslation.translate(commanderGameType.getDeckFormat().getDeckConformanceProblem(deck));
                 if (errMsg != null) {
                     legalityProblems.add(legalityProblemEntry(name, errMsg));
                 }
@@ -674,14 +675,14 @@ public abstract class GameLobby implements IHasGameType {
 
             if (variantTypes.contains(GameType.ArchenemyRumble)
                     || (variantTypes.contains(GameType.Archenemy) && slot.isArchenemy())) {
-                final String errMsg = DeckFormat.getSchemeSectionConformanceProblem(deck == null ? null : deck.get(DeckSection.Schemes));
+                final String errMsg = TextTranslation.translate(DeckFormat.getSchemeSectionConformanceProblem(deck == null ? null : deck.get(DeckSection.Schemes)));
                 if (null != errMsg) {
                     legalityProblems.add(legalityProblemEntry(name, errMsg));
                 }
             }
 
             if (variantTypes.contains(GameType.Planechase)) {
-                final String errMsg = DeckFormat.getPlaneSectionConformanceProblem(deck == null ? null : deck.get(DeckSection.Planes));
+                final String errMsg = TextTranslation.translate(DeckFormat.getPlaneSectionConformanceProblem(deck == null ? null : deck.get(DeckSection.Planes)));
                 if (null != errMsg) {
                     legalityProblems.add(legalityProblemEntry(name, errMsg));
                 }

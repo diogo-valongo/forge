@@ -14,6 +14,7 @@ import forge.model.FModel;
 import forge.util.Localizer;
 import forge.util.MyRandom;
 import forge.util.StreamUtil;
+import forge.util.TextTranslation;
 import forge.web.deck.DeckCatalog.OnDevice;
 import forge.web.protocol.ToBrowser.ExtraCard;
 import forge.web.protocol.ToBrowser.ExtraChoice;
@@ -167,11 +168,11 @@ public final class ExtraSections {
 
     /** Why a planar or scheme deck cannot be played, or null. An avatar section has no size rule. */
     public static String sectionProblem(final DeckSection section, final CardPool cards) {
-        return switch (section) {
+        return TextTranslation.translate(switch (section) {
             case Planes -> DeckFormat.getPlaneSectionConformanceProblem(cards);
             case Schemes -> DeckFormat.getSchemeSectionConformanceProblem(cards);
             default -> null;
-        };
+        });
     }
 
     /** Whether a planar deck is all phenomena. The engine would look through it for a first plane without end. */

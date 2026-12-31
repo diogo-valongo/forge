@@ -24,6 +24,7 @@ import forge.player.GamePlayerUtil;
 import forge.util.IHasForgeLog;
 import forge.util.Localizer;
 import forge.util.MyRandom;
+import forge.util.TextTranslation;
 import forge.util.storage.IStorage;
 import forge.web.WebGuiBase;
 import forge.web.WebSession;
@@ -248,7 +249,7 @@ final class QuestTournaments implements IHasForgeLog {
     /** Why the tournament deck cannot be played, or null. Desktop checks it when the tournament starts and before each match. */
     private static String deckProblem(final Deck deck) {
         return FModel.getPreferences().getPrefBoolean(FPref.ENFORCE_DECK_LEGALITY)
-                ? GameType.QuestDraft.getDeckFormat().getDeckConformanceProblem(deck) : null;
+                ? TextTranslation.translate(GameType.QuestDraft.getDeckFormat().getDeckConformanceProblem(deck)) : null;
     }
 
     /** Pays a tournament's fee and starts its draft, as desktop's "Start Draft" does. */
