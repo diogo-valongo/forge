@@ -575,7 +575,7 @@ public final class WebQuest implements IHasForgeLog {
                         IQuestBazaarItem wanted = null;
                         if (buy.stall() != null && quest.getBazaar().getStallNames().contains(buy.stall())) {
                             for (final IQuestBazaarItem item : quest.getBazaar().getItems(quest, buy.stall())) {
-                                if (item.getPurchaseName().equals(buy.item())) {
+                                if (TextTranslation.translate(item.getPurchaseName()).equals(buy.item())) {
                                     wanted = item;
                                 }
                             }
