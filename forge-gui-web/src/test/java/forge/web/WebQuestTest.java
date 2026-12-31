@@ -23,6 +23,7 @@ import forge.localinstance.properties.ForgeConstants;
 import forge.localinstance.properties.ForgePreferences.FPref;
 import forge.model.FModel;
 import forge.player.PlayerControllerHuman;
+import forge.util.CardTranslation;
 import forge.util.ItemPool;
 import forge.web.quest.QuestDecks;
 import org.testng.Assert;
@@ -1067,6 +1068,21 @@ public class WebQuestTest extends WebHubTest {
         Assert.assertEquals(after.get("life").getAsInt(), 16, "the elixir gave no life");
         synchronized (QuestDecks.LOCK) {
             Assert.assertEquals(QuestDataIO.loadData(save(name)).getAssets().getCredits(), after.get("credits").getAsLong(), "the purchase was not saved");
+        }
+    }
+
+    // Fails if the shop does not know an item by the translated name it was listed under
+    @Test(timeOut = 120_000)
+    public void aBazaarItemIsBoughtInPortuguese() throws Exception {
+        final TestBrowser host = host();
+        start(host, fantasy(name()));
+        credits(100_000);
+        CardTranslation.preloadTranslation("pt-BR", ForgeConstants.LANG_DIR);
+        try {
+            final String elixir = sold(bazaar(host, null, null), "Alchemist", "Elixir da Vida").get("name").getAsString();
+            Assert.assertEquals(bazaar(host, "Alchemist", elixir).get("bought").getAsString(), elixir);
+        } finally {
+            CardTranslation.preloadTranslation("en-US", ForgeConstants.LANG_DIR);
         }
     }
 
