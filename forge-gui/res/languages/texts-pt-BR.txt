@@ -822,8 +822,8 @@ contains more than 1 copy of the attraction {0}	contém mais de 1 cópia da atra
 must contain no more than {0} sticker sheets	deve ter no máximo {0} cartelas de adesivos
 must contain at least 10 sticker sheets, or none at all	deve ter pelo menos 10 cartelas de adesivos, ou nenhuma
 contains more than 1 copy of the sticker sheet {0}	contém mais de 1 cópia da cartela de adesivos {0}
-must contain at least 15 contraptions, or none at all	deve ter pelo menos 15 geringonças, ou nenhuma
-contains more than 1 copy of the contraption {0}	contém mais de 1 cópia da geringonça {0}
+must contain at least 15 contraptions, or none at all	deve ter pelo menos 15 aparelhos, ou nenhum
+contains more than 1 copy of the contraption {0}	contém mais de 1 cópia do aparelho {0}
 should have at least 10 planes	deve ter pelo menos 10 planos
 must not contain multiple copies of any Plane or Phenomena	não pode ter mais de uma cópia de nenhum Plano ou Fenômeno
 must not contain more than 2 Phenomena	não pode ter mais de 2 Fenômenos
@@ -981,8 +981,8 @@ You do not own an Ape	Você não tem um símio
 0/2 {G} Defender	0/2 {G} Defensor
 0/3 {G} Defender	0/3 {G} Defensor
 1/3 {G} Defender	1/3 {G} Defensor
-1/3 {G} Defender Wither	1/3 {G} Defensor, Definhar
-1/4 {G} Defender Wither {T}: Gain 1 life	1/4 {G} Defensor, Definhar, {T}: ganhe 1 ponto de vida
+1/3 {G} Defender Wither	1/3 {G} Defensor, Murchar
+1/4 {G} Defender Wither {T}: Gain 1 life	1/4 {G} Defensor, Murchar, {T}: ganhe 1 ponto de vida
 1/1 {W} Lifelink	1/1 {W} Vínculo com a vida
 2/1 {W} Lifelink	2/1 {W} Vínculo com a vida
 2/1 {W} Lifelink Vigilance	2/1 {W} Vínculo com a vida, Vigilância
@@ -1048,3 +1048,1279 @@ Contains cards from XLN, RIX.	Contém cards de XLN, RIX.
 Contains cards from ZEN, WWK, ROE, BFZ, OGW, C16, ZNR, ZNC, and ZNE.	Contém cards de ZEN, WWK, ROE, BFZ, OGW, C16, ZNR, ZNC e ZNE.
 Contains cards from ZEN, WWK, ROE, BFZ, OGW, and C16.	Contém cards de ZEN, WWK, ROE, BFZ, OGW e C16.
 Contains cards from the early core sets up to 9th edition, Dominaria-themed expansions (Ice Age, Mirage, Urza's Saga, Invasion, Odyssey, Onslaught, and Time Spiral blocks), the original Commander, and Modern Horizons.	Contém cards das coleções básicas até a 9ª edição, expansões de Dominária (blocos Ice Age, Mirage, Urza's Saga, Invasion, Odyssey, Onslaught e Time Spiral), o Commander original e Modern Horizons.
+# Duels of the Quest and puzzles
+All color +1/+1 counter theme deck with planeswalkers and proliferate  -"Each life lost is a seed sown." -Atraxa	Deck das cinco cores de marcadores +1/+1, com planeswalkers e Proliferar. "Cada vida perdida é uma semente plantada." -Atraxa
+All color +1/+1 counter theme deck with planeswalkers and proliferate  -"I am the soul of evolution, the heartbeat of progress." -Atraxa	Deck das cinco cores de marcadores +1/+1, com planeswalkers e Proliferar. "Eu sou a alma da evolução, o pulsar do progresso." -Atraxa
+All color +1/+1 counter theme deck with planeswalkers and proliferate  -"The work of generations, undone in moments." -Atraxa	Deck das cinco cores de marcadores +1/+1, com planeswalkers e Proliferar. "O trabalho de gerações, desfeito em instantes." -Atraxa
+All color +1/+1 counter theme deck with planeswalkers and proliferate  -"With every mutation, we inch closer to perfection." -Atraxa	Deck das cinco cores de marcadores +1/+1, com planeswalkers e Proliferar. "A cada mutação, chegamos mais perto da perfeição." -Atraxa
+All color sliver tribal theme deck	Deck das cinco cores tribal de Fractius.
+All-colored dragons and reanimation theme deck	Deck das cinco cores de Dragões e reanimação.
+All-colored multicolor and sunburst theme deck	Deck das cinco cores multicolorido de Facho solar.
+All-colored multicolor theme deck	Deck das cinco cores multicolorido.
+BG +1/+1 counter deck with Corpsejack Menace	Deck preto e verde de marcadores +1/+1, com Corpsejack Menace.
+BG -1/-1 counter deck with Midnight Banshee and Melira, Sylvok Outcast	Deck preto e verde de marcadores -1/-1, com Midnight Banshee e Melira, Sylvok Outcast.
+BG Constellation deck with Argothian Enchantress and lots of Enchantment Creatures	Deck preto e verde de Constelação, com Argothian Enchantress e muitas criaturas encantamento.
+BG Elf Kinship deck with Winnower Patrol and Wolf-Skull Shaman	Deck preto e verde de Elfos com Parentesco, com Winnower Patrol e Wolf-Skull Shaman.
+BG High Power deck with Essence Harvest and Fungal Sprouting	Deck preto e verde de poder alto, com Essence Harvest e Fungal Sprouting.
+BG High Power deck with Triumph of Ferocity and Overwhelming Stampede	Deck preto e verde de poder alto, com Triumph of Ferocity e Overwhelming Stampede.
+BG Insect-themed deck with limited reanimation	Deck preto e verde de Insetos, com um pouco de reanimação.
+BG Mortivore deck with Mesmeric Orb, Splinterfright and Sewer Nemesis	Deck preto e verde de Mortivore, com Mesmeric Orb, Splinterfright e Sewer Nemesis.
+BG Swamp deck with Korlash, Heir to Blackblade and Kodama's Reach	Deck preto e verde de Pântanos, com Korlash, Heir to Blackblade e Kodama's Reach.
+BG deck with Hunted Wumpus and Iwamori of the Open Fist	Deck preto e verde com Hunted Wumpus e Iwamori of the Open Fist.
+BG deck with Noxious Hatchling and Woodlurker Mimic	Deck preto e verde com Noxious Hatchling e Woodlurker Mimic.
+BG elf aggro theme deck with Tyvar themed cards	Deck preto e verde agressivo de Elfos, com cards ligados a Tyvar.
+BG elf theme deck with Tyvar themed cards	Deck preto e verde de Elfos, com cards ligados a Tyvar.
+BG elf token and sacrifice theme deck	Deck preto e verde de fichas de Elfo e sacrifício.
+BG gorgon-themed deck with Nemesis Mask	Deck preto e verde de Górgonas, com Nemesis Mask.
+BG gorgon-themed deck with Vraska planeswalkers and Lure	Deck preto e verde de Górgonas, com planeswalkers Vraska e Lure.
+BG gorgon-themed deck with Vraska planeswalkers and Nemesis Mask	Deck preto e verde de Górgonas, com planeswalkers Vraska e Nemesis Mask.
+BG sacrifice and devour theme deck	Deck preto e verde de sacrifício e Devorar.
+BG spiders theme deck	Deck preto e verde de Aranhas.
+BGR destruction and deathtouch theme  -"In the end, all shall serve the Prime Evil!"	Deck preto, verde e vermelho de destruição e Toque mortífero. "No fim, todos servirão ao Mal Supremo!"
+BGR destruction and deathtouch theme  -"Kneel before the Lord of Destruction!"	Deck preto, verde e vermelho de destruição e Toque mortífero. "Ajoelhe-se diante do Senhor da Destruição!"
+BGR destruction and deathtouch theme  -"The flames of hell shall consume you!"	Deck preto, verde e vermelho de destruição e Toque mortífero. "As chamas do inferno consumirão você!"
+BGR destruction and deathtouch theme  -"Your flesh is weak, mortal. Mine is eternal."	Deck preto, verde e vermelho de destruição e Toque mortífero. "Sua carne é fraca, mortal. A minha é eterna."
+BR Curse deck	Deck preto e vermelho de Maldições.
+BR Demon and Devils reanimation theme deck with Ob Nixilis and Rakdos legends and planeswalkers	Deck preto e vermelho de reanimação de Demônios e Diabos, com Ob Nixilis, lendas de Rakdos e planeswalkers.
+BR Demon and Devils theme with Ob Nixilis and Rakdos legends and planeswalkers	Deck preto e vermelho de Demônios e Diabos, com Ob Nixilis, lendas de Rakdos e planeswalkers.
+BR First Strike deck with Death Pits of Rath and Everlasting Torment	Deck preto e vermelho de Iniciativa, com Death Pits of Rath e Everlasting Torment.
+BR Goblin deck with Goblin Ringleader, Mad Auntie and Frogtosser Banneret	Deck preto e vermelho de Goblins, com Goblin Ringleader, Mad Auntie e Frogtosser Banneret.
+BR Goblin deck with Goblin Ringleader, Mad Auntie and Sensation Gorger	Deck preto e vermelho de Goblins, com Goblin Ringleader, Mad Auntie e Sensation Gorger.
+BR Hellbent deck	Deck preto e vermelho de Determinação.
+BR Minotaur deck with Ragemonger, Rageblood Shaman and Kragma Warcaller	Deck preto e vermelho de Minotauros, com Ragemonger, Rageblood Shaman e Kragma Warcaller.
+BR Recursion deck with Innocent Blood and Strongarm Tactics	Deck preto e vermelho de reaproveitar o cemitério, com Innocent Blood e Strongarm Tactics.
+BR Snow deck with Rimescale Dragon, Karplusan Giant, Skred and Chill to the Bone	Deck preto e vermelho da neve, com Rimescale Dragon, Karplusan Giant, Skred e Chill to the Bone.
+BR Snow deck with Rimescale Dragon, Skred and Chill to the Bone	Deck preto e vermelho da neve, com Rimescale Dragon, Skred e Chill to the Bone.
+BR Threaten deck that sacrifices stolen creatures	Deck preto e vermelho que rouba criaturas e as sacrifica.
+BR Undying hatred/hell reanimation theme	Deck preto e vermelho de reanimação, ódio imortal e inferno.
+BR Vampire deck	Deck preto e vermelho de Vampiros.
+BR deck with Ashenmoor Liege and Grixis Grimblade	Deck preto e vermelho com Ashenmoor Liege e Grixis Grimblade.
+BR deck with Emberstrike Duo	Deck preto e vermelho com Emberstrike Duo.
+BR direct damage deck	Deck preto e vermelho de dano direto.
+BR equipment and artifact token theme deck	Deck preto e vermelho de Equipamentos e fichas de artefato.
+BR reanimation theme deck with Ob Nixilis planeswalkers and Rakdos legends	Deck preto e vermelho de reanimação, com planeswalkers Ob Nixilis e lendas de Rakdos.
+BRG Ball Lightning deck with Smoke, Mighty Emergence and Elemental Bond	Deck preto, vermelho e verde de Ball Lightning, com Smoke, Mighty Emergence e Elemental Bond.
+BRG Barbarian deck with Balthor the Stout and Spellgorger Barbarian	Deck preto, vermelho e verde de Bárbaros, com Balthor the Stout e Spellgorger Barbarian.
+BRG Barbarian deck with Lovisa Coldeyes, Balthor the Stout and weapons	Deck preto, vermelho e verde de Bárbaros, com Lovisa Coldeyes, Balthor the Stout e armas.
+BRG Bloodthirst deck with Doubling Season, Kyren Sniper and Rumbling Slum	Deck preto, vermelho e verde de Sede de sangue, com Doubling Season, Kyren Sniper e Rumbling Slum.
+BRG Bloodthirst deck with Honden of Infinite Rage, Kyren Sniper and Rumbling Slum	Deck preto, vermelho e verde de Sede de sangue, com Honden of Infinite Rage, Kyren Sniper e Rumbling Slum.
+BRG Hand of Emrakul deck with Broodwarden and Eldrazi Spawn tokens  -"Wilma, let's go for a walk!" -Betty Rubble	Deck preto, vermelho e verde de Hand of Emrakul, com Broodwarden e fichas de Prole Eldrazi. "Wilma, vamos dar uma volta!" -Betty Rubble
+BRG Jund deck with Sprouting Thrinax, Jund Hackblade and Bloodbraid Elf	Deck preto, vermelho e verde Jund, com Sprouting Thrinax, Jund Hackblade e Bloodbraid Elf.
+BRG Sliver deck	Deck preto, vermelho e verde de Fractius.
+BU discard theme deck	Deck preto e azul de descarte.
+BUG Delve deck	Deck preto, azul e verde de Esquadrinhar.
+BUG Evolve deck with Corpsejack Menace and Master Biomancer	Deck preto, azul e verde de Evoluir, com Corpsejack Menace e Master Biomancer.
+BUG Song of Serenity deck	Deck preto, azul e verde de Song of Serenity.
+BW angels and demons with life loss/gain theme deck	Deck preto e branco de Anjos e Demônios, com perda e ganho de vida.
+BW cleric tribal deck with life gain and life loss theme  -"In death, there is solace. In sacrifice, there is salvation." -Ayli	Deck preto e branco tribal de Clérigos, com ganho de vida e perda de vida. "Na morte, há consolo. No sacrifício, há salvação." -Ayli
+BW cleric tribal deck with life gain and life loss theme  -"In the afterlife, our deeds are the only currency that matters." -Ayli	Deck preto e branco tribal de Clérigos, com ganho de vida e perda de vida. "No além, nossos atos são a única moeda que importa." -Ayli
+BW cleric tribal deck with life gain and life loss theme  -"Life is fleeting, but our spirits endure. Through sacrifice, we find eternal peace." -Ayli	Deck preto e branco tribal de Clérigos, com ganho de vida e perda de vida. "A vida é passageira, mas nossos espíritos perduram. Pelo sacrifício, encontramos a paz eterna." -Ayli
+BW cleric tribal deck with life gain and life loss theme  -"The bonds we share in life transcend even death itself." -Ayli	Deck preto e branco tribal de Clérigos, com ganho de vida e perda de vida. "Os laços que criamos em vida transcendem até a própria morte." -Ayli
+Boros Mentor deck with token generators, Tajic, Legion's Edge, and Aurelia, Exemplar of Justice.	Deck Boros de Mentor, com geradores de fichas; Tajic, Legion's Edge e Aurelia, Exemplar of Justice.
+Colorless Eldrazi deck	Deck incolor de Eldrazi.
+Colorless eldrazi theme deck	Deck incolor de Eldrazi.
+Colorless eldrazi theme deck with Ugin-themed cards	Deck incolor de Eldrazi, com cards ligados a Ugin.
+Colorless modular artifact creatures and charged artifacts	Deck incolor de criaturas artefato com Modular e artefatos com carga.
+Colorless modular artifact creatures and charged artifacts and proliferation	Deck incolor de criaturas artefato com Modular, artefatos com carga e Proliferar.
+Esper Midrange deck with various Dominaria legends and sagas, Helm of the Host, and Heroes' Podium.	Deck midrange Esper, com várias lendas de Dominária, Sagas, Helm of the Host e Heroes' Podium.
+GB Infect deck	Deck verde e preto de Infectar.
+GB Token deck with Parallel Lives	Deck verde e preto de fichas, com Parallel Lives.
+GB beasts, cycling, and reanimation theme deck	Deck verde e preto de Feras, Reciclar e reanimação.
+GB tribal eldrazi theme deck	Deck verde e preto tribal de Eldrazi.
+GB zombie and reanimation theme deck -"Groovy." -Ash Williams	Deck verde e preto de Zumbis e reanimação. "Beleza." -Ash Williams
+GB zombie and reanimation theme deck -"Hail to the king, baby." -Ash Williams	Deck verde e preto de Zumbis e reanimação. "Salve o rei, meu bem." -Ash Williams
+GB zombie and reanimation theme deck -"I'll swallow your soul!" -Ash Williams	Deck verde e preto de Zumbis e reanimação. "Vou engolir sua alma!" -Ash Williams
+GB zombie and reanimation theme deck -"This is my boomstick!" -Ash Williams	Deck verde e preto de Zumbis e reanimação. "Este é o meu cano de trovão!" -Ash Williams
+GBU hydra and +1/+1 counter theme deck	Deck verde, preto e azul de Hidras e marcadores +1/+1.
+GR Ape tribal deck with Ancient Silverback, Earthbind, Claws of Wirewood and pump spells	Deck verde e vermelho tribal de Símios, com Ancient Silverback, Earthbind, Claws of Wirewood e mágicas de reforço.
+GR Ape tribal deck with Ancient Silverback, Raking Canopy and Treetop Village	Deck verde e vermelho tribal de Símios, com Ancient Silverback, Raking Canopy e Treetop Village.
+GR Goblins with tokens and enchantments	Deck verde e vermelho de Goblins, com fichas e encantamentos.
+GU Eldrazi deck	Deck verde e azul de Eldrazi.
+GU Threshold deck	Deck verde e azul de Limiar.
+GUW exalted theme deck	Deck verde, azul e branco de Exaltado.
+GW Aura deck with Hexproof creatures, Daybreak Coronet and Kor Spiritdancer	Deck verde e branco de Auras, com criaturas com Resistência a magia, Daybreak Coronet e Kor Spiritdancer.
+GW Deck with Bant Sureblade and Naya Hushblade	Deck verde e branco com Bant Sureblade e Naya Hushblade.
+GW Deck with Knight of New Alara, Wilt-Leaf Liege, Bant Sureblade and Naya Hushblade	Deck verde e branco com Knight of New Alara, Wilt-Leaf Liege, Bant Sureblade e Naya Hushblade.
+GW Deck with Safehold Duo, Bant Sureblade and Naya Hushblade	Deck verde e branco com Safehold Duo, Bant Sureblade e Naya Hushblade.
+GW Deck with Wilt-Leaf Liege, Bant Sureblade and Naya Hushblade	Deck verde e branco com Wilt-Leaf Liege, Bant Sureblade e Naya Hushblade.
+GW Knight of the Reliquary deck with Terravore and Worm Harvest	Deck verde e branco de Knight of the Reliquary, com Terravore e Worm Harvest.
+GW Legends Deck with Day of Destiny, Champion's Helm and Reki, the History of Kamigawa	Deck verde e branco de lendas, com Day of Destiny; Champion's Helm e Reki, the History of Kamigawa.
+GW Populate deck	Deck verde e branco de Povoar.
+GW Token deck with Parallel Lives	Deck verde e branco de fichas, com Parallel Lives.
+GWB Anti-Black Painter's Servant deck	Deck verde, branco e preto antipreto de Painter's Servant.
+GWB mutating mutants, spirit tokens, and enchantments theme deck	Deck verde, branco e preto de Mutantes com Mutação, fichas de Espírito e encantamentos.
+Izzet Mirari Conjecture burn deck with many instants and sorceries and multiple ways to replay or copy them.	Deck Izzet de dano direto e Mirari Conjecture, com muitas mágicas instantâneas, feitiços e várias formas de jogá-los de novo ou copiá-los.
+Janky UBG Treasure deck with Karn, Scion of Urza; Vraska, Golgari Queen, and Vraska, Relic Seeker.	Deck improvisado de Tesouros, azul, preto e verde, com Karn, Scion of Urza; Vraska, Golgari Queen e Vraska, Relic Seeker.
+Lots of things that go "ping!" at you.	Um monte de coisas que fazem "ping!" em você.
+Mono B Ashen Powder deck with creature removal and discard	Deck mono preto de Ashen Powder, com remoção de criaturas e descarte.
+Mono B Assassin deck	Deck mono preto de Assassinos.
+Mono B Demon and Ogre deck	Deck mono preto de Demônios e Ogros.
+Mono B Demon deck	Deck mono preto de Demônios.
+Mono B Devotion deck	Deck mono preto de Devoção.
+Mono B Fear deck with Thran Lens	Deck mono preto de Amedrontar, com Thran Lens.
+Mono B Goblin Rogue deck	Deck mono preto de Goblins Ladinos.
+Mono B Life Drain deck with Exquisite Blood and Sanguine Bond	Deck mono preto de drenar vida, com Exquisite Blood e Sanguine Bond.
+Mono B Quest for the Nihil Stone deck with The Rack and Bottomless Pit	Deck mono preto de Quest for the Nihil Stone, com The Rack e Bottomless Pit.
+Mono B Quest for the Nihil Stone deck with The Rack, Bottomless Pit and Nyxathid	Deck mono preto de Quest for the Nihil Stone, com The Rack, Bottomless Pit e Nyxathid.
+Mono B Sacrifice deck with Reassembling Skeleton and Gnawing Zombie  -"Darkness is my ally, and fear is my weapon."	Deck mono preto de sacrifício, com Reassembling Skeleton e Gnawing Zombie. "A escuridão é minha aliada, e o medo é minha arma."
+Mono B Sacrifice deck with Reassembling Skeleton and Vampiric Rites  -"In shadows, I find power. In fear, I find control."	Deck mono preto de sacrifício, com Reassembling Skeleton e Vampiric Rites. "Nas sombras, encontro poder. No medo, encontro controle."
+Mono B Sacrifice deck with Shirei, Shizo's Caretaker, Harvester of Souls and Grave Pact  -"The night belongs to me, and all shall tremble in its embrace."	Deck mono preto de sacrifício, com Shirei, Shizo's Caretaker; Harvester of Souls e Grave Pact. "A noite me pertence, e todos tremerão em seu abraço."
+Mono B Shade deck  -"In times of crisis, the wise build bridges while the foolish build barriers." -Black Panther	Deck mono preto de Sombras. "Em tempos de crise, os sábios constroem pontes enquanto os tolos constroem barreiras." -Black Panther
+Mono B Shadow deck	Deck mono preto da habilidade Sombra.
+Mono B Smallpox deck	Deck mono preto de Smallpox.
+Mono B Swamp deck with Korlash, Heir to Blackblade	Deck mono preto de Pântanos, com Korlash, Heir to Blackblade.
+Mono B Vampire deck  -"One is never too old for the night." -Bela Lugosi	Deck mono preto de Vampiros. "Nunca se é velho demais para a noite." -Bela Lugosi
+Mono B Zombie Infestation deck	Deck mono preto de Zombie Infestation.
+Mono B Zombie deck	Deck mono preto de Zumbis.
+Mono B Zombie/Skeleton deck with Death Baron and Pontiff of Blight	Deck mono preto de Zumbis e Esqueletos, com Death Baron e Pontiff of Blight.
+Mono B Zombies deck with Ammit Eternal, Diregraf Colossus, Lord of the Accursed and Liliana's Mastery	Deck mono preto de Zumbis, com Ammit Eternal, Diregraf Colossus, Lord of the Accursed e Liliana's Mastery.
+Mono B artifact deck with The Abyss	Deck mono preto de artefatos, com The Abyss.
+Mono B control deck	Deck mono preto de controle.
+Mono B deck with Ashenmoor Cohort, Bad Moon and Crowd of Cinders	Deck mono preto com Ashenmoor Cohort, Bad Moon e Crowd of Cinders.
+Mono B deck with Korlash, Heir to Blackblade, Bad Moon and threat removal	Deck mono preto com Korlash, Heir to Blackblade; Bad Moon e remoção de ameaças.
+Mono B discard deck with Waste Not, Megrim and Liliana's Caress	Deck mono preto de descarte, com Waste Not, Megrim e Liliana's Caress.
+Mono B mill deck with Mindcrank. -"Que dices si te rompo la cara?(What do you say if I break your face?)" -Agent K	Deck mono preto de triturar, com Mindcrank. "Que dices si te rompo la cara? (O que você me diz se eu quebrar a sua cara?)" -Agent K
+Mono B mill deck. -"I like this gun." -Agent K	Deck mono preto de triturar. "Gostei desta arma." -Agent K
+Mono B rat deck with Ogre Slumlord, Pack Rat and Ratcatcher	Deck mono preto de Ratos, com Ogre Slumlord, Pack Rat e Ratcatcher.
+Mono B reanimator deck	Deck mono preto de reanimação.
+Mono B reanimator deck with Exhume and Living Death	Deck mono preto de reanimação, com Exhume e Living Death.
+Mono B reanimator deck with a few large creatures and some spells	Deck mono preto de reanimação, com algumas criaturas grandes e algumas mágicas.
+Mono B sacrifice deck	Deck mono preto de sacrifício.
+Mono Blue Artifacts deck with Mirror Gallery, Tezzeret, Artifice Master, Tezzeret, Cruel Machinist, and Karn, Scion of Urza.	Deck mono azul de artefatos, com Mirror Gallery; Tezzeret, Artifice Master; Tezzeret, Cruel Machinist e Karn, Scion of Urza.
+Mono Blue Artifacts deck with Tezzeret, Artifice Master, Karn, Scion of Urza, and The Antiquities War.	Deck mono azul de artefatos, com Tezzeret, Artifice Master; Karn, Scion of Urza e The Antiquities War.
+Mono Blue Tempo deck with permission, card draw, and Tempest Djinn.	Deck mono azul tempo, com mágicas de anular, compra de cards e Tempest Djinn.
+Mono G Archer deck with Greatbow Doyen and Jagged-Scar Archers	Deck mono verde de Arqueiros, com Greatbow Doyen e Jagged-Scar Archers.
+Mono G Deck with Amulet of Vigor and mana ramp	Deck mono verde com Amulet of Vigor e aceleração de mana.
+Mono G Deck with Amulet of Vigor, mana ramp, Time Vault and Howl of the Night Pack	Deck mono verde com Amulet of Vigor, aceleração de mana, Time Vault e Howl of the Night Pack.
+Mono G Dominaria Standard-legal Elves deck with Verdant Force.	Deck mono verde de Elfos, válido no Padrão de Dominária, com Verdant Force.
+Mono G Eldrazi deck with Descendants' Path  -"Sometimes, the strongest warriors are the ones who fight for peace." -Birdy the Mighty	Deck mono verde de Eldrazi, com Descendants' Path. "Às vezes, os guerreiros mais fortes são os que lutam pela paz." -Birdy the Mighty
+Mono G Elf deck with Elvish Archdruid, Elvish Champion and Imperious Perfect	Deck mono verde de Elfos, com Elvish Archdruid, Elvish Champion e Imperious Perfect.
+Mono G Elvish Piper deck with Quicksilver Amulet and huge creatures	Deck mono verde de Elvish Piper, com Quicksilver Amulet e criaturas enormes.
+Mono G Essence of the Wild deck	Deck mono verde de Essence of the Wild.
+Mono G Forest Elf deck with Joraga Warcaller and Ambush Commander	Deck mono verde de Elfos e Florestas, com Joraga Warcaller e Ambush Commander.
+Mono G Forest deck with land fetch, People of the Woods and Treefolk Seedlings	Deck mono verde de Florestas, com busca de terrenos, People of the Woods e Treefolk Seedlings.
+Mono G Forest deck with with land fetch and Baru, Fist of Krosa	Deck mono verde de Florestas, com busca de terrenos e Baru, Fist of Krosa.
+Mono G Infect deck	Deck mono verde de Infectar.
+Mono G Muraganda Petroglyphs deck with vanilla creatures and a few tokens	Deck mono verde de Muraganda Petroglyphs, com criaturas sem habilidades e algumas fichas.
+Mono G Poison deck	Deck mono verde de veneno.
+Mono G Primal Surge deck	Deck mono verde de Primal Surge.
+Mono G Snake deck	Deck mono verde de Serpentes.
+Mono G Squirrel deck with Squirrel Mob, Deranged Hermit, Coat of Arms and Nut Collector	Deck mono verde de Esquilos, com Squirrel Mob, Deranged Hermit, Coat of Arms e Nut Collector.
+Mono G Survival of the Fittest deck with Squee, Goblin Nabob and Basking Rootwalla	Deck mono verde de Survival of the Fittest, com Squee, Goblin Nabob e Basking Rootwalla.
+Mono G Treefolk deck with Bosk Banneret, Dauntless Dourbark and Leaf-Crowned Elder	Deck mono verde de Ents, com Bosk Banneret, Dauntless Dourbark e Leaf-Crowned Elder.
+Mono G Warrior/Elf hybrid deck with Bramblewood Paragon, Nath's Elite and Winnower Patrol	Deck mono verde híbrido de Guerreiros e Elfos, com Bramblewood Paragon, Nath's Elite e Winnower Patrol.
+Mono G deck with Crabapple Cohort, An-Havva Constable, Nylea's Disciple and lots of green creatures	Deck mono verde com Crabapple Cohort, An-Havva Constable, Nylea's Disciple e muitas criaturas verdes.
+Mono G deck with Garruk's Packleader, Garruk Wildspeaker and Garruk's Companion	Deck mono verde com Garruk's Packleader, Garruk Wildspeaker e Garruk's Companion.
+Mono G deck with Primalcrux and lots of green creatures	Deck mono verde com Primalcrux e muitas criaturas verdes.
+Mono G deck with Primalcrux, Bellowing Tanglewurm and lots of green creatures	Deck mono verde com Primalcrux, Bellowing Tanglewurm e muitas criaturas verdes.
+Mono G land ramp deck with Oracle of Mul Daya	Deck mono verde de aceleração com terrenos, com Oracle of Mul Daya.
+Mono G stompy deck with Rogue Elephant and Harvest Wurm	Deck mono verde de criaturas grandes e agressivas, com Rogue Elephant e Harvest Wurm.
+Mono GW Enchanted Evening/Mycosynth Lattice deck with lots of enchantment and artifact destruction	Deck verde e branco de Enchanted Evening e Mycosynth Lattice, com muita destruição de encantamentos e destruição de artefatos.
+Mono Green Ramp deck with Elves synergy and singleton Gigantosaurus and Aggressive Mammoth. -"It is important to fight and fight again, and keep fighting, for only then can evil be kept at bay though never quite eradicated." - The Southern Paladin	Deck mono verde de aceleração de mana, com sinergia de Elfos, um único Gigantosaurus e Aggressive Mammoth. "É importante lutar, e lutar de novo, e continuar lutando, pois só assim o mal pode ser mantido afastado, embora nunca seja totalmente erradicado." -The Southern Paladin
+Mono Green Ramp deck with Elves synergy, Gigantosaurus, and Impervious Greatwurm -"By definition, madness ends in one of two ways: clarity… or death." - Frantic Purification	Deck mono verde de aceleração de mana, com sinergia de Elfos, Gigantosaurus e Impervious Greatwurm. "Por definição, a loucura termina de um destes dois jeitos: lucidez… ou morte." -Frantic Purification
+Mono R Aggro deck	Deck mono vermelho agressivo.
+Mono R Artifact deck	Deck mono vermelho de artefatos.
+Mono R Artifact deck with Whipflare	Deck mono vermelho de artefatos, com Whipflare.
+Mono R Defender deck with Vent Sentinel	Deck mono vermelho de Defensores, com Vent Sentinel.
+Mono R Dragon deck with Tarox Bladewing, Dragon Roost and Chandra Nalaar	Deck mono vermelho de Dragões, com Tarox Bladewing, Dragon Roost e Chandra Nalaar.
+Mono R Gauntlet of Might deck with pumpable creatures	Deck mono vermelho de Gauntlet of Might, com criaturas que podem ser reforçadas.
+Mono R Giants deck	Deck mono vermelho de Gigantes.
+Mono R Grand Melee deck with Circle of Flame	Deck mono vermelho de Grand Melee, com Circle of Flame.
+Mono R Kobold deck	Deck mono vermelho de Kobolds.
+Mono R Minotaur deck	Deck mono vermelho de Minotauros.
+Mono R artifact deck with Whipflare	Deck mono vermelho de artefatos, com Whipflare.
+Mono R chaotic deck relying on Coin Flip mechanic and singletons that progressively make the game state more confusing (Confusion in the Ranks, Possibility Storm, Warp World)	Deck mono vermelho caótico, de cara ou coroa e cards únicos que deixam o jogo cada vez mais confuso (Confusion in the Ranks, Possibility Storm, Warp World).
+Mono R deck with Mudbrawler Cohort and Bloodmark Mentor	Deck mono vermelho com Mudbrawler Cohort e Bloodmark Mentor.
+Mono U Affinity deck	Deck mono azul de Afinidade.
+Mono U Affinity deck with Affinity for artifacts and Modular cards	Deck mono azul de Afinidade, com Afinidade com artefatos e cards com Modular.
+Mono U Black Vise deck with bounce spells and Howling Mine	Deck mono azul de Black Vise, com mágicas de devolver à mão e Howling Mine.
+Mono U Elemental-themed Devotion deck with Master of Waves and Levitation	Deck mono azul de Devoção com Elementais, com Master of Waves e Levitation.
+Mono U Faeries midrange deck with flying creatures	Deck mono azul midrange de Fadas, com criaturas voadoras.
+Mono U Horsemanship deck	Deck mono azul de Equitação.
+Mono U Illusion deck with Lord of the Unreal and Krovikan Mist	Deck mono azul de Ilusões, com Lord of the Unreal e Krovikan Mist.
+Mono U Invisible Stalker deck with Auras and equipment	Deck mono azul de Invisible Stalker, com Auras e Equipamentos.
+Mono U Merfolk Aggro deck with merfolk lords, Tidal Courier and True-Name Nemesis	Deck mono azul agressivo de Tritões, com lordes dos Tritões, Tidal Courier e True-Name Nemesis.
+Mono U Mill and counter spell deck	Deck mono azul de triturar e anular mágicas.
+Mono U Portcullis deck with Ensoul Artifact and Wind Zendikon	Deck mono azul de Portcullis, com Ensoul Artifact e Wind Zendikon.
+Mono U Prowess deck	Deck mono azul de Destreza.
+Mono U Sanity Grinding deck	Deck mono azul de Sanity Grinding.
+Mono U Time Vault deck	Deck mono azul de Time Vault.
+Mono U Trix combo deck with Illusions of Grandeur and Donate	Deck mono azul de combo Trix, com Illusions of Grandeur e Donate.
+Mono U True-Name Nemesis deck with Invisible Stalker and equipment	Deck mono azul de True-Name Nemesis, com Invisible Stalker e Equipamentos.
+Mono U Wizard deck	Deck mono azul de Magos.
+Mono U control deck with various counter spells	Deck mono azul de controle, com várias mágicas de anular.
+Mono U control deck with various counter spells, Serra Sphinx and Memnarch	Deck mono azul de controle, com várias mágicas de anular, Serra Sphinx e Memnarch.
+Mono U deck with Modular creatures and proliferate spells	Deck mono azul com criaturas com Modular e mágicas de Proliferar.
+Mono U deck with Sunken City, Inundate, counterspells and bounce	Deck mono azul com Sunken City, Inundate, mágicas de anular e devolução à mão.
+Mono U multiple spells per turn deck with Illusory Angel, Skyshroud Condor and Incursion Specialist  -"Sometimes you have to embrace the madness to find the truth." -Blue Devil	Deck mono azul de várias mágicas por turno, com Illusory Angel, Skyshroud Condor e Incursion Specialist. "Às vezes é preciso abraçar a loucura para encontrar a verdade." -Blue Devil
+Mono U non-creature deck	Deck mono azul sem criaturas.
+Mono U snow deck with two copies of Heidar, Rimewind Master and Frost Titan.	Deck mono azul da neve, com duas cópias de Heidar, Rimewind Master e Frost Titan.
+Mono W 1/1 token Deck with Humility, Increasing Devotion and Intangible Virtue	Deck mono branco de fichas 1/1, com Humility, Increasing Devotion e Intangible Virtue.
+Mono W Armageddon deck	Deck mono branco de Armageddon.
+Mono W Enchantment deck with Blessed Spirits and Sigil of the Empty Throne	Deck mono branco de encantamentos, com Blessed Spirits e Sigil of the Empty Throne.
+Mono W Equipment deck	Deck mono branco de Equipamentos.
+Mono W Hate Bear deck	Deck mono branco de Hate Bears.
+Mono W Human deck	Deck mono branco de Humanos.
+Mono W Humility Deck with Godhead of Awe	Deck mono branco de Humility, com Godhead of Awe.
+Mono W Kithkin deck	Deck mono branco de Kithkins.
+Mono W Knights deck	Deck mono branco de Cavaleiros.
+Mono W Light from Within deck	Deck mono branco de Light from Within.
+Mono W Metalcraft deck with Ardent Recruit and Court Homunculus	Deck mono branco de Metalurgia, com Ardent Recruit e Court Homunculus.
+Mono W Metalcraft deck with Ardent Recruit and Indomitable Archangel	Deck mono branco de Metalurgia, com Ardent Recruit e Indomitable Archangel.
+Mono W Myr deck	Deck mono branco de Myr.
+Mono W Opalescence deck. -"...That is the sound of inevitability... It is the sound of your death... Goodbye..." -Agent Smith	Deck mono branco de Opalescence. "...Esse é o som da inevitabilidade... É o som da sua morte... Adeus..." -Agent Smith
+Mono W Opalescence deck. -"Go ahead, shoot. The best thing about being me... there's so many of me." -Agent Smith	Deck mono branco de Opalescence. "Vá em frente, atire. A melhor parte de ser eu... é que existem muitos de mim." -Agent Smith
+Mono W Opalescence deck. -"I'm going to enjoy watching you die..." -Agent Smith	Deck mono branco de Opalescence. "Vou gostar de ver você morrer..." -Agent Smith
+Mono W Samurai deck	Deck mono branco de Samurais.
+Mono W Soldiers deck with Preeminent Captain, Captain of the Watch and Daru Warchief  -"Damnation seize my soul if I give you quarters, or take any from you." -Blackbeard	Deck mono branco de Soldados, com Preeminent Captain, Captain of the Watch e Daru Warchief. "Que a danação leve minha alma se eu poupar vocês ou aceitar que me poupem." -Blackbeard
+Mono W control	Deck mono branco de controle.
+Mono W creatureless deck with Urza's Armor, Sphere of Purity, Copper Tablet and Ankh of Mishra	Deck mono branco sem criaturas, com Urza's Armor, Sphere of Purity, Copper Tablet e Ankh of Mishra.
+Mono W deck with Ballynock Cohort and Kithkin Rabble	Deck mono branco com Ballynock Cohort e Kithkin Rabble.
+Mono W deck with Crovax, Ascendant Hero, Crusade and Kithkin Rabble	Deck mono branco com Crovax, Ascendant Hero; Crusade e Kithkin Rabble.
+Mono W deck with Crovax, Ascendant Hero, Honor of the Pure and small to medium sized creatures	Deck mono branco com Crovax, Ascendant Hero; Honor of the Pure e criaturas pequenas e médias.
+Mono W flanking deck	Deck mono branco de Flanquear.
+Mono W token deck with Cathars' Crusade and Mentor of the Meek	Deck mono branco de fichas, com Cathars' Crusade e Mentor of the Meek.
+Mono W weenie deck with Honor of the Pure and Mass Calcify	Deck mono branco de criaturas pequenas, com Honor of the Pure e Mass Calcify.
+Mono W weenie deck with WoG, Armageddon and Mass Calcify	Deck mono branco de criaturas pequenas, com Wrath of God, Armageddon e Mass Calcify.
+Mono black wizards and swamps theme deck	Deck mono preto de Magos e Pântanos.
+Mono brown Aggro Workshop deck with Sphere effects	Deck incolor agressivo de Workshop, com efeitos de Sphere.
+Mono brown Golem deck	Deck incolor de Golens.
+Mono brown affinity deck with Affinity for artifacts and Modular cards	Deck incolor de Afinidade, com Afinidade com artefatos e cards com Modular.
+Mono brown affinity deck with Affinity for artifacts, Metalcraft and Modular cards	Deck incolor de Afinidade, com Afinidade com artefatos, Metalurgia e cards com Modular.
+Mono brown artifact deck with Affinity for artifacts, Metalcraft and Modular cards	Deck incolor de artefatos, com Afinidade com artefatos, Metalurgia e cards com Modular.
+Mono-Blue Wizard Aggro and Control	Deck mono azul agressivo e de controle com Magos.
+Mono-black Nightmare creature theme with mutate abilities and life drain	Deck mono preto de Pesadelos, com habilidades de Mutação e drenagem de vida.
+Mono-black construct artifact theme deck with Pestilence	Deck mono preto de artefatos Constructo, com Pestilence.
+Mono-black demon theme deck	Deck mono preto de Demônios.
+Mono-black demon theme deck with Lord of the Pit and Grave Pact	Deck mono preto de Demônios, com Lord of the Pit e Grave Pact.
+Mono-black devotion and swamp theme deck	Deck mono preto de Devoção e Pântanos.
+Mono-black dragon theme deck	Deck mono preto de Dragões.
+Mono-black elementals and creature removal theme  -"From the ashes, I rise to consume all in my path."	Deck mono preto de Elementais e remoção de criaturas. "Das cinzas, eu me ergo para consumir tudo em meu caminho."
+Mono-black elementals and creature removal theme  -"I am the harbinger of oblivion, and none shall escape my wrath."	Deck mono preto de Elementais e remoção de criaturas. "Eu sou o arauto do esquecimento, e ninguém escapará da minha ira."
+Mono-black elementals and creature removal theme  -"In the darkness, my flames burn brightest."	Deck mono preto de Elementais e remoção de criaturas. "Na escuridão, minhas chamas brilham mais forte."
+Mono-black elementals and creature removal theme  -"With every breath, I stoke the fires of destruction."	Deck mono preto de Elementais e remoção de criaturas. "A cada respiração, atiço os fogos da destruição."
+Mono-black human sacrifice theme deck	Deck mono preto de sacrifício de Humanos.
+Mono-black infect theme deck	Deck mono preto de Infectar.
+Mono-black infect theme deck with living weapons	Deck mono preto de Infectar, com Armas vivas.
+Mono-black knight theme deck with reanimation	Deck mono preto de Cavaleiros, com reanimação.
+Mono-black vampire tribal theme deck  -"Fear is my greatest ally, and suffering is my finest art."	Deck mono preto tribal de Vampiros. "O medo é meu maior aliado, e o sofrimento é minha melhor arte."
+Mono-black vampire tribal theme deck  -"In the shadows, I reign supreme, orchestrating chaos and despair."	Deck mono preto tribal de Vampiros. "Nas sombras, reino absoluto, orquestrando o caos e o desespero."
+Mono-black vampire tribal theme deck  -"My power is as boundless as the night, and my will is as iron as the chains of fate."	Deck mono preto tribal de Vampiros. "Meu poder é tão ilimitado quanto a noite, e minha vontade é de ferro como as correntes do destino."
+Mono-black vampire tribal theme deck  -"The weak tremble before me, and the strong bow to my will. Such is the way of darkness."	Deck mono preto tribal de Vampiros. "Os fracos tremem diante de mim, e os fortes se curvam à minha vontade. Assim é o caminho da escuridão."
+Mono-black zombie control and reanimation theme deck	Deck mono preto de controle e reanimação com Zumbis.
+Mono-black zombies and Liliana planeswalkers theme	Deck mono preto de Zumbis e planeswalkers Liliana.
+Mono-blue Quest for Ula's Temple theme deck	Deck mono azul de Quest for Ula's Temple.
+Mono-blue artifact and equipment theme deck	Deck mono azul de artefatos e Equipamentos.
+Mono-blue artifacts with a minor control theme	Deck mono azul de artefatos, com um leve tema de controle.
+Mono-blue dragons and artifacts theme deck	Deck mono azul de Dragões e artefatos.
+Mono-blue elementals, light control, and Yanling planeswalkers theme	Deck mono azul de Elementais, controle leve e planeswalkers Yanling.
+Mono-blue illusion theme deck with mill	Deck mono azul de Ilusões, com triturar.
+Mono-blue mill deck with defensive creatures and Jace planeswalkers	Deck mono azul de triturar, com criaturas defensivas e planeswalkers Jace.
+Mono-blue mill deck with wizards and Jace planeswalkers	Deck mono azul de triturar, com Magos e planeswalkers Jace.
+Mono-green +1/+1 counters theme deck	Deck mono verde de marcadores +1/+1.
+Mono-green Hydra theme deck	Deck mono verde de Hidras.
+Mono-green aggressive theme deck with Kalonian Hydra	Deck mono verde agressivo, com Kalonian Hydra.
+Mono-green archers theme	Deck mono verde de Arqueiros.
+Mono-green beasts and Garruk Planeswalkers theme deck	Deck mono verde de Feras e planeswalkers Garruk.
+Mono-green dragons and +1/+1 counters theme	Deck mono verde de Dragões e marcadores +1/+1.
+Mono-green elemental and lands theme deck with Nissa planeswalkers	Deck mono verde de Elementais e terrenos, com planeswalkers Nissa.
+Mono-green elf warriors theme	Deck mono verde de Elfos Guerreiros.
+Mono-green elves and dragons theme deck	Deck mono verde de Elfos e Dragões.
+Mono-green elves theme deck with Nissa planeswalkers	Deck mono verde de Elfos, com planeswalkers Nissa.
+Mono-green enchantment creatures theme deck	Deck mono verde de criaturas encantamento.
+Mono-green forest theme deck	Deck mono verde de Florestas.
+Mono-green landfall theme deck with land retrieval	Deck mono verde de Aterragem, com recuperação de terrenos.
+Mono-green lands and eldrazi theme deck	Deck mono verde de terrenos e Eldrazi.
+Mono-green saproling tokens, enchantments, and legends deck	Deck mono verde de fichas de Saprófita, encantamentos e lendas.
+Mono-green spirit creatures and Vivien planeswalkers theme	Deck mono verde de Espíritos e planeswalkers Vivien.
+Mono-green tribal trolls theme deck	Deck mono verde tribal de Trolls.
+Mono-green wurms theme deck  -"In unity, there is strength. In strength, there is victory."	Deck mono verde de Vormes. "Na união, há força. Na força, há vitória."
+Mono-green wurms theme deck  -"Our roots run deep, anchoring us in the soil of our ancestors' legacy."	Deck mono verde de Vormes. "Nossas raízes são profundas e nos prendem ao solo do legado de nossos ancestrais."
+Mono-green wurms theme deck  -"The land is our ally, and together, we shall overcome any obstacle."	Deck mono verde de Vormes. "A terra é nossa aliada e, juntos, vamos superar qualquer obstáculo."
+Mono-green wurms theme deck  -"With every step, we forge a new path to greatness."	Deck mono verde de Vormes. "A cada passo, abrimos um novo caminho para a grandeza."
+Mono-red burn and elemental theme with Chandra planeswalkers	Deck mono vermelho de dano direto e Elementais, com planeswalkers Chandra.
+Mono-red burn theme deck	Deck mono vermelho de dano direto.
+Mono-red copy and burn theme deck	Deck mono vermelho de cópias e dano direto.
+Mono-red dragons and Sarkhan planeswalkers	Deck mono vermelho de Dragões e planeswalkers Sarkhan.
+Mono-red dragons and artifacts theme deck	Deck mono vermelho de Dragões e artefatos.
+Mono-red dragons with Sarkhan planeswalkers, mana ramp, and Dragonstorm	Deck mono vermelho de Dragões, com planeswalkers Sarkhan, aceleração de mana e Dragonstorm.
+Mono-red elemental aggro and geomancy burn themed deck	Deck mono vermelho agressivo de Elementais, geomancia e dano direto.
+Mono-red elemental and burn themed deck	Deck mono vermelho de Elementais e dano direto.
+Mono-red goblin tokens theme deck	Deck mono vermelho de fichas de Goblin.
+Mono-red storm burn theme deck with Elixir of Immortality	Deck mono vermelho de Rajada e dano direto, com Elixir of Immortality.
+Mono-red storm burn theme deck with artifacts	Deck mono vermelho de Rajada e dano direto, com artefatos.
+Mono-white aggro angel theme deck  -"Wherever I fly, the light of hope follows." -Avacyn	Deck mono branco agressivo de Anjos. "Aonde quer que eu voe, a luz da esperança me segue." -Avacyn
+Mono-white aggro angel theme deck with Concerted Effort  -"In darkness, I bring light. In fury, I bring redemption." -Avacyn	Deck mono branco agressivo de Anjos, com Concerted Effort. "Na escuridão, trago a luz. Na fúria, trago a redenção." -Avacyn
+Mono-white aggro angel theme deck with Concerted Effort  -"The power of faith is a beacon in the darkest of nights, guiding us towards salvation." -Avacyn	Deck mono branco agressivo de Anjos, com Concerted Effort. "O poder da fé é um farol na mais escura das noites e nos guia rumo à salvação." -Avacyn
+Mono-white aggro angel theme deck with Concerted Effort  -"Though our enemies may be many and our strength may wane, the light of our resolve shall never dim." -Avacyn	Deck mono branco agressivo de Anjos, com Concerted Effort. "Mesmo que nossos inimigos sejam muitos e nossas forças se esgotem, a luz da nossa determinação nunca se apagará." -Avacyn
+Mono-white cat equipment theme deck	Deck mono branco de Felinos e Equipamentos.
+Mono-white counters and proliferate theme deck with Wanderer planeswalkers	Deck mono branco de marcadores e Proliferar, com planeswalkers Wanderer.
+Mono-white creatures and control theme deck	Deck mono branco de criaturas e controle.
+Mono-white dragon theme deck	Deck mono branco de Dragões.
+Mono-white humans and angels theme deck	Deck mono branco de Humanos e Anjos.
+Mono-white life gain and enchantments theme deck. -"If we die, we die. But we cannot let him win." -Ajani Goldmane	Deck mono branco de ganho de vida e encantamentos. "Se morrermos, morremos. Mas não podemos deixar que ele vença." -Ajani Goldmane
+Mono-white life gain and enchantments theme deck. -"Retribution is best delivered by claws and rage, with both magnified." -Ajani Goldmane	Deck mono branco de ganho de vida e encantamentos. "A vingança é melhor servida com garras e fúria, ambas ampliadas." -Ajani Goldmane
+Mono-white life gain, enchantments, and Ajani planeswalkers theme deck. -"Duty, honor, and valor are either in your heart or they are not. You will never know for certain until you are tested." -Ajani Goldmane	Deck mono branco de ganho de vida, encantamentos e planeswalkers Ajani. "Dever, honra e bravura ou estão no seu coração ou não estão. Você nunca terá certeza até ser posto à prova." -Ajani Goldmane
+Mono-white life gain, enchantments, and Ajani planeswalkers theme deck. -"If you can’t save yourself, you fight to give someone else a chance." -Ajani Goldmane	Deck mono branco de ganho de vida, encantamentos e planeswalkers Ajani. "Se não pode salvar a si mesmo, você luta para dar uma chance a outra pessoa." -Ajani Goldmane
+Mono-white lifegain and +1/+1 counters theme. -"Channel your rage toward avenging your fallen loved ones, but remember that fury alone won’t bring inner peace". -Ajani Goldmane	Deck mono branco de ganho de vida e marcadores +1/+1. "Canalize sua raiva para vingar os entes queridos que caíram, mas lembre-se de que a fúria sozinha não traz paz interior." -Ajani Goldmane
+Mono-white lifegain and +1/+1 counters theme. -"Healing and strengthening allies, evoking the spiritual essence of others—these are the spells that resonate with my soul". -Ajani Goldmane	Deck mono branco de ganho de vida e marcadores +1/+1. "Curar e fortalecer aliados, evocar a essência espiritual dos outros: essas são as mágicas que tocam a minha alma." -Ajani Goldmane
+Mono-white lifegain and +1/+1 counters theme. -"One’s blade is only as sharp as one’s conviction." -Ajani Goldmane	Deck mono branco de ganho de vida e marcadores +1/+1. "Uma lâmina só é tão afiada quanto a convicção de quem a empunha." -Ajani Goldmane
+Mono-white lifegain and +1/+1 counters theme. -"The strong should protect the weak, and tyrants must be toppled at all costs." -Ajani Goldmane	Deck mono branco de ganho de vida e marcadores +1/+1. "Os fortes devem proteger os fracos, e os tiranos devem ser derrubados a qualquer custo." -Ajani Goldmane
+Mono-white soldier tokens and Elspeth planeswalkers theme deck	Deck mono branco de fichas de Soldado e planeswalkers Elspeth.
+Mono-white soldiers and +1/+1 counters theme with Basri planeswalkers  -"I fight not for glory, but for those who cannot fight for themselves."	Deck mono branco de Soldados e marcadores +1/+1, com planeswalkers Basri. "Não luto pela glória, mas por aqueles que não podem lutar por si mesmos."
+Mono-white soldiers and +1/+1 counters theme with Basri planeswalkers  -"Strength is not just in muscle, but in conviction."	Deck mono branco de Soldados e marcadores +1/+1, com planeswalkers Basri. "A força não está só nos músculos, mas na convicção."
+Mono-white soldiers and +1/+1 counters theme with Basri planeswalkers  -"The battlefield is where I shine brightest, where justice prevails."	Deck mono branco de Soldados e marcadores +1/+1, com planeswalkers Basri. "O campo de batalha é onde eu mais brilho, onde a justiça prevalece."
+Mono-white soldiers and +1/+1 counters theme with Basri planeswalkers  -"With every strike, I uphold the principles of righteousness and defend the innocent."	Deck mono branco de Soldados e marcadores +1/+1, com planeswalkers Basri. "A cada golpe, defendo os princípios da retidão e protejo os inocentes."
+Mono-white soldiers and Elspeth planeswalkers theme deck	Deck mono branco de Soldados e planeswalkers Elspeth.
+Mono-white soldiers and Gideon planeswalkers theme deck	Deck mono branco de Soldados e planeswalkers Gideon.
+Mono-white vehicle and fox theme deck	Deck mono branco de Veículos e Raposas.
+Mono-white walls theme deck with Teyo planeswalkers	Deck mono branco de Barreiras, com planeswalkers Teyo.
+Multicolored and dragon theme deck	Deck multicolorido de Dragões.
+R/B Kobold deck with teeth deck	Deck vermelho e preto de Kobolds, com dentes.
+RB Minotaur themed deck -"Freedom? I'll show you freedom—from the confines of your own mind." -Angrath	Deck vermelho e preto de Minotauros. "Liberdade? Eu mostro a você o que é liberdade: a dos limites da sua própria mente." -Angrath
+RB Minotaur themed deck -"I am not always a man of my word. But I am always a slave to my desires." -Angrath, Minotaur Pirate	Deck vermelho e preto de Minotauros. "Nem sempre sou um homem de palavra. Mas sou sempre um escravo dos meus desejos." -Angrath, Minotaur Pirate
+RB Minotaur themed deck -"In the end, we're all just prisoners of our own ambitions." -Angrath	Deck vermelho e preto de Minotauros. "No fim, somos todos prisioneiros das nossas próprias ambições." -Angrath
+RB Minotaur themed deck -"Pain is just a part of the journey. The destination, however, is worth it." -Angrath	Deck vermelho e preto de Minotauros. "A dor é só uma parte da jornada. Mas o destino vale a pena." -Angrath
+RB dragons and reanimation theme deck  -"Blood and darkness, the essence of my being."	Deck vermelho e preto de Dragões e reanimação. "Sangue e escuridão, a essência do meu ser."
+RB dragons and reanimation theme deck  -"In fire and fury, I shall rise!"	Deck vermelho e preto de Dragões e reanimação. "Em fogo e fúria, eu me erguerei!"
+RB dragons and reanimation theme deck  -"The skies tremble at my command!"	Deck vermelho e preto de Dragões e reanimação. "Os céus tremem ao meu comando!"
+RB dragons and reanimation theme deck  -"With every beat of my wings, terror spreads."	Deck vermelho e preto de Dragões e reanimação. "A cada batida das minhas asas, o terror se espalha."
+RB improvise and artifacts themed deck with Daretti planeswalkers	Deck vermelho e preto de Improvisar e artefatos, com planeswalkers Daretti.
+RB nightmare creature theme with mutate abilities, life drain, and some burn	Deck vermelho e preto de Pesadelos, com habilidades de Mutação, drenagem de vida e um pouco de dano direto.
+RB reanimator deck with some burn and Tibalt planeswalkers	Deck vermelho e preto de reanimação, com um pouco de dano direto e planeswalkers Tibalt.
+RB reanimator deck with some burn and planeswalkers	Deck vermelho e preto de reanimação, com um pouco de dano direto e planeswalkers.
+RB vampire assault theme deck	Deck vermelho e preto de ataque de Vampiros.
+RB vehicles strategic aggro theme deck  -"Causing chaos is my specialty!"	Deck vermelho e preto agressivo e estratégico de Veículos. "Causar o caos é a minha especialidade!"
+RB vehicles strategic aggro theme deck  -"I'm not just trouble, I'm trouble with a capital T!"	Deck vermelho e preto agressivo e estratégico de Veículos. "Eu não sou só um problema, sou um Problema com P maiúsculo!"
+RB vehicles strategic aggro theme deck  -"Rules are made to be broken, and I'm the expert at breaking them!"	Deck vermelho e preto agressivo e estratégico de Veículos. "Regras foram feitas para ser quebradas, e eu sou especialista nisso!"
+RB vehicles strategic aggro theme deck  -"When life gives you lemons, make lemon grenades!"	Deck vermelho e preto agressivo e estratégico de Veículos. "Quando a vida lhe der limões, faça granadas de limão!"
+RBG nightmare creature theme deck	Deck vermelho, preto e verde de Pesadelos.
+RBG nightmare creature theme with mutate abilities, life drain, and some burn	Deck vermelho, preto e verde de Pesadelos, com habilidades de Mutação, drenagem de vida e um pouco de dano direto.
+RBU cycling and reanimate theme deck  -"Fear me, mortals, for I am the embodiment of your darkest desires and your deepest fears."	Deck vermelho, preto e azul de Reciclar e reanimação. "Temam-me, mortais, pois sou a encarnação dos seus desejos mais sombrios e dos seus medos mais profundos."
+RBU cycling and reanimate theme deck  -"In the darkness, I find my strength, and from the depths of hell, I command legions to do my bidding."	Deck vermelho, preto e azul de Reciclar e reanimação. "Na escuridão, encontro minha força e, das profundezas do inferno, ordeno que legiões cumpram minha vontade."
+RBU cycling and reanimate theme deck  -"In the shadows, I reign supreme, whispering temptation and corruption into the hearts of men."	Deck vermelho, preto e azul de Reciclar e reanimação. "Nas sombras, reino absoluto, sussurrando tentação e corrupção no coração dos homens."
+RBU cycling and reanimate theme deck  -"My power knows no bounds, and my influence spreads like a plague through the souls of the wicked."	Deck vermelho, preto e azul de Reciclar e reanimação. "Meu poder não conhece limites, e minha influência se espalha como uma praga pelas almas dos perversos."
+RG Ball Lightning deck with Primal Forcemage and Smoke	Deck vermelho e verde de Ball Lightning, com Primal Forcemage e Smoke.
+RG Cycling deck	Deck vermelho e verde de Reciclar.
+RG Devour and token themed deck	Deck vermelho e verde de Devorar e fichas.
+RG Devour and token themed deck with Doubling Season	Deck vermelho e verde de Devorar e fichas, com Doubling Season.
+RG Echo deck with Thick-Skinned Goblin	Deck vermelho e verde de Eco, com Thick-Skinned Goblin.
+RG Heroic deck	Deck vermelho e verde de Heroico.
+RG Rampage deck  -"Cleverness is not always wisdom." - Beast	Deck vermelho e verde de Fúria. "Esperteza nem sempre é sabedoria." -Beast
+RG Valakut Titan deck  -"Crime is a disease. I am the cure." -Batman	Deck vermelho e verde de Valakut Titan. "O crime é uma doença. Eu sou a cura." -Batman
+RG Warrior deck	Deck vermelho e verde de Guerreiros.
+RG aggro anarchism theme with Sneak Attack, Fling, and Domri planeswalkers	Deck vermelho e verde agressivo de anarquia, com Sneak Attack, Fling e planeswalkers Domri.
+RG deck with Boartusk Liege, Jund Hackblade and Naya Hushblade	Deck vermelho e verde com Boartusk Liege, Jund Hackblade e Naya Hushblade.
+RG deck with tokens which are devoured by creatures with devour	Deck vermelho e verde com fichas para criaturas com Devorar.
+RG elemental aggro and geomancy theme deck with land destruction	Deck vermelho e verde agressivo de Elementais e geomancia, com destruição de terrenos.
+RG elemental landfall with land destruction and manipulation theme deck	Deck vermelho e verde de Elementais e Aterragem, com destruição de terrenos e manipulação de terrenos.
+RG hydra themed deck with burn and Samut planeswalkers	Deck vermelho e verde de Hidras, com dano direto e planeswalkers Samut.
+RG hydra themed deck with burn and mana ramp	Deck vermelho e verde de Hidras, com dano direto e aceleração de mana.
+RG satyr and enchantments theme deck	Deck vermelho e verde de Sátiros e encantamentos.
+RG satyr and enchantments theme deck with a touch of W	Deck vermelho e verde de Sátiros e encantamentos, com um toque de branco.
+RG werewolf themed deck with Arlinn planeswalkers -"Strength lies not only in the individual, but in the bonds we share with those who fight alongside us." -Arlinn Kord	Deck vermelho e verde de Lobisomens, com planeswalkers Arlinn. "A força não está só no indivíduo, mas nos laços que criamos com quem luta ao nosso lado." -Arlinn Kord
+RG werewolf themed deck with Arlinn planeswalkers -"The moon is a powerful ally. With its light, we shall conquer darkness." -Arlinn Kord	Deck vermelho e verde de Lobisomens, com planeswalkers Arlinn. "A lua é uma aliada poderosa. Com sua luz, venceremos a escuridão." -Arlinn Kord
+RG werewolf themed deck with Arlinn planeswalkers -"The wilds are my shield, and nature my weapon." -Arlinn Kord	Deck vermelho e verde de Lobisomens, com planeswalkers Arlinn. "As matas são meu escudo, e a natureza é minha arma." -Arlinn Kord
+RG werewolf themed deck with Arlinn planeswalkers -"With fire and claw, the packs will rise!" -Arlinn Kord	Deck vermelho e verde de Lobisomens, com planeswalkers Arlinn. "Com fogo e garras, as matilhas se erguerão!" -Arlinn Kord
+RGB devouring dragons theme deck based on DotP2014	Deck vermelho, verde e preto de Dragões com Devorar, baseado em DotP2014.
+RGB goblin theme deck with tokens and Wort legends	Deck vermelho, verde e preto de Goblins, com fichas e lendas Wort.
+RGB goblin theme deck with tokens and goblin legends	Deck vermelho, verde e preto de Goblins, com fichas e lendas goblins.
+RGB treefolk reanimator theme with some burn spells	Deck vermelho, verde e preto de reanimação de Ents, com algumas mágicas de dano direto.
+RGU elemental theme deck with legendary creatures	Deck vermelho, verde e azul de Elementais, com criaturas lendárias.
+RGU elemental theme deck with underlying +1/+1 counter theme	Deck vermelho, verde e azul de Elementais, com marcadores +1/+1 como apoio.
+RGW Aura deck with Aura Gnarlid and Kor Spiritdancer	Deck vermelho, verde e branco de Auras, com Aura Gnarlid e Kor Spiritdancer.
+RGW Aura deck with Aura Gnarlid, Uril, the Miststalker and Kor Spiritdancer	Deck vermelho, verde e branco de Auras, com Aura Gnarlid; Uril, the Miststalker e Kor Spiritdancer.
+RGW satyr and enchantments theme deck	Deck vermelho, verde e branco de Sátiros e encantamentos.
+RU myr artifact token theme deck	Deck vermelho e azul de fichas de artefato Myr.
+RW Aggro deck with Proclamation of Rebirth	Deck vermelho e branco agressivo, com Proclamation of Rebirth.
+RW aggressive angel tribal theme deck. -"A lie always returns; be careful how you catch it" -Akroma	Deck vermelho e branco agressivo tribal de Anjos. "Uma mentira sempre volta; cuidado com o jeito de apanhá-la" -Akroma
+RW aggressive angel tribal theme deck. -"Destiny, chance, fate, fortune—they’re all just ways of claiming your success without claiming your failures." -Akroma	Deck vermelho e branco agressivo tribal de Anjos. "Destino, acaso, sorte, fortuna: são só jeitos de assumir seu sucesso sem assumir seus fracassos." -Akroma
+RW aggressive angel tribal theme deck. -"Good strategists seize opportunities. Great strategists make their own." -Akroma	Deck vermelho e branco agressivo tribal de Anjos. "Bons estrategistas aproveitam oportunidades. Grandes estrategistas criam as suas." -Akroma
+RW aggressive angel tribal theme deck. -"Strength is the means by which the meek may protect themselves." -Akroma	Deck vermelho e branco agressivo tribal de Anjos. "A força é o meio pelo qual os humildes podem se proteger." -Akroma
+RW beasts and Lukka planeswalkers theme deck	Deck vermelho e branco de Feras e planeswalkers Lukka.
+RW beasts theme deck	Deck vermelho e branco de Feras.
+RW burn and lifegain themed deck with Spitemare and Boros Reckoner  -"Fear me, for I am the embodiment of fire and fury, ready to unleash chaos upon my foes."	Deck vermelho e branco de dano direto e ganho de vida, com Spitemare e Boros Reckoner. "Temam-me, pois sou a encarnação do fogo e da fúria, a ponto de lançar o caos sobre meus inimigos."
+RW burn and lifegain themed deck with Spitemare and Boros Reckoner  -"Power is not given, it is taken. And I will take what is rightfully mine."	Deck vermelho e branco de dano direto e ganho de vida, com Spitemare e Boros Reckoner. "O poder não é dado, é tomado. E eu vou tomar o que é meu por direito."
+RW burn and lifegain themed deck with Spitemare and Boros Reckoner  -"The flames of vengeance burn bright within me, fueling my every spell."	Deck vermelho e branco de dano direto e ganho de vida, com Spitemare e Boros Reckoner. "As chamas da vingança ardem forte em mim e alimentam cada uma das minhas mágicas."
+RW burn and lifegain themed deck with Spitemare and Boros Reckoner  -"With every incantation, I weave the threads of destruction, leaving naught but ash in my wake."	Deck vermelho e branco de dano direto e ganho de vida, com Spitemare e Boros Reckoner. "A cada encantamento, teço os fios da destruição e deixo apenas cinzas para trás."
+RW equipment theme deck	Deck vermelho e branco de Equipamentos.
+Rakdos Burn deck with cheap direct damage spells, small Haste creatures, Sword-Point Diplomacy and The Flame of Keld.	Deck Rakdos de dano direto, com mágicas baratas de dano direto, criaturas pequenas com Ímpeto, Sword-Point Diplomacy e The Flame of Keld.
+Selesnya Stompy ramp deck with Elves and Ghalta, Primal Hunger.	Deck Selesnya de aceleração de mana e criaturas grandes, com Elfos e Ghalta, Primal Hunger.
+Selesnya Stompy ramp deck with Primordial Hydra, Nullhide Ferox, Shalai, Voice of Plenty, and Ghalta, Primal Hunger.	Deck Selesnya de aceleração de mana e criaturas grandes, com Primordial Hydra; Nullhide Ferox; Shalai, Voice of Plenty e Ghalta, Primal Hunger.
+U splash W Trix combo deck with Illusions of Grandeur and Donate	Deck azul com um toque de branco, de combo Trix, com Illusions of Grandeur e Donate.
+U splash W linear Merfolk deck with many cheap creatures and Deepchannel Mentor -"I don't see how a world that makes such wonderful things could be bad." -Ariel	Deck azul com um toque de branco, linear de Tritões, com muitas criaturas baratas e Deepchannel Mentor. "Não entendo como um mundo que faz coisas tão maravilhosas pode ser ruim." -Ariel
+U splash WG linear Merfolk deck with Collected Company and many cheap creatures -"I want to be where the people are. I want to see, want to see 'em dancing." -Ariel	Deck azul com um toque de branco e verde, linear de Tritões, com Collected Company e muitas criaturas baratas. "Quero estar onde o povo está. Quero ver, quero ver todos dançando." -Ariel
+UB Bounce deck with Warped Devotion	Deck azul e preto de devolver permanentes à mão, com Warped Devotion.
+UB Cipher Extort Deck	Deck azul e preto de Cifrar e Extorquir.
+UB Faeries deck	Deck azul e preto de Fadas.
+UB Infect deck	Deck azul e preto de Infectar.
+UB Ixalan Pirates deck with Treasure tokens and Revel in Riches	Deck azul e preto de Piratas de Ixalan, com fichas de Tesouro e Revel in Riches.
+UB Mill and counter spell deck	Deck azul e preto de triturar e anular mágicas.
+UB Mill and counter spell deck with card draw	Deck azul e preto de triturar e anular mágicas, com compra de cards.
+UB Milling deck without creatures	Deck azul e preto de triturar, sem criaturas.
+UB Necro-Donate Trix combo deck with Necropotence, Illusions of Grandeur and Donate	Deck azul e preto de combo Trix com Necropotence e Donate, com Necropotence, Illusions of Grandeur e Donate.
+UB Ninjutsu deck	Deck azul e preto de Ninjutsu.
+UB Notion Thief deck with Howling Mine and Words of Wisdom	Deck azul e preto de Notion Thief, com Howling Mine e Words of Wisdom.
+UB Pirate deck with Talas Warrior, Coastal Piracy and Spreading Seas	Deck azul e preto de Piratas, com Talas Warrior, Coastal Piracy e Spreading Seas.
+UB Pirate deck with Talas Warrior, Coastal Piracy, Drowned and Sea's Claim	Deck azul e preto de Piratas, com Talas Warrior, Coastal Piracy, Drowned e Sea's Claim.
+UB Processor deck	Deck azul e preto de Processadores.
+UB River Kelpie/Secrets of the Dead deck with Flashback and Retrace spells	Deck azul e preto de River Kelpie e Secrets of the Dead, com Flashback e mágicas com Retraçar.
+UB Rogue deck	Deck azul e preto de Ladinos.
+UB Sacrifice deck with Claws of Gix, Barrin, Master Wizard and Perilous Research	Deck azul e preto de sacrifício, com Claws of Gix; Barrin, Master Wizard e Perilous Research.
+UB Sunken Hope deck with Baleful Strix, Man-o'-War and Sea Gate Oracle	Deck azul e preto de Sunken Hope, com Baleful Strix, Man-o'-War e Sea Gate Oracle.
+UB Sunken Hope deck with Man-o'-War and Sea Gate Oracle	Deck azul e preto de Sunken Hope, com Man-o'-War e Sea Gate Oracle.
+UB Surveil deck with Etrata, the Silencer.	Deck azul e preto de Vigiar, com Etrata, the Silencer.
+UB Underworld Dreams deck with Black Vise and lots of card draw for both players	Deck azul e preto de Underworld Dreams, com Black Vise e muita compra de cards para os dois jogadores.
+UB Zombie Wizards with Enchantments and Forbidden Alchemy	Deck azul e preto de Zumbis Magos, com encantamentos e Forbidden Alchemy.
+UB Zombie deck	Deck azul e preto de Zumbis.
+UB Zombie deck with Call to the Kindred	Deck azul e preto de Zumbis, com Call to the Kindred.
+UB aggro ninjas with equipment theme deck	Deck azul e preto agressivo de Ninjas, com Equipamentos.
+UB artifact sacrifice deck with Thopter Foundry and Sword of the Meek  -"Science is like magic that works." -Atomic Robo	Deck azul e preto de sacrifício de artefatos, com Thopter Foundry e Sword of the Meek. "A ciência é como magia que funciona." -Atomic Robo
+UB artifacts with Tezzeret planeswalkers	Deck azul e preto de artefatos, com planeswalkers Tezzeret.
+UB assassin tribal theme deck	Deck azul e preto tribal de Assassinos.
+UB deck with Glen Elendra Liege and Dire Undercurrents	Deck azul e preto com Glen Elendra Liege e Dire Undercurrents.
+UB deck with Glen Elendra Liege, Gravelgill Duo and Dire Undercurrents	Deck azul e preto com Glen Elendra Liege, Gravelgill Duo e Dire Undercurrents.
+UB deck with Gravelgill Duo and Dire Undercurrents	Deck azul e preto com Gravelgill Duo e Dire Undercurrents.
+UB discard and Megrim themed deck	Deck azul e preto de descarte e Megrim.
+UB illusions and light control theme deck	Deck azul e preto de Ilusões e controle leve.
+UB illusions, darkness, and traps theme deck	Deck azul e preto de Ilusões, escuridão e Armadilhas.
+UB mill deck with Nightmares and Ashiok planeswalkers  -"Dreams are just like reality—only better." -Ashiok	Deck azul e preto de triturar, com Pesadelos e planeswalkers Ashiok. "Os sonhos são como a realidade, só que melhores." -Ashiok
+UB mill deck with Nightmares and Ashiok planeswalkers  -"Fear is your greatest enemy, and I am its master." -Ashiok	Deck azul e preto de triturar, com Pesadelos e planeswalkers Ashiok. "O medo é seu maior inimigo, e eu sou o mestre dele." -Ashiok
+UB mill deck with Nightmares and Ashiok planeswalkers  -"In the depths of your mind, I find my greatest power." -Ashiok	Deck azul e preto de triturar, com Pesadelos e planeswalkers Ashiok. "Nas profundezas da sua mente, encontro meu maior poder." -Ashiok
+UB mill deck with Nightmares and Ashiok planeswalkers  -"Sleep now, and let your nightmares take hold." -Ashiok	Deck azul e preto de triturar, com Pesadelos e planeswalkers Ashiok. "Agora durma, e deixe que seus pesadelos tomem conta." -Ashiok
+UB specter discard theme deck with enchantments and artifacts	Deck azul e preto de Espectros e descarte, com encantamentos e artefatos.
+UB specter discard themed deck with Megrim	Deck azul e preto de Espectros e descarte, com Megrim.
+UB tribal horrors theme deck with strange magics	Deck azul e preto tribal de Horrores, com magias estranhas.
+UB tribal specters and Liliana planeswalkers	Deck azul e preto tribal de Espectros e planeswalkers Liliana.
+UB wizards and swamps theme deck with temporal manipulation	Deck azul e preto de Magos e Pântanos, com manipulação do tempo.
+UB wizards theme deck with spell duplication and temporal manipulation	Deck azul e preto de Magos, com cópia de mágicas e manipulação do tempo.
+UB zombie tokens theme deck	Deck azul e preto de fichas de Zumbi.
+UB zombie wizards and tokens with buffing enchantments and artifacts	Deck azul e preto de Zumbis Magos e fichas, com encantamentos de reforço e artefatos.
+UB zombie wizards and tokens with enchantments	Deck azul e preto de Zumbis Magos e fichas, com encantamentos.
+UB zombies and equipment theme deck	Deck azul e preto de Zumbis e Equipamentos.
+UBG Dredge deck with Hermit Druid, Ichorid and Narcomoeba	Deck azul, preto e verde de Escavação, com Hermit Druid, Ichorid e Narcomoeba.
+UBG Exalted deck	Deck azul, preto e verde de Exaltado.
+UBG Infect deck	Deck azul, preto e verde de Infectar.
+UBG Splinterfright deck with Hermit Druid, Boneyard Wurm and Deadbridge Chant	Deck azul, preto e verde de Splinterfright, com Hermit Druid, Boneyard Wurm e Deadbridge Chant.
+UBG deck with Rathi Trapper and Paralyzing Grasp  -"Eat my shorts!" -Bart Simpson	Deck azul, preto e verde com Rathi Trapper e Paralyzing Grasp. "Vai lamber sabão!" -Bart Simpson
+UBG deck with spirits and arcane spells	Deck azul, preto e verde com Espíritos e mágicas arcanas.
+UBR Deathtouch deck with auras and several equipments	Deck azul, preto e vermelho de Toque mortífero, com Auras e vários Equipamentos.
+UBR Deck with sacrifice and exile theme	Deck azul, preto e vermelho com sacrifício e exílio.
+UBR Deck with sacrifice and reanimate theme	Deck azul, preto e vermelho com sacrifício e reanimação.
+UBR Grixis Control deck	Deck azul, preto e vermelho de controle Grixis.
+UBR Ixalan Pirates deck with Hostage Taker, Vraska, the Relic Seeker, Treasure tokens and Revel in Riches	Deck azul, preto e vermelho de Piratas de Ixalan, com Hostage Taker, Vraska, the Relic Seeker, fichas de Tesouro e Revel in Riches.
+UBR Sacrifice deck with Mortician Beetle	Deck azul, preto e vermelho de sacrifício, com Mortician Beetle.
+UBR Sol'kanar the Swamp King deck	Deck azul, preto e vermelho de Sol'kanar the Swamp King.
+UBR Sol'kanar the Swamp King deck with Grixis Grimblade and Terminate	Deck azul, preto e vermelho de Sol'kanar the Swamp King, com Grixis Grimblade e Terminate.
+UBR Specter deck	Deck azul, preto e vermelho de Espectros.
+UBR Underworld Dreams deck with Fate Unraveler and Howling Mine	Deck azul, preto e vermelho de Underworld Dreams, com Fate Unraveler e Howling Mine.
+UBR discard deck with Waste Not, Megrim, Liliana's Caress and Burning Inquiry	Deck azul, preto e vermelho de descarte, com Waste Not, Megrim, Liliana's Caress e Burning Inquiry.
+UBR djinn and non-creature spell theme deck	Deck azul, preto e vermelho de Djinns e mágicas que não são de criatura.
+UG Bear deck	Deck azul e verde de Ursos.
+UG Creature deck with Momir Vig, Murkfiend Liege and Sages of the Anima	Deck azul e verde de criaturas, com Momir Vig, Murkfiend Liege e Sages of the Anima.
+UG Evolve deck with Bred for the Hunt	Deck azul e verde de Evoluir, com Bred for the Hunt.
+UG Five Color Gates deck with Gatekeeper Gargoyle and Chamber Sentry.	Deck azul e verde de Portões das cinco cores, com Gatekeeper Gargoyle e Chamber Sentry.
+UG Flashback deck	Deck azul e verde de Recapitular.
+UG Intruder Alarm deck with Imperious Perfect and mana elves	Deck azul e verde de Intruder Alarm, com Imperious Perfect e Elfos de mana.
+UG Landfall deck -"From murky depths to sunlit skies, Amphibian emerges—a bridge between realms, a harbinger of transformation."	Deck azul e verde de Aterragem. "Das profundezas turvas aos céus ensolarados, surge o Anfíbio: uma ponte entre reinos, um arauto da transformação."
+UG Landfall deck -"In the dance of water and air, Amphibian wields both fin and wing, defying boundaries and embracing duality."	Deck azul e verde de Aterragem. "Na dança da água e do ar, o Anfíbio domina barbatana e asa, desafia fronteiras e abraça a dualidade."
+UG Lands deck with Horn of Greed, Future Sight and Rites of Flourishing	Deck azul e verde de terrenos, com Horn of Greed, Future Sight e Rites of Flourishing.
+UG Morph deck with Ixidron and Primal Whisperer	Deck azul e verde de Metamorfose, com Ixidron e Primal Whisperer.
+UG Polymorph deck	Deck azul e verde de Polymorph.
+UG Show and Tell deck with huge creatures	Deck azul e verde de Show and Tell, com criaturas enormes.
+UG Spreading Seas deck with Choke -"In the aqueducts of power, our foes drown, ensnared by spreading seas and choked by nature's embrace."	Deck azul e verde de Spreading Seas, com Choke. "Nos aquedutos do poder, nossos inimigos se afogam, presos por mares que avançam e sufocados pelo abraço da natureza."
+UG Treefolk deck with Call to the Kindred and Descendants' Path	Deck azul e verde de Ents, com Call to the Kindred e Descendants' Path.
+UG Winter Orb deck with Seedborn Muse and mana Elves/Slivers	Deck azul e verde de Winter Orb, com Seedborn Muse e Elfos e Fractius de mana.
+UG aggro sea monsters deck with Kiora planeswalkers and some control	Deck azul e verde agressivo de monstros marinhos, com planeswalkers Kiora e um pouco de controle.
+UG aggro sea monsters deck with scrying and Quest for Ula's Temple	Deck azul e verde agressivo de monstros marinhos, com Vidência e Quest for Ula's Temple.
+UG deck with Sturdy Hatchling and Shorecrasher Mimic	Deck azul e verde com Sturdy Hatchling e Shorecrasher Mimic.
+UG faerie control theme deck	Deck azul e verde de controle com Fadas.
+UG fractal token theme deck with +1/+1 counters	Deck azul e verde de fichas de Fractal, com marcadores +1/+1.
+UG merfolk and sea monsters deck with Kiora planeswalkers and some control	Deck azul e verde de Tritões e monstros marinhos, com planeswalkers Kiora e um pouco de controle.
+UG merfolk synergy deck with proliferate and Kiora planeswalkers	Deck azul e verde de sinergia de Tritões, com Proliferar e planeswalkers Kiora.
+UG merfolk tribal deck with Kiora planeswalkers	Deck azul e verde tribal de Tritões, com planeswalkers Kiora.
+UG mutants and +1/+1 counters theme deck	Deck azul e verde de Mutantes e marcadores +1/+1.
+UG snakes tribal theme deck	Deck azul e verde tribal de Serpentes.
+UGW phyrexian golem theme deck with Tamiyo planeswalkers	Deck azul, verde e branco de Golens phyrexianos, com planeswalkers Tamiyo.
+UGW walls theme deck	Deck azul, verde e branco de Barreiras.
+UR Arcane Melee deck -"It is important to fight and fight again, and keep fighting, for only then can evil be kept at bay though never quite eradicated." -Albus Dumbledore	Deck azul e vermelho de Arcane Melee. "É importante lutar, e lutar de novo, e continuar lutando, pois só assim o mal pode ser mantido afastado, embora nunca seja totalmente erradicado." -Albus Dumbledore
+UR Instant Sorcery deck with Charmbreaker Devils, Galvanoth and Talrand, Sky Summoner	Deck azul e vermelho de mágicas instantâneas e feitiços, com Charmbreaker Devils; Galvanoth e Talrand, Sky Summoner.
+UR Instant and Sorcery deck with Kiln Fiend and Wee Dragonauts	Deck azul e vermelho de mágicas instantâneas e feitiços, com Kiln Fiend e Wee Dragonauts.
+UR Izzet Ramp artifact-centric deck with Kaladesh vehicles and Metalwork Colossus	Deck azul e vermelho Izzet de aceleração de mana e artefatos, com Veículos de Kaladesh e Metalwork Colossus.
+UR card draw deck with Chasm Skulker and Niv-Mizzet, the Firemind -"In the heat of battle, clarity emerges like a flame, guiding the path to victory."	Deck azul e vermelho de compra de cards, com Chasm Skulker e Niv-Mizzet, the Firemind. "No calor da batalha, a clareza surge como uma chama e guia o caminho até a vitória."
+UR colorless deck  -"Time for target practice!" -Baby Bonnie Hood	Deck azul e vermelho incolor. "Hora de praticar tiro ao alvo!" -Baby Bonnie Hood
+UR deck with Delver of Secrets, Grim Lavamancer and Young Pyromancer	Deck azul e vermelho com Delver of Secrets, Grim Lavamancer e Young Pyromancer.
+UR deck with Niv-Mizzet, Curiosity and Tandem Lookout	Deck azul e vermelho com Niv-Mizzet, Curiosity e Tandem Lookout.
+UR deck with Riverfall Mimic and Mindwrack Liege	Deck azul e vermelho com Riverfall Mimic e Mindwrack Liege.
+UR djinn and non-creature spell theme deck	Deck azul e vermelho de Djinns e mágicas que não são de criatura.
+UR equipment/reconfigure deck with Gauntlet of Power	Deck azul e vermelho de Equipamentos e Reconfigurar, com Gauntlet of Power.
+UR flying artifact creatures deck with Saheeli planeswalkers and spells	Deck azul e vermelho de criaturas artefato voadoras, com planeswalkers Saheeli e mágicas.
+UR knight equipment theme deck with Rowan and Will planeswalkers	Deck azul e vermelho de Cavaleiros e Equipamentos, com Rowan e planeswalkers Will.
+UR rogues and equipment theme deck	Deck azul e vermelho de Ladinos e Equipamentos.
+UR suspend-themed deck with Niv-Mizzet legendary creatures	Deck azul e vermelho de Suspender, com criaturas lendárias Niv-Mizzet.
+UR thopter-themed artifact deck with Saheeli planeswalkers	Deck azul e vermelho de artefatos e Tópteros, com planeswalkers Saheeli.
+UR wizard burn themed deck with Ral planeswalkers	Deck azul e vermelho de Magos e dano direto, com planeswalkers Ral.
+URB discard, counter, burn, and reanimate theme with Bolas planeswalkers and legends  -"I am not obligated to make sense to you." - Nicol Bolas	Deck azul, vermelho e preto de descarte, anulação, dano direto e reanimação, com planeswalkers Bolas e lendas. "Não tenho obrigação de fazer sentido para você." -Nicol Bolas
+URB dragons, counter, burn, and reanimate theme with Bolas planeswalkers and legends  -"All I survey is mine to rule. It has always been so, and so it shall always be." -Nicol Bolas	Deck azul, vermelho e preto de Dragões, anulação, dano direto e reanimação, com planeswalkers Bolas e lendas. "Tudo o que vejo é meu para governar. Sempre foi assim, e sempre será." -Nicol Bolas
+URB dragons, counter, burn, and reanimate theme with Bolas planeswalkers and legends  -"I am the one whose arrival was foretold. I am the Master of the Eternities, the Demon of Waking Nightmares." -Nicol Bolas	Deck azul, vermelho e preto de Dragões, anulação, dano direto e reanimação, com planeswalkers Bolas e lendas. "Eu sou aquele cuja chegada foi anunciada. Eu sou o Mestre das Eternidades, o Demônio dos Pesadelos Despertos." -Nicol Bolas
+URB dragons, counter, burn, and reanimate theme with Bolas planeswalkers and legends  -"You cannot begin to comprehend the schemes I have at play." -Nicol Bolas	Deck azul, vermelho e preto de Dragões, anulação, dano direto e reanimação, com planeswalkers Bolas e lendas. "Você não consegue nem começar a compreender os planos que tenho em andamento." -Nicol Bolas
+URG Animar deck -"I am the soul of the elements, and as long as nature exists, so shall I." -Animar, Soul of Elements	Deck azul, vermelho e verde de Animar. "Eu sou a alma dos elementos e, enquanto a natureza existir, eu também existirei." -Animar, Soul of Elements
+URG Bounce deck with Taurean Mauler and Forgotten Ancient	Deck azul, vermelho e verde de devolver permanentes à mão, com Taurean Mauler e Forgotten Ancient.
+URG Electrostatic Pummeler deck with many energy producing cards and Mechanized Production	Deck azul, vermelho e verde de Electrostatic Pummeler, com muitos cards que geram energia e Mechanized Production.
+URG Temur Energy deck	Deck azul, vermelho e verde Temur de energia.
+URG Temur Marvel deck with Aetherworks Marvel and Ulamog, the Ceaseless Hunger	Deck azul, vermelho e verde Temur de Aetherworks Marvel, com Aetherworks Marvel e Ulamog, the Ceaseless Hunger.
+URG deck with unblockable creatures, auras and equipment	Deck azul, vermelho e verde com criaturas que não podem ser bloqueadas, Auras e Equipamentos.
+URW knight equipment theme deck with Knight Exemplars	Deck azul, vermelho e branco de Cavaleiros e Equipamentos, com Knight Exemplars.
+URW knight equipment theme deck with Rowan and Will planeswalkers	Deck azul, vermelho e branco de Cavaleiros e Equipamentos, com Rowan e planeswalkers Will.
+URW prowess aggro/burn deck with Narset planeswalkers	Deck azul, vermelho e branco agressivo de Destreza e dano direto, com planeswalkers Narset.
+UW Embalm deck with Anointed Procession	Deck azul e branco de Embalsamar, com Anointed Procession.
+UW Value Control deck with Baneslayer Angel, Restoration Angel, Sun Titan and Elspeth, Sun's Champion.	Deck azul e branco de controle por vantagem, com Baneslayer Angel; Restoration Angel; Sun Titan e Elspeth, Sun's Champion.
+UW artifact mill theme deck with Teferi planeswalkers	Deck azul e branco de triturar com artefatos, com planeswalkers Teferi.
+UW artificers and artifact creatures theme with Dovin planeswalkers	Deck azul e branco de Artífices e criaturas artefato, com planeswalkers Dovin.
+UW artificers and thopter tokens theme with Dovin planeswalkers	Deck azul e branco de Artífices e fichas de Tóptero, com planeswalkers Dovin.
+UW counter and control theme deck with Venser planeswalkers	Deck azul e branco de anulação e controle, com planeswalkers Venser.
+UW counter and control theme deck with lifegain and various win conditions	Deck azul e branco de anulação e controle, com ganho de vida e várias formas de vencer.
+UW counter and control theme with Niko planeswalker and Niko-themed cards	Deck azul e branco de anulação e controle, com o planeswalker Niko e cards ligados a Niko.
+UW counter and control theme with Niko planeswalkers	Deck azul e branco de anulação e controle, com planeswalkers Niko.
+UW walls theme deck with Teyo planeswalkers	Deck azul e branco de Barreiras, com planeswalkers Teyo.
+UWG snow theme deck with limited control	Deck azul, branco e verde da neve, com controle limitado.
+WB Artifact deck with Tempered Steel	Deck branco e preto de artefatos, com Tempered Steel.
+WB Cleric deck	Deck branco e preto de Clérigos.
+WB Discard deck with The Rack and Shrieking Affliction	Deck branco e preto de descarte, com The Rack e Shrieking Affliction.
+WB Exalted deck	Deck branco e preto de Exaltado.
+WB Exile deck with Warden of the Beyond	Deck branco e preto de exílio, com Warden of the Beyond.
+WB Indestructible permanents deck with mass removal	Deck branco e preto de permanentes indestrutíveis, com remoção em massa.
+WB Keyword deck with Cairn Wanderer and Concerted Effort -"Fear is the path to the dark side." -Anakin Skywalker	Deck branco e preto de palavras-chave, com Cairn Wanderer e Concerted Effort. "O medo é o caminho para o lado sombrio." -Anakin Skywalker
+WB Knight deck with Kinsbaile Cavalier and Knight Exemplar	Deck branco e preto de Cavaleiros, com Kinsbaile Cavalier e Knight Exemplar.
+WB Lifegain deck with Ajani's Pridemate, Cliffhaven Vampire and the Soul Sisters	Deck branco e preto de ganho de vida, com Ajani's Pridemate, Cliffhaven Vampire e as Soul Sisters.
+WB Lifegain deck with Archangel of Thune, Ajani's Pridemate and Extort	Deck branco e preto de ganho de vida, com Archangel of Thune, Ajani's Pridemate e Extorquir.
+WB Nihilith deck with Phyrexian Obliterator	Deck branco e preto de Nihilith, com Phyrexian Obliterator.
+WB Relentless Rats deck with Thrumming Stone, Vindicate and Swords to Plowshares	Deck branco e preto de Relentless Rats, com Thrumming Stone, Vindicate e Swords to Plowshares.
+WB Royal Assassin deck with white tap abilities	Deck branco e preto de Royal Assassin, com habilidades brancas de virar.
+WB Swampwalk Karma deck with Contaminated Ground and Crusading Knight	Deck branco e preto de travessia de pântano e Karma, com Contaminated Ground e Crusading Knight.
+WB Token deck	Deck branco e preto de fichas.
+WB Warrior deck with Chief of the Edge and Chief of the Scale	Deck branco e preto de Guerreiros, com Chief of the Edge e Chief of the Scale.
+WB artifacts and equipment theme deck	Deck branco e preto de artefatos e Equipamentos.
+WB deck with Voracious Hatchling and Nightsky Mimic	Deck branco e preto com Voracious Hatchling e Nightsky Mimic.
+WB loner deck with Divine Reckoning, Homicidal Seclusion and The Abyss	Deck branco e preto de criatura solitária, com Divine Reckoning, Homicidal Seclusion e The Abyss.
+WB spirit token theme deck with Kaya planeswalkers	Deck branco e preto de fichas de Espírito, com planeswalkers Kaya.
+WB token theme deck with Kaya planeswalkers	Deck branco e preto de fichas, com planeswalkers Kaya.
+WB vampires, lifegain, and Sorin planewalkers theme deck	Deck branco e preto de Vampiros, ganho de vida e planeswalkers Sorin.
+WBG Doran, the Siege Tower deck with high toughness creatures and Assault Formation	Deck branco, preto e verde de Doran, the Siege Tower, com criaturas de resistência alta e Assault Formation.
+WBG Lifegain deck with Ajani's Pridemate and Serra Ascendant	Deck branco, preto e verde de ganho de vida, com Ajani's Pridemate e Serra Ascendant.
+WBG Siege Rhino deck	Deck branco, preto e verde de Siege Rhino.
+WBG Squirrel deck with tokens, changelings, Deranged Hermit and curse type auras	Deck branco, preto e verde de Esquilos, com fichas, Morfoloides, Deranged Hermit e Auras do tipo Maldição.
+WBG Treefolk deck with Bosk Banneret, Dauntless Dourbark, Timber Protector, Leaf-Crowned Elder and Doran	Deck branco, preto e verde de Ents, com Bosk Banneret, Dauntless Dourbark, Timber Protector, Leaf-Crowned Elder e Doran.
+WBG Wall deck with Rolling Stones and Doran, the Siege Tower	Deck branco, preto e verde de Barreiras, com Rolling Stones e Doran, the Siege Tower.
+WBG anti green deck with Aisling Leprechaun, Seed the Land and Beast Within	Deck branco, preto e verde antiverde, com Aisling Leprechaun, Seed the Land e Beast Within.
+WBG protection from black Famine deck with Chameleon Colossus and Oversoul of Dusk	Deck branco, preto e verde de Famine e proteção contra o preto, com Chameleon Colossus e Oversoul of Dusk.
+WBG protection from black Famine deck with Phantom Centaur and Nightwind Glider	Deck branco, preto e verde de Famine e proteção contra o preto, com Phantom Centaur e Nightwind Glider.
+WBR Aggro deck with Fervent Charge	Deck branco, preto e vermelho agressivo, com Fervent Charge.
+WBR No Lifegain deck with Grollub and Alms Beast	Deck branco, preto e vermelho que impede ganhar vida, com Grollub e Alms Beast.
+WBR Raid deck	Deck branco, preto e vermelho de Raide.
+WBR deck that gives you 1/1 tokens and forces them to attack into Hissing Miasma and Blood Reckoning	Deck branco, preto e vermelho que dá a você fichas 1/1 e as obriga a atacar contra Hissing Miasma e Blood Reckoning.
+WBRG Landfall deck -"I do not fear death. What I fear is that my city will fall before I can return." -Aragorn	Deck branco, preto, vermelho e verde de Aterragem. "Não temo a morte. O que temo é que minha cidade caia antes que eu possa voltar." -Aragorn
+WBRG Tainted Remedy deck with Kavu Predator and Wall of Shards	Deck branco, preto, vermelho e verde de Tainted Remedy, com Kavu Predator e Wall of Shards.
+WBRG Winter Orb deck with Keldon Warlord and mana Elves/Slivers	Deck branco, preto, vermelho e verde de Winter Orb, com Keldon Warlord e Elfos e Fractius de mana.
+WBU control, artifact, and lesser aggro theme deck	Deck branco, preto e azul de controle, artefatos e um pouco de agressão.
+WBU flying creatures theme deck -"A lie always returns; be careful how you catch it." - Boomerang	Deck branco, preto e azul de criaturas voadoras. "Uma mentira sempre volta; cuidado com o jeito de apanhá-la." -Boomerang
+WBU flying creatures theme deck -"Destiny, chance, fate, fortune—they’re all just ways of claiming your success without claiming your failures." - Gerrard of the Weatherlight	Deck branco, preto e azul de criaturas voadoras. "Destino, acaso, sorte, fortuna: são só jeitos de assumir seu sucesso sem assumir seus fracassos." -Gerrard of the Weatherlight
+WBU flying creatures theme deck -"Enjoy your games against the skill, than to play one that compares the size of the wallet." -Alela	Deck branco, preto e azul de criaturas voadoras. "Aproveite seus jogos contra a habilidade, em vez de jogar um que compara o tamanho das carteiras." -Alela
+WBU flying creatures theme deck -"Good strategists seize opportunities. Great strategists make their own." - Shelter	Deck branco, preto e azul de criaturas voadoras. "Bons estrategistas aproveitam oportunidades. Grandes estrategistas criam as suas." -Shelter
+WBU sphinx and mill theme deck	Deck branco, preto e azul de Esfinges e triturar.
+WG Archer deck with Jagged-Scar Archers and Titania's Chosen	Deck branco e verde de Arqueiros, com Jagged-Scar Archers e Titania's Chosen.
+WG Aura deck with Aura Gnarlid and Rabid Wombat	Deck branco e verde de Auras, com Aura Gnarlid e Rabid Wombat.
+WG Cat deck with Kjeldoran War Cry	Deck branco e verde de Felinos, com Kjeldoran War Cry.
+WG Defender deck with Fell the Mighty	Deck branco e verde de Defensores, com Fell the Mighty.
+WG Devour deck with tokens, Skullmulcher and Mycoloth	Deck branco e verde de Devorar, com fichas, Skullmulcher e Mycoloth.
+WG Dominaria Standard-legal Midrange deck with Elves, Knights, and Angels, also featuring Legendary creatures and Helm of the Host.	Deck branco e verde midrange, válido no Padrão de Dominária, com Elfos, Cavaleiros, Anjos, criaturas lendárias e Helm of the Host.
+WG Enchantress deck with enchantments and cards with enchantment effects	Deck branco e verde de Enchantress, com encantamentos e cards com efeitos de encantamento.
+WG Golem deck with several Splicers	Deck branco e verde de Golens, com vários Splicers.
+WG Human deck	Deck branco e verde de Humanos.
+WG Knight deck	Deck branco e verde de Cavaleiros.
+WG Knight deck with Knight of New Alara and Knight of the Reliquary	Deck branco e verde de Cavaleiros, com Knight of New Alara e Knight of the Reliquary.
+WG Knight deck with Wilt-Leaf Liege, Knight of New Alara and equipments	Deck branco e verde de Cavaleiros, com Wilt-Leaf Liege, Knight of New Alara e Equipamentos.
+WG Lands deck with manlands, cycle lands and Life from the Loam -"It is better to be feared than loved." -Alice	Deck branco e verde de terrenos, com terrenos que viram criatura, terrenos com Reciclar e Life from the Loam. "É melhor ser temido do que amado." -Alice
+WG Lands deck with manlands, cycle lands and Life from the Loam -"Only a few find the way, some don’t recognize it when they do – some… don’t ever want to." -Alice	Deck branco e verde de terrenos, com terrenos que viram criatura, terrenos com Reciclar e Life from the Loam. "Só alguns encontram o caminho, alguns não o reconhecem quando encontram, alguns… nunca querem encontrar." -Alice
+WG Outlast/Bolster deck	Deck branco e verde de Sobreviver e Revigorar.
+WG Retribution of the Meek deck. -"There are only two ways to live your life. One is as though nothing is a miracle. The other is as though everything is a miracle." -Albert Einstein	Deck branco e verde de Retribution of the Meek. "Só há duas maneiras de viver a vida. Uma é como se nada fosse um milagre. A outra é como se tudo fosse um milagre." -Albert Einstein
+WG Sliver deck	Deck branco e verde de Fractius.
+WG Turbo-Fog deck	Deck branco e verde de Turbo-Fog.
+WG deck with Garruk Wildspeaker, Needle Storm and Retribution of the Meek. -"Two things are infinite: the universe and human stupidity; and I’m not sure about the universe." -Albert Einstein	Deck branco e verde com Garruk Wildspeaker, Needle Storm e Retribution of the Meek. "Duas coisas são infinitas: o universo e a estupidez humana; e não tenho certeza quanto ao universo." -Albert Einstein
+WG deck with Hero of Iroas, Spellwild Ouphe, Elderwood Scion and auras	Deck branco e verde com Hero of Iroas, Spellwild Ouphe, Elderwood Scion e Auras.
+WG deck with Spellwild Ouphe, Elderwood Scion and spells that target them	Deck branco e verde com Spellwild Ouphe, Elderwood Scion e mágicas que têm essas criaturas como alvo.
+WG deck with mana ramp, Armageddon and Terravore	Deck branco e verde com aceleração de mana, Armageddon e Terravore.
+WG enchantment-aura theme with bestow and enchantment creatures.	Deck branco e verde de encantamentos e Auras, com Agraciar e criaturas encantamento.
+WG enchantment-aura theme with bestow and heroic creatures.	Deck branco e verde de encantamentos e Auras, com Agraciar e criaturas com Heroico.
+WG knight creatures theme deck	Deck branco e verde de Cavaleiros.
+WG land-based theme deck	Deck branco e verde de terrenos.
+WG persist and proliferate theme deck	Deck branco e verde de Persistir e Proliferar.
+WG persist deck with Heartmender and Juniper Order Ranger -"Prepare to be vanquished, foul fiend!"	Deck branco e verde de Persistir, com Heartmender e Juniper Order Ranger. "Prepare-se para ser derrotado, demônio imundo!"
+WG persist deck with Melira, Sylvok Outcast -"My fury knows no bounds! Feel the wrath of Apu!"	Deck branco e verde de Persistir, com Melira, Sylvok Outcast. "Minha fúria não conhece limites! Sinta a ira de Apu!"
+WG tribal Elf deck	Deck branco e verde tribal de Elfos.
+WGB saproling theme deck	Deck branco, verde e preto de Saprófitas.
+WGB treefolk theme deck	Deck branco, verde e preto de Ents.
+WGR dinosaur and Huatli planeswalkers theme deck	Deck branco, verde e vermelho de Dinossauros e planeswalkers Huatli.
+WGR equipment theme deck with Nahiri planeswalkers	Deck branco, verde e vermelho de Equipamentos, com planeswalkers Nahiri.
+WGR flicker and direct damage theme deck	Deck branco, verde e vermelho de exilar e devolver permanentes e dano direto.
+WR Boros Aggro deck with Kors, levelers and threat removal	Deck branco e vermelho agressivo Boros, com Kor, criaturas que sobem de nível e remoção de ameaças.
+WR Double Strike deck with equipments and auras	Deck branco e vermelho de Golpe duplo, com Equipamentos e Auras.
+WR Double and First Strike deck with equipments and auras	Deck branco e vermelho de Golpe duplo e Iniciativa, com Equipamentos e Auras.
+WR Giants deck with a few changelings	Deck branco e vermelho de Gigantes, com alguns Morfoloides.
+WR Haste tokens aggro deck with Assemble the Legion, Purphoros God of the Forge, Iroas God of Victory	Deck branco e vermelho agressivo de fichas com Ímpeto, com Assemble the Legion; Purphoros, God of the Forge e Iroas, God of Victory.
+WR Haste tokens aggro deck with Intangible Virtue, Assemble the Legion, Purphoros God of the Forge, Iroas God of Victory	Deck branco e vermelho agressivo de fichas com Ímpeto, com Intangible Virtue; Assemble the Legion; Purphoros, God of the Forge e Iroas, God of Victory.
+WR Haste tokens aggro deck with a singleton Goblin Rabblemaster	Deck branco e vermelho agressivo de fichas com Ímpeto, com um único Goblin Rabblemaster.
+WR Norin the Wary deck	Deck branco e vermelho de Norin the Wary.
+WR Sneak Attack deck	Deck branco e vermelho de Sneak Attack.
+WR Vehicles deck with Depala, Pilot Exemplar and Veteran Motorist	Deck branco e vermelho de Veículos, com Depala, Pilot Exemplar e Veteran Motorist.
+WR deck with Belligerent Hatchling and Battlegate Mimic	Deck branco e vermelho com Belligerent Hatchling e Battlegate Mimic.
+WR deck with Belligerent Hatchling, Battlegate Mimic and Ajani Vengeant	Deck branco e vermelho com Belligerent Hatchling, Battlegate Mimic e Ajani Vengeant.
+WR deck with Roc and Rukh Eggs, Flamebrake, Earthquake and Auriok Champion	Deck branco e vermelho com Roc, Rukh Eggs, Flamebreak, Earthquake e Auriok Champion.
+WR deck with mass damage spells, Spitemare and Swans of Bryn Argoll	Deck branco e vermelho com mágicas de dano em massa, Spitemare e Swans of Bryn Argoll.
+WR deck with mass damage spells, Stuffy Doll and Guilty Conscience	Deck branco e vermelho com mágicas de dano em massa, Stuffy Doll e Guilty Conscience.
+WR deck with, red damage all spells and pro from red creatures	Deck branco e vermelho de mágicas vermelhas que causam dano a tudo e criaturas com proteção contra o vermelho.
+WR equipment and Kor themes deck	Deck branco e vermelho de Equipamentos e Kor.
+WR flashback theme deck	Deck branco e vermelho de Recapitular.
+WRG Allies deck	Deck branco, vermelho e verde de Aliados.
+WRG Archer deck with Greatbow Doyen and Changelings	Deck branco, vermelho e verde de Arqueiros, com Greatbow Doyen e Morfoloides.
+WRG Berserker deck with Lovisa Coldeyes	Deck branco, vermelho e verde de Berserkers, com Lovisa Coldeyes.
+WRG Cat deck with Lightning Helix	Deck branco, vermelho e verde de Felinos, com Lightning Helix.
+WRG Double Strike deck with equipments and auras	Deck branco, vermelho e verde de Golpe duplo, com Equipamentos e Auras.
+WRG Dragons deck with Dragonspeaker Shaman, Crucible of Fire and Dragon Roost  -"I'm just a simple man trying to make my way in the universe." -Boba Fett	Deck branco, vermelho e verde de Dragões, com Dragonspeaker Shaman, Crucible of Fire e Dragon Roost. "Sou só um homem simples tentando seguir meu caminho no universo." -Boba Fett
+WRG Hardened Scales deck	Deck branco, vermelho e verde de Hardened Scales.
+WRG Ixalan Dinosaurs Vintage-legal ramp deck with Carnage Tyrant, Polyraptor, Gishath, Sun's Avatar, and Zetalpa, Primal Dawn.	Deck branco, vermelho e verde de aceleração de mana com Dinossauros de Ixalan, válido no Vintage, com Carnage Tyrant; Polyraptor; Gishath, Sun's Avatar e Zetalpa, Primal Dawn.
+WRG Ixalan Dinosaurs ramp deck with Carnage Tyrant and Gishath, Sun's Avatar	Deck branco, vermelho e verde de aceleração de mana com Dinossauros de Ixalan, com Carnage Tyrant e Gishath, Sun's Avatar.
+WRG Naya Exert creature-heavy deck with Always Watching	Deck branco, vermelho e verde Naya de Exaurir com muitas criaturas, com Always Watching.
+WRG Naya deck with creatures with power 5 or greater	Deck branco, vermelho e verde Naya, com criaturas com poder 5 ou mais.
+WRG Squirrel deck with tokens, changelings, Deranged Hermit and threat removal	Deck branco, vermelho e verde de Esquilos, com fichas, Morfoloides, Deranged Hermit e remoção de ameaças.
+WRG Zoo deck	Deck branco, vermelho e verde de Zoo.
+WRG Zoo deck with some threat removal	Deck branco, vermelho e verde de Zoo, com um pouco de remoção.
+WRG deck with Kavu Predator and Punishing Fire	Deck branco, vermelho e verde com Kavu Predator e Punishing Fire.
+WRG deck with mana dorks, Armageddon and Mungha Wurm	Deck branco, vermelho e verde com criaturas que geram mana, Armageddon e Mungha Wurm.
+WRG deck with mana ramp, Armageddon, and Terravore	Deck branco, vermelho e verde com aceleração de mana, Armageddon e Terravore.
+WRG persist combo deck with Melira, Sylvok Outcast -"You have unleashed the fury of a thousand suns! Apu shall have his vengeance!"	Deck branco, vermelho e verde de combo com Persistir, com Melira, Sylvok Outcast. "Você libertou a fúria de mil sóis! Apu terá sua vingança!"
+WU AEthermage's Touch deck with Surprise Deployment and Flash	Deck branco e azul de AEthermage's Touch, com Surprise Deployment e Flash.
+WU Aura deck with Umbra Mystic and Kor Spiritdancer	Deck branco e azul de Auras, com Umbra Mystic e Kor Spiritdancer.
+WU Battle of Wits deck	Deck branco e azul de Battle of Wits.
+WU Bird deck	Deck branco e azul de Aves.
+WU Brave the Sands deck. -"Riff-Raff, Street Rat, I Don’t Buy That." -Aladdin	Deck branco e azul de Brave the Sands. "Ralé, rato de rua, não engulo essa." -Aladdin
+WU Caw-Blade deck -"I've faced creatures that would make your skin crawl and battled forces that would drive most men mad. Trust me, I know a thing or two about fighting." -Aquaman	Deck branco e azul de Caw-Blade. "Já enfrentei criaturas que fariam sua pele se arrepiar e lutei contra forças que enlouqueceriam a maioria dos homens. Confie em mim, entendo um pouco de luta." -Aquaman
+WU Caw-Blade deck -"You may think of the ocean as your ally, but to me, it is my home. And in my home, I am king." -Aquaman	Deck branco e azul de Caw-Blade. "Você pode achar que o oceano é seu aliado, mas para mim ele é meu lar. E, no meu lar, eu sou o rei." -Aquaman
+WU Control deck -"I may not have the strength of Superman or the speed of the Flash, but I'm more than capable of holding my own in a fight." -Aquaman	Deck branco e azul de controle. "Posso não ter a força do Superman nem a velocidade do Flash, mas sei muito bem me virar em uma luta." -Aquaman
+WU Control deck with Azor's Elocutors and lots of enchantments for protection	Deck branco e azul de controle, com Azor's Elocutors e muitos encantamentos de proteção.
+WU Delver of Secrets Tempo deck	Deck branco e azul tempo de Delver of Secrets.
+WU Enchanted Evening deck with lots of enchantment removal	Deck branco e azul de Enchanted Evening, com muita remoção de encantamentos.
+WU Flying Aggro deck	Deck branco e azul agressivo de criaturas voadoras.
+WU Golem deck with several Splicers	Deck branco e azul de Golens, com vários Splicers.
+WU Heroic deck  -"I don't know half of you half as well as I should like, and I like less than half of you half as well as you deserve." -Bilbo Baggins	Deck branco e azul de Heroico. "Não conheço metade de vocês tão bem quanto gostaria, e gosto de menos da metade de vocês metade do que merecem." -Bilbo Baggins
+WU Heroic deck  -"I'm going on an adventure!" -Bilbo Baggins	Deck branco e azul de Heroico. "Vou viver uma aventura!" -Bilbo Baggins
+WU March of the Machines deck	Deck branco e azul de March of the Machines.
+WU Meekstone deck with Meekstone, Marble Titan and creatures with vigilance	Deck branco e azul de Meekstone, com Meekstone, Marble Titan e criaturas com vigilância.
+WU Merfolk deck with Lord of Atlantis, Stonybrook Banneret and Stonybrook Schoolmaster	Deck branco e azul de Tritões, com Lord of Atlantis, Stonybrook Banneret e Stonybrook Schoolmaster.
+WU Merfolk deck with Merrow Reejerey, Lord of Atlantis and Stonybrook Banneret	Deck branco e azul de Tritões, com Merrow Reejerey, Lord of Atlantis e Stonybrook Banneret.
+WU Painter's Servant - Grindstone combo	Deck branco e azul de combo com Painter's Servant e Grindstone.
+WU Painter's Servant anti-red deck	Deck branco e azul antivermelho de Painter's Servant.
+WU Painter's Servant anti-red deck with Grindstone combo	Deck branco e azul antivermelho de Painter's Servant, com combo de Grindstone.
+WU Rebels deck with Training Grounds	Deck branco e azul de Rebeldes, com Training Grounds.
+WU Sovereigns of Lost Alara deck with walls and auras  -"Hey, Fred! What do you say we go bowling tonight?" -Barney Rubble	Deck branco e azul de Sovereigns of Lost Alara, com Barreiras e Auras. "Ei, Fred! Que tal jogar boliche hoje à noite?" -Barney Rubble
+WU Sovereigns of Lost Alara deck with walls and auras  -"I've got a great idea, Fred! Let's go get some ice cream!" -Barney Rubble	Deck branco e azul de Sovereigns of Lost Alara, com Barreiras e Auras. "Tive uma ótima ideia, Fred! Vamos tomar sorvete!" -Barney Rubble
+WU Sovereigns of Lost Alara deck with walls and auras  -"Looks like we're in for another adventure, Fred!" -Barney Rubble	Deck branco e azul de Sovereigns of Lost Alara, com Barreiras e Auras. "Parece que vem outra aventura por aí, Fred!" -Barney Rubble
+WU Spirit deck	Deck branco e azul de Espíritos.
+WU Willbreaker deck	Deck branco e azul de Willbreaker.
+WU deck with Academy Researchers and Auratouched Mage	Deck branco e azul com Academy Researchers e Auratouched Mage.
+WU deck with Thistledown Duo	Deck branco e azul com Thistledown Duo.
+WU deck with Thistledown Duo, Thistledown Liege and Grand Arbiter Augustin IV	Deck branco e azul com Thistledown Duo, Thistledown Liege e Grand Arbiter Augustin IV.
+WU deck with Thistledown Liege and Grand Arbiter Augustin IV	Deck branco e azul com Thistledown Liege e Grand Arbiter Augustin IV.
+WU flying creature deck with Radiant, Archangel, Gravitational Shift and Moat	Deck branco e azul de criaturas voadoras, com Radiant, Archangel; Gravitational Shift e Moat.
+WU flying creature deck with Radiant, Archangel, Soulcatcher and Pride of the Clouds	Deck branco e azul de criaturas voadoras, com Radiant, Archangel; Soulcatcher e Pride of the Clouds.
+WU flying creatures and control theme deck with Yanling planeswalkers	Deck branco e azul de criaturas voadoras e controle, com planeswalkers Yanling.
+WU flying creatures with counter and control theme deck	Deck branco e azul de criaturas voadoras, com anulação e controle.
+WUB Battle Mastery deck with lots of creatures that profit from Double Strike	Deck branco, azul e preto de Battle Mastery, com muitas criaturas que aproveitam o Golpe duplo.
+WUB Control deck	Deck branco, azul e preto de controle.
+WUB Esper Artifacts deck with Master of Etherium and Esper Stormblade	Deck branco, azul e preto Esper de artefatos, com Master of Etherium e Esper Stormblade.
+WUB Skulk Deck	Deck branco, azul e preto de Esquivo.
+WUBR Feldon of the Third Path deck	Deck branco, azul, preto e vermelho de Feldon of the Third Path.
+WUBRG Domain deck  -"Bamm-Bamm smash!"	Deck das cinco cores de Domínio. "Bam-Bam esmaga!"
+WUBRG Domain deck  -"I wanna go on the merry-go-ground again!"	Deck das cinco cores de Domínio. "Quero ir no carrossel de novo!"
+WUBRG Dragon deck with Haven of the Spirit Dragon	Deck das cinco cores de Dragões, com Haven of the Spirit Dragon.
+WUBRG Elementals deck	Deck das cinco cores de Elementais.
+WUBRG Elementals deck with Tribal Flames	Deck das cinco cores de Elementais, com Tribal Flames.
+WUBRG Elementals deck with Tribal Flames and Horde of Notions	Deck das cinco cores de Elementais, com Tribal Flames e Horde of Notions.
+WUBRG Fist of Suns deck with mana dorks and powerful spells	Deck das cinco cores de Fist of Suns, com criaturas que geram mana e mágicas poderosas.
+WUBRG Gate deck	Deck das cinco cores de Portões.
+WUBRG Herald deck. -"You are indeed more powerful than most of your kind, human -- but no human is the equal of Gabriel the Air-Walker." -Air-Walker	Deck das cinco cores de Arautos. "Você é mesmo mais poderoso do que a maioria da sua espécie, humano, mas nenhum humano se iguala a Gabriel, o Andarilho do Ar." -Air-Walker
+WUBRG Honden deck	Deck das cinco cores de Honden.
+WUBRG Landfall deck -"A day may come when the courage of men fails, when we forsake our friends and break all bonds of fellowship, but it is not this day." -Aragorn	Deck das cinco cores de Aterragem. "Pode chegar o dia em que a coragem dos homens falhe, em que abandonemos nossos amigos e quebremos todos os laços de amizade, mas esse dia não é hoje." -Aragorn
+WUBRG Scarecrow deck	Deck das cinco cores de Espantalhos.
+WUBRG Sliver deck	Deck das cinco cores de Fractius.
+WUBRG Sliver deck with four copies of almost every sliver	Deck das cinco cores de Fractius, com quatro cópias de quase todos os Fractius.
+WUBRG multicolored creature Deck with Blessing of the Nephilim and Knight of New Alara	Deck das cinco cores de criaturas multicoloridas, com Blessing of the Nephilim e Knight of New Alara.
+WUG Collected Company deck	Deck branco, azul e verde de Collected Company.
+WUG Elf deck with elf lords	Deck branco, azul e verde de Elfos, com lordes dos Elfos.
+WUG Exalted deck	Deck branco, azul e verde de Exaltado.
+WUG Golem deck with several Splicers	Deck branco, azul e verde de Golens, com vários Splicers.
+WUG Hypergenesis/Show and Tell deck with huge creatures	Deck branco, azul e verde de Hypergenesis e Show and Tell, com criaturas enormes.
+WUG Morph deck with Ixidron, Aphetto Runecaster and Aven Farseer	Deck branco, azul e verde de Metamorfose, com Ixidron, Aphetto Runecaster e Aven Farseer.
+WUG Reach deck with Afterlife, Swan Song and Hunted Troll	Deck branco, azul e verde de Alcance, com Afterlife, Swan Song e Hunted Troll.
+WUG Snow deck with Diamond Faerie, Gelid Shackles and Into the North	Deck branco, azul e verde da neve, com Diamond Faerie, Gelid Shackles e Into the North.
+WUG Soulbond Human deck	Deck branco, azul e verde de Humanos com Elo espiritual.
+WUG Tap deck with Harrier Griffin and Entangling Vines  -"I'm Bart Simpson, who the hell are you?" -Bart Simpson	Deck branco, azul e verde de virar permanentes, com Harrier Griffin e Entangling Vines. "Eu sou Bart Simpson, quem diabos é você?" -Bart Simpson
+WUG Tap deck with Minister of Impediments and Paralyzing Grasp  -"Don't have a cow, man!" -Bart Simpson	Deck branco, azul e verde de virar permanentes, com Minister of Impediments e Paralyzing Grasp. "Não esquenta, cara!" -Bart Simpson
+WUG Winter Orb deck with Hokori, Dust Drinker, Mana Leak and Sunscape Master	Deck branco, azul e verde de Winter Orb, com Hokori, Dust Drinker; Mana Leak e Sunscape Master.
+WUG Winter Orb deck with mana creatures and Scion of the Wild	Deck branco, azul e verde de Winter Orb, com criaturas que geram mana e Scion of the Wild.
+WUG deck with Hoofprints of the Stag and Lorescale Coatl	Deck branco, azul e verde com Hoofprints of the Stag e Lorescale Coatl.
+WUG deck with Stoic Angel, Murkfiend Liege and Knight of New Alara	Deck branco, azul e verde com Stoic Angel, Murkfiend Liege e Knight of New Alara.
+WUG deck with Sunscape Familiar and Bant Sureblade	Deck branco, azul e verde com Sunscape Familiar e Bant Sureblade.
+WUR Horsemanship deck with Rolling Earthquake	Deck branco, azul e vermelho de Equitação, com Rolling Earthquake.
+WUR Paradox Haze deck with Chronomantic Escape, Reality Strobe and Arc Blade	Deck branco, azul e vermelho de Paradox Haze, com Chronomantic Escape, Reality Strobe e Arc Blade.
+WUR Planeswalker deck	Deck branco, azul e vermelho de planeswalkers.
+WUR Pro red deck with Flamebreak, Tremor, Pyroclasm	Deck branco, azul e vermelho de proteção contra o vermelho, com Flamebreak, Tremor e Pyroclasm.
+WUR Prowess deck	Deck branco, azul e vermelho de Destreza.
+WUR Splinter Twin deck. -"Behind this door — a dark entity, evil, ancient, and hungry." - Abe Sapien	Deck branco, azul e vermelho de Splinter Twin. "Atrás desta porta: uma entidade sombria, maligna, antiga e faminta." -Abe Sapien
+WUR flying creatures deck with Flamebreak and Earthquake. -"My great concern is not whether you have failed, but whether you are content with your failure." -Abraham Lincoln	Deck branco, azul e vermelho de criaturas voadoras, com Flamebreak e Earthquake. "Minha grande preocupação não é se você falhou, mas se está contente com o seu fracasso." -Abraham Lincoln
+WUR flying creatures deck with Flamebreak and Earthquake. -"You cannot escape the responsibility of tomorrow by evading it today." -Abraham Lincoln	Deck branco, azul e vermelho de criaturas voadoras, com Flamebreak e Earthquake. "Você não pode escapar da responsabilidade de amanhã fugindo dela hoje." -Abraham Lincoln
+(This puzzle's board has been adjusted slightly from the originally published version so that it remains solvable under current Magic rules and Oracle text.)	(O tabuleiro deste puzzle foi ajustado um pouco em relação à versão original para continuar solúvel com as regras e os textos Oracle atuais de Magic.)
+Defeat your opponent before their next turn.	Derrote seu oponente antes do próximo turno dele.
+You currently have 0 experience counters.	No momento você tem 0 marcadores de experiência.
+Your opponent flashed in a Nebelgast Herald on your upkeep step, tapping your Mizzix of the Izmagnus.	Seu oponente jogou Nebelgast Herald com lampejo na sua etapa de manutenção e virou seu Mizzix of the Izmagnus.
+Can you find 4 damage to win?	Você consegue achar 4 pontos de dano para vencer?
+Desperate Ritual is the only card in your library that will be drawn in your Draw step.	Desperate Ritual é o único card do seu grimório que será comprado na sua etapa de compra.
+Destroy all opponent's Dragons.	Destrua todos os Dragões do oponente.
+Windstorm is on top of your library.	Windstorm está no topo do seu grimório.
+Dream Leash is the only card in your library that will be drawn in your Draw step.	Dream Leash é o único card do seu grimório que será comprado na sua etapa de compra.
+Forge's Survive goal only checks that you are still alive at the start of Henry's turn, so simply passing the turn will be reported as a solve.	A meta Sobreviver do Forge só confere se você ainda está vivo no começo do turno de Henry, então simplesmente passar o turno conta como solução.
+Emptying Henry's hand, breaking up the islandwalk, and getting Feldon's Cane into play and used are not enforced by the engine	Esvaziar a mão de Henry, acabar com a travessia de ilha e colocar Feldon's Cane em jogo e usá-la não são exigências do jogo
+the puzzle is only really solved if you do all three.	o puzzle só está resolvido de verdade se você fizer as três coisas.
+Forge's static puzzle format cannot represent an unknown three-card subset, so all five candidates are available to Truc in this implementation.	O formato fixo de puzzles do Forge não consegue representar um grupo desconhecido de três cards, então Truc tem à disposição os cinco candidatos nesta versão.
+Your solution must withstand the stronger position.	Sua solução precisa resistir à posição mais forte.
+From a previous Grim Flayer trigger, you know that the top 2 Cards in your Library are Blur of Blades and a Mountain.	Por causa de um desencadeamento anterior de Grim Flayer, você sabe que os 2 cards do topo do seu grimório são Blur of Blades e uma Montanha.
+In this puzzle, you have a clear source of damage in your hand.	Neste puzzle, você tem uma fonte clara de dano na mão.
+But you don't have the mana to cast it, and it wouldn't be enough to defeat your opponent by itself in any case.	Mas você não tem mana para conjurá-la e, de qualquer forma, ela não bastaria sozinha para derrotar seu oponente.
+That means that you've got to attack in some way.	Isso quer dizer que você precisa atacar de algum jeito.
+With this in mind, how do you get past your opponent's blockers?	Pensando nisso, como passar pelos bloqueadores do oponente?
+In this puzzle, you have to get past some tough blockers.	Neste puzzle, você precisa passar por alguns bloqueadores difíceis.
+Fortunately you have a lot of mana available	Por sorte, você tem muita mana disponível
+enough to cast the spells in your hand, and some left over to activate your Waker of the Wilds.	o bastante para conjurar as mágicas da sua mão e ainda sobrar para ativar seu Waker of the Wilds.
+But creating a single good-sized Elemental out of one of your lands won't get you too far here.	Mas criar um único Elemental de bom tamanho com um dos seus terrenos não vai levar você muito longe aqui.
+Where should the extra mana go?	Para onde deve ir a mana extra?
+In this puzzle, you want to win the game this turn.	Neste puzzle, você quer vencer o jogo neste turno.
+But some of the cards you have on the battlefield don't immediately make sense.	Mas alguns dos cards que você tem no campo de batalha não fazem sentido de cara.
+Why do you have a Lightning Greaves, for example?	Por que você tem um Lightning Greaves, por exemplo?
+It's not as though your opponent has any spells or abilities they can use.	Afinal, seu oponente não tem nenhuma mágica ou habilidade para usar.
+Why do you have an Undying Evil in your hand?	Por que você tem um Undying Evil na mão?
+And what is the purpose of the Abyssal Nocturnus?	E para que serve o Abyssal Nocturnus?
+It is the beginning of your upkeep phase.	É o começo da sua fase de manutenção.
+Defeat Nick this turn without dying.	Derrote Nick neste turno sem morrer.
+Empty Henry's hand, keep Henry from being able to defeat you next turn, and get your Feldon's Cane in play and use it.	Esvazie a mão de Henry, impeça que Henry consiga derrotar você no próximo turno e coloque seu Feldon's Cane em jogo e use-o.
+Oh, and do it all this turn.	Ah, e faça tudo isso neste turno.
+It's Night!	É Noite!
+Win this turn.	Vença neste turno.
+Assume any cards you could draw are not relevant to the solution.	Considere que os cards que você poderia comprar não importam para a solução.
+Remember that your solution must satisfy all possible blocking options!	Lembre-se de que sua solução precisa funcionar contra todas as opções de bloqueio!
+It's your OPPONENT'S turn (first main phase), and you need to win before you lose.	É o turno do seu OPONENTE (primeira fase principal), e você precisa vencer antes de perder.
+Can you do it?	Você consegue?
+Your opponent has no cards in hand and no available mana (assume they just tapped out to cast Goblin Assault Team).	Seu oponente não tem cards na mão nem mana disponível (considere que ele acabou de virar tudo para conjurar Goblin Assault Team).
+You control your opponent's Dreadhorde Butcher with The Akroan War's first chapter ability.	Você controla o Dreadhorde Butcher do seu oponente com a habilidade do primeiro capítulo de The Akroan War.
+Assume the puzzle starts with no cards in either player's graveyard.	Considere que o puzzle começa sem cards no cemitério de nenhum dos jogadores.
+Magic puzzles may be tricky sometimes, but they're also tight.	Puzzles de Magic às vezes são complicados, mas também são enxutos.
+Most (if not all) of the cards in a puzzle are related to the solution in some way.	A maioria dos cards de um puzzle (se não todos) tem alguma relação com a solução.
+If you see a card that has an interesting effect, ask yourself why the card is part of the puzzle.	Se você vir um card com um efeito interessante, pergunte-se por que ele faz parte do puzzle.
+Most Magic puzzles will require you to win by reducing your opponent's life total to zero.	A maioria dos puzzles de Magic pede que você vença reduzindo a zero os pontos de vida do oponente.
+The most common way of doing this involves dealing damage to your opponent with one or more attacking creatures.	O jeito mais comum de fazer isso é causar dano ao oponente com uma ou mais criaturas atacantes.
+As a result, you should look for any evasive abilities on the table	Por isso, procure habilidades de evasão na mesa
+abilities like Flying, Shadow, Horsemanship, and even Trample can help you out.	habilidades como Voar, Sombra, Equitação e até Atropelar podem ajudar você.
+Start at the beginning of your first main phase, and use the classic Channel + Fireball combo to inflict as much damage as possible!	Comece no início da sua primeira fase principal e use o clássico combo Channel + Fireball para causar o máximo de dano possível!
+Your opponent has named Aetherflux Reservoir for his Sorcerous Spyglass.	Seu oponente escolheu Aetherflux Reservoir para o Sorcerous Spyglass dele.
+Start at the beginning of your upkeep and win this turn!	Comece no início da sua manutenção e vença neste turno!
+Good luck!	Boa sorte!
+Start in your first Main Phase and you must win this turn.	Comece na sua primeira fase principal e vença neste turno.
+Your opponent has no cards in hand and no mana available.	Seu oponente não tem cards na mão nem mana disponível.
+Start in your first main phase (with Elspeth's Nightmare chapter II ability resolving) and win this turn.	Comece na sua primeira fase principal (com a habilidade do capítulo II de Elspeth's Nightmare sendo resolvida) e vença neste turno.
+You topdecked Pharika's Libation this draw step.	Você comprou Pharika's Libation do topo nesta etapa de compra.
+Your opponent resolved Revel in Silence during your upkeep.	Seu oponente resolveu Revel in Silence durante a sua manutenção.
+Assume your opponent is tapped out.	Considere que seu oponente está sem mana.
+Start in your first main phase and win before your opponent's next turn.	Comece na sua primeira fase principal e vença antes do próximo turno do oponente.
+Your opponent has no board, and you have no land!	Seu oponente não tem nada na mesa, e você não tem terrenos!
+You have 20 cards remaining in your library.	Restam 20 cards no seu grimório.
+Assume any of them that you could draw are not relevant to the solution.	Considere que nenhum deles, se comprado, importa para a solução.
+Start in your first main phase with Summon:	Comece na sua primeira fase principal com Summon:
+Fat Chocobo's Chapter IV ability on the stack...	Fat Chocobo com a habilidade do Capítulo IV na pilha...
+and win this turn!	e vença neste turno!
+Ensure your solution satisfies all possible blocks.	Garanta que sua solução funcione contra todos os bloqueios possíveis.
+Your opponent has 15 cards left in their library.	Restam 15 cards no grimório do seu oponente.
+Start in your opponent's end step, and win before their untap step.	Comece na etapa final do oponente e vença antes da etapa de desvirar dele.
+(They are currently tapped out.)	(No momento ele está sem mana.)
+Assume you have at least one additional copy of each card in your hand and on your board left in your library.	Considere que resta no seu grimório pelo menos uma cópia adicional de cada card da sua mão e da sua mesa.
+Mascot Interception is on top of your library (and can draw it in your draw step.)	Mascot Interception está no topo do seu grimório (e pode ser comprada na sua etapa de compra.)
+Start in your opponent's first main phase with their Mnemonic Betrayal just cast and on the stack.	Comece na primeira fase principal do oponente, com o Mnemonic Betrayal dele recém-conjurado e na pilha.
+Find a way to survive the turn!	Ache um jeito de sobreviver ao turno!
+The trigger from Deeproot Champion is also on the stack and it will get one +1/+1 counter!	O desencadeamento de Deeproot Champion também está na pilha, e ele vai receber um marcador +1/+1!
+Assume that any cards that could be drawn by either player are lands that enter the battlefield tapped.	Considere que os cards que qualquer jogador poderia comprar são terrenos que entram no campo de batalha virados.
+Goblin Banneret and Runaway Steam-Kin controlled by your opponent are owned by you.	O Goblin Banneret e o Runaway Steam-Kin controlados pelo oponente pertencem a você.
+Start in your upkeep with Quark's trigger on the stack, and win this turn!	Comece na sua manutenção com o desencadeamento de Quark na pilha e vença neste turno!
+Start the puzzle at the beginning of your main phase, and deal as MUCH DAMAGE AS POSSIBLE RAAARGGH!!1 Assume you have access to unlimited mana of any color.	Comece o puzzle no início da sua fase principal e cause O MÁXIMO DE DANO POSSÍVEL RAAARGGH!!1 Considere que você tem mana ilimitada de qualquer cor.
+Go nuts!	Solte o freio!
+(Note that for the purpose of this Forge implementation, you will be given 999 mana of every type and color, which is not unlimited, but plenty.	(Nesta versão do Forge, você recebe 999 manas de cada tipo e cor, o que não é ilimitado, mas sobra.
+This mana does not empty from your mana pool as phases end).	Essa mana não sai da sua reserva de mana quando as fases terminam).
+There are nine cards in your graveyard.	Há nove cards no seu cemitério.
+Assume your opponent's graveyard is empty.	Considere que o cemitério do seu oponente está vazio.
+Assume you start this puzzle with 20 life.	Considere que você começa este puzzle com 20 pontos de vida.
+Survive and win on your next turn.	Sobreviva e vença no seu próximo turno.
+Your Ruination Guide was stolen via Press Into Service.	Seu Ruination Guide foi roubado com Press Into Service.
+Your opponent also used Immobilizer Eldrazi's ability.	Seu oponente também usou a habilidade de Immobilizer Eldrazi.
+Survive the incoming attack and win on your next turn.	Sobreviva ao ataque que está vindo e vença no seu próximo turno.
+Survive until your next turn.	Sobreviva até o seu próximo turno.
+It's your opponents turn and they have attacked with 5 Construct tokens!	É o turno do oponente, e ele atacou com 5 fichas de Constructo!
+It's their declare blockers step, can you find a way to survive this turn?	É a etapa de declaração de bloqueadores. Você consegue achar um jeito de sobreviver a este turno?
+Don't forget about Throne of the God-Pharaoh!	Não se esqueça de Throne of the God-Pharaoh!
+Survive your Opponent's attack and win on your next turn.	Sobreviva ao ataque do oponente e vença no seu próximo turno.
+Opponent cast Joraga Invocation earlier.	O oponente conjurou Joraga Invocation antes.
+This is the Gaea's Protector card preview puzzle.	Este é o puzzle de prévia do card Gaea's Protector.
+Both graveyards start empty.	Os dois cemitérios começam vazios.
+Try to do as much damage to your opponent as possible during your turn.	Tente causar o máximo de dano possível ao oponente durante o seu turno.
+Venser's Sliver is standing in for a Stocking Tiger, which you just attacked with earning a booster of cards into your hand.	Venser's Sliver está no lugar de um Stocking Tiger, com o qual você acabou de atacar e ganhar um booster de cards para a sua mão.
+What the...	Mas o que...
+you have no lands?	você não tem terrenos?
+Who did that?	Quem fez isso?
+(You did that.)	(Foi você.)
+Start at the beginning of your first main phase as you choose targets for Fall of the Thran's second chapter ability.	Comece no início da sua primeira fase principal, enquanto escolhe alvos para a habilidade do segundo capítulo de Fall of the Thran.
+You just drew the final card in your library.	Você acabou de comprar o último card do seu grimório.
+Win before your Opponent's next turn is done.	Vença antes do fim do próximo turno do oponente.
+Start by casting Ponder.	Comece conjurando Ponder.
+For each of the three cards you may choose to draw, a solution exists.	Existe uma solução para cada um dos três cards que você pode escolher comprar.
+Win in as many turns as it takes while also ensuring you can't lose.	Vença em quantos turnos forem necessários, garantindo também que você não possa perder.
+Both players have zero cards in their library, and your opponent has no cards in hand.	Os dois jogadores têm zero cards no grimório, e seu oponente não tem cards na mão.
+Win on this turn.	Vença neste turno.
+Opponent has Debt to the Deathless on top of the library.	O oponente tem Debt to the Deathless no topo do grimório.
+Opponent has Sprinting Warbrute in hand.	O oponente tem Sprinting Warbrute na mão.
+Win on your next turn.	Vença no seu próximo turno.
+AI has Evincar's Justice in hand.	A IA tem Evincar's Justice na mão.
+You must find a way to guarantee the win on this turn.	Você precisa achar um jeito de garantir a vitória neste turno.
+Win on your turn.	Vença no seu turno.
+Forest is on top of your library.	Uma Floresta está no topo do seu grimório.
+Living Lore has exiled a Howl of the Horde.	Living Lore exilou um Howl of the Horde.
+AI has these cards in hand	A IA tem estes cards na mão
+Lightning Bolt, Guerrilla Tactics, Skullcrack, Pyrotechnics.	Lightning Bolt, Guerrilla Tactics, Skullcrack, Pyrotechnics.
+Act of Treason is on top of your library.	Act of Treason está no topo do seu grimório.
+After a Gruuling match you're down to the last card in your library	Depois de uma partida exaustiva, resta só o último card do seu grimório
+can you get through your opponent's defenses to secure the win?	você consegue passar pelas defesas do oponente e garantir a vitória?
+It's the beginning of your Upkeep Step.	É o começo da sua etapa de manutenção.
+Your library consists of only Blessings of Nature.	Seu grimório só tem Blessings of Nature.
+Damping Sphere still increases the casting cost for any card's alternative casting cost.	Damping Sphere continua aumentando o custo de conjuração do custo alternativo de qualquer card.
+Your solution should not depend on how your opponent will block.	Sua solução não deve depender de como o oponente vai bloquear.
+(Note:	(Observação:
+It is turn 20 already, so you only have one turn to win.)	já é o turno 20, então você só tem um turno para vencer.)
+Among other cards, your library contains three additional copies of each creature in your hand.	Entre outros cards, seu grimório tem três cópias adicionais de cada criatura da sua mão.
+Assume all remaining cards in your library are Forests.	Considere que todos os cards restantes no seu grimório são Florestas.
+Assume all zones not shown (graveyard, exile, etc.)	Considere que todas as zonas não mostradas (cemitério, exílio etc.)
+start empty.	começam vazias.
+Assume your library has one additional copy of each creature you have on board and in your hand, and no others.	Considere que seu grimório tem uma cópia adicional de cada criatura da sua mesa e da sua mão, e nenhuma outra.
+Your opponent has 20 cards left in their library, no mana available, and 11 hour counters on Midnight Clock.	Seu oponente tem 20 cards no grimório, nenhuma mana disponível e 11 marcadores de hora em Midnight Clock.
+Assume any cards drawn are not relevant to solving the puzzle.	Considere que os cards comprados não importam para resolver o puzzle.
+Assume your opponent has no cards in hand.	Considere que seu oponente não tem cards na mão.
+Assume any cards drawn are not relevant to the puzzle.	Considere que os cards comprados não importam para o puzzle.
+Assume your opponent has access to {2}{G}.	Considere que seu oponente tem acesso a {2}{G}.
+Assume any cards drawn from your library are irrelevant.	Considere que os cards comprados do seu grimório não importam.
+You have not played a land this turn.	Você não jogou um terreno neste turno.
+Zhur-Taa Goblin has Haste from Riot.	Zhur-Taa Goblin tem Ímpeto por causa de Tumulto.
+Volley Veteran is equipped with your opponent's Helm of the Host.	Volley Veteran está equipado com o Helm of the Host do seu oponente.
+Assume any cards drawn from your library are not relevant to the puzzle.	Considere que os cards comprados do seu grimório não importam para o puzzle.
+Your life total is also not relevant.	Seu total de pontos de vida também não importa.
+Assume any cards that could be drawn are irrelevant to the puzzle.	Considere que os cards que poderiam ser comprados não importam para o puzzle.
+Assume any cards that you could draw are not relevant to the solution.	Considere que os cards que você poderia comprar não importam para a solução.
+Remember that your solution must satisfy all possible blocking decisions.	Lembre-se de que sua solução precisa funcionar contra todas as decisões de bloqueio.
+Assume any cards you could draw are irrelevant to the puzzle.	Considere que os cards que você poderia comprar não importam para o puzzle.
+Your opponent has Join Shields in hand and has {6}{G}{W} available.	Seu oponente tem Join Shields na mão e {6}{G}{W} disponível.
+Assume any cards you could draw would be Mountains, and that both Chandra, Flame's Fury and Chandra, Bold Pyromancer are in your library.	Considere que os cards que você poderia comprar são Montanhas e que Chandra, Flame's Fury e Chandra, Bold Pyromancer estão no seu grimório.
+Assume any cards you could put into your hand from your library are not relevant to the solution.	Considere que os cards que você poderia pôr na mão a partir do grimório não importam para a solução.
+(No, not even basic lands!)	(Não, nem mesmo terrenos básicos!)
+Assume any cards you or your opponent could draw are not relevant to the puzzle.	Considere que os cards que você ou seu oponente poderiam comprar não importam para o puzzle.
+Ensure your solution considers all possible opponent decisions.	Garanta que sua solução leve em conta todas as decisões possíveis do oponente.
+Assume any unknown cards drawn by either player are not relevant to solving the puzzle.	Considere que os cards desconhecidos comprados por qualquer jogador não importam para resolver o puzzle.
+Your opponent starts with 13 cards in their library.	Seu oponente começa com 13 cards no grimório.
+Your opponent has a Pollenbright Druid on top of their library, and twelve other unknown cards in it.	Seu oponente tem um Pollenbright Druid no topo do grimório e mais doze cards desconhecidos nele.
+Assume both graveyards start empty.	Considere que os dois cemitérios começam vazios.
+Remember that your solution must satisfy all blocking scenarios.	Lembre-se de que sua solução precisa funcionar em todas as situações de bloqueio.
+Remember that your solution must satisfy all possible blocking scenarios.	Lembre-se de que sua solução precisa funcionar em todas as situações de bloqueio possíveis.
+You have an additional copy of each card in your battlefield in your deck.	Seu deck tem uma cópia adicional de cada card do seu campo de batalha.
+Remember that your solution must satisfy all possible opponent decisions.	Lembre-se de que sua solução precisa funcionar contra todas as decisões possíveis do oponente.
+The back side of Revitalizing Repast is Old-Growth Grove.	O verso de Revitalizing Repast é Old-Growth Grove.
+Assume that any additional cards which could be accessed (drawn, searched, etc.)	Considere que quaisquer cards adicionais que possam ser acessados (comprados, procurados etc.)
+are not relevant to the puzzle.	não importam para o puzzle.
+Assume that any cards that you could access from your library are irrelevant to the solution.	Considere que os cards que você poderia acessar no seu grimório não importam para a solução.
+Remember that your solution must satisfy all opponent decisions (including both blocking and activated abilities.)	Lembre-se de que sua solução precisa funcionar contra todas as decisões do oponente (tanto bloqueios quanto habilidades ativadas.)
+Assume that any cards you could access from your library are irrelevant to the solution.	Considere que os cards que você poderia acessar no seu grimório não importam para a solução.
+Assume that any cards you could draw are irrelevant to the solution.	Considere que os cards que você poderia comprar não importam para a solução.
+Assume that any unknown cards you could draw are not relevant to the puzzle.	Considere que os cards desconhecidos que você poderia comprar não importam para o puzzle.
+Assume that you have Swamps and Forests remaining in your library, but otherwise that any cards you might access from your library are irrelevant to the puzzle.	Considere que restam Pântanos e Florestas no seu grimório, mas que os outros cards que você poderia acessar nele não importam para o puzzle.
+Remember that your solution must satisfy all blocks and other possible opponent decisions.	Lembre-se de que sua solução precisa funcionar contra todos os bloqueios e outras decisões possíveis do oponente.
+Assume that your opponent has at least seven cards in their graveyard.	Considere que seu oponente tem pelo menos sete cards no cemitério.
+Assume the top card of your library is a Mountain.	Considere que o card do topo do seu grimório é uma Montanha.
+Assume you have at least one of each basic land in your library.	Considere que seu grimório tem pelo menos um terreno básico de cada tipo.
+Remember that you must satisfy all possible blocking decisions.	Lembre-se de que você precisa cobrir todas as decisões de bloqueio possíveis.
+Assume you have basic Forest and Islands in your library, but you can't be sure any are in the top three cards.	Considere que há Florestas e Ilhas básicas no seu grimório, mas você não tem como saber se alguma está entre os três cards do topo.
+Ensure your solution satisfies all blocks.	Garanta que sua solução funcione contra todos os bloqueios.
+Assume you have basic Mountains, Swamps, and Forests in your library, but disregard any cards you could draw.	Considere que há Montanhas, Pântanos e Florestas básicas no seu grimório, mas ignore os cards que você poderia comprar.
+Remember that your graveyard starts empty.	Lembre-se de que seu cemitério começa vazio.
+Assume you have no instant or sorcery spells left in your library.	Considere que não restam mágicas instantâneas nem feitiços no seu grimório.
+Assume your library contains copies of each card you control and each card in your hand.	Considere que seu grimório tem cópias de cada card que você controla e de cada card da sua mão.
+Note that your opponent has Timeless Lotus available for mana (assume no other sources, and also no cards in hand).	Observe que seu oponente tem Timeless Lotus disponível para gerar mana (considere que ele não tem outras fontes nem cards na mão).
+Assume your opponent could have copies of any Bloomburrow Standard-legal Squirrels in their library (...but none of them do anything in this situation).	Considere que seu oponente pode ter no grimório cópias de quaisquer Esquilos de Bloomburrow válidos no Padrão (...mas nenhum deles faz nada nesta situação).
+Ensure your solution takes all possible opponent decisions into account!	Garanta que sua solução leve em conta todas as decisões possíveis do oponente!
+Assume your opponent has at least four cards in their library, but has zero cards in hand and cannot cast anything they draw.	Considere que seu oponente tem pelo menos quatro cards no grimório, mas zero cards na mão, e não pode conjurar nada do que comprar.
+Assume your opponent has many cards in their library, cards drawn by either player are irrelevant, both graveyards are empty, and you have 20 life.	Considere que seu oponente tem muitos cards no grimório, que os cards comprados por qualquer jogador não importam, que os dois cemitérios estão vazios e que você tem 20 pontos de vida.
+Your opponent has a Plummet in hand and can cast it.	Seu oponente tem um Plummet na mão e pode conjurá-lo.
+The solution must satisfy all possible opponent choices.	A solução precisa funcionar contra todas as escolhas possíveis do oponente.
+You previously turned your Hypnotic Sprite into an Elk.	Antes, você transformou seu Hypnotic Sprite em um Alce.
+Assume your library has 6 lands remaining, all of which are basics in your colors.	Considere que restam 6 terrenos no seu grimório, todos básicos das suas cores.
+All other cards in your library are irrelevant.	Todos os outros cards do seu grimório não importam.
+Your solution must account for all possible decisions the opponent could make!	Sua solução precisa levar em conta todas as decisões que o oponente poderia tomar!
+Assume your opponent has no mana available and no cards in hand.	Considere que seu oponente não tem mana disponível nem cards na mão.
+Assume all cards in libraries are lands.	Considere que todos os cards nos grimórios são terrenos.
+Your Arcane Adaptation is naming "Pirate".	O tipo escolhido para o seu Arcane Adaptation é "Pirata".
+Assume both players have over 30 cards left in their library, and that any drawn are irrelevant to the puzzle.	Considere que restam mais de 30 cards no grimório de cada jogador e que os cards comprados não importam para o puzzle.
+Assume your opponent has no mana available to them.	Considere que seu oponente não tem mana disponível.
+Assume your opponent has no mana available.	Considere que seu oponente não tem mana disponível.
+Remember that your solution must work for all possible blocking scenarios.	Lembre-se de que sua solução precisa funcionar em todas as situações de bloqueio possíveis.
+Assume your opponent has no untapped lands or other available mana sources.	Considere que seu oponente não tem terrenos desvirados nem outras fontes de mana disponíveis.
+Assume your opponent has {4} available (and can use it to activate their Food tokens).	Considere que seu oponente tem {4} disponível (e pode usar essa mana para ativar as fichas de Comida dele).
+Battles are a new card type that you cast, and is then defended by your opponent.	Batalhas são um novo tipo de card que você conjura e que é defendido pelo seu oponente.
+You can attack it and deal it damage like planeswalkers.	Você pode atacá-las e causar dano a elas como faz com planeswalkers.
+When defeated, its owner casts it transformed.	Quando uma é derrotada, o dono a conjura transformada.
+Assume you have one additional Power Depot and Rustvale Bridge in your deck.	Considere que há mais um Power Depot e mais um Rustvale Bridge no seu deck.
+Can you deal 200 damage in this 200th Possibility Storm puzzle?	Você consegue causar 200 pontos de dano neste 200º puzzle do Possibility Storm?
+Assume graveyards start empty.	Considere que os cemitérios começam vazios.
+Remember that your solution must satisfy all blocking possibilities.	Lembre-se de que sua solução precisa funcionar contra todas as possibilidades de bloqueio.
+Each player has 39 cards left in their library.	Restam 39 cards no grimório de cada jogador.
+Your opponent starts with two cards in hand, and can make 2 mana with Oasis Ritualist.	Seu oponente começa com dois cards na mão e pode gerar 2 manas com Oasis Ritualist.
+Nezahal is enchanted with your opponent's Desert's Hold.	Nezahal está encantado com o Desert's Hold do seu oponente.
+Ensure your solution satisfies all possible blocking conditions.	Garanta que sua solução funcione em todas as condições de bloqueio possíveis.
+Ensure your solution satisfies all possible blocking decisions.	Garanta que sua solução funcione contra todas as decisões de bloqueio possíveis.
+Assume any cards you could access from your library are irrelevant to the puzzle.	Considere que os cards que você poderia acessar no seu grimório não importam para o puzzle.
+You have exactly 26 cards remaining in your library.	Restam exatamente 26 cards no seu grimório.
+Assume that any of the cards you or your opponent could draw are irrelevant to the puzzle.	Considere que os cards que você ou seu oponente poderiam comprar não importam para o puzzle.
+Any cards drawn are irrelevant to the puzzle.	Os cards comprados não importam para o puzzle.
+Good luck	Boa sorte
+Your speed is currently 2.	Sua velocidade atual é 2.
+Assume you have basic Forests and Mountains in your deck, but that the card on top of your library is not relevant to the puzzle.	Considere que há Florestas e Montanhas básicas no seu deck, mas que o card do topo do seu grimório não importa para o puzzle.
+You have five cards remaining in your library.	Restam cinco cards no seu grimório.
+Ensure your solution satisfies all possible opponent decisions and activations!	Garanta que sua solução funcione contra todas as decisões e ativações possíveis do oponente!
+Ensure your solution satisfies all possible opponent decisions.	Garanta que sua solução funcione contra todas as decisões possíveis do oponente.
+Your opponent has no cards in hand.	Seu oponente não tem cards na mão.
+NOTE:	OBSERVAÇÃO:
+In order to correctly set up the three Mysterio, Master of Illusion's tokens, an extra Mysterio's Phantasm is added to the battlefield temporarily and is immediately destroyed once the battlefield is set up.	para montar corretamente as três fichas de Mysterio, Master of Illusion, um Mysterio's Phantasm extra é colocado no campo de batalha por um instante e destruído logo depois que a mesa é montada.
+Assume this extra Mysterio's Phantasm in your graveyard is irrelevant to the puzzle.	Considere que esse Mysterio's Phantasm extra no seu cemitério não importa para o puzzle.
+Ensure your solution satisfies possible opponent decisions.	Garanta que sua solução funcione contra as decisões possíveis do oponente.
+Rumble Arena is a 0/0 earthbended land with two +1/+1 counters.	Rumble Arena é um terreno 0/0 sob dobra de terra com dois marcadores +1/+1.
+Forget about your opponent's life total, this puzzle is about the absolute maximum you could deal!	Esqueça os pontos de vida do oponente: este puzzle é sobre o máximo absoluto de dano que você pode causar!
+Hint:	Dica:
+It's a big number.	é um número grande.
+Lots of zeroes.	Muitos zeros.
+Assume your opponent has three blue mana available.	Considere que seu oponente tem três manas azuis disponíveis.
+You have 41 cards remaining in your library.	Restam 41 cards no seu grimório.
+From a scry last turn, you know the top card of your library	Por causa de uma vidência no turno passado, você sabe qual é o card do topo do seu grimório
+Flood of Recollection.	Flood of Recollection.
+Assume both graveyards are empty.	Considere que os dois cemitérios estão vazios.
+Graveyards start empty, and you have no information regarding the cards in your library.	Os cemitérios começam vazios, e você não tem nenhuma informação sobre os cards do seu grimório.
+In your library there is another copy of each card on your battlefield and in your hand.	Seu grimório tem mais uma cópia de cada card do seu campo de batalha e da sua mão.
+In your library, assume you have additional copies of each card on your board and in your hand (and no others	Considere que seu grimório tem cópias adicionais de cada card da sua mesa e da sua mão (e nenhum outro
+and you don't know the order.)	e você não sabe a ordem.)
+It is the upkeep phase.	É a fase de manutenção.
+If you marked upkeep as "skip" then unmark it and restart.	Se você marcou a manutenção para ser pulada, desmarque e recomece.
+It is your untap step and you and your opponent are dancing around 13 life.	É a sua etapa de desvirar, e você e seu oponente estão por volta dos 13 pontos de vida.
+Can you find a way to win this turn?	Você consegue achar um jeito de vencer neste turno?
+It's the beginning of your Untap Step.	É o começo da sua etapa de desvirar.
+Assume the card you draw in your draw step is not necessary to solve this puzzle.	Considere que o card que você compra na etapa de compra não é necessário para resolver este puzzle.
+It's the eternal struggle between +1/+1 counters and -1/-1 counters, can you force your opponent's hand to secure the victory?	É a eterna luta entre marcadores +1/+1 e marcadores -1/-1. Você consegue encurralar seu oponente e garantir a vitória?
+Your opponent could activate Ashling at any point they have priority.	Seu oponente pode ativar Ashling sempre que tiver prioridade.
+No cards have been put into any graveyard from anywhere yet this turn.	Nenhum card foi colocado em nenhum cemitério, vindo de qualquer lugar, neste turno.
+Note that Opponent has 2 energy.	Observe que o oponente tem 2 de energia.
+One Shipwreck Sentry is the only remaining Defender in your library.	Um Shipwreck Sentry é o único Defensor que resta no seu grimório.
+One of your Temple Gardens is enchanted with New Horizons (controlled by you).	Um dos seus Temple Gardens está encantado com New Horizons (controlado por você).
+Opponent has Nivix Barrier in hand.	O oponente tem Nivix Barrier na mão.
+All library cards are useless.	Nenhum card do grimório serve para nada.
+Remember that all blocking scenarios must be accounted for.	Lembre-se de que todas as situações de bloqueio precisam ser levadas em conta.
+Stonecoil Serpent is owned by you and entered the battlefield for your opponent using Unholy Indenture.	Stonecoil Serpent pertence a você e entrou no campo de batalha para o seu oponente com Unholy Indenture.
+'Blue' was chosen for Diamond Knight.	'Azul' foi escolhido para Diamond Knight.
+Assume that cards starting in each player's library are not known, and therefore will not be relevant to the puzzle if drawn.	Considere que os cards que começam no grimório de cada jogador são desconhecidos e, por isso, não importam para o puzzle se forem comprados.
+Stonecoil Serpent is owned by your opponent and entered the battlefield for you using Unholy Indenture.	Stonecoil Serpent pertence ao seu oponente e entrou no campo de batalha para você com Unholy Indenture.
+Remember that your answer must satisfy all possible blocking scenarios.	Lembre-se de que sua resposta precisa funcionar em todas as situações de bloqueio possíveis.
+Assume the top three cards of your opponent's library are all basic Forests.	Considere que os três cards do topo do grimório do oponente são Florestas básicas.
+Titanic Growth and Prying Blade are exiled with your Thief of Sanity.	Titanic Growth e Prying Blade estão exilados com seu Thief of Sanity.
+Remember that your solution must account for all possible blocking decisions your opponent could make.	Lembre-se de que sua solução precisa levar em conta todas as decisões de bloqueio que o oponente poderia tomar.
+Remember that your solution must satisfy all blocking decisions.	Lembre-se de que sua solução precisa funcionar contra todas as decisões de bloqueio.
+Your Maestros Diabolist is exiled with the opponent's Mysterious Limousine.	Seu Maestros Diabolist está exilado com o Mysterious Limousine do oponente.
+Assume that any cards you draw are not relevant to the solution.	Considere que os cards que você comprar não importam para a solução.
+Remember that your solution must satisfy all possible blocking options.	Lembre-se de que sua solução precisa funcionar contra todas as opções de bloqueio.
+You have a Defenestrate in your graveyard.	Você tem um Defenestrate no cemitério.
+Remember that your solution must satisfy all possible opponent decisions and coin flips.	Lembre-se de que sua solução precisa funcionar contra todas as decisões possíveis do oponente e todos os lançamentos de moeda.
+The front side of Ashen Reaper is Invasion of Azgol.	A frente de Ashen Reaper é Invasion of Azgol.
+Your opponent has a Royal Treatment in hand.	Seu oponente tem um Royal Treatment na mão.
+Your opponent has three energy counters and can activate Synth Eradicator.	Seu oponente tem três marcadores de energia e pode ativar Synth Eradicator.
+Smoky Lounge is unlocked, and you start the puzzle with its ability on the stack.	Smoky Lounge está destrancada, e você começa o puzzle com a habilidade dela na pilha.
+(Misty Salon is locked.)	(Misty Salon está trancada.)
+Start at the beginning of your draw step (card already drawn.)	Comece no início da sua etapa de compra (com o card já comprado.)
+You will put a third lore counter on History of Benalia as you begin your first main phase.	Você vai colocar um terceiro marcador de história em History of Benalia ao começar sua primeira fase principal.
+You have not played a land yet this turn.	Você ainda não jogou um terreno neste turno.
+Your Extraplanar Lens is imprinted with a Plains.	Seu Extraplanar Lens tem uma Planície gravada nele.
+Start at the beginning of your first main phase, and win this turn.	Comece no início da sua primeira fase principal e vença neste turno.
+Start at the beginning of your upkeep.	Comece no início da sua manutenção.
+Due to your cast Rubble Reading and Run Aground, you know that the second card of your library is Electrodominance and the first card of your library is Run Aground; the first card of opponent's library is Benalish Marshal.	Como você conjurou Rubble Reading e Run Aground, sabe que o segundo card do seu grimório é Electrodominance e o primeiro é Run Aground; o primeiro card do grimório do oponente é Benalish Marshal.
+Forbidding Spirit entered the battlefield on your opponent's last turn.	Forbidding Spirit entrou no campo de batalha no último turno do oponente.
+Start by casting Taigam's Scheming.	Comece conjurando Taigam's Scheming.
+Start in your Upkeep with Smile at Death's trigger on the stack.	Comece na sua manutenção com o desencadeamento de Smile at Death na pilha.
+Your Evendos each start with no charge counters, and your creatures with no +1/+1 counters.	Cada um dos seus Evendos começa sem marcadores de carga, e suas criaturas, sem marcadores +1/+1.
+Start in your draw step.	Comece na sua etapa de compra.
+Last turn, you exchanged control of Rankle and Goldmaw Champion.	No turno passado, você trocou o controle de Rankle e Goldmaw Champion.
+Archon of Sun's Grace is enchanted with your opponent's Valor of the Worthy.	Archon of Sun's Grace está encantado com o Valor of the Worthy do seu oponente.
+Start in your first main phase (Saga has resolved).	Comece na sua primeira fase principal (a Saga já foi resolvida).
+Assume opponent has no mana.	Considere que o oponente não tem mana.
+Start in your first main phase (after Flame of Keld's Chapter II trigger has resolved).	Comece na sua primeira fase principal (depois que o desencadeamento do Capítulo II de Flame of Keld foi resolvido).
+Assume that any card(s) you draw or exile from your library do not contribute to the solution.	Considere que os cards que você comprar ou exilar do seu grimório não contribuem para a solução.
+Start in your first main phase (the 4th lore counter has just been put on Roar of the Fifth People and the ability is being put on the stack).	Comece na sua primeira fase principal (o 4º marcador de história acabou de ser colocado em Roar of the Fifth People e a habilidade está sendo colocada na pilha).
+Assume both graveyards start empty and that your opponent has no spells they could cast this turn.	Considere que os dois cemitérios começam vazios e que seu oponente não tem mágicas que possa conjurar neste turno.
+Start in your upkeep while resolving The Temporal Anchor's Scry 2 trigger.	Comece na sua manutenção, resolvendo o desencadeamento de Vidência 2 de The Temporal Anchor.
+Assume that, in your library, you have additional copies of each card under your control and in your hand.	Considere que seu grimório tem cópias adicionais de cada card que você controla e de cada card da sua mão.
+Start in your upkeep with Generous Plunderer's ability on the stack.	Comece na sua manutenção com a habilidade de Generous Plunderer na pilha.
+[Assume that any cards drawn from the library are irrelevant to the puzzle]	[Considere que os cards comprados do grimório não importam para o puzzle]
+Start with Hidden Herbalists in your graveyard.	Comece com Hidden Herbalists no seu cemitério.
+Start with no cards in either graveyard.	Comece sem cards em nenhum dos cemitérios.
+Assume both libraries have many cards, and any drawn are not relevant.	Considere que os dois grimórios têm muitos cards e que os cards comprados não importam.
+Assume your opponent will not activate Razaketh's ability.	Considere que seu oponente não vai ativar a habilidade de Razaketh.
+Thanks to Charming Prince's Scry 2, you know that you have a Smitten Swordmaster on top of your library.	Graças à Vidência 2 de Charming Prince, você sabe que há um Smitten Swordmaster no topo do seu grimório.
+The Illusions are winning!	As Ilusões estão vencendo!
+Saddle up your creatures and become victorious!	Sele suas criaturas e saia vitorioso!
+The Ring has not tempted you yet this game.	O Anel ainda não tentou você neste jogo.
+The highest mana value among cards in exile is 4.	O maior valor de mana entre os cards no exílio é 4.
+The back side of Legion Leadership is Legion Stronghold.	O verso de Legion Leadership é Legion Stronghold.
+The top card of your library is Bloodthirsty Adversary.	O card do topo do seu grimório é Bloodthirsty Adversary.
+Assume any other cards you could access are irrelevant to the solution.	Considere que os outros cards que você poderia acessar não importam para a solução.
+Your opponent's graveyard is empty.	O cemitério do seu oponente está vazio.
+Assume your opponent has {4}{G}{G} available.	Considere que seu oponente tem {4}{G}{G} disponível.
+There are nine creatures in your graveyard.	Há nove criaturas no seu cemitério.
+Two of your Gruff Triplets are tokens.	Dois dos seus Gruff Triplets são fichas.
+Urza's Incubator will be set to Shapeshifter type no matter what you choose.	O tipo de Urza's Incubator será Metamorfo, não importa o que você escolher.
+Welcome to the Streets of New Capenna!	Bem-vindo às Ruas de Nova Capenna!
+Assume your opponent has nothing to cast, but can activate on-board abilities.	Considere que seu oponente não tem nada para conjurar, mas pode ativar as habilidades da mesa.
+You chose "Angel" when Arcane Adaptation entered the battlefield.	Você escolheu "Anjo" quando Arcane Adaptation entrou no campo de batalha.
+You don't have an enduring story.	Você não tem uma história duradoura.
+You don't start with the City's Blessing.	Você não começa com a Bênção da Cidade.
+Assume your opponent has five cards in hand, but can't cast any this turn.	Considere que seu oponente tem cinco cards na mão, mas não pode conjurar nenhum neste turno.
+Your Ravenous Chupacabra is exiled by your opponent's Hostage Taker.	Seu Ravenous Chupacabra está exilado pelo Hostage Taker do seu oponente.
+You have 12 cards remaining in your library (but they are all unknown.)	Restam 12 cards no seu grimório (mas todos são desconhecidos.)
+You have 14 cards remaining in your library.	Restam 14 cards no seu grimório.
+Your opponent has 25 in theirs.	Seu oponente tem 25 no dele.
+Assume any cards drawn are unknown and cannot be relied upon as part of the solution.	Considere que os cards comprados são desconhecidos e não podem fazer parte da solução.
+Assume your opponent has no cards in hand and no mana available, but remember your solution must account for other abilities they could activate as well as blocking decisions.	Considere que seu oponente não tem cards na mão nem mana disponível, mas lembre-se de que sua solução precisa levar em conta as outras habilidades que ele poderia ativar e as decisões de bloqueio.
+You have 2 copies of Snare Thopter in your library and no other artifacts.	Você tem 2 cópias de Snare Thopter no grimório e nenhum outro artefato.
+You have 20 life and seven poison counters.	Você tem 20 pontos de vida e sete marcadores de veneno.
+You have 36 cards remaining in your library.	Restam 36 cards no seu grimório.
+Your opponent has 40.	Seu oponente tem 40.
+Assume that any that are drawn are not relevant to the puzzle.	Considere que os que forem comprados não importam para o puzzle.
+Mystic Reflection is Foretold in exile and you have three Lessons in your sideboard:	Mystic Reflection está no exílio, Profetizado, e você tem três Lições na sua reserva:
+Expanded Anatomy, Environmental Sciences, Confront the Past	Expanded Anatomy, Environmental Sciences, Confront the Past
+You have ZERO cards left in your library!	Restam ZERO cards no seu grimório!
+Your Robber of the Rich is exiling a Roil Eruption.	Seu Robber of the Rich está exilando um Roil Eruption.
+You have activated Gideon, Ally of Zendikar's emblem-granting ultimate ability earlier in the game.	Você ativou antes neste jogo a habilidade suprema de Gideon, Ally of Zendikar, que dá um emblema.
+You have additional islands and mountains in your library.	Você tem mais ilhas e montanhas no grimório.
+Any cards you could draw are not relevant to the solution.	Os cards que você poderia comprar não importam para a solução.
+You have an additional copy of each card in your hand and on your battlefield.	Você tem uma cópia adicional de cada card da sua mão e do seu campo de batalha.
+(You don't know whether you will draw any of them, though!)	(Mas você não sabe se vai comprar alguma delas!)
+You have eight cards remaining in your library.	Restam oito cards no seu grimório.
+Assume these cards are not relevant to the solution.	Considere que esses cards não importam para a solução.
+You have exiled Fatal Push and Mutiny with Karn.	Você exilou Fatal Push e Mutiny com Karn.
+Assume any cards you could draw from your library are irrelevant.	Considere que os cards que você poderia comprar do seu grimório não importam.
+You already have the city's blessing at the start of the puzzle.	Você já tem a bênção da cidade no começo do puzzle.
+You have five Lessons in your sideboard:	Você tem cinco Lições na sua reserva:
+Expanded Anatomy, Environmental Sciences, Necrotic Fumes, Containment Breach, Pest Summoning	Expanded Anatomy, Environmental Sciences, Necrotic Fumes, Containment Breach, Pest Summoning
+You own an Animating Faerie "on an adventure" in exile.	Você tem um Animating Faerie "em uma aventura" no exílio.
+Note that Bring to Life turned Enchanted Carriage into a 0/0 with four +1/+1 counters.	Observe que Bring to Life transformou Enchanted Carriage em um 0/0 com quatro marcadores +1/+1.
+You have not played a land yet.	Você ainda não jogou um terreno.
+Your opponent has four cards in hand that they can't cast and has {5} available.	Seu oponente tem quatro cards na mão que não pode conjurar e tem {5} disponível.
+Assume that any cards you draw from your library do not contribute to the solution, i.e.	Considere que os cards que você comprar do seu grimório não contribuem para a solução, por exemplo,
+Boros Guildgate.	Boros Guildgate.
+Your solution must account for the opponent's decisions!	Sua solução precisa levar em conta as decisões do oponente!
+You have not ventured into the dungeon yet this game.	Você ainda não se aventurou na masmorra neste jogo.
+Your opponent has seven lands (all tapped).	Seu oponente tem sete terrenos (todos virados).
+The opponent's Bloodline Pretender is naming "Bird".	O tipo escolhido para o Bloodline Pretender do oponente é "Ave".
+You have one experience counter.	Você tem um marcador de experiência.
+You have six cards left in your library	Restam seis cards no seu grimório
+one of each basic land and Vraska, Scheming Gorgon.	um terreno básico de cada tipo e Vraska, Scheming Gorgon.
+You don't know their order.	Você não sabe a ordem deles.
+You have not cast Approach of the Second Sun this game.	Você não conjurou Approach of the Second Sun neste jogo.
+You have three cards in your graveyard.	Você tem três cards no cemitério.
+You have three other Growth-Chamber Guardians in your deck (in addition to the one in your hand).	Você tem mais três Growth-Chamber Guardians no deck (além daquele que está na sua mão).
+You just put Lore counters on your Sagas.	Você acabou de colocar marcadores de História nas suas Sagas.
+Put their abilities on the stack and choose targets before doing anything else.	Coloque as habilidades delas na pilha e escolha os alvos antes de fazer qualquer outra coisa.
+You only have one card left in your library.	Resta só um card no seu grimório.
+Assume it is irrelevant to the puzzle.	Considere que ele não importa para o puzzle.
+You have many cards in your graveard, but they also aren't relevant to the puzzle.	Você tem muitos cards no cemitério, mas eles também não importam para o puzzle.
+You own a Smitten Swordmaster "on an adventure" in exile.	Você tem um Smitten Swordmaster "em uma aventura" no exílio.
+You chose "Red" with Diamond Knight.	Você escolheu "Vermelho" com Diamond Knight.
+Your solution must satisfy all possible opponent decisions/actions.	Sua solução precisa funcionar contra todas as decisões e ações possíveis do oponente.
+Assume you have 10 life.	Considere que você tem 10 pontos de vida.
+You own both Satyr Wayfinders, but one is controlled by your opponent with Dragonlord Silumgar's ability.	Os dois Satyr Wayfinders pertencem a você, mas um é controlado pelo seu oponente com a habilidade de Dragonlord Silumgar.
+You've done the hard work of getting your opponent below 0, now to actually win the game!	Você já fez o trabalho difícil de deixar seu oponente abaixo de 0. Agora falta vencer o jogo de verdade!
+Can you rustle up enough mana for your ultimate weapon and win this turn?	Você consegue juntar mana suficiente para sua arma suprema e vencer neste turno?
+Your opponent's life total is -1 (yes it's negative).	O total de pontos de vida do seu oponente é -1 (sim, é negativo).
+Fungal Reaches does not have any storage counters.	Fungal Reaches não tem marcadores de estoque.
+You've drawn one card.	Você comprou um card.
+Assume cards drawn are not relevant to the puzzle.	Considere que os cards comprados não importam para o puzzle.
+Mu Yanling's +2 targeted Dream Trawler last turn (you didn't give it hexproof).	O +2 de Mu Yanling teve Dream Trawler como alvo no turno passado (você não deu resistência a magia a ele).
+Trapped in the Tower is controlled by your opponent.	Trapped in the Tower é controlado pelo seu oponente.
+Colossus Hammer is controlled by you.	Colossus Hammer é controlado por você.
+Your Chittering Harvester is mutated on top of your Necropanther, and your opponent's Cubwarden is mutated on top of another Cubwarden.	Seu Chittering Harvester sofreu mutação em cima do seu Necropanther, e o Cubwarden do seu oponente sofreu mutação em cima de outro Cubwarden.
+Your Cloudsteel Kirin is equipped to your Icingdeath, Frost Tyrant.	Seu Cloudsteel Kirin está equipado no seu Icingdeath, Frost Tyrant.
+Your Dauntless Bodyguard chose Shanna, Sisay's Legacy when it entered the battlefield.	Seu Dauntless Bodyguard escolheu Shanna, Sisay's Legacy quando entrou no campo de batalha.
+Your Diviner of Victory is prepared.	Seu Diviner of Victory está preparado.
+The puzzle starts with your graveyard empty.	O puzzle começa com seu cemitério vazio.
+Your library contains additional copies of all cards under your control and in your hand (but you don't know if/when you'll draw them.)	Seu grimório tem cópias adicionais de todos os cards que você controla e dos que estão na sua mão (mas você não sabe se nem quando vai comprá-los.)
+Your Fall of Gil-galad just got its second lore counter, and you are putting its second chapter ability on the stack.	Seu Fall of Gil-galad acabou de receber o segundo marcador de história, e você está colocando a habilidade do segundo capítulo na pilha.
+The Ring has tempted you once, but you currently don't have a Ring-Bearer.	O Anel tentou você uma vez, mas no momento você não tem um Portador do Anel.
+You and your opponent both have on-color basic lands in your deck.	Você e seu oponente têm no deck terrenos básicos das próprias cores.
+Your Fanatical Firebrand is exiled with your Champion of the Weird.	Seu Fanatical Firebrand está exilado com seu Champion of the Weird.
+Your solution must solve all possible opponent decisions.	Sua solução precisa resolver todas as decisões possíveis do oponente.
+Your Forest is a 0/0 creature (with one +1/+1 counter on it.)	Sua Floresta é uma criatura 0/0 (com um marcador +1/+1 nela.)
+Your Gonti, Lord of Luxury will exile the opponent's Waker of the Wilds in the beginning of the puzzle.	Seu Gonti, Lord of Luxury vai exilar o Waker of the Wilds do oponente no começo do puzzle.
+This action is assumed to have taken place earlier in the game (Gonti, Lord of Luxury does not have summoning sickness at the moment).	Considere que essa ação aconteceu antes no jogo (Gonti, Lord of Luxury não está com enjoo de invocação no momento).
+Your Legion Lieutenant is enchanted by your opponent's Compulsory Rest.	Seu Legion Lieutenant está encantado com o Compulsory Rest do seu oponente.
+Your Nyxbloom Ancient is exiled by the opponent's Deputy of Detention.	Seu Nyxbloom Ancient está exilado pelo Deputy of Detention do oponente.
+Your Overwhelming Splendor is attached to your opponent.	Seu Overwhelming Splendor está anexado ao seu oponente.
+Your Rabbit Battery is attached to your Queen Allenal of Ruadach.	Seu Rabbit Battery está anexado ao seu Queen Allenal of Ruadach.
+Your Barbed Batterfist is attached to your Rebel token.	Seu Barbed Batterfist está anexado à sua ficha de Rebelde.
+Your Sentinel's Mark is attached to your Tajic, Legion's Edge, and your opponent's Sentinel Mark is attached to their Harmonious Archon.	Seu Sentinel's Mark está anexado ao seu Tajic, Legion's Edge, e o Sentinel's Mark do seu oponente está anexado ao Harmonious Archon dele.
+Neither was cast this turn.	Nenhum dos dois foi conjurado neste turno.
+Remember that your solution must satisfy all possible blocking scenarios!	Lembre-se de que sua solução precisa funcionar em todas as situações de bloqueio possíveis!
+Your graveyard starts empty.	Seu cemitério começa vazio.
+Your opponent's Aggressive Mammoth is enchanted with One with the Wind.	O Aggressive Mammoth do seu oponente está encantado com One with the Wind.
+From Dream Eater, you know the two cards of your library, Ghitu Lavarunner and Academy Journeymage.	Por causa de Dream Eater, você conhece os dois cards do seu grimório: Ghitu Lavarunner e Academy Journeymage.
+Your library has 23 cards remaining.	Restam 23 cards no seu grimório.
+Your King Darien is exiled by your opponent's Alabaster Host Interceptor.	Seu King Darien está exilado pelo Alabaster Host Interceptor do seu oponente.
+In The Trenches has not been activated this game.	In The Trenches não foi ativado neste jogo.
+Your opponent can cast their Collective Nightmare at any point.	Seu oponente pode conjurar o Collective Nightmare dele a qualquer momento.
+Ensure your solution takes that into account, as well as all possible blocking decisions!	Garanta que sua solução leve isso em conta, assim como todas as decisões de bloqueio possíveis!
+Your opponent cast Secret of Bloodbending (without additional cost) on their last turn, so they control your combat step.	Seu oponente conjurou Secret of Bloodbending (sem custo adicional) no último turno dele, então ele controla sua etapa de combate.
+Ensure your solution satisfies all actions your opponent could take during your combat (including their blocks.)	Garanta que sua solução funcione contra todas as ações que o oponente poderia realizar durante o seu combate (incluindo os bloqueios dele.)
+Your opponent does not have mana available and therefore can't activate Oketra's ability.	Seu oponente não tem mana disponível e, por isso, não pode ativar a habilidade de Oketra.
+Your opponent has 10000 life!	Seu oponente tem 10000 pontos de vida!
+Deal at least that much damage this turn to win.	Cause pelo menos essa quantidade de dano neste turno para vencer.
+Your opponent has 13 (unknown) cards in their library.	Seu oponente tem 13 cards (desconhecidos) no grimório.
+You have 5.	Você tem 5.
+Your opponent has 22 cards left in their library.	Restam 22 cards no grimório do seu oponente.
+Your solution must work regardless what those cards are.	Sua solução precisa funcionar sejam quais forem esses cards.
+You have 20 cards left in your library, and you know that exactly 10 of them are creatures.	Restam 20 cards no seu grimório, e você sabe que exatamente 10 deles são criaturas.
+Your opponent has 8 cards remaining in their library.	Restam 8 cards no grimório do seu oponente.
+Assume your opponent has one {U} available.	Considere que seu oponente tem um {U} disponível.
+Assume your opponent has a Swamp as their only card in hand.	Considere que o único card na mão do seu oponente é um Pântano.
+Assume your library cannot be emptied, and that all cards in all libraries are irrelevant to the puzzle.	Considere que seu grimório não pode ser esvaziado e que nenhum card de nenhum grimório importa para o puzzle.
+Remember that your solution must satisfy all possibilities for opponent decisions!	Lembre-se de que sua solução precisa funcionar contra todas as possibilidades de decisão do oponente!
+Your opponent has 80 Righteous Valkyrie tokens (Don't ask how, some things just are!).	Seu oponente tem 80 fichas de Righteous Valkyrie (não pergunte como, certas coisas simplesmente são assim!).
+They also have ten million life...	Ele também tem dez milhões de pontos de vida...
+no need to be precise on this one, just deal at least that much to win!	não precisa ser exato nesta, basta causar pelo menos isso para vencer!
+Assume you have a Forest, an Island, and a Mountain in your deck.	Considere que há uma Floresta, uma Ilha e uma Montanha no seu deck.
+Assume any other cards you could draw are not relevant to the puzzle.	Considere que os outros cards que você poderia comprar não importam para o puzzle.
+You have three Lessons in your sideboard:	Você tem três Lições na sua reserva:
+Mercurial Transformation, Environmental Sciences, Illuminate History.	Mercurial Transformation, Environmental Sciences, Illuminate History.
+Your opponent has Long Goodbye in hand and is able to cast it.	Seu oponente tem Long Goodbye na mão e pode conjurá-lo.
+Your opponent has Restoration Magic (and nothing else) in their hand.	Seu oponente tem Restoration Magic (e mais nada) na mão.
+Make sure your solution wins whether they cast it or not!	Garanta que sua solução vença, quer ele a conjure ou não!
+Your opponent has The Wandering Emperor in their hand (and enough mana to cast it).	Seu oponente tem The Wandering Emperor na mão (e mana suficiente para conjurá-la).
+Your opponent has a Crafty Cutpurse in hand and has enough open mana to cast it.	Seu oponente tem um Crafty Cutpurse na mão e mana aberta suficiente para conjurá-lo.
+Your opponent has a Hypnotic Sprite in their hand.	Seu oponente tem um Hypnotic Sprite na mão.
+Assume they have {2}{U}{U}{U} available.	Considere que ele tem {2}{U}{U}{U} disponível.
+You have not yet played a land this turn.	Você ainda não jogou um terreno neste turno.
+The solution must satisfy all possible opponent's choices.	A solução precisa funcionar contra todas as escolhas possíveis do oponente.
+Your opponent's Kenrith, the Returned King is a 3/3 Elk.	O Kenrith, the Returned King do seu oponente é um Alce 3/3.
+Thicket Crasher currently has -2/-0 from Mu Yanling's first loyalty ability.	Thicket Crasher está com -2/-0 por causa da primeira habilidade de lealdade de Mu Yanling.
+Your opponent has access to 4 colorless mana, and you start with the City's Blessing.	Seu oponente tem acesso a 4 manas incolores, e você começa com a Bênção da Cidade.
+Your opponent has activated Gideon of the Trials ultimate (emblem-granting) ability earlier in the game.	Seu oponente ativou antes neste jogo a habilidade suprema de Gideon of the Trials (a que dá um emblema).
+During your opponent's last turn, they activated Gideon of the Trials's +1 ability targeting your Ayli, Eternal Pilgrim.	No último turno do oponente, ele ativou a habilidade +1 de Gideon of the Trials tendo como alvo sua Ayli, Eternal Pilgrim.
+Your opponent has an enduring story.	Seu oponente tem uma história duradoura.
+You don't.	Você não.
+Your opponent has chosen 'Goblin' with Plague Engineer's ability.	Seu oponente escolheu 'Goblin' com a habilidade de Plague Engineer.
+Your opponent has eight cards left in their library.	Restam oito cards no grimório do seu oponente.
+Your opponent has eight land cards in their graveyard, and their Knight of the Reliquary has summoning sickness.	Seu oponente tem oito cards de terreno no cemitério, e o Knight of the Reliquary dele está com enjoo de invocação.
+Assume the remaining cards in your library are all Forests.	Considere que os cards restantes no seu grimório são todos Florestas.
+Your opponent has five (unknown) cards in their library.	Seu oponente tem cinco cards (desconhecidos) no grimório.
+Your opponent has five cards in hand (but can't currently cast any).	Seu oponente tem cinco cards na mão (mas no momento não pode conjurar nenhum).
+Your opponent has four untapped lands and no cards in hand.	Seu oponente tem quatro terrenos desvirados e nenhum card na mão.
+Your opponent has no cards in hand and no mana available, but can activate available creature abilities otherwise.	Seu oponente não tem cards na mão nem mana disponível, mas pode ativar as habilidades de criatura que estiverem disponíveis.
+Assume you have many cards in your library and that any that you could draw are not relevant to the puzzle.	Considere que há muitos cards no seu grimório e que os que você poderia comprar não importam para o puzzle.
+Your opponent has no cards in hand, but can activate on-board abilities.	Seu oponente não tem cards na mão, mas pode ativar as habilidades da mesa.
+Assume both graveyards start empty, and you do not know the top card of your library.	Considere que os dois cemitérios começam vazios e que você não sabe qual é o card do topo do seu grimório.
+Your opponent has no mana available.	Seu oponente não tem mana disponível.
+Assume graveyards and exile zones for both players start empty.	Considere que os cemitérios e as zonas de exílio dos dois jogadores começam vazios.
+The opponent has Subira, Tulzidi Caravanner, Frenzied Raider, and Duskwielder in hand.	O oponente tem Subira, Tulzidi Caravanner, Frenzied Raider e Duskwielder na mão.
+Your opponent has one card in hand, but assume they can't cast it.	Seu oponente tem um card na mão, mas considere que ele não pode conjurá-lo.
+Your opponent has seven red mana floating and no other mana sources available.	Seu oponente tem sete manas vermelhas na reserva e nenhuma outra fonte de mana disponível.
+Assume any cards you could draw are not relevant to the puzzle.	Considere que os cards que você poderia comprar não importam para o puzzle.
+Your opponent has six cards in their graveyard.	Seu oponente tem seis cards no cemitério.
+Assume that any cards you could draw are not relevant to the puzzle.	Considere que os cards que você poderia comprar não importam para o puzzle.
+Your Rune of Mortality is attached to your Runed Crown, which is attached to your left Relic Golem.	Seu Rune of Mortality está anexado ao seu Runed Crown, que está anexado ao seu Relic Golem da esquerda.
+Both your Relic Golems were slimed during your opponent's last turn.	Seus dois Relic Golems receberam gosma durante o último turno do oponente.
+Your opponent has two untapped mountains and a HULK SMASH!	Seu oponente tem duas montanhas desviradas e um HULK SMASH!
+in their hand.	na mão.
+Your opponent has {E}{E} (two energy counters).	Seu oponente tem {E}{E} (dois marcadores de energia).
+Your opponent owns a Beanstalk Giant in exile.	Seu oponente tem um Beanstalk Giant no exílio.
+You have a Cryptic Caves in your graveyard.	Você tem um Cryptic Caves no cemitério.
+Your opponent starts the puzzle with Bridge from Below in the graveyard.	Seu oponente começa o puzzle com Bridge from Below no cemitério.
+Your opponent's Cursed Courtier does not have a Cursed Role attached to it.	O Cursed Courtier do seu oponente não tem um Papel Amaldiçoado anexado a ele.
+Begin the puzzle with both graveyards empty.	Comece o puzzle com os dois cemitérios vazios.
+You know the remaining seven cards (it's one of each of the cards you already have access to) in your library, but not their order.	Você sabe quais são os sete cards restantes no seu grimório (um de cada card a que você já tem acesso), mas não a ordem deles.
+Assume your opponent has no creatures remaining in their library.	Considere que não restam criaturas no grimório do seu oponente.
+Your opponent's Mind Flayer is controlling your Treeshaker Chimera 'mutate stack'.	O Mind Flayer do seu oponente está controlando a 'pilha de mutação' do seu Treeshaker Chimera.
+Both players start with 12 cards remaining in their libraries.	Os dois jogadores começam com 12 cards no grimório.
+Assume whatever they are is not relevant to the solution.	Considere que, sejam quais forem, eles não importam para a solução.
+Your opponent's Opportunistic Dragon is giving them control of your Thundering Chariot.	O Opportunistic Dragon do seu oponente dá a ele o controle do seu Thundering Chariot.
+Your rats each have a Wicked token attached to them.	Cada um dos seus ratos tem uma ficha de Papel Perverso anexada a ele.
+Assume your opponent currently does not have access to mana.	Considere que seu oponente não tem acesso a mana no momento.
+Your solution must satisfy all possible blocking scenarios.	Sua solução precisa funcionar em todas as situações de bloqueio possíveis.
+Your solution must work for all possible blocking and Spires of Orazca targeting decisions your opponent could make.	Sua solução precisa funcionar contra todas as decisões do oponente sobre bloqueios e sobre os alvos de Spires of Orazca.
+Be sure to account for how Spires of Orazca and Tilonalli's Skinshifter can interact.	Leve em conta como Spires of Orazca e Tilonalli's Skinshifter podem interagir.
+Your spirit-engrage tribal deck is not doing as well as you planned.	Seu deck tribal de espíritos com enfurecer não está indo tão bem quanto você planejou.
+Your opponent played a Jin-Gitaxias on their turn and you must find a way to win before its too late!	Seu oponente jogou um Jin-Gitaxias no turno dele, e você precisa achar um jeito de vencer antes que seja tarde demais!
+The solution should not depend on how Jin-Gitaxias, Core Augur blocks.	A solução não deve depender de como Jin-Gitaxias, Core Augur bloqueia.
+You can often get an idea of what a puzzle expects you to do by counting your mana.	Muitas vezes, contar sua mana dá uma ideia do que o puzzle espera que você faça.
+The amount of mana you have will dictate the spells or abilities you can or can't use.	A quantidade de mana que você tem define quais mágicas ou habilidades pode ou não usar.
+Don't forget to take additional sources into account when you figure out what's available to you.	Não se esqueça das fontes adicionais quando calcular o que está disponível para você.
+You can't win the game.	Você não pode vencer o jogo.
+Instead, play Broodstar before the end of your turn.	Em vez disso, jogue Broodstar antes do fim do seu turno.
+Instead, you need to gain control of all five of your opponent's permanents this turn.	Em vez disso, você precisa ganhar o controle das cinco permanentes do oponente neste turno.
+Instead, you need to remove 10 ice counters from Dark Depths and create a Marit Lage token.	Em vez disso, você precisa remover 10 marcadores de gelo de Dark Depths e criar uma ficha de Marit Lage.
+You know that the top four cards in your library are Ancient Tomb, Voltaic Key, Channel, and Welding Jar (in this order).	Você sabe que os quatro cards do topo do seu grimório são Ancient Tomb, Voltaic Key, Channel e Welding Jar (nesta ordem).
+You're under attack!	Você está sob ataque!
+It's your opponent's declare attackers step.	É a etapa de declaração de atacantes do seu oponente.
+Defend this attack and win next turn!	Defenda-se deste ataque e vença no próximo turno!
+Your opponent has a Bite Down in hand.	Seu oponente tem um Bite Down na mão.
+(You know about this.)	(Você sabe disso.)
+Ensure your solution accounts for all possible opponent decisions.	Garanta que sua solução leve em conta todas as decisões possíveis do oponente.
+Your opponent is David.	Seu oponente é David.
+He hit you early, he hit you fast, and he hit you hard.	Ele bateu cedo, bateu rápido e bateu forte.
+Luckily, you were able to buy yourself a little time with a few blockers and an Icy Manipulator.	Por sorte, você conseguiu ganhar um pouco de tempo com alguns bloqueadores e um Icy Manipulator.
+David, unfortunately, has made good use of this downtime to destroy all your land (mostly thanks to his Demonic Hordes) and heal himself to a rather comfortable life total.	David, infelizmente, aproveitou bem essa pausa para destruir todos os seus terrenos (quase tudo graças aos Demonic Hordes dele) e se curar até um total de vida bem confortável.
+Then last turn, David finally got the edge he needed.	Então, no turno passado, David enfim conseguiu a vantagem de que precisava.
+Flight, Flying Carpet, and a Mesa Pegasus gave him the ability to fly.	Flight, Flying Carpet e um Mesa Pegasus deram a ele a capacidade de voar.
+Festival put off the inevitable for another turn, but since your Icy Manipulator can only take care of one flier and you have nothing else to block with, David has you next turn.	Festival adiou o inevitável por mais um turno, mas, como seu Icy Manipulator só dá conta de um voador e você não tem mais nada para bloquear, David derrota você no próximo turno.
+All seemed lost until you drew a Fork, and then you saw the answer.	Tudo parecia perdido até você comprar um Fork e então enxergar a resposta.
+It's the beginning of your main phase.	É o começo da sua fase principal.
+Finish David off this turn without dying.	Acabe com David neste turno sem morrer.
+Your opponent is Henry.	Seu oponente é Henry.
+He likes Merfolk.	Ele gosta de Tritões.
+Thanks to a Lord of Atlantis and a Phantasmal Terrain, he has been islandwalking his way to victory.	Graças a um Lord of Atlantis e a um Phantasmal Terrain, ele vem usando a travessia de ilha a caminho da vitória.
+You, on the other hand, are playing a card-denial deck that hasn't quite kicked in like it should.	Você, por outro lado, está jogando com um deck de negação de cards que ainda não engrenou como deveria.
+Last turn you used two Visions to check both libraries, and you know that if you could only empty Henry's hand, the tide of the game would turn.	No turno passado, você usou dois Visions para olhar os dois grimórios e sabe que, se conseguisse esvaziar a mão de Henry, a maré do jogo viraria.
+You'd better do it soon, though, because you only have three cards left in your library.	Mas é melhor fazer isso logo, porque restam só três cards no seu grimório.
+(And wouldn't you know it, your Feldon's Cane is the last card!)	(E, claro, seu Feldon's Cane é o último card!)
+Your opponent is Nick.	Seu oponente é Nick.
+He's under the false assumption that he's going to win this duel.	Ele tem a falsa impressão de que vai vencer este duelo.
+Of course, with Circles of Protection for two of your three colors, four blockers, and a Conversion in play, he has plenty of reason to be cocky.	É claro que, com Círculos de Proteção contra duas das suas três cores, quatro bloqueadores e um Conversion em jogo, ele tem bons motivos para estar convencido.
+But then, you draw an Instill Energy and the solution comes to you.	Mas então você compra um Instill Energy e enxerga a solução.
+You're going to take Nick down this turn and you plan to enjoy the look on his face when you do it.	Você vai derrubar Nick neste turno e planeja curtir a cara dele quando fizer isso.
+Your opponent is Truc.	Seu oponente é Truc.
+You are playing the third duel of what has been a grueling match.	Você está jogando o terceiro duelo de uma partida exaustiva.
+You are about to draw the last card in your library (which you know is a Giant Growth), so you realize it is imperative that you defeat Truc this turn.	Você está prestes a comprar o último card do seu grimório (que você sabe ser um Giant Growth), então percebe que é essencial derrotar Truc neste turno.
+Because you've seen his deck throughout the match, you realize that the three cards in his hand must be three of the following five spells (and no more than one of each):	Como viu o deck dele durante a partida, você percebe que os três cards na mão dele só podem ser três destas cinco mágicas (e no máximo uma de cada):
+Blue Elemental Blast, Counterspell, Disenchant, Terror, and Unsummon.	Blue Elemental Blast, Counterspell, Disenchant, Terror e Unsummon.
+It is now the beginning of your upkeep.	Agora é o começo da sua manutenção.
+Find a way to defeat Truc this turn regardless of which three cards he has.	Ache um jeito de derrotar Truc neste turno, sejam quais forem os três cards que ele tem.
+Wild opponent	Oponente selvagem
