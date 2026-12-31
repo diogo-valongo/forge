@@ -66,7 +66,7 @@ public final class InputSelectCardsForConvokeOrImprovise extends InputSelectMany
         sb.append(TextUtil.concatNoSpace("Choose ", cardType, " to tap for ", description, ".\nRemaining mana cost is ", remainingCost.toString()));
 
         if (maxSelectable != null) {
-            sb.append(". You may select up to ").append(chosenCards.size() - maxSelectable).append(" more ").append(cardType).append("(s).");
+            sb.append(". You may select up to ").append(maxSelectable - chosenCards.size()).append(" more ").append(cardType).append("(s).");
         }
         return sb.toString();
     }

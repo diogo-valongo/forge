@@ -400,8 +400,8 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
             return null;
         }
 
-        String announceTitle = "X".equals(announce) ? ability.getParamOrDefault("XAnnounceTitle", announce) :
-                ability.getParamOrDefault("AnnounceTitle", announce);
+        String announceTitle = Lang.getInstance().translateTargetPrompt("X".equals(announce) ? ability.getParamOrDefault("XAnnounceTitle", announce) :
+                ability.getParamOrDefault("AnnounceTitle", announce));
         if (cost != null && cost.isMandatory()) {
             return chooseNumber(ability, localizer.getMessage("lblChooseAnnounceForCard", announceTitle,
                     host.getTranslatedName()), min, max);

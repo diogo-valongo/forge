@@ -2324,3 +2324,516 @@ Blue Elemental Blast, Counterspell, Disenchant, Terror, and Unsummon.	Blue Eleme
 It is now the beginning of your upkeep.	Agora é o começo da sua manutenção.
 Find a way to defeat Truc this turn regardless of which three cards he has.	Ache um jeito de derrotar Truc neste turno, sejam quais forem os três cards que ele tem.
 Wild opponent	Oponente selvagem
+# Choices during a match
+amount of energy to pay	quantidade de energia a pagar
+amount of mana to pay	quantidade de mana a pagar
+Choose one of the exiled cards	Escolha um dos cards exilados
+Select any number of targets to distribute damage to	Escolha qualquer número de alvos para distribuir o dano
+Select target permanent or suspended card.	Escolha uma permanente ou um card suspenso alvo
+Select target Incubator token you control	Escolha uma ficha de Incubadora alvo que você controla
+Would you like to put the land onto the battlefield tapped?	Quer colocar o terreno virado no campo de batalha?
+Choose one to sacrifice	Escolha um para sacrificar
+Select target permanent with a time counter on it or suspended card.	Escolha uma permanente com um marcador de tempo ou um card suspenso alvo
+Select up to one target creature that player or that planeswalker's controller controls	Escolha até uma criatura alvo que aquele jogador ou o controlador daquele planeswalker controla
+Select target non-Wall creature the active player has controlled continuously since the beginning of the turn	Escolha uma criatura alvo que não seja Barreira e que o jogador ativo controla continuamente desde o começo do turno
+Select target creature whose combat damage will be prevented	Escolha uma criatura alvo cujo dano de combate será prevenido
+Choose a creature with the least toughness among creatures your opponents control	Escolha uma criatura com a menor resistência entre as criaturas que seus oponentes controlam
+Choose a creature or planeswalker with the highest mana value among creatures and planeswalkers you control	Escolha uma criatura ou planeswalker com o maior valor de mana entre as criaturas e os planeswalkers que você controla
+Choose one of those creatures to copy	Escolha uma daquelas criaturas para copiar
+Select a third target creature	Escolha uma terceira criatura alvo
+Select target creature {0} is blocking	Escolha uma criatura alvo que {0} está bloqueando
+Choose a creature targeted by this spell	Escolha uma criatura que é alvo desta mágica
+Select target opponent whose turn it is	Escolha o oponente alvo de quem é o turno
+Choose target player who has more life than you and is your opponent	Escolha um oponente alvo que tenha mais vida que você
+amount of life to pay	quantidade de vida a pagar
+Choose target creature to fight the first target	Escolha uma criatura alvo para lutar com o primeiro alvo
+Exile with {0}	Exilar com {0}
+Select two cards to be put into the graveyard of {0}'s controller	Escolha dois cards para colocar no cemitério do controlador de {0}
+Select target creature blocking or being blocked by this creature	Escolha uma criatura alvo que está bloqueando esta criatura ou sendo bloqueada por ela
+You may put a permanent card from among the milled cards into your hand	Você pode colocar na sua mão um card de permanente entre os cards triturados
+Select target creature (+1/+1 counter)	Escolha uma criatura alvo (marcador +1/+1)
+Select target nonland permanent for its owner to put on the top or bottom of their library	Escolha uma permanente alvo que não seja terreno para o dono colocar no topo ou no fundo do grimório
+Select target nonland permanent controlled by opponent of damaging player	Escolha uma permanente alvo que não seja terreno controlada por um oponente do jogador que causou o dano
+Select target land that is snow or could produce {C}	Escolha um terreno alvo que seja da neve ou possa produzir {C}
+Select up to one target creature card with mana value less than or equal to the amount of life you lost	Escolha até um card de criatura alvo com valor de mana menor ou igual à quantidade de vida que você perdeu
+Choose target white enchantment you control that doesn't have cumulative upkeep	Escolha um encantamento branco alvo que você controla e que não tenha manutenção cumulativa
+Select target player (to gain 4 life)	Escolha um jogador alvo (para ganhar 4 pontos de vida)
+Select target player (to sacrifice an attacking creature)	Escolha um jogador alvo (para sacrificar uma criatura atacante)
+Select target creature (for +3/+0)	Escolha uma criatura alvo (para receber +3/+0)
+Select target creature (for first strike)	Escolha uma criatura alvo (para ganhar iniciativa)
+Select target creature with power less than or equal to the number of creatures you control	Escolha uma criatura alvo com poder menor ou igual ao número de criaturas que você controla
+Select up to one target creature (attacks or blocks this combat if able)	Escolha até uma criatura alvo (ataca ou bloqueia neste combate se puder)
+Select up to one target creature (can't attack or block this combat)	Escolha até uma criatura alvo (não pode atacar nem bloquear neste combate)
+Select target creature and up to X other target creatures, where X is the number of Attractions you're visited this turn	Escolha uma criatura alvo e até X outras criaturas alvo, sendo X o número de Atrações que você visitou neste turno
+Select a card to be put into the hand of {0}'s controller	Escolha um card para colocar na mão do controlador de {0}
+Select target nontoken permanent an opponent owns	Escolha uma permanente alvo que não seja ficha e de que um oponente é dono
+Do you want to put one of those creature cards with mana value 4 or less onto the battlefield instead of putting it into your hand?	Quer colocar no campo de batalha um daqueles cards de criatura com valor de mana 4 ou menos em vez de colocá-lo na sua mão?
+Select target exiled card with warp	Escolha um card exilado alvo com distorção
+Choose a permanent you control for damaged player to gain control of	Escolha uma permanente que você controla para o jogador que sofreu o dano ganhar o controle
+Choose a creature, enchantment, or land card from among cards milled this way	Escolha um card de criatura, encantamento ou terreno entre os cards triturados desta forma
+Select target legendary permanent that's an artifact, creature or enchantment.	Escolha uma permanente lendária alvo que seja artefato, criatura ou encantamento
+Select target creature with power greater than or equal to your life total.	Escolha uma criatura alvo com poder maior ou igual ao seu total de vida
+Select target activated ability from an artifact, creature, enchantment, or land.	Escolha uma habilidade ativada alvo de um artefato, criatura, encantamento ou terreno
+Choose an opponent to create treasure tokens and scry 2	Escolha um oponente para criar fichas de Tesouro e usar vidência 2
+Select target player (to draw a card)	Escolha um jogador alvo (para comprar um card)
+Select target player (to gain 5 life)	Escolha um jogador alvo (para ganhar 5 pontos de vida)
+Select target creature (1 -1/-1 counter)	Escolha uma criatura alvo (1 marcador -1/-1)
+Select another target creature (2 -1/-1 counters)	Escolha outra criatura alvo (2 marcadores -1/-1)
+Select a third target creature (3 -1/-1 counters)	Escolha uma terceira criatura alvo (3 marcadores -1/-1)
+Select target creature or legendary spell	Escolha uma mágica de criatura ou mágica lendária alvo
+Select target non-Elf creature an opponent controls with power X or less, where X is the number of lands you control	Escolha uma criatura alvo que não seja Elfo, que um oponente controla, com poder X ou menos, sendo X o número de terrenos que você controla
+Select target nonland, permanent an opponent controls that isn't exactly two colors.	Escolha uma permanente alvo que não seja terreno, que um oponente controla e que não tenha exatamente duas cores
+Choose a card for the hand	Escolha um card para a mão
+Choose a card to be put into the hand of {0}'s controller	Escolha um card para colocar na mão do controlador de {0}
+You may select a permanent card to put on the battlefield with an indestructible counter on it	Você pode escolher um card de permanente para colocar no campo de batalha com um marcador de indestrutível
+Select target up to one target permanent from your graveyard	Escolha até uma permanente alvo do seu cemitério
+Choose two cards not to exile	Escolha dois cards para não exilar
+Choose a card to Manifest	Escolha um card para manifestar
+Choose target instant or sorcery card with mana value equal to the number of coin counters on {0} from your graveyard	Escolha um card de mágica instantânea ou feitiço alvo do seu cemitério com valor de mana igual ao número de marcadores de moeda em {0}
+Select target spell that wasn't cast from its owner's hand	Escolha uma mágica alvo que não foi conjurada da mão do dono
+Put an egg counter on another target creature without an egg counter on it.	Coloque um marcador de ovo em outra criatura alvo sem marcador de ovo
+Choose target permanent you control or suspended card you own	Escolha uma permanente alvo que você controla ou um card suspenso de que você é dono
+Select up to one target Assassin card or card with freerunning from your graveyard	Escolha até um card de Assassino ou card com correr livre alvo do seu cemitério
+Choose a spell with mana value equal to {0}'s intensity	Escolha uma mágica com valor de mana igual à intensidade de {0}
+how many green cards to exile	quantos cards verdes exilar
+Choose target creature with mana value less than X	Escolha uma criatura alvo com valor de mana menor que X
+Select target spell that targets only a single creature	Escolha uma mágica alvo que tenha uma única criatura como alvo
+how many red cards to exile	quantos cards vermelhos exilar
+Select target attraction you control that doesn't have a midway counter on it	Escolha uma Atração alvo que você controla sem marcador de parque
+Select target spell with the same name as a card exiled	Escolha uma mágica alvo com o mesmo nome de um card exilado
+Select targets to distribute damage to	Escolha alvos para distribuir o dano
+how many white cards to exile	quantos cards brancos exilar
+Choose any number of creature cards with total power up to this creature's power	Escolha qualquer número de cards de criatura com poder total até o poder desta criatura
+Select up to two basic land cards and or Desert cards	Escolha até dois cards de terreno básico e/ou cards de Deserto
+how many blue cards to exile	quantos cards azuis exilar
+Select target creature to deal damage	Escolha uma criatura alvo para causar o dano
+Select up to X target artifacts without mana abilities	Escolha até X artefatos alvo sem habilidades de mana
+Select target player to return cards	Escolha um jogador alvo para devolver cards
+Choose up one target creature card in your graveyard	Escolha até um card de criatura alvo no seu cemitério
+For each player, select a target instant or sorcery card from their graveyard.	Para cada jogador, escolha um card de mágica instantânea ou feitiço alvo do cemitério dele
+Cards created by Maelstrom Archangel Avatar	Cards criados pelo Avatar de Maelstrom Archangel
+Select target creature that has an activated ability with Tap in its cost.	Escolha uma criatura alvo que tenha uma habilidade ativada com virar no custo
+Choose a source that shares a color with the exiled card	Escolha uma fonte que compartilhe uma cor com o card exilado
+how many black cards to exile	quantos cards pretos exilar
+Select target creature card in your graveyard with mana value less than or equal to the amount of life you gained this turn	Escolha um card de criatura alvo no seu cemitério com valor de mana menor ou igual à quantidade de vida que você ganhou neste turno
+Do you want to put a +1/+1 counter on each creature you control?	Quer colocar um marcador +1/+1 em cada criatura que você controla?
+Select target red of green spell	Escolha uma mágica vermelha ou verde alvo
+Do you want to create a Treasure token?	Quer criar uma ficha de Tesouro?
+Select target creature that blocked or was blocked by a Zombie this turn	Escolha uma criatura alvo que bloqueou ou foi bloqueada por um Zumbi neste turno
+You may put an artifact card with mana value 2 or 3 from among the milled cards into your hand	Você pode colocar na sua mão um card de artefato com valor de mana 2 ou 3 entre os cards triturados
+Select target creature with power less than the number of cards in your graveyard	Escolha uma criatura alvo com poder menor que o número de cards no seu cemitério
+Do you want to create X 1/1 red Elemental creature tokens with haste?	Quer criar X fichas de criatura Elemental vermelha 1/1 com ímpeto?
+You may select an artifact card from the cards you milled	Você pode escolher um card de artefato entre os cards que você triturou
+Choose target nontoken creature you control that doesn't have the same name as a token you control	Escolha uma criatura alvo que não seja ficha, que você controla e que não tenha o mesmo nome de uma ficha que você controla
+You may put an artifact card from among them into your hand	Você pode colocar na sua mão um card de artefato entre eles
+Select target spell that targets only {0}	Escolha uma mágica alvo que tenha somente {0} como alvo
+Choose one to take 5 damage	Escolha um para sofrer 5 pontos de dano
+Select any number of target instant, sorcery, and/or Tamiyo planeswalker cards in your graveyard	Escolha qualquer número de cards de mágica instantânea, feitiço e/ou planeswalker Tamiyo alvo no seu cemitério
+Select up to one target artifact or land you control that isn't a creature or token	Escolha até um artefato ou terreno alvo que você controla e que não seja criatura nem ficha
+Select target artifact of creature you control	Escolha um artefato ou criatura alvo que você controla
+Do you want to create a token that's a copy of that creature?	Quer criar uma ficha que seja uma cópia daquela criatura?
+Return a card from your graveyard to your hand for each Mines of Moria vote	Devolva um card do seu cemitério para a sua mão para cada voto em Minas de Moria
+How many times do you want repeat this process?	Quantas vezes você quer repetir este processo?
+Do you want to copy the targeted spell?	Quer copiar a mágica alvo?
+Choose a card that was revealed in targeted player's hand	Escolha um card que foi revelado na mão do jogador alvo
+Select two different targets	Escolha dois alvos diferentes
+You may put an artifact or land card from among the milled cards into your hand	Você pode colocar na sua mão um card de artefato ou terreno entre os cards triturados
+Choose two cards to shuffle into opponent's library	Escolha dois cards para embaralhar no grimório do oponente
+Select target creature with the greatest power among creatures on the battlefield	Escolha uma criatura alvo com o maior poder entre as criaturas no campo de batalha
+{0} become a legendary Equipment artifact named Everflame, Heroes' Legacy.	{0} se torna um artefato Equipamento lendário com o nome Everflame, Heroes' Legacy.
+Choose a player with the most life or tied for most life	Escolha um jogador com o maior total de vida ou empatado com o maior
+Select target creature with Flying	Escolha uma criatura alvo com voar
+Select target Spirit, creature with disturb, or enchantment.	Escolha um Espírito, criatura com perturbar ou encantamento alvo
+Select up to one target creature each opponent controls with a rejection counter on it	Escolha até uma criatura alvo que cada oponente controla com um marcador de rejeição
+Select target activated or triggered ability you control from another legendary source that's not a commander	Escolha uma habilidade ativada ou desencadeada alvo que você controla de outra fonte lendária que não seja comandante
+Select two cards for the hand	Escolha dois cards para a mão
+Choose any target cards in your graveyard	Escolha quaisquer cards alvo no seu cemitério
+Select target creature on the battlefield or creature card in a graveyard	Escolha uma criatura no campo de batalha ou um card de criatura em um cemitério alvo
+Select target attacking or blocking Spirit	Escolha um Espírito atacante ou bloqueador alvo
+Select target artifact or creature to polymorph	Escolha um artefato ou criatura alvo para transformar
+Select target Time Lord you control	Escolha um Senhor do Tempo alvo que você controla
+Select target creature that has a fate counter	Escolha uma criatura alvo com um marcador de destino
+Select target creature that has a fate counter on it	Escolha uma criatura alvo com um marcador de destino
+Do you want to draw a card and create a 1/1 white Rabbit creature token?	Quer comprar um card e criar uma ficha de criatura Coelho branca 1/1?
+Put an indestructible counter on up to one target Human.	Coloque um marcador de indestrutível em até um Humano alvo
+Choose target player who controls more creatures than you and is your opponent	Escolha um oponente alvo que controla mais criaturas que você
+Select target creature without an odor counter on it	Escolha uma criatura alvo sem marcador de odor
+Select target artifact with mana value 2 or less (5 or less if kicked)	Escolha um artefato alvo com valor de mana 2 ou menos (5 ou menos se reforçada)
+Creatures chosen by opponent.	Criaturas escolhidas pelo oponente
+Choose target opponent who controls more land than you	Escolha um oponente alvo que controla mais terrenos que você
+Choose target opponent whose graveyard has fewer creature cards in it than you	Escolha um oponente alvo cujo cemitério tem menos cards de criatura que o seu
+Choose target opponent with at least two fewer creature cards in their graveyard than you	Escolha um oponente alvo com pelo menos dois cards de criatura a menos no cemitério que você
+Select up to one target opponent (They can't attack with creatures)	Escolha até um oponente alvo (ele não pode atacar com criaturas)
+Select up to one target opponent (They can't cast creature spells)	Escolha até um oponente alvo (ele não pode conjurar mágicas de criatura)
+Select up to one target opponent (They can't cast noncreature spells)	Escolha até um oponente alvo (ele não pode conjurar mágicas que não sejam de criatura)
+Select target creature you control or creature card in your graveyard	Escolha uma criatura que você controla ou um card de criatura no seu cemitério alvo
+Choose target opponent with more life than you	Escolha um oponente alvo com mais vida que você
+Choose target creature card with mana value equal to the spell's mana value in your graveyard	Escolha um card de criatura alvo no seu cemitério com valor de mana igual ao valor de mana da mágica
+Choose another target creature attacking the same player or planeswalker	Escolha outra criatura alvo que está atacando o mesmo jogador ou planeswalker
+Put that card on the bottom of your library?	Colocar aquele card no fundo do seu grimório?
+Choose target opponent with at least two more cards in hand than you	Escolha um oponente alvo com pelo menos dois cards a mais na mão que você
+Choose an exiled card exiled with {0}	Escolha um card exilado com {0}
+Choose a creature card among the exiled cards to copy	Escolha um card de criatura entre os cards exilados para copiar
+Select a land to put onto the battlefield tapped under an opponent's control	Escolha um terreno para colocar virado no campo de batalha sob o controle de um oponente
+Select two lands to put onto the battlefield tapped under your control	Escolha dois terrenos para colocar virados no campo de batalha sob seu controle
+Select target creature other than the creature tapped	Escolha uma criatura alvo diferente da criatura virada
+Select target loyalty ability of a planeswalker	Escolha uma habilidade de lealdade alvo de um planeswalker
+amount of damage to be dealt	quantidade de dano a causar
+Select target nonbasic land the caster of this spell don't control	Escolha um terreno não básico alvo que o conjurador desta mágica não controla
+Select target creature the caster of this spell don't control	Escolha uma criatura alvo que o conjurador desta mágica não controla
+Choose an opponent to create a 1/1 red Survivor creature token.	Escolha um oponente para criar uma ficha de criatura Sobrevivente vermelha 1/1
+Select target player or planeswalker damaged by shield effect	Escolha um jogador ou planeswalker alvo para sofrer o dano do efeito de escudo
+Select target creature with power less than or equal to the number of Islands you control	Escolha uma criatura alvo com poder menor ou igual ao número de Ilhas que você controla
+Exile with Volatile Chimera	Exilar com Volatile Chimera
+You may choose a creature you control to attach that equipment to	Você pode escolher uma criatura que você controla para anexar aquele equipamento
+Select target creature card with mana value less than or equal to the number of study counters removed	Escolha um card de criatura alvo com valor de mana menor ou igual ao número de marcadores de estudo removidos
+Select target creature (perpetual)	Escolha uma criatura alvo (perpétuo)
+Select target creature (until end of turn)	Escolha uma criatura alvo (até o final do turno)
+Select target permanent nonland permanent an opponent controls with mana value less than or equal to that spell's mana value	Escolha uma permanente alvo que não seja terreno, que um oponente controla, com valor de mana menor ou igual ao valor de mana daquela mágica
+Select target Dragon creature card or Ugin planeswalker card in your graveyard	Escolha um card de criatura Dragão ou card de planeswalker Ugin alvo no seu cemitério
+Select target creature that hasn't been phased out by {0}	Escolha uma criatura alvo que não tenha saído de fase por causa de {0}
+Select target creature with fewer than X +1/+1 counters on it	Escolha uma criatura alvo com menos de X marcadores +1/+1
+Select target player who declared an attacking creature this turn	Escolha um jogador alvo que declarou uma criatura atacante neste turno
+Select target creature with power less than this creature	Escolha uma criatura alvo com poder menor que o desta criatura
+Choose a creature or planeswalker with the greatest mana value among creatures and planeswalkers you control	Escolha uma criatura ou planeswalker com o maior valor de mana entre as criaturas e os planeswalkers que você controla
+Select target non-Bear creature card with mana value less than or equal to this creature's power	Escolha um card de criatura alvo que não seja Urso com valor de mana menor ou igual ao poder desta criatura
+Choose any number of other creatures that spell could target	Escolha qualquer número de outras criaturas que poderiam ser alvo daquela mágica
+Choose a nonland card among the cards exiled (that can't be played)	Escolha um card que não seja terreno entre os cards exilados (que não pode ser jogado)
+Select any number of target attacking creatures controlled by target player's opponents	Escolha qualquer número de criaturas atacantes alvo controladas pelos oponentes do jogador alvo
+Choose target creature with mana value equal to X.	Escolha uma criatura alvo com valor de mana igual a X
+Put an instant, sorcery, or Faerie card from among the milled cards into your hand	Coloque na sua mão um card de mágica instantânea, feitiço ou Fada entre os cards triturados
+Select target creature card in your hand with mana value less or equal to this creatures power	Escolha um card de criatura alvo na sua mão com valor de mana menor ou igual ao poder desta criatura
+Select target nonblack creature that entered since your last turn ended	Escolha uma criatura não preta alvo que entrou desde o final do seu último turno
+Choose a card revealed this way or a card in their graveyard	Escolha um card revelado desta forma ou um card no cemitério dele
+Choose another target permanent card with mana value less than or equal to the number of counters	Escolha outro card de permanente alvo com valor de mana menor ou igual ao número de marcadores
+how many times to pay the additional cost	quantas vezes pagar o custo adicional
+Choose any number of cards with total mana value X or less from your graveyard to your hand, where X is the total of those results	Escolha qualquer número de cards com valor de mana total X ou menos do seu cemitério para a sua mão, sendo X o total daqueles resultados
+Choose a card to put into hand. If it's a land, you may put it onto the battlefield tapped instead.	Escolha um card para colocar na mão. Se for um terreno, você pode colocá-lo virado no campo de batalha em vez disso.
+Select up go one target creature an opponent controls	Escolha até uma criatura alvo que um oponente controla
+Select target permanent in their graveyard	Escolha uma permanente alvo no cemitério dele
+Select target noncreature nonland card from a graveyard with mana value less then Narset's power	Escolha um card alvo que não seja criatura nem terreno de um cemitério com valor de mana menor que o poder de Narset
+Select target spell or ability that targets a permanent you control	Escolha uma mágica ou habilidade alvo que tenha como alvo uma permanente que você controla
+Select target nonland permanent you control (move counters)	Escolha uma permanente alvo que não seja terreno que você controla (mover marcadores)
+Select target nonland permanent you control (remove counters)	Escolha uma permanente alvo que não seja terreno que você controla (remover marcadores)
+Choose a face-down permanent you control to turn face up	Escolha uma permanente com a face para baixo que você controla para virar com a face para cima
+Select target opponent, creature an opponent controls, or planeswalker an opponent controls	Escolha um oponente, criatura que um oponente controla ou planeswalker que um oponente controla como alvo
+Select target opponent to draw a card and create a Treasure token	Escolha um oponente alvo para comprar um card e criar uma ficha de Tesouro
+Select target creature with power less than or equal to the number of creatures in its controller's graveyard.	Escolha uma criatura alvo com poder menor ou igual ao número de criaturas no cemitério do controlador dela
+Would you like to put the permanent onto the battlefield?	Quer colocar a permanente no campo de batalha?
+Select target creature or planeswalker that's green or white	Escolha uma criatura ou planeswalker alvo verde ou branca
+Select target creature you control with toxic	Escolha uma criatura alvo que você controla com tóxico
+Select target nonland permanent with the lowest mana value.	Escolha uma permanente alvo que não seja terreno com o menor valor de mana
+Do you want to create two tapped Treasure tokens?	Quer criar duas fichas de Tesouro viradas?
+Choose a source	Escolha uma fonte
+Select any number of target players other than the enchanted player	Escolha qualquer número de jogadores alvo diferentes do jogador encantado
+Select target instant or sorcery card with mana cost 3 or less	Escolha um card de mágica instantânea ou feitiço alvo com custo de mana 3 ou menos
+Select any number of target creatures controlled by different players	Escolha qualquer número de criaturas alvo controladas por jogadores diferentes
+Select any number of target tapped creatures with different controllers	Escolha qualquer número de criaturas viradas alvo com controladores diferentes
+Do you want discard this card?	Quer descartar este card?
+Choose a player to attach this Curse to	Escolha um jogador para anexar esta Maldição
+Choose a creature to put a deathtouch counter on	Escolha uma criatura para colocar um marcador de toque mortífero
+Choose a creature to put a menace counter on	Escolha uma criatura para colocar um marcador de ameaçar
+Select target player to discard their hand and draw	Escolha um jogador alvo para descartar a mão e comprar
+Choose a Dragon for {0}	Escolha um Dragão para {0}
+Select target spell that targets only a single permanent or player	Escolha uma mágica alvo que tenha como alvo uma única permanente ou jogador
+Select another target to redirect the damage to	Escolha outro alvo para onde redirecionar o dano
+Select target creature with total power and toughness 5 or less	Escolha uma criatura alvo com poder e resistência totais 5 ou menos
+Target a player to lose 5 life	Escolha um jogador alvo para perder 5 pontos de vida
+Select target creature defending player control	Escolha uma criatura alvo que o jogador defensor controla
+Select target planeswalker that was activated this turn or tapped creature	Escolha um planeswalker que foi ativado neste turno ou uma criatura virada alvo
+Choose an artifact card with mana value less than or equal to that damage	Escolha um card de artefato com valor de mana menor ou igual àquele dano
+Select target creature you control to flicker	Escolha uma criatura alvo que você controla para exilar e devolver
+Do you want {0} to get -3/-3?	Quer que {0} receba -3/-3?
+Do you want {0} to get +3/+3?	Quer que {0} receba +3/+3?
+Choose target artifact or creature card in an opponent's graveyard that was put there from their library this turn	Escolha um card de artefato ou criatura alvo no cemitério de um oponente colocado ali do grimório dele neste turno
+Select target creature you cast this turn	Escolha uma criatura alvo que você conjurou neste turno
+Select another target to deal 2 damage to	Escolha outro alvo para sofrer 2 de dano
+Select another target to deal 3 damage to	Escolha outro alvo para sofrer 3 de dano
+Select up to one other target creature card with lesser toughness from your graveyard to return to your hand	Escolha até um outro card de criatura alvo com resistência menor do seu cemitério para devolver à sua mão
+Chosen creatures. They will be destroyed.	Criaturas escolhidas. Elas serão destruídas.
+Select target creatures to move +1/+1 counter	Escolha criaturas alvo para mover um marcador +1/+1
+Choose target permanent you own but don't control	Escolha uma permanente alvo de que você é dono mas não controla
+mana value of Equipment to unattach	valor de mana do Equipamento a desanexar
+Choose target artifact, enchantment, or legendary card in your graveyard	Escolha um card de artefato, encantamento ou card lendário alvo no seu cemitério
+Select target artifact (1 charge counter)	Escolha um artefato alvo (1 marcador de carga)
+Select target artifact (2 charge counters)	Escolha um artefato alvo (2 marcadores de carga)
+Select target creature controlled by the targeted opponent	Escolha uma criatura alvo controlada pelo oponente alvo
+Select target player to discard all the cards in their hand, then seek that many nonland cards	Escolha um jogador alvo para descartar todos os cards da mão e depois procurar a mesma quantidade de cards que não sejam terreno
+Select target player to deal 2 damage to and create two Treasures	Escolha um jogador alvo para sofrer 2 de dano e criar dois Tesouros
+Select target player to have each creature they control dealt 2 damage and perpetually get +2/+0	Escolha um jogador alvo para que cada criatura que ele controla sofra 2 de dano e receba +2/+0 perpetuamente
+number of creatures to sacrifice	número de criaturas a sacrificar
+Choose another target permanent to copy until your next turn	Escolha outra permanente alvo para copiar até seu próximo turno
+Select target creature you control that doesn't have a +1/+1 counter on it	Escolha uma criatura alvo que você controla sem marcador +1/+1
+Select target player other than the owner	Escolha um jogador alvo que não seja o dono
+Select target flying creature.	Escolha uma criatura alvo com voar
+Choose target creature with Infect in your graveyard.	Escolha uma criatura alvo com infectar no seu cemitério
+Choose one to exile	Escolha um para exilar
+Select target permanent you neither own nor control	Escolha uma permanente alvo de que você não é dono nem controla
+Select another target permanent not named Clever Conjurer	Escolha outra permanente alvo que não se chame Clever Conjurer
+Select up to one other target creature with the same name as this creature	Escolha até uma outra criatura alvo com o mesmo nome desta criatura
+Select target creature that isn't of the chosen type	Escolha uma criatura alvo que não seja do tipo escolhido
+Select any number of Aura cards that were attached to it	Escolha qualquer número de cards de Aura que estavam anexados a ela
+Randomly chosen permanent to be destroyed	Permanente escolhida aleatoriamente para ser destruída
+Select target attacking Vampire that isn't a Demon	Escolha um Vampiro atacante alvo que não seja Demônio
+Tap target creature with power less than or equal to the highest number you noted for cards named Custodi Peacekeeper.	Vire uma criatura alvo com poder menor ou igual ao maior número que você anotou para cards com o nome Custodi Peacekeeper
+Select target creature you control with a power and toughness sticker on it	Escolha uma criatura alvo que você controla com um adesivo de poder e resistência
+Choose an player with lowest life total	Escolha um jogador com o menor total de vida
+Select target creature with mana value less or equal to the number of Plains you control	Escolha uma criatura alvo com valor de mana menor ou igual ao número de Planícies que você controla
+Choose a card other than a basic land card to ban	Escolha um card que não seja terreno básico para banir
+any amount of red mana to pay	qualquer quantidade de mana vermelho a pagar
+Choose one or two target creature cards each with mana value 3 or less in your graveyard	Escolha um ou dois cards de criatura alvo, cada um com valor de mana 3 ou menos, no seu cemitério
+Select target creature with power less than or equal to the number of treasure counters on {0}	Escolha uma criatura alvo com poder menor ou igual ao número de marcadores de tesouro em {0}
+Choose amount of energy to pay	Escolha a quantidade de energia a pagar
+Select target player to receive zombie token	Escolha um jogador alvo para receber a ficha de Zumbi
+Pick 1 on the top of library	Escolha 1 no topo do grimório
+Select target creature card from an opponents graveyard that was put there from the battlefield this turn	Escolha um card de criatura alvo do cemitério de um oponente colocado ali do campo de batalha neste turno
+Select target player (to gain 3 life)	Escolha um jogador alvo (para ganhar 3 pontos de vida)
+number of cards in your graveyard to exile	número de cards no seu cemitério a exilar
+any number of creatures to target	qualquer número de criaturas como alvo
+Choose a creature you control to attach an Equipment to	Escolha uma criatura que você controla para anexar um Equipamento
+Choose an equipment to attach to this creature	Escolha um Equipamento para anexar a esta criatura
+Select target non-Elf creature whose power and toughness aren't equal.	Escolha uma criatura alvo que não seja Elfo com poder diferente da resistência
+Return a creature or planeswalker card milled this way to your hand	Devolva à sua mão um card de criatura ou planeswalker triturado desta forma
+Select two cards for the graveyard	Escolha dois cards para o cemitério
+Put an infection counter on target creature defending player controls	Coloque um marcador de infecção em uma criatura alvo que o jogador defensor controla
+Select target nonlegendary creature an opponent controls with power less than or equal to the amassed Army's power	Escolha uma criatura não lendária alvo que um oponente controla com poder menor ou igual ao do Exército reunido
+Choose up to one target card in any graveyard that has been discarded or put there from a library this turn	Escolha até um card alvo em qualquer cemitério que tenha sido descartado ou colocado ali de um grimório neste turno
+Choose a player to put two +1/+1 counters on a creature they control	Escolha um jogador para colocar dois marcadores +1/+1 em uma criatura que ele controla
+Select target creature an opponent controls with power less than or equal to the number of Warriors you control	Escolha uma criatura alvo que um oponente controla com poder menor ou igual ao número de Guerreiros que você controla
+Select target creature blocked by target Wall this turn to put counters on	Escolha uma criatura alvo bloqueada pela Barreira alvo neste turno para colocar marcadores
+Select which target opponent's creatures to count	Escolha qual oponente alvo terá as criaturas contadas
+Choose an equipment to attach to this token	Escolha um Equipamento para anexar a esta ficha
+Select target permanent to remove auras	Escolha uma permanente alvo para remover as Auras
+Reveal a card from your hand or the top of your library	Revele um card da sua mão ou do topo do seu grimório
+Select target permanent to attach Mask Token	Escolha uma permanente alvo para anexar a ficha de Máscara
+Select target attacking	Escolha um atacante alvo
+You may put an Elf or land card from among the milled cards into your hand	Você pode colocar na sua mão um card de Elfo ou terreno entre os cards triturados
+Select two cards to shuffle into the library	Escolha dois cards para embaralhar no grimório
+Select target spell if it was kicked	Escolha uma mágica alvo que tenha sido reforçada
+Select target player to gain control of all of their creatures	Escolha um jogador alvo para ganhar o controle de todas as criaturas dele
+how many creatures to tap	quantas criaturas virar
+Select target Aura attached to a creature or land	Escolha uma Aura alvo anexada a uma criatura ou terreno
+Choose an exiled land card this player owns	Escolha um card de terreno exilado de que este jogador é dono
+Select permanent card with mana value less than or equal to the sacrificed creature's mana value	Escolha um card de permanente com valor de mana menor ou igual ao da criatura sacrificada
+Select target Elvish Impersonators	Escolha um Elvish Impersonators alvo
+Select up to twice X target cards in graveyards	Escolha até duas vezes X cards alvo em cemitérios
+You may select a Saga card and/or a land card.	Você pode escolher um card de Saga e/ou um card de terreno
+Select target creature you control with toughness less than {0}'s power	Escolha uma criatura alvo que você controla com resistência menor que o poder de {0}
+Choose a Merfolk card or a land card	Escolha um card de Tritão ou um card de terreno
+Select any target to prevent damage	Escolha qualquer alvo para prevenir o dano
+Select target with power less than or equal to the number of +1/+1 counters removed this way	Escolha um alvo com poder menor ou igual ao número de marcadores +1/+1 removidos desta forma
+Select up to target instant or sorcery spell from any graveyard	Escolha até uma mágica instantânea ou feitiço alvo de qualquer cemitério
+Choose target instant or sorcery card in your graveyard or exiled card with flashback you own	Escolha um card de mágica instantânea ou feitiço no seu cemitério ou um card exilado com recapitular de que você é dono como alvo
+Select target nonland permanent an opponent controls with mana value less than or equal to the number of colors of mana spent to cast this creature	Escolha uma permanente alvo que não seja terreno, que um oponente controla, com valor de mana menor ou igual ao número de cores de mana gastas para conjurar esta criatura
+Select target creature an opponent control	Escolha uma criatura alvo que um oponente controla
+You may select a creature card and/or a land card.	Você pode escolher um card de criatura e/ou um card de terreno
+Choose a creature card in your hand or a creature you control	Escolha um card de criatura na sua mão ou uma criatura que você controla
+You may exile a creature card from among the cards milled this way.	Você pode exilar um card de criatura entre os cards triturados desta forma
+Select target creature it's blocking	Escolha uma criatura alvo que ela está bloqueando
+Choose half the creatures (rounded up) target player controls	Escolha metade das criaturas (arredondada para cima) que o jogador alvo controla
+Select target spell that's the second spell cast this turn	Escolha uma mágica alvo que seja a segunda conjurada neste turno
+Select target creature card with mana value less than or equal to this creature's power in your graveyard	Escolha um card de criatura alvo no seu cemitério com valor de mana menor ou igual ao poder desta criatura
+Select target player to have each creature they control gain lifelink	Escolha um jogador alvo para que cada criatura que ele controla ganhe vínculo com a vida
+Select up to one target equipment to attach to {0}	Escolha até um Equipamento alvo para anexar a {0}
+Select target second artifact you control	Escolha um segundo artefato alvo que você controla
+Select target card you own in exile that has an Adventure	Escolha um card alvo de que você é dono no exílio que tenha uma Aventura
+Select target card you don't own in exile that has an Adventure	Escolha um card alvo de que você não é dono no exílio que tenha uma Aventura
+Select target creature that player or that planeswalker's controller controls	Escolha uma criatura alvo que aquele jogador ou o controlador daquele planeswalker controla
+Select target artifact card with mana value less than X	Escolha um card de artefato alvo com valor de mana menor que X
+Select target spell or ability that targets only {0}	Escolha uma mágica ou habilidade alvo que tenha somente {0} como alvo
+Select one or more creature cards from your graveyard	Escolha um ou mais cards de criatura do seu cemitério
+Select target creature card with lesser power than {0} in your hand	Escolha um card de criatura alvo na sua mão com poder menor que o de {0}
+Select target Select creature you control	Escolha uma criatura alvo que você controla
+Choose an Incubator token you control	Escolha uma ficha de Incubadora que você controla
+Select target creature whose controller controls an Island	Escolha uma criatura alvo cujo controlador controla uma Ilha
+Choose target creature card with mana value X plus 1 in your graveyard	Escolha um card de criatura alvo com valor de mana X mais 1 no seu cemitério
+Select up to one other target creature from the battlefield or creature card from a graveyard	Escolha até uma outra criatura do campo de batalha ou card de criatura de um cemitério como alvo
+Choose this card and/or any number of commanders to distribute counters to	Escolha este card e/ou qualquer número de comandantes para distribuir os marcadores
+Would you like to conjure a duplicate of the targeted card into the top five cards of your library ?	Quer conjurar uma duplicata do card alvo entre os cinco cards do topo do seu grimório?
+Select target player to create a 2/1 white and black inkling creature token with flying	Escolha um jogador alvo para criar uma ficha de criatura Inkling branca e preta 2/1 com voar
+Select target player to put a +1/+1 counter on each creature they control	Escolha um jogador alvo para colocar um marcador +1/+1 em cada criatura que ele controla
+Select target spell with mana value less than or equal to the number of Faeries you control	Escolha uma mágica alvo com valor de mana menor ou igual ao número de Fadas que você controla
+Select up to one other target nontoken you control	Escolha até uma outra permanente alvo que não seja ficha que você controla
+Select target nonland card in exile that was put there from your graveyard this turn	Escolha um card alvo que não seja terreno no exílio colocado ali do seu cemitério neste turno
+Select target aura to move	Escolha uma Aura alvo para mover
+Select a card to put onto the graveyard	Escolha um card para colocar no cemitério
+Choose an opponent whose top library card to exile	Escolha um oponente para exilar o card do topo do grimório dele
+Select a card exiled with {0} that shares a name with the played card	Escolha um card exilado com {0} que tenha o mesmo nome do card jogado
+Select target non-outlaw creature. (Assassins, Mercenaries, Pirates, Rogues, and Warlocks are outlaws. Everyone else is fair game.)	Escolha uma criatura alvo que não seja fora da lei. (Assassinos, Mercenários, Piratas, Ladinos e Bruxos são fora da lei. Todos os outros valem.)
+Choose target legendary permanent card not named Staff of Eden, Vault's Key in a graveyard	Escolha um card de permanente lendária alvo que não se chame Staff of Eden, Vault's Key em um cemitério
+Have them put the card into their graveyard?	Fazer com que coloque o card no cemitério?
+Select target player to have each creature they control gain trample	Escolha um jogador alvo para que cada criatura que ele controla ganhe atropelar
+Select target opponent to have each creature they control dealt 1 damage	Escolha um oponente alvo para que cada criatura que ele controla sofra 1 de dano
+Select target creatures or other planeswalkers	Escolha criaturas ou outros planeswalkers alvo
+Select target creature an opponent controls with power less than or equal to the number of Warriors and Equipment you control	Escolha uma criatura alvo que um oponente controla com poder menor ou igual ao número de Guerreiros e Equipamentos que você controla
+Do you want to create a Sanctum?	Quer criar um Sanctum?
+Choose target enchantment you control that doesn't have the same name as another permanent you control.	Escolha um encantamento alvo que você controla e que não tenha o mesmo nome de outra permanente que você controla
+Select target creature that blocked or was blocked by a legendary creature this turn	Escolha uma criatura alvo que bloqueou ou foi bloqueada por uma criatura lendária neste turno
+Select target player to gain control of forest	Escolha um jogador alvo para ganhar o controle da Floresta
+Select target attacking or blocking creature with Flying	Escolha uma criatura atacante ou bloqueadora alvo com voar
+Put all creature cards into your hand?	Colocar todos os cards de criatura na sua mão?
+Put all land cards into your hand?	Colocar todos os cards de terreno na sua mão?
+Select up to three target creatures and/or other planeswalkers	Escolha até três criaturas e/ou outros planeswalkers alvo
+Select target artifact or enchantment an opponent controls with mana value less than or equal to the amount of excess damage	Escolha um artefato ou encantamento alvo que um oponente controla com valor de mana menor ou igual à quantidade de dano excedente
+Select target opponent, creature an opponent controls, or planeswalker an opponent controls.	Escolha um oponente, criatura que um oponente controla ou planeswalker que um oponente controla como alvo
+Do you want {0} to gain reach?	Quer que {0} ganhe alcance?
+Select permanent card with mana value less than or equal to the number of lands you control	Escolha um card de permanente com valor de mana menor ou igual ao número de terrenos que você controla
+Select a card in your hand to exile with a number of time counters equal to its mana value	Escolha um card na sua mão para exilar com um número de marcadores de tempo igual ao valor de mana dele
+Select target silver-bordered permanent	Escolha uma permanente alvo de borda prateada
+Select target creature to entrance	Escolha uma criatura alvo para encantar
+Select target artifact creature to block this creature	Escolha uma criatura artefato alvo para bloquear esta criatura
+Choose a party creature card in your hand	Escolha um card de criatura do grupo na sua mão
+Select any number of target creature cards in your graveyard with different mana value X or less	Escolha qualquer número de cards de criatura alvo no seu cemitério com valores de mana diferentes, X ou menos
+Select target creature that will have all damage dealt to it prevented	Escolha uma criatura alvo que terá prevenido todo o dano que sofreria
+Choose a creature you control to attach the Equipment to	Escolha uma criatura que você controla para anexar o Equipamento
+Choose target opponent to lose life equal to the amount of life they lost this turn	Escolha um oponente alvo para perder uma quantidade de pontos de vida igual à que ele perdeu neste turno
+Select target player to be able to target {0}	Escolha um jogador alvo que poderá ter {0} como alvo
+You may select a Plains card or a creature card with mana value 3 or less	Você pode escolher um card de Planície ou um card de criatura com valor de mana 3 ou menos
+Select targets to prevent damage to	Escolha alvos para prevenir o dano
+Select up to another target creature or spell	Escolha até uma outra criatura ou mágica alvo
+Choose up to X other target creatures from the battlefield and/or creature cards from graveyards	Escolha até X outras criaturas do campo de batalha e/ou cards de criatura de cemitérios como alvo
+Select target nonland permanent an opponent controls with mana value less or equal to the discarded card	Escolha uma permanente alvo que não seja terreno, que um oponente controla, com valor de mana menor ou igual ao do card descartado
+You may choose an Equipment to unattach from that creature	Você pode escolher um Equipamento para desanexar daquela criatura
+Select target creature controlled by a player who was dealt damage by three or more Pirates this turn	Escolha uma criatura alvo controlada por um jogador que sofreu dano de três ou mais Piratas neste turno
+Select up to one target spell (to counter)	Escolha até uma mágica alvo (para anular)
+Choose up to two Plains for each creature tapped	Escolha até duas Planícies para cada criatura virada
+Select target attacking or blocking Dragon	Escolha um Dragão atacante ou bloqueador alvo
+Select target exiled card with flashback you own	Escolha um card exilado alvo com recapitular de que você é dono
+Choose a card to put on your opponent's battlefield	Escolha um card para colocar no campo de batalha do seu oponente
+Select a creature card in the graveyard of that creature's owner	Escolha um card de criatura no cemitério do dono daquela criatura
+Select at least one but no more than two target artifacts or enchantments	Escolha um ou dois artefatos ou encantamentos alvo
+Choose target instant or sorcery spell that targets only a single permanent or player	Escolha uma mágica instantânea ou feitiço alvo que tenha como alvo uma única permanente ou jogador
+Select target spell or ability that targets a single permanent or player	Escolha uma mágica ou habilidade alvo que tenha como alvo uma única permanente ou jogador
+You may put a card with X in its mana cost from among them into your hand	Você pode colocar na sua mão um card com X no custo de mana entre eles
+Choose target artifact,enchantment or planeswalker card in your graveyard	Escolha um card de artefato, encantamento ou planeswalker alvo no seu cemitério
+Select target artifact card with mana value equal or less than the amount of life you gained this turn from your graveyard	Escolha um card de artefato alvo do seu cemitério com valor de mana menor ou igual à quantidade de vida que você ganhou neste turno
+You may put a card from among them into your hand	Você pode colocar na sua mão um card entre eles
+Select a land card in targeted opponent's graveyard	Escolha um card de terreno no cemitério do oponente alvo
+Select target creature or planeswalker that's green or blue	Escolha uma criatura ou planeswalker alvo verde ou azul
+Select target artifact or enchantment defending player control	Escolha um artefato ou encantamento alvo que o jogador defensor controla
+Choose a creature with a different mana value	Escolha uma criatura com um valor de mana diferente
+Choose a creature card in your hand without blitz	Escolha um card de criatura na sua mão sem blitz
+Select target creature card with no abilities in your graveyard	Escolha um card de criatura alvo sem habilidades no seu cemitério
+Choose a creature to be stolen	Escolha uma criatura para ser roubada
+Select target spell with a single target targeting you	Escolha uma mágica alvo que tenha você como único alvo
+Discard how many cards?	Descartar quantos cards?
+Choose a nonland permanent you own for the second art sticker	Escolha uma permanente que não seja terreno de que você é dono para o segundo adesivo de arte
+Select target permanent to move counters from then target permanent to move counters to	Escolha uma permanente alvo de onde mover os marcadores e depois uma permanente alvo para onde movê-los
+Choose one creature to keep untapped	Escolha uma criatura para manter desvirada
+Select target planeswalker that player controls or battle that player protects	Escolha um planeswalker que aquele jogador controla ou batalha que aquele jogador protege como alvo
+Select target spell that targets only a player	Escolha uma mágica alvo que tenha somente um jogador como alvo
+Select target player who lost life this turn	Escolha um jogador alvo que perdeu vida neste turno
+Select target land with an activated ability that isn't a mana ability	Escolha um terreno alvo com uma habilidade ativada que não seja de mana
+Choose target triggered ability from a Shark source	Escolha uma habilidade desencadeada alvo de uma fonte Tubarão
+Select target creature with the greatest power among creatures your opponents control	Escolha uma criatura alvo com o maior poder entre as criaturas que seus oponentes controlam
+Have them put the card in their hand?	Fazer com que coloque o card na mão?
+Choose another target creature to fight the first target creature	Escolha outra criatura alvo para lutar com a primeira criatura alvo
+Select target player to sacrifice an enchantment	Escolha um jogador alvo para sacrificar um encantamento
+Select target creature to put a +1/+1 counter on	Escolha uma criatura alvo para colocar um marcador +1/+1
+Select target creature or planeswalker that's black or red	Escolha uma criatura ou planeswalker alvo preta ou vermelha
+Select target Dalek you control	Escolha um Dalek alvo que você controla
+Select target token you control not named Dutiful Replicator	Escolha uma ficha alvo que você controla e que não se chame Dutiful Replicator
+Select target spell with mana value less than or equal to the number of cards in its controller's graveyard.	Escolha uma mágica alvo com valor de mana menor ou igual ao número de cards no cemitério do controlador dela
+Select target creature with mana value less than or equal to the number of cards in its controller's graveyard.	Escolha uma criatura alvo com valor de mana menor ou igual ao número de cards no cemitério do controlador dela
+Select up to one target permanent with an even mana value each opponent controls	Escolha até uma permanente alvo com valor de mana par que cada oponente controla
+Select target spell that is targeting you	Escolha uma mágica alvo que tenha você como alvo
+Select one or two targets to distribute damage to	Escolha um ou dois alvos para distribuir o dano
+You may put an artifact, creature, or land card from among the milled cards into your hand	Você pode colocar na sua mão um card de artefato, criatura ou terreno entre os cards triturados
+Choose an exiled card an opponent owns with a void counter on it	Escolha um card exilado de que um oponente é dono com um marcador de vazio
+Choose target nonland permanent not named Detention Sphere	Escolha uma permanente alvo que não seja terreno e que não se chame Detention Sphere
+Select target creature with mana value less than or equal to the number of counters among permanents you control	Escolha uma criatura alvo com valor de mana menor ou igual ao número de marcadores entre as permanentes que você controla
+Select target permanent an opponent controls that shares a card type with it	Escolha uma permanente alvo que um oponente controla que compartilhe um tipo de card com ela
+Select target Treasure you control	Escolha um Tesouro alvo que você controla
+Choose one of the cards that entered the battlefield	Escolha um dos cards que entraram no campo de batalha
+Select target instant or sorcery card in attacked player's graveyard	Escolha um card de mágica instantânea ou feitiço alvo no cemitério do jogador atacado
+Select target opponent to make sacrifices	Escolha um oponente alvo para fazer os sacrifícios
+Select target land to become forest	Escolha um terreno alvo para se tornar Floresta
+Select target creature current opponent controls	Escolha uma criatura alvo que o oponente atual controla
+Return {0} from graveyard to battlefield under their owners' control?	Devolver {0} do cemitério para o campo de batalha sob o controle dos donos?
+Choose up to two nonland permanents you control to return to their owner's hand	Escolha até duas permanentes que não sejam terreno que você controla para devolver à mão do dono
+Clone your other creatures with revealed?	Clonar suas outras criaturas com a revelada?
+Select target player to NOT create a token	Escolha um jogador alvo para NÃO criar uma ficha
+Choose a land for {0}'s controller to sacrifice	Escolha um terreno para o controlador de {0} sacrificar
+Select target Spacecraft or Planet you control	Escolha uma Espaçonave ou Planeta alvo que você controla
+Select target spell with the chosen name	Escolha uma mágica alvo com o nome escolhido
+Select target suspected creature you control	Escolha uma criatura suspeita alvo que você controla
+Choose an offer	Escolha uma oferta
+Choose a condition	Escolha uma condição
+Select target player to draw cards	Escolha um jogador alvo para comprar cards
+Select target player to mill cards	Escolha um jogador alvo para triturar cards
+Select target attacking or blocking creature whose controller controls an Island	Escolha uma criatura atacante ou bloqueadora alvo cujo controlador controla uma Ilha
+Choose a creature to exchange text boxes with	Escolha uma criatura para trocar as caixas de texto
+Select another target creature to be dealt damage	Escolha outra criatura alvo para sofrer o dano
+Select target non-green creature.	Escolha uma criatura não verde alvo
+Select target creature card in your graveyard that's an artifact or that has mana value 3 or less	Escolha um card de criatura alvo no seu cemitério que seja artefato ou tenha valor de mana 3 ou menos
+Select target artifact card in a graveyard or artifact on the battlefield	Escolha um card de artefato em um cemitério ou um artefato no campo de batalha como alvo
+Select target creature with mana value less than or equal to the number of Vampires you control	Escolha uma criatura alvo com valor de mana menor ou igual ao número de Vampiros que você controla
+Select target player to draw two cards, then discard a card	Escolha um jogador alvo para comprar dois cards e depois descartar um card
+select target player to discard a card	Escolha um jogador alvo para descartar um card
+Select target legendary or Rat card from your graveyard	Escolha um card lendário ou card de Rato alvo do seu cemitério
+You may select any number of legendary and/or enchantment cards.	Você pode escolher qualquer número de cards lendários e/ou de encantamento
+Select target monocolored instant or sorcery card	Escolha um card monocolorido de mágica instantânea ou feitiço alvo
+Select target instant spell, sorcery spell, activated ability, or triggered ability	Escolha uma mágica instantânea, feitiço, habilidade ativada ou habilidade desencadeada alvo
+Counter target sorcery spell	Anule um feitiço alvo
+Select target creature or sorcery spell	Escolha uma mágica de criatura ou um feitiço alvo
+Select target tapped Merfolk or Kithkin creature	Escolha uma criatura Tritão ou Kithkin virada alvo
+Select target Elf or Soldier creature	Escolha uma criatura Elfo ou Soldado alvo
+Select target attacking Cleric, Rogue, Warrior, or Wizard	Escolha um Clérigo, Ladino, Guerreiro ou Mago atacante alvo
+Select target outlaw card from your graveyard	Escolha um card de fora da lei alvo do seu cemitério
+Mountain card or a red card	um card de Montanha ou um card vermelho
+artifact or another creature	um artefato ou outra criatura
+land with a trap counter on it	um terreno com um marcador de armadilha
+non-Lair land	um terreno que não seja Covil
+suspected creature	uma criatura suspeita
+targeted nonland permanent	a permanente alvo que não seja terreno
+other	outro
+Targeted:	Alvos escolhidos:
+Parent Targeted:{0}	Alvos já escolhidos: {0}
+{0} (must share a card type)	{0} (devem compartilhar um tipo de card)
+Choose an opponent to promise a gift	Escolha um oponente para prometer um presente
+{0} trying to cast ({1}) How much would you like to help pay for Assist? (Max: {2})	{0} quer conjurar ({1}) Com quanto você quer ajudar a pagar pela assistência? (Máximo: {2})
+Paying for assist	Pagando pela assistência
+Cumulative upkeep for {0}	Manutenção cumulativa de {0}
+View Next	Ver a próxima
+Accept Hand	Aceitar a mão
+Select the currently viewed hand to start the game with.	Escolha a mão que você está vendo para começar o jogo.
+The other {0} hand(s) will be shuffled into your library.	As outras mãos ({0}) serão embaralhadas no seu grimório.
+Choose artifact or creature to tap for {0}.	Escolha um artefato ou criatura para virar por {0}.
+Choose creature to tap for {0}.	Escolha uma criatura para virar por {0}.
+Choose artifact to tap for {0}.	Escolha um artefato para virar por {0}.
+Waterbend	dobrar água
+Convoke	convocar
+Improvise	improvisar
+Remaining mana cost is {0}	Custo de mana restante: {0}
+You may select up to {0} more artifact or creature(s).	Você pode escolher mais {0} artefato(s) ou criatura(s).
+You may select up to {0} more creature(s).	Você pode escolher mais {0} criatura(s).
+You may select up to {0} more artifact(s).	Você pode escolher mais {0} artefato(s).
+Convoke {0}  for which color?	Convocar com {0} para qual cor?
+The colors provided by {0} you've chosen cannot be used to pay the manacost of {1}	As cores de {0} não podem pagar o custo de mana {1}
+Select a target on the stack ({0} more)	Escolha um alvo na pilha (faltam {0})
+Cannot target this card (Shroud? Protection? Restrictions).	Este card não pode ser alvo (manto, proteção ou restrição).
+Cannot target this card (should not share a creature type)	Este card não pode ser alvo (não deve compartilhar um tipo de criatura)
+Cannot target this card (should share a creature type)	Este card não pode ser alvo (deve compartilhar um tipo de criatura)
+Cannot target this card (should share a Card type)	Este card não pode ser alvo (deve compartilhar um tipo de card)
+Cannot target this card (mana value limit exceeded)	Este card não pode ser alvo (passa do limite de valor de mana)
+Cannot target this card (power limit exceeded)	Este card não pode ser alvo (passa do limite de poder)
+Cannot target this card (must have same controller)	Este card não pode ser alvo (deve ter o mesmo controlador)
+Cannot target this card (must have different controllers)	Este card não pode ser alvo (deve ter outro controlador)
+Cannot target this card (must have equal toughness)	Este card não pode ser alvo (deve ter a mesma resistência)
+Cannot target this card (must have different mana values)	Este card não pode ser alvo (deve ter outro valor de mana)
+Cannot target this card (must have different names)	Este card não pode ser alvo (deve ter outro nome)
+The selected card is not {0}.	O card escolhido não serve como alvo.
+Cannot target this player	Este jogador não pode ser alvo
+already lost.	já perdeu o jogo.
+Cannot enchant this player (Hexproof? Protection? Restrictions?).	Este jogador não pode ser encantado (resistência a magia, proteção ou restrição).
+Cannot target this player (Hexproof? Protection? Restrictions?).	Este jogador não pode ser alvo (resistência a magia, proteção ou restrição).
+Distribute how much to {0}	Quanto distribuir para {0}
+Select how much damage to deal to {0}	Escolha quanto dano causar a {0}
+Select how much damage to prevent to {0}	Escolha quanto dano prevenir em {0}
+Select how many counters to distribute to {0}	Escolha quantos marcadores colocar em {0}
+Choose power of creature to tap	Escolha o poder da criatura para virar
+Choose an opponent to protect this battle	Escolha um oponente para proteger esta batalha
+Choose a color	Escolha uma cor
+Choose Player for {0}	Escolha um jogador para {0}
+Villainous Choice by {0}	Escolha vilanesca de {0}
+Choose a creature token to copy	Escolha uma ficha de criatura para copiar
