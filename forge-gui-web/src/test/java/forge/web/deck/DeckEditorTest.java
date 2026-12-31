@@ -24,9 +24,12 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 
 public class DeckEditorTest {
     private File dir;
@@ -121,6 +124,82 @@ public class DeckEditorTest {
         Assert.assertEquals(e.deck().getMain().countAll(), 1, "a refused add changed the main deck");
         Assert.assertEquals(e.deck().getMain().countByName("Shock"), 1);
         Assert.assertEquals(e.deck().get(DeckSection.Sideboard).countAll(), 0, "a refused add changed the pool");
+    }
+
+    /** Six boosters' worth of a set's cards, the same ones at every run, with some basics as a real pool has. */
+    private static Deck pool(final String edition, final int cards, final long seed) {
+        final List<PaperCard> all = new ArrayList<>(StaticData.instance().getCommonCards().getAllCards(c -> c.getEdition().equals(edition)
+                && !c.getRules().getType().isBasicLand()));
+        all.sort(Comparator.comparing(PaperCard::getName).thenComparing(PaperCard::getArtIndex));
+        Collections.shuffle(all, new Random(seed));
+        final Deck pool = new Deck("Pool " + edition + seed);
+        pool.getOrCreate(DeckSection.Sideboard).add(all.subList(0, cards));
+        pool.getOrCreate(DeckSection.Sideboard).add(card("Forest"), 2);
+        return pool;
+    }
+
+    private static Map<String, Integer> nonBasics(final Deck deck) {
+        final Map<String, Integer> counts = new HashMap<>();
+        for (final Map.Entry<PaperCard, Integer> e : deck.getAllCardsInASinglePool(true, true)) {
+            if (!e.getKey().getRules().getType().isBasicLand()) {
+                counts.merge(e.getKey().getName(), e.getValue(), Integer::sum);
+            }
+        }
+        return counts;
+    }
+
+    // Fails if the deck built from a pool is not legal to play, gains or loses one of the pool's cards, has too few or too many lands, builds on top of the deck it replaces, or cannot be undone
+    @Test
+    public void aPoolBuildsItsOwnDeck() {
+        for (int seed = 0; seed < 10; seed++) {
+            final Deck pool = pool("M13", seed % 2 == 0 ? 45 : 84, seed);
+            final Map<String, Integer> owned = nonBasics(pool);
+            final DeckEditor e = editor(pool, seed % 2 == 0 ? GameType.Draft : GameType.Sealed);
+            Assert.assertTrue(e.state().buildable());
+            for (int press = 0; press < 2; press++) {
+                Assert.assertNull(e.autoBuild());
+                final String built = "seed " + seed + ": " + e.deck().getMain();
+                Assert.assertEquals(e.deck().getMain().countAll(), 40, built);
+                Assert.assertNull(e.state().verdict(), built);
+                Assert.assertEquals(nonBasics(e.deck()), owned, "the pool's cards changed, " + built);
+                final int lands = e.state().stats().lands();
+                Assert.assertTrue(lands >= 16 && lands <= 19, lands + " lands, " + built);
+            }
+            Assert.assertNull(e.undo());
+            Assert.assertNull(e.undo());
+            Assert.assertEquals(e.deck().getMain().countAll(), 0);
+        }
+    }
+
+    // Fails if a Commander Draft deck is built without a commander or against its colours, or the player's own commander is replaced
+    @Test
+    public void aCommanderDraftPoolBuildsAroundACommander() {
+        for (int seed = 0; seed < 5; seed++) {
+            final Deck pool = pool("CMR", 60, seed);
+            final Map<String, Integer> owned = nonBasics(pool);
+            final DeckEditor e = editor(pool, GameType.CommanderDraft);
+            Assert.assertNull(e.autoBuild());
+            final String built = "seed " + seed + ": " + e.deck().get(DeckSection.Commander) + e.deck().getMain();
+            Assert.assertNull(e.state().verdict(), built);
+            owned.forEach((name, n) -> Assert.assertEquals(nonBasics(e.deck()).get(name), n, name + ", " + built));
+            final List<PaperCard> leaders = e.deck().get(DeckSection.Commander).toFlatList();
+            Assert.assertNull(e.autoBuild());
+            Assert.assertTrue(e.deck().get(DeckSection.Commander).toFlatList().containsAll(leaders), "the commander was replaced");
+            Assert.assertNull(e.state().verdict());
+        }
+    }
+
+    // Fails if a pool with nothing to build from breaks the editor or empties the deck, or a constructed deck offers to build itself
+    @Test
+    public void onlyAPoolWithCardsBuildsADeck() {
+        final Deck pool = new Deck("Tiny");
+        pool.getMain().add(card("Sol Ring"), 1);
+        final DeckEditor e = editor(pool, GameType.Sealed);
+        Assert.assertNotNull(e.autoBuild());
+        Assert.assertEquals(e.deck().getMain().countAll(), 1);
+        final DeckEditor constructed = editor(new Deck("Burn"), GameType.Constructed);
+        Assert.assertFalse(constructed.state().buildable());
+        Assert.assertNotNull(constructed.autoBuild());
     }
 
     // Fails if a rename onto another deck's file overwrites it

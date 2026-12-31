@@ -13,6 +13,7 @@ import forge.deck.DeckProxy;
 import forge.deck.DeckSection;
 import forge.deck.DeckgenUtil;
 import forge.game.GameType;
+import forge.gamemodes.limited.PoolDeckBuilder;
 import forge.item.PaperCard;
 import forge.model.FModel;
 import forge.util.Aggregates;
@@ -476,6 +477,50 @@ public final class DeckEditor {
         return setLands(counts);
     }
 
+    /** Whether Forge can build this deck from its pool (Forja-Mágica). A quest's or a conquest's cards are a collection, not a pool to build from. */
+    private boolean buildable() {
+        return limited() && !owned();
+    }
+
+    /** Replaces the main deck with one built from the pool as the AI builds its own (Forja-Mágica). A chosen commander stays. */
+    String autoBuild() {
+        if (!buildable()) {
+            return Localizer.getInstance().getMessage("lblWebEditorAutoBuildFailed");
+        }
+        final CardPool side = deck.getOrCreate(DeckSection.Sideboard);
+        final List<PaperCard> pool = new ArrayList<>(deck.getMain().toFlatList());
+        pool.addAll(side.toFlatList());
+        final List<PaperCard> chosen = commanderDraft() ? deck.getOrCreate(DeckSection.Commander).toFlatList() : List.of();
+        final Deck built;
+        try {
+            built = commanderDraft() ? PoolDeckBuilder.commander(pool, chosen, landSet) : PoolDeckBuilder.limited(pool, landSet);
+        } catch (final RuntimeException e) {
+            // The AI's builder throws when a pool has too little to build from, such as no coloured card
+            return Localizer.getInstance().getMessage("lblWebEditorAutoBuildFailed");
+        }
+        return change(null, () -> {
+            side.addAll(deck.getMain());
+            deck.getMain().clear();
+            if (commanderDraft()) {
+                final CardPool commanders = deck.getOrCreate(DeckSection.Commander);
+                for (final PaperCard leader : built.getOrCreate(DeckSection.Commander).toFlatList()) {
+                    if (commanders.countByName(leader.getName()) == 0) {
+                        // A free commander was never drafted, so the pool does not hold it
+                        side.remove(leader, 1);
+                        commanders.add(leader, 1);
+                    }
+                }
+            }
+            for (final Map.Entry<PaperCard, Integer> e : built.getMain()) {
+                if (e.getKey().getRules().getType().isBasicLand()) {
+                    addLands(e.getKey().getName(), e.getValue());
+                } else {
+                    deck.getMain().addAll(take(side, e.getKey().getName(), e.getValue()));
+                }
+            }
+        });
+    }
+
     String rename(final String wanted) {
         if (owned()) {
             return managedText();
@@ -633,7 +678,7 @@ public final class DeckEditor {
                 CardCatalog.groups(planar() ? deck.getOrCreate(DeckSection.Planes) : deck.getMain(), legality),
                 CardCatalog.cards(deck.get(DeckSection.Sideboard), legality), lands(),
                 DeckFacts.stats(deck), legality.verdict(), !undo.isEmpty(), landed,
-                limited(), landSet, LandSets.ALL, sections(legality),
+                limited(), buildable(), landSet, LandSets.ALL, sections(legality),
                 target instanceof Quest q ? CardCatalog.cards(q.side(), legality) : null);
     }
 
