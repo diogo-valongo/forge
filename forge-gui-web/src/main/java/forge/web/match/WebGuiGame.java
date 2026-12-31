@@ -53,7 +53,6 @@ import forge.trackable.TrackableCollection;
 import forge.trackable.TrackableProperty;
 import forge.trackable.TrackableTypes;
 import forge.trackable.TrackableTypes.TrackableType;
-import forge.trackable.Tracker;
 import forge.util.CardTranslation;
 import forge.util.FSerializableFunction;
 import forge.util.ITriggerEvent;
@@ -75,7 +74,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -152,8 +150,10 @@ public class WebGuiGame extends NetworkGuiGame {
     private final ExecutorService dispatch = Executors.newSingleThreadExecutor(
             ThreadScope.factory(new ThreadFactoryBuilder().setNameFormat("WebClient").setDaemon(true).build()));
     private volatile boolean seesAll;
-    /** Every card key the browser was sent in this game. The visible list is chosen from these. */
-    private final Set<Integer> cardKeys = new LinkedHashSet<>();
+    /** Keeps what this seat may not know out of the state messages. */
+    private final HiddenCards hiddenCards = new HiddenCards(this::getGameView, this::maySeeOnTable, this::maySeeFace);
+    /** The cards this seat may play from another zone. */
+    private final Set<Integer> playableElsewhere = new HashSet<>();
     private List<Integer> localPlayerKeys = List.of();
     private final MatchQuestions requests = new MatchQuestions(this::send,
             () -> getCurrentPlayer() == null ? "a player" : getCurrentPlayer().getName());
@@ -217,7 +217,24 @@ public class WebGuiGame extends NetworkGuiGame {
 
     @Override
     public boolean mayView(final CardView c) {
-        return seesAll || super.mayView(c);
+        // The first state of a match arrives before the seat has its player. Other clients show every card then, as for a replay
+        return seesAll || hasLocalPlayers() && super.mayView(c);
+    }
+
+    // A card the local player may play from another zone counts as visible. This includes another player's card or a face-down card
+    private boolean maySeeOnTable(final CardView c) {
+        return mayView(c) || playableElsewhere.contains(c.getId());
+    }
+
+    private boolean maySeeFace(final CardView c) {
+        return seesAll || hasLocalPlayers() && c.canFaceDownBeShownToAny(getLocalPlayers());
+    }
+
+    private void readPlayableElsewhere() {
+        playableElsewhere.clear();
+        for (final PlayerView p : getLocalPlayers()) {
+            p.getCards(ZoneType.Flashback).forEach(c -> playableElsewhere.add(c.getId()));
+        }
     }
 
     /** Sends the whole board again, so a change in which cards this seat may see reaches the browser. */
@@ -302,24 +319,14 @@ public class WebGuiGame extends NetworkGuiGame {
         if (snapshot == null) {
             return null;
         }
-        final Map<Integer, JsonObject> objects = encode(snapshot);
-        cardKeys.clear();
-        addCardKeys(objects);
-        return stateMessage(true, -1, objects, Map.of(), List.of());
-    }
-
-    private void addCardKeys(final Map<Integer, JsonObject> objects) {
-        for (final int key : objects.keySet()) {
-            if (DeltaPacket.getTypeFromDeltaKey(key) == DeltaPacket.TYPE_CARD_VIEW) {
-                cardKeys.add(key);
-            }
-        }
+        readPlayableElsewhere();
+        return stateMessage(true, -1, encode(hiddenCards.full(snapshot)), Map.of(), List.of());
     }
 
     private JsonObject stateMessage(final boolean full, final long seq, final Map<Integer, JsonObject> newObjects,
             final Map<Integer, JsonObject> deltas, final List<Record> happened) {
         return MessageJson.encode(new StateMessage(full, seq, DeltaPacket.makeDeltaKey(getGameView()), byKey(newObjects), byKey(deltas),
-                visibleCardKeys(), localPlayerKeys, happened));
+                hiddenCards.visible(), localPlayerKeys, happened));
     }
 
     private static Map<String, JsonObject> byKey(final Map<Integer, JsonObject> objects) {
@@ -385,10 +392,11 @@ public class WebGuiGame extends NetworkGuiGame {
             return;
         }
         final int root = DeltaPacket.makeDeltaKey(gv);
-        final Map<Integer, JsonObject> newObjects = encode(asRootGame(packet.getNewObjects(), root));
-        final Map<Integer, JsonObject> deltas = encode(asRootGame(packet.getObjectDeltas(), root));
+        readPlayableElsewhere();
+        final HiddenCards.Update update = hiddenCards.update(packet.getNewObjects(), packet.getObjectDeltas());
+        final Map<Integer, JsonObject> newObjects = encode(asRootGame(update.newObjects(), root));
+        final Map<Integer, JsonObject> deltas = encode(asRootGame(update.deltas(), root));
         if (!newObjects.isEmpty() || !deltas.isEmpty() || !events.isEmpty()) {
-            addCardKeys(newObjects);
             final List<Record> happened = List.copyOf(events);
             events.clear();
             send(stateMessage(false, packet.getSequenceNumber(), newObjects, deltas, happened));
@@ -399,26 +407,6 @@ public class WebGuiGame extends NetworkGuiGame {
             send(new GameOver(score));
             onGameOver.forEach(Runnable::run);
         }
-    }
-
-    private List<Integer> visibleCardKeys() {
-        final Tracker tracker = getGameView().getTracker();
-        final List<Integer> visible = new ArrayList<>();
-        if (tracker == null) {
-            return visible;
-        }
-        // A card the local player may play from another zone counts as visible. This includes another player's card or a face-down card
-        final Set<Integer> playable = new HashSet<>();
-        for (final PlayerView p : getLocalPlayers()) {
-            p.getCards(ZoneType.Flashback).forEach(c -> playable.add(c.getId()));
-        }
-        for (final int key : cardKeys) {
-            final CardView card = tracker.getObj(TrackableTypes.CardViewType, DeltaPacket.getIdFromDeltaKey(key));
-            if (card != null && (mayView(card) || playable.contains(card.getId()))) {
-                visible.add(key);
-            }
-        }
-        return visible;
     }
 
     /** Sets what runs on the dispatch thread once openView has sent this seat's first state. */
