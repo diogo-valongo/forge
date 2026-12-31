@@ -56,6 +56,7 @@ import forge.trackable.TrackableTypes.TrackableType;
 import forge.util.CardTranslation;
 import forge.util.FSerializableFunction;
 import forge.util.ITriggerEvent;
+import forge.util.Lang;
 import forge.util.Localizer;
 import forge.web.PlayerSettings;
 import forge.web.Options;
@@ -639,10 +640,15 @@ public class WebGuiGame extends NetworkGuiGame {
     protected void updateCurrentPlayer(final PlayerView player) {
     }
 
+    /** The engine and the card scripts write some of their prompts in English. */
+    private static String translated(final String prompt) {
+        return Lang.getInstance().translateTargetPrompt(prompt);
+    }
+
     @Override
     public void showPromptMessage(final PlayerView playerView, final String message, final CardView card) {
         cancelAwaitNextInput();
-        prompt.message(message, card);
+        prompt.message(translated(message), card);
     }
 
     @Override
@@ -655,7 +661,7 @@ public class WebGuiGame extends NetworkGuiGame {
                     localizer.getMessage("lblCancel"), true, true, true);
             return;
         }
-        prompt.buttons(label1, label2, enable1, enable2, focus1);
+        prompt.buttons(translated(label1), translated(label2), enable1, enable2, focus1);
     }
 
     /**
@@ -723,12 +729,12 @@ public class WebGuiGame extends NetworkGuiGame {
 
     @Override
     public void message(final String message, final String title) {
-        send(new Notice(title, message, false));
+        send(new Notice(translated(title), translated(message), false));
     }
 
     @Override
     public void showErrorDialog(final String message, final String title) {
-        send(new Notice(title, message, true));
+        send(new Notice(translated(title), translated(message), true));
     }
 
     @Override public void showCombat() { }
@@ -805,12 +811,12 @@ public class WebGuiGame extends NetworkGuiGame {
             // AbstractGuiGame.reveal only displays the cards. The return value is ignored
             // A player knows the cards of their own hand, so when an opponent looks at them a passing notice is enough
             if (allInOwnHand(choices)) {
-                send(new Notice(message, choices.stream().map(c -> ((CardView) c).getCurrentState().getTranslatedName()).collect(Collectors.joining(", ")), false));
+                send(new Notice(translated(message), choices.stream().map(c -> ((CardView) c).getCurrentState().getTranslatedName()).collect(Collectors.joining(", ")), false));
                 return new ArrayList<>();
             }
             // The cards that the AI plays badly are only for information, so the match starts without an answer to them
             if (message != null && message.contains(Localizer.getInstance().getMessage("lblAICantPlayCards"))) {
-                send(new Notice(message, choices.stream().filter(PaperCard.class::isInstance).map(c -> CardTranslation.getTranslatedName(((PaperCard) c).getName()))
+                send(new Notice(translated(message), choices.stream().filter(PaperCard.class::isInstance).map(c -> CardTranslation.getTranslatedName(((PaperCard) c).getName()))
                         .collect(Collectors.joining(", ")), false));
                 return new ArrayList<>();
             }
@@ -846,7 +852,7 @@ public class WebGuiGame extends NetworkGuiGame {
             }
         }
         final Integer top = open ? null : Integer.valueOf(first + count - 1);
-        final JsonElement reply = ask(new NumberRequest(message, first, top, maySkip, maySkip ? null : first), v -> {
+        final JsonElement reply = ask(new NumberRequest(translated(message), first, top, maySkip, maySkip ? null : first), v -> {
             if (v.isJsonNull()) {
                 return maySkip;
             }
@@ -894,7 +900,7 @@ public class WebGuiGame extends NetworkGuiGame {
     private <T> ChoicesRequest choicesRequest(final ChoiceKind kind, final String message, final int min, final int max,
             final List<T> items, final List<T> selected, final FSerializableFunction<T, String> display,
             final List<Integer> stackKeys, final BrowserClick at, final List<Integer> onDefault) {
-        return new ChoicesRequest(kind, message, min, max, options(items, display), Answers.indicesOf(items, selected), stackKeys,
+        return new ChoicesRequest(kind, translated(message), min, max, options(items, display), Answers.indicesOf(items, selected), stackKeys,
                 at == null ? null : at.x(), at == null ? null : at.y(), onDefault);
     }
 
@@ -950,7 +956,7 @@ public class WebGuiGame extends NetworkGuiGame {
                 faceDown.add(i);
             }
         }
-        final OrderRequest request = new OrderRequest(title, top, bottom, min, max, options, faceDown, preselected,
+        final OrderRequest request = new OrderRequest(translated(title), top, bottom, min, max, options, faceDown, preselected,
                 showRememberCheckbox, referenceCard, new OrderAnswer(preselected, false));
         final Predicate<JsonElement> indicesOk = Answers.indexList(items.size(), min, max);
         final JsonElement reply = ask(request, v -> v.isJsonObject() && v.getAsJsonObject().has("indices") && indicesOk.test(v.getAsJsonObject().get("indices")));
@@ -962,14 +968,14 @@ public class WebGuiGame extends NetworkGuiGame {
     public List<CardView> manipulateCardList(final String title, final Iterable<CardView> cards, final Iterable<CardView> manipulable, final ZoneType secondPile) {
         final List<CardView> list = Lists.newArrayList(cards);
         // The original order is always a valid answer. arrangeForMove throws on an empty list
-        final ManipulateRequest request = new ManipulateRequest(title, options(list, null),
+        final ManipulateRequest request = new ManipulateRequest(translated(title), options(list, null),
                 Answers.indicesOf(list, Lists.newArrayList(manipulable)), secondPile, IntStream.range(0, list.size()).boxed().toList());
         return Answers.pick(list, ask(request, Answers.indexList(list.size(), list.size(), list.size())));
     }
 
     private int askOption(final String title, final String message, final CardView card, final List<String> labels, final int defaultIndex) {
         final int def = Math.max(0, Math.min(defaultIndex, labels.size() - 1));
-        final OptionRequest request = new OptionRequest(title, message, card != null && isInMirror(card) ? card : null,
+        final OptionRequest request = new OptionRequest(translated(title), translated(message), card != null && isInMirror(card) ? card : null,
                 new ArrayList<>(labels), def);
         return ask(request, Answers.singleIndex(labels.size())).getAsInt();
     }
@@ -999,7 +1005,7 @@ public class WebGuiGame extends NetworkGuiGame {
         if (inputOptions != null && !inputOptions.isEmpty()) {
             return inputOptions.get(askOption(title, message, null, inputOptions, Math.max(0, inputOptions.indexOf(initialInput))));
         }
-        final JsonElement reply = ask(new TextRequest(title, message, initialInput, isNumeric, initialInput), v -> {
+        final JsonElement reply = ask(new TextRequest(translated(title), translated(message), initialInput, isNumeric, initialInput), v -> {
             if (v.isJsonNull()) {
                 return true;
             }

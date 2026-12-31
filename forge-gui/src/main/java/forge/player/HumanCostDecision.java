@@ -37,6 +37,10 @@ public class HumanCostDecision extends CostDecisionMakerBase {
         this.orString = orString;
     }
 
+    private static String describe(final CostPart cost) {
+        return Lang.getInstance().translateCostDescription(cost.getDescriptiveType());
+    }
+
     @Override
     public PaymentDecision visit(final CostAddMana cost) {
         return PaymentDecision.number(cost.getAbilityAmount(ability));
@@ -166,7 +170,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
         }
 
         final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, c, c, hand, ability);
-        inp.setMessage(Localizer.getInstance().getMessage("lblSelectNMoreTargetTypeCardToDiscard", "%d", cost.getDescriptiveType()));
+        inp.setMessage(Localizer.getInstance().getMessage("lblSelectNMoreTargetTypeCardToDiscard", "%d", describe(cost)));
         inp.setCancelAllowed(!mandatory);
         inp.showAndWait();
         if (inp.hasCancelled() || inp.getSelected().size() != c) {
@@ -579,7 +583,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
             return null;
         }
         final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, c, c, list, ability);
-        inp.setMessage(Localizer.getInstance().getMessage("lblSelectACostToExert", cost.getDescriptiveType(), "%d"));
+        inp.setMessage(Localizer.getInstance().getMessage("lblSelectACostToExert", describe(cost), "%d"));
         inp.setCancelAllowed(true);
         inp.showAndWait();
         if (inp.hasCancelled()) {
@@ -597,7 +601,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
             return null;
         }
         final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, 1, 1, list, ability);
-        inp.setMessage(Localizer.getInstance().getMessage("lblSelectACostToEnlist", cost.getDescriptiveType(), "%d"));
+        inp.setMessage(Localizer.getInstance().getMessage("lblSelectACostToEnlist", describe(cost), "%d"));
         inp.setCancelAllowed(true);
         inp.showAndWait();
         if (inp.hasCancelled()) {
@@ -668,7 +672,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
 
         final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, c, validCards, ability);
         final String desc = cost.getTypeDescription() == null ? cost.getType() : cost.getTypeDescription();
-        inp.setMessage(Localizer.getInstance().getMessage("lblGainNTargetControl", "%d", desc));
+        inp.setMessage(Localizer.getInstance().getMessage("lblGainNTargetControl", "%d", Lang.getInstance().translateCostDescription(desc)));
         inp.showAndWait();
         if (inp.hasCancelled()) {
             return null;
@@ -888,7 +892,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
         }
 
         final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, 1, 1, typeList, ability);
-        inp.setMessage(Localizer.getInstance().getMessage("lblPutNTypeCounterOnTarget", c, cost.getCounter().getName(), cost.getDescriptiveType()));
+        inp.setMessage(Localizer.getInstance().getMessage("lblPutNTypeCounterOnTarget", c, cost.getCounter().getName(), describe(cost)));
         inp.setCancelAllowed(!mandatory);
         inp.showAndWait();
 
@@ -934,7 +938,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
 
         final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, c, c, validCards, ability);
         inp.setCancelAllowed(!mandatory);
-        inp.setMessage(Localizer.getInstance().getMessage("lblNTypeCardsToHand", "%d", cost.getDescriptiveType()));
+        inp.setMessage(Localizer.getInstance().getMessage("lblNTypeCardsToHand", "%d", describe(cost)));
         inp.showAndWait();
         if (inp.hasCancelled()) {
             return null;
@@ -997,7 +1001,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
             }
 
             inp = new InputSelectCardsFromList(controller, num, num, hand, ability);
-            inp.setMessage(Localizer.getInstance().getMessage("lblSelectNMoreTypeCardsTpReveal", "%d", cost.getDescriptiveType()));
+            inp.setMessage(Localizer.getInstance().getMessage("lblSelectNMoreTypeCardsTpReveal", "%d", describe(cost)));
         }
         inp.setCancelAllowed(!mandatory);
         inp.showAndWait();
@@ -1019,7 +1023,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
         }
 
         InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, num, num, hand, ability);
-        inp.setMessage(Localizer.getInstance().getMessage("lblSelectNMoreTypeCardsTpReveal", "%d", cost.getDescriptiveType()));
+        inp.setMessage(Localizer.getInstance().getMessage("lblSelectNMoreTypeCardsTpReveal", "%d", describe(cost)));
         inp.setCancelAllowed(!mandatory);
         inp.showAndWait();
         if (inp.hasCancelled()) {
@@ -1080,7 +1084,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
             }
 
             setMessage(Localizer.getInstance().getMessage("lblRemoveNTargetCounterFromCardPayCostSelect",
-                    "%d", counterType == null ? "" : " " + counterType.getName().toLowerCase(), fromWhat));
+                    "%d", counterType == null ? "" : " " + counterType.getName().toLowerCase(), Lang.getInstance().translateCostDescription(fromWhat)));
         }
 
         @Override
@@ -1332,7 +1336,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
             final CardCollection chosen = new CardCollection();
             while (c > 0) {
                 final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, 1, 1, list, ability);
-                inp.setMessage(Localizer.getInstance().getMessage("lblSelectATargetToSacrifice", cost.getDescriptiveType(), c));
+                inp.setMessage(Localizer.getInstance().getMessage("lblSelectATargetToSacrifice", describe(cost), c));
                 inp.setCancelAllowed(true);
                 inp.showAndWait();
                 if (inp.hasCancelled()) {
@@ -1351,7 +1355,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
         }
 
         final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, c, c, list, ability);
-        inp.setMessage(Localizer.getInstance().getMessage("lblSelectATargetToSacrifice", cost.getDescriptiveType(), "%d"));
+        inp.setMessage(Localizer.getInstance().getMessage("lblSelectATargetToSacrifice", describe(cost), "%d"));
         inp.setCancelAllowed(!mandatory);
         inp.showAndWait();
         if (inp.hasCancelled()) {
@@ -1459,7 +1463,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
 
         final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, c, c, typeList, ability);
         inp.setCancelAllowed(!mandatory);
-        inp.setMessage(Localizer.getInstance().getMessage("lblSelectATargetToTap", cost.getDescriptiveType(), "%d"));
+        inp.setMessage(Localizer.getInstance().getMessage("lblSelectATargetToTap", describe(cost), "%d"));
         inp.showAndWait();
         if (inp.hasCancelled()) {
             return null;
@@ -1476,7 +1480,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
         int c = cost.getAbilityAmount(ability);
         final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, c, c, typeList, ability);
         inp.setCancelAllowed(true);
-        inp.setMessage(Localizer.getInstance().getMessage("lblSelectATargetToUntap", cost.getDescriptiveType(), "%d"));
+        inp.setMessage(Localizer.getInstance().getMessage("lblSelectATargetToUntap", describe(cost), "%d"));
         inp.showAndWait();
         if (inp.hasCancelled() || inp.getSelected().size() != c) {
             return null;
@@ -1499,7 +1503,7 @@ public class HumanCostDecision extends CostDecisionMakerBase {
             int c = cost.getAbilityAmount(ability);
             final InputSelectCardsFromList inp = new InputSelectCardsFromList(controller, c, c, cardToUnattach, ability);
             inp.setCancelAllowed(true);
-            inp.setMessage(Localizer.getInstance().getMessage("lblUnattachCardConfirm", cost.getDescriptiveType()));
+            inp.setMessage(Localizer.getInstance().getMessage("lblUnattachCardConfirm", describe(cost)));
             inp.showAndWait();
             if (inp.hasCancelled() || inp.getSelected().size() != c) {
                 return null;

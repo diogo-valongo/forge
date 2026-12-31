@@ -188,6 +188,11 @@ public abstract class Lang {
         return prompt;
     }
 
+    /** What a cost asks for, such as "another creature", which the card scripts write in English too. */
+    public String translateCostDescription(final String description) {
+        return description;
+    }
+
     public static boolean startsWithVowel(final String word) {
         return isVowel(word.trim().charAt(0));
     }
