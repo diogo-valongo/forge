@@ -58,6 +58,8 @@ public class WebGauntletTest extends WebHubTest {
         sessions.onMessage(host, message("setName", "name", "Host"));
         sessions.onMessage(host, message("gauntletOpen", "commander", false));
         host.awaitMatching("hello", h -> "gauntlet".equals(h.get("screen").getAsString()), "the Gauntlet page never opened");
+        // The gauntlet knows a deck only once its page has listed it, and a player can only pick from that list
+        host.awaitNewest("gauntlets", "the Gauntlet page never listed the decks");
         sessions.onMessage(host, TestBrowser.action("decks"));
         final String deck = TestDecks.firstLegal(host.awaitDecks());
         final JsonArray kinds = new JsonArray();

@@ -155,7 +155,7 @@ public final class NetplaySeat implements IHasForgeLog {
         connect(server, playerName, gui, onUpdate, (from, text) -> { }, () -> { });
     }
 
-    /** Waits for the last table's connections to close. A seat that closes late is freed in whichever lobby is current at that time. */
+    /** Waits for the last table's connections to close, and closes those that stay open. A seat that closes late is freed in whichever lobby is current at that time. */
     private void awaitOldSeatsFreed() {
         if (!server.isRunning()) {
             return;
@@ -163,7 +163,9 @@ public final class NetplaySeat implements IHasForgeLog {
         final long giveUp = System.currentTimeMillis() + FREE_SEATS_TIMEOUT_MILLIS;
         while (anySeatConnected()) {
             if (System.currentTimeMillis() > giveUp) {
-                netLog.warn("A connection from the last table is still open; setting up the new one anyway.");
+                // A browser leaves with its table, but the Forge app stays connected until its player leaves
+                netLog.warn("A connection from the last table is still open; closing it.");
+                server.dropClients();
                 return;
             }
             try {
