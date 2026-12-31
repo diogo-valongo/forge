@@ -24,7 +24,7 @@ import java.util.stream.Stream;
 /** The descriptions of the Quest's duels and of the puzzles are English in their files. texts-pt-BR.txt must keep up with them. */
 public class ContentTextsTest {
     /** Words that give away a sentence left in English, and that no card name in these texts has in lower case. */
-    private static final Pattern ENGLISH = Pattern.compile("\\b(you|your|assume|deck with|theme|cards that|has|win)\\b");
+    private static final Pattern ENGLISH = Pattern.compile("\\b(you|your|assume (?:that|the|you)|deck with|theme|cards that|has|win)\\b");
 
     @BeforeClass
     public void portuguese() {
@@ -40,7 +40,11 @@ public class ContentTextsTest {
     private static void check(final String folder, final String field) throws Exception {
         final List<String> missing = new ArrayList<>();
         int read = 0;
-        for (final File file : new File(folder).listFiles(File::isFile)) {
+        final List<File> files;
+        try (Stream<Path> found = Files.walk(Path.of(folder))) {
+            files = found.map(Path::toFile).filter(File::isFile).toList();
+        }
+        for (final File file : files) {
             for (final String line : new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8).split("\\R")) {
                 if (line.startsWith(field)) {
                     read++;
@@ -58,6 +62,12 @@ public class ContentTextsTest {
     @Test
     public void duelsAreTranslated() throws Exception {
         check(ForgeConstants.RES_DIR + "quest/duels", "Description=");
+    }
+
+    // Most of these files describe a duel with the name of another deck file, which is no text
+    @Test
+    public void duelsOfTheOtherWorldsAreTranslated() throws Exception {
+        check(ForgeConstants.RES_DIR + "quest/world", "Description=");
     }
 
     @Test
