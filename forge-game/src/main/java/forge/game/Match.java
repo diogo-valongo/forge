@@ -214,7 +214,6 @@ public class Match {
 
     private static void preparePlayerZone(Player player, final ZoneType zoneType, CardPool section, boolean canRandomFoil) {
         PlayerZone library = player.getZone(zoneType);
-        List<Card> newLibrary = new ArrayList<>();
         // Iterate the deck section in sorted order: CardPool's backing map
         // does not guarantee iteration order, so for a fixed seed the
         // pre-shuffle library order, the random-foil roll sequence, and the
@@ -222,20 +221,31 @@ public class Match {
         // iteration makes zone preparation a pure function of (deck, seed).
         List<Entry<PaperCard, Integer>> ordered = Lists.newArrayList(section);
         ordered.sort(Entry.comparingByKey());
+        final List<PaperCard> copies = new ArrayList<>();
         for (final Entry<PaperCard, Integer> stackOfCards : ordered) {
-            final PaperCard cp = stackOfCards.getKey();
-            for (int i = 0; i < stackOfCards.getValue(); i++) {
-                final Card card = Card.fromPaperCard(cp, player);
-
-                // Assign card-specific foiling or random foiling on approximately 1:20 cards if enabled
-                if (cp.isFoil() || (canRandomFoil && MyRandom.percentTrue(5))) {
-                    card.setRandomFoil();
-                }
-                card.setCollectible(true);
-
-                newLibrary.add(card);
-            }
+            copies.addAll(Collections.nCopies(stackOfCards.getValue(), stackOfCards.getKey()));
         }
+        // Card ids are public. Ids given in deck order would tell that the cards numbered next to a known card are its other copies.
+        // So the cards are made in a random order, and still put in the library in the deck's order
+        final List<Integer> order = new ArrayList<>();
+        for (int i = 0; i < copies.size(); i++) {
+            order.add(i);
+        }
+        Collections.shuffle(order, MyRandom.getRandom());
+        final Card[] made = new Card[copies.size()];
+        for (final int at : order) {
+            final PaperCard cp = copies.get(at);
+            final Card card = Card.fromPaperCard(cp, player);
+
+            // Assign card-specific foiling or random foiling on approximately 1:20 cards if enabled
+            if (cp.isFoil() || (canRandomFoil && MyRandom.percentTrue(5))) {
+                card.setRandomFoil();
+            }
+            card.setCollectible(true);
+
+            made[at] = card;
+        }
+        final List<Card> newLibrary = Arrays.asList(made);
         library.setCards(newLibrary);
     }
 

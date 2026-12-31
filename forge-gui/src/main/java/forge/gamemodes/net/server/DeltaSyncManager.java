@@ -626,6 +626,13 @@ public class DeltaSyncManager implements IHasForgeLog {
         return null;
     }
 
+    /** One object's full property map, converted as {@link #snapshot} does. */
+    public static Map<TrackableProperty, Object> propertiesOf(TrackableObject obj) {
+        Map<TrackableProperty, Object> out = new EnumMap<>(TrackableProperty.class);
+        obj.getProps().forEach((prop, value) -> out.put(prop, toNetworkValue(prop, value)));
+        return out;
+    }
+
     /**
      * Send every object as new on the next {@link #collectDeltas}, keeping the sequence and checksum cadence.
      */
