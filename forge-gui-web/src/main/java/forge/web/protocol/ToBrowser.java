@@ -323,6 +323,7 @@ public final class ToBrowser {
     /**
      * inBrowser says the deck is saved in a guest's browser, not in the host's decks. copyOf names a read-only deck that the first change will copy.
      * commanderZone says the format has a commander. anyPartner says any card may join the commander, as deck legality is off. copyLimit is the most copies allowed of a card other than a basic land, or null for no limit.
+     * buildable says Forge can build the deck from its pool (Forja-Mágica).
      * reserve is a quest deck's own sideboard (Forja-Mágica), and is absent for any other deck: such a deck's sideboard field holds the quest's unused cards.
      */
     public record EditorState(String name, String check, GameType format, @Nullable String cardPool, boolean unrestricted,
@@ -330,7 +331,7 @@ public final class ToBrowser {
             @Nullable Integer copyLimit, String identity,
             List<EditorGroup> main, List<EditorCard> sideboard, List<EditorLand> lands, DeckStats stats,
             @Nullable String verdict, boolean canUndo, @Nullable String landed,
-            boolean limited, @Nullable String landSet, List<Edition> landSets,
+            boolean limited, boolean buildable, @Nullable String landSet, List<Edition> landSets,
             List<EditorSection> sections, @Nullable List<EditorCard> reserve) {
     }
 

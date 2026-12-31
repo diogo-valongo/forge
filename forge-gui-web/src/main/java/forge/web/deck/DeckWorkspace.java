@@ -381,6 +381,7 @@ public final class DeckWorkspace implements IHasForgeLog {
             case foil -> editor.toggleFoil(e.name(), from);
             case landSet -> editor.setLandSet(e.name());
             case suggestLands -> editor.suggestLands();
+            case autoBuild -> editor.autoBuild();
             case randomPlanes -> editor.fillWithRandomPlanes();
             case reserve -> editor.reserve(e.name(), e.from() == null ? DeckSection.Sideboard : e.from(), Math.max(1, e.count()));
             case unreserve -> editor.unreserve(e.name(), e.to() == null ? DeckSection.Sideboard : e.to(), Math.max(1, e.count()));

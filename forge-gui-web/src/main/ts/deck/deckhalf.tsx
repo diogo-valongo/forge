@@ -68,7 +68,13 @@ export function DeckHalf({ actions, state, handlers, check, adding, addTo }: {
             : <p class="verdict yes">{t('lblWebEditorLegalFor', state.check)}</p>}
           {state.commanders.filter(c => c.problem).map(c => <p key={c.name} class="flag">! {c.problem}</p>)}
           {check && <div class="deck-check">{check}</div>}
-          <button class="small" disabled={!state.stats.main} onClick={() => setHand(drawHand(state, HAND))}>{tSentence('lblSampleHand')}</button>
+          <div class="deck-acts">
+            {/* It stands out while the pool is not split yet: a sealed pool starts beside the deck, a drafted one starts in it.
+                Later it replaces the player's own work, so it is an ordinary button */}
+            {state.buildable && <button class={state.stats.main && state.sideboard.length ? 'small' : 'small primary'} title={t('lblWebEditorAutoBuildTip')}
+              onClick={() => actions.edit({ op: 'autoBuild', count: 0 })}>{t('lblWebEditorAutoBuild')}</button>}
+            <button class="small" disabled={!state.stats.main} onClick={() => setHand(drawHand(state, HAND))}>{tSentence('lblSampleHand')}</button>
+          </div>
         </div>
         <div class="deck-numbers">
           <Curve curve={state.stats.curve} spells={state.stats.spells} average={state.stats.averageMana} px={34} />
