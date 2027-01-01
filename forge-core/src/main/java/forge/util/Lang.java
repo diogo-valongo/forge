@@ -193,6 +193,19 @@ public abstract class Lang {
         return description;
     }
 
+    /** What a spell or ability does, as the engine tells it on the stack and in the log, which is in English ("Ana draws two cards."). */
+    public String translateEffect(final String description) {
+        return description;
+    }
+
+    /**
+     * The name of a token that is named after its types. The types and the word for token come from the language's texts. Both are null when it has
+     * no text for these types, and the answer may then be null too.
+     */
+    public String getTokenName(final String english, final String types, final String token) {
+        return types == null ? null : types + " " + token;
+    }
+
     public static boolean startsWithVowel(final String word) {
         return isVowel(word.trim().charAt(0));
     }

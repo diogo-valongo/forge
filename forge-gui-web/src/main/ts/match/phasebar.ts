@@ -7,7 +7,7 @@ import { byId, q, playOnce, make, onPressOutside, reducedMotion, easeOut, escape
 import { changeUi, ui } from '../ui';
 import { t, tCap, tNodes, type TextKey } from '../text';
 import type { Actions } from '../actions';
-import type { GameView, PhaseType, TurnMarker } from '../protocol';
+import type { GameView, PhaseType, PlayerView, TurnMarker } from '../protocol';
 import { isPortrait } from '../form';
 import { asksPlayer, boardBehind, passingFor } from './pauserules';
 import { sheet, swipeDown } from '../sheet';
@@ -319,17 +319,29 @@ export function stopWaiting(): void {
   waitingTimer = 0;
 }
 
+/**
+ * Whether the game waits on you: you have a prompt to answer or a choice to make. HasPriority says nothing here, because the engine leaves it on
+ * the last player who had priority while another player declares blockers or answers a choice.
+ */
+export function waitsOnMe(model: Model): boolean {
+  return !!(model.prompt && asksPlayer(model.prompt, passingFor(model.controls))) || model.requests.size > 0;
+}
+
+/** The other player the game waits on when it does not wait on you. None when that is not known. */
+export function otherWaitedOn(model: Model): PlayerView | undefined {
+  const left = opponents(model).filter(p => !p.HasLost);
+  if (left.length === 1) return left[0];
+  // The engine sets HasPriority only after priority has passed once. At the start of a step, use the turn's player
+  const turn = players(model).find(p => p.$key === game(model)?.PlayerTurn?.ref);
+  return players(model).find(p => p.HasPriority && !isLocal(model, p)) ?? (turn && !isLocal(model, turn) ? turn : undefined);
+}
+
 function drawWaiting(pill: HTMLElement, model: Model): void {
   const mine = me(model);
-  // The game waits on you when you have priority, a declaration to make or a choice to answer
-  const onMe = !!(mine?.HasPriority || (model.prompt && asksPlayer(model.prompt, passingFor(model.controls))) || model.requests.size > 0);
+  const onMe = waitsOnMe(model);
   // Your own wait is shown only when another person is in the game, not against only AI players
   const people = players(model).filter(p => !isLocal(model, p) && !p.IsAI && !p.HasLost);
-  // The engine sets HasPriority only after priority has passed once. At the start of a step, use the turn's player, or the only other player
-  const turn = players(model).find(p => p.$key === game(model)?.PlayerTurn?.ref);
-  const left = opponents(model).filter(p => !p.HasLost);
-  const other = players(model).find(p => p.HasPriority && !isLocal(model, p))
-    ?? (turn ? (isLocal(model, turn) ? undefined : turn) : left.length === 1 ? left[0] : undefined);
+  const other = otherWaitedOn(model);
   // A finished game waits on nobody, though its board stays open to look at
   const holder = model.gameOver ? undefined : onMe ? (people.length ? mine : undefined) : other;
   const chip = q(pill, '.waiting');
@@ -346,7 +358,7 @@ function drawWaiting(pill: HTMLElement, model: Model): void {
   chip.classList.toggle('you', onMe);
   // An element, not a string, so the sentence keeps it as a separate bold node
   const you = document.createElement('strong');
-  you.textContent = tCap('lblYou');
+  you.textContent = t('lblYou');
   const words = onMe
     ? (people.length === 1 ? tNodes('lblWebPhaseWaitingOnYou', people[0].Name ?? '', you) : tNodes('lblWebPhasePlayersWaitingOnYou', people.length, you))
     : [t('lblWaitingForPlayer', holder.Name ?? '')];

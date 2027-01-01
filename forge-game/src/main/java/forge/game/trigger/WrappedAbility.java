@@ -1,5 +1,6 @@
 package forge.game.trigger;
 
+import forge.util.Lang;
 import java.util.List;
 import java.util.Map;
 
@@ -192,7 +193,7 @@ public class WrappedAbility extends Ability {
         if (withTargets) {
             List<TargetChoices> allTargets = sa.getAllTargetChoices();
             if (!allTargets.isEmpty() && !ApiType.Charm.equals(sa.getApi())) {
-                sb.append(" (Targeting: ");
+                sb.append(" (").append(Lang.getInstance().translateEffect("Targeting:")).append(" ");
                 sb.append(allTargets);
                 sb.append(")");
             }

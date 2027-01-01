@@ -2838,6 +2838,64 @@ Choose Player for {0}	Escolha um jogador para {0}
 Villainous Choice by {0}	Escolha vilanesca de {0}
 Choose a creature token to copy	Escolha uma ficha de criatura para copiar
 
+Select the currently viewed hand to start the game with. The other {0} hand(s) will be shuffled into your library.	Escolha a mão que está vendo para começar o jogo. As outras mãos ({0}) serão embaralhadas no seu grimório.
+These cards were chosen to ante	Estes cards foram escolhidos para a aposta
+{0}: If a commander is in a graveyard or in exile and that card was put into that zone since the last time state-based actions were checked, its owner may put it into the command zone.	{0}: seu comandante foi para o cemitério ou para o exílio. Quer colocá-lo na zona de comando?
+Choose Room to unlock	Escolha a Sala para destrancar
+Choose Room to lock	Escolha a Sala para trancar
+Choose Room to lock or unlock	Escolha a Sala para trancar ou destrancar
+odd or even	Ímpar ou par
+Transformed cards in {0}	Cards transformados: {0}
+Revealed cards in {0}	Cards revelados: {0}
+Revealing cards drawn from {0}	Revelando cards comprados: {0}
+Card types left: {0}	Tipos de card que faltam: {0}
+Choose an opponent	Escolha um oponente
+Attack declaration invalid	Declaração de ataque inválida
+{0} is suspended with {1} time counters in {2}	{0} está suspenso com marcadores de tempo ({1}): {2}
+<take no action>	<não fazer nada>
+(Copied Spell)	(mágica copiada)
+# What the game writes in the match log
+Only basic lands found. Will ante one of them	Só há terrenos básicos. Um deles vai para a aposta
+{0} anted {1}	{0} apostou {1}
+a card was anted	um card foi apostado
+{0} milled {1}.	{0} triturou {1}.
+{0} has ordered blockers for {1}: {2}	{0} ordenou os bloqueadores de {1}: {2}
+[Couldn't add to stack, failed to target]	[não foi para a pilha: os alvos não são válidos]
+returned to Hand (could not be put on the stack)	voltou para a mão (não pôde ir para a pilha)
+returned to Graveyard (could not be put on the stack)	voltou para o cemitério (não pôde ir para a pilha)
+returned to Exile (could not be put on the stack)	voltou para o exílio (não pôde ir para a pilha)
+returned to Command (could not be put on the stack)	voltou para a zona de comando (não pôde ir para a pilha)
+returned to Library (could not be put on the stack)	voltou para o grimório (não pôde ir para a pilha)
+{0} has suspended {1} with {2} time counters on it.	{0} suspendeu {1} com marcadores de tempo ({2}).
+{0} randomly distributed no counters.	{0} não distribuiu nenhum marcador ao acaso.
+{0} randomly distributed counters: {1}	{0} distribuiu marcadores ao acaso: {1}
+Encoding {0} to {1}	{0} foi codificado em {1}
+Removed from match: {0}	Removidos da partida: {0}
+Torn to pieces and removed: {0}	Rasgados em pedaços e removidos: {0}
+{0} reveals {1} to pay a cost for {2}	{0} revela {1} para pagar um custo de {2}
+{0} chooses {1} to pay a cost for {2}	{0} escolhe {1} para pagar um custo de {2}
+{0} has unmorphed {1}	{0} virou {1} com a face para cima (metamorfose)
+{0} has unmanifested {1}	{0} virou {1} com a face para cima (manifestar)
+{0} has undisguised {1}	{0} virou {1} com a face para cima (disfarce)
+{0} has uncloaked {1}	{0} virou {1} com a face para cima (encobrir)
+{0} has revealed {1} with the chosen names: {2}	{0} revelou {1} com os nomes escolhidos: {2}
+{0} has revealed {1} with the chosen name {2}	{0} revelou {1} com o nome escolhido {2}
+{0} has moved from Command Zone to {1}'s hand.	{0} foi da zona de comando para a mão de {1}.
+{0} clashed and put {1} to the top of library.	{0} confrontou e colocou {1} no topo do grimório.
+{0} clashed and put {1} to the bottom of library.	{0} confrontou e colocou {1} no fundo do grimório.
+Send countered spell to Graveyard	Mágica anulada vai para o cemitério
+Send countered spell to Exile	Mágica anulada vai para o exílio
+Send countered spell to Hand	Mágica anulada volta para a mão
+Send countered spell to Battlefield	Mágica anulada vai para o campo de batalha
+Send countered spell to TopOfLibrary	Mágica anulada vai para o topo do grimório
+Send countered spell to BottomOfLibrary	Mágica anulada vai para o fundo do grimório
+{0} is now {1}'s commander.	{0} agora é comandante de {1}.
+{0} is no longer {1}'s commander.	{0} não é mais comandante de {1}.
+{0} has foretold.	{0} profetizou um card.
+{0} has plotted {1}	{0} tramou {1}
+{0} unlocks Door de {1}	{0} destranca a porta {1}
+{0} locks Door de {1}	{0} tranca a porta {1}
+a card	um card
 # Duels of the other Quest worlds
 Instant karma is gonna get you	O carma instantâneo vai te pegar
 Some creatures that really want to eat you	Umas criaturas que querem muito comer você
