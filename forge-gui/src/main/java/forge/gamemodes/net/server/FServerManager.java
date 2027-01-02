@@ -656,6 +656,21 @@ public final class FServerManager implements IHasForgeLog, HostingServer.Server 
         return null;
     }
 
+    /**
+     * Closes every connection. A client from the last table still holds its slot's number, so at the next table the match
+     * could send it the questions meant for the player who sits there now.
+     */
+    public void dropClients() {
+        for (final Map.Entry<Channel, RemoteClient> e : clients.entrySet()) {
+            // The client is deregistered first. Otherwise closing its connection would free or hold a seat at the next table
+            if (clients.remove(e.getKey(), e.getValue())) {
+                netLog.info("Closing the connection of {} from the last table", e.getValue().getUsername());
+                e.getValue().getReplyPool().cancelAll();
+                e.getKey().close();
+            }
+        }
+    }
+
     /** The client holding a removed slot loses it. The slots above move down, and their clients move with them. */
     public void slotRemoved(final int index) {
         for (final RemoteClient client : clients.values()) {

@@ -9,6 +9,7 @@ import forge.gamemodes.net.client.ClientGameLobby;
 import forge.gamemodes.net.client.FGameClient;
 import forge.gamemodes.net.event.MessageEvent;
 import forge.gamemodes.net.event.UpdateLobbyPlayerEvent;
+import forge.gamemodes.net.server.FServerManager;
 import forge.interfaces.ILobbyListener;
 import forge.web.match.WebGuiGame;
 import forge.web.protocol.BrowserChannel;
@@ -169,6 +170,33 @@ public class NetplayTunnelTest extends WebHubTest {
 
         sessions.onMessage(host, message("start", "spectate", false));
         app.screen.awaitMatching("state", m -> m.get("full").getAsBoolean(), "the app was never shown the table of the match");
+    }
+
+    // Fails if an app still connected to the host's last table keeps its seat at the next one. A question for the person who sits there could then go to the app, and the match would wait forever
+    @Test(timeOut = 120_000)
+    public void anAppLeftAtTheLastTableDoesNotGetTheNextTablesQuestions() throws Exception {
+        final TestBrowser host = hostAt("invite");
+        final App app = join("Desk", server.inviteUrl("127.0.0.1"), null);
+        Assert.assertTrue(app.seated.await(60, TimeUnit.SECONDS), "the app never took a seat through the web port");
+        // The app must not come back by itself, or it could take the seat before the guest does
+        app.client.beginShutdown();
+
+        final int before = host.all("hello").size();
+        sessions.onMessage(host, TestBrowser.action("invite"));
+        awaitTrue(() -> host.all("hello").stream().skip(before).anyMatch(h -> "setup".equals(str(h, "screen"))), () -> "the next table never opened");
+        Assert.assertNull(FServerManager.getInstance().findClientByIndex(app.seat), "the app kept its seat's number at the next table");
+        final TestBrowser guest = connect("player");
+        sessions.onMessage(guest, message("setName", "name", "Player"));
+        final int guestSeat = guest.awaitLobbyWithSeat().get("mySeat").getAsInt();
+        Assert.assertEquals(guestSeat, app.seat, "the guest did not get the seat the app had");
+        sessions.onMessage(host, TestBrowser.action("decks"));
+        for (final TestBrowser browser : List.of(host, guest)) {
+            sessions.onMessage(browser, message("setSeat", "index", browser.latestTable().get("mySeat").getAsInt(), "deck", TestDecks.firstLegal(browser.awaitDecks())));
+            sessions.onMessage(browser, message("ready", "ready", true));
+        }
+        host.awaitLobby(l -> l.get("canStart").getAsBoolean(), "the host could not start");
+        sessions.onMessage(host, message("start", "spectate", false));
+        guest.awaitMatching("state", m -> m.get("full").getAsBoolean(), "the guest was never shown the match");
     }
 
     // Fails if chat between a browser and an app at the same table does not arrive, or a browser is shown its own line twice

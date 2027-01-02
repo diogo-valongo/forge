@@ -120,7 +120,8 @@ public class HiddenCardsTest extends WebHubTest {
         });
         Assert.assertFalse(game.getStack().isEmpty(), "the spell was never cast");
         awaitTrue(() -> host.got.toString().contains("Creature 2/2"), "the host was not shown the spell");
-        Assert.assertTrue(guest.got.toString().contains("Whipcorder"), "the guest was not shown their own card");
+        // Each browser is told on its own thread, so the guest's message can come after the host's
+        awaitTrue(() -> guest.got.toString().contains("Whipcorder"), "the guest was not shown their own card");
         Assert.assertEquals(host.got.stream().map(JsonObject::toString).filter(m -> m.contains("Whipcorder")).toList(), List.of(), "the host was told the card");
     }
 
