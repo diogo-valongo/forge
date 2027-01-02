@@ -3,12 +3,13 @@
 import { reconcile } from './reconcile';
 import { cardTypes } from './thresholds';
 import { cardImageSrc, hideOnError, setImage, symbolUrl } from '../images';
-import { commanderTax, game, me, players, zone, deref, stackPick, nameOf, stateOf, isLocal, type Model, offersPicks, takesTurn, sharesTurns, isTeammate } from '../model';
+import { commanderTax, game, me, oldestRequest, players, zone, deref, stackPick, nameOf, stateOf, isLocal, type Model, offersPicks, takesTurn, sharesTurns, isTeammate } from '../model';
 import { fanOut, renderHand, resetHand } from './hand';
 import { renderZones, togglePile, zoneTitle } from './zones';
 import { renderBattlefield } from './battlefield';
 import { resetZoom } from './boardzoom';
 import { watchBlockTap } from './combatdrag';
+import { openCardMenu } from './cardview';
 import { followPointer, hoverPlayer, hoverable, inspectCard, inspectPlayer } from '../preview';
 import { foldStack, renderStack, resetStack } from './stack';
 import { renderPlanes } from './planes';
@@ -75,9 +76,17 @@ export function renderMatch(model: Model, actions: Actions, events: readonly Gam
       // Shown at once, because the server's answer can take a moment. Not shown while newer boards are queued, because the click is not sent then
       if (!boardBehind()) playOnce(el, 'pressed');
     }
+    // A right-click always opens the card's menu. The host is asked for the card's actions only when the player may act: in any other prompt
+    // the same click would pick the card. A phone's abilities button asks the host itself
+    if (menu && e) {
+      const p = model.prompt;
+      const asked = !!p && (p.priority || p.paying) && !oldestRequest(model);
+      openCardMenu(el, e, asked);
+      if (!asked) return;
+    }
     notePick(key);
     foldStack();
-    ui.cardClickedAt = e ? { x: e.clientX, y: e.clientY } : null;
+    ui.cardClickedAt = e ? { x: e.clientX, y: e.clientY, el } : null;
     actions.selectCard(key, menu, e?.clientX ?? 0, e?.clientY ?? 0);
     if (!menu && el.closest('#me .group.creatures')) {
       const box = el.getBoundingClientRect();
@@ -414,7 +423,7 @@ function renderTeammateHand(seat: HTMLElement, model: Model, cards: CardView[]):
     seat.append(row);
   }
   row.hidden = !cards.length;
-  reconcile(row, cards, c => c.$key, () => createCard(() => {}), (el, c) => updateCard(el, model, c));
+  reconcile(row, cards, c => c.$key, () => createCard((el, menu, e) => { if (menu && e) openCardMenu(el, e); }), (el, c) => updateCard(el, model, c));
   row.style.paddingLeft = `${q(seat, '.player').offsetWidth + 32}px`;
   fanOut(row);
 }

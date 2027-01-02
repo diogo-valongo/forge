@@ -45,6 +45,10 @@ export function initDetail(actionsFor: Actions): void {
     const item = menuItem(e.target);
     if (item) longPress(e, () => inspectCard(item));
   });
+  // With a mouse, a press outside a pinned card closes it
+  document.addEventListener('pointerdown', e => {
+    if (ui.inspect && hovers(e) && e.target instanceof Node && !byId('zoom').contains(e.target)) closeInspect();
+  }, true);
   // The preview ignores pointer events, so the foil streaks follow the pointer's position on the hovered card
   document.addEventListener('pointermove', e => {
     const hover = ui.hover;
@@ -140,7 +144,7 @@ export function inspectPlayer(key: number): void {
 /** Whether el's preview is pinned open. A tap then counts as the second click that desktop needs, as when picking a draft card. */
 export const isPinned = (el: Element): boolean => ui.inspect && !!ui.hover && 'card' in ui.hover && ui.hover.at === el;
 
-function closeInspect(): void {
+export function closeInspect(): void {
   changeUi(u => { u.hover = null; u.faceIndex = 0; u.inspect = false; });
 }
 

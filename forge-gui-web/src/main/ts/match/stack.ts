@@ -289,7 +289,7 @@ function createItem(model: Model): HTMLElement {
   el.addEventListener('contextmenu', e => {
     e.preventDefault();
     const key = Number(el.dataset.key);
-    changeUi(u => { u.stackMenuAt = { key, x: e.clientX, y: e.clientY }; });
+    changeUi(u => { u.stackMenuAt = { key, x: e.clientX, y: e.clientY, el: img }; });
     actions?.askStackMenu(key);
   });
   el.addEventListener('pointerleave', e => {

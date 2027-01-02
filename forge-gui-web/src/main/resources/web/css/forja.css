@@ -604,3 +604,10 @@ html:not([data-form="portrait"]) #prompt .buttons :is(.ok, .cancel) { min-width:
 /* In the sheet a long press opens, the explanations go under the card and scroll, so the buttons stay on screen */
 #zoom.sheet > .glossary { position: static; width: 100%; min-width: min(var(--zoom-w), 90vw); max-width: 440px; max-height: 20dvh; flex: none; overflow-y: auto; overscroll-behavior: contain; visibility: visible !important; }
 html[data-form="portrait"] #zoom.sheet:has(> .glossary:not(:empty)) { --zoom-w: min(62vw, calc((80dvh - var(--dock-h, 110px) - 258px) * 63 / 88)); }
+
+/* The foot of a card's menu: ways to look at the card (match/cardview.ts) */
+.card-menu .card-menu-item > svg { flex: none; width: 15px; height: 15px; align-self: center; color: var(--muted); }
+/* A card enlarged from its menu with a mouse. It is larger than the hover preview, which a phone's sheet is not */
+@media (hover: hover) and (pointer: fine) {
+  html:not([data-form="portrait"]) #zoom.sheet { --zoom-w: min(40vw, 560px, calc((100dvh - 150px) * 63 / 88)); }
+}

@@ -15,6 +15,7 @@ import { ICONS, MenuIcon } from '../icons';
 import type { ChoicesRequest, DistributeRequest, NumberRequest, OptionRequest, Request, RequestOption, CardView, PlayerView, StackItemView, TextRequest, YieldAction } from '../protocol';
 import { t, tCap, tNodes } from '../text';
 import { isPortrait } from '../form';
+import { closeCardMenu, enlarge, turnToText } from './cardview';
 import { cutFor } from './stickers';
 import { Backdrop } from '../dialog';
 import { leave } from '../closing';
@@ -24,11 +25,9 @@ import { Manipulate, Order, Sideboard } from './arrange';
 export function Requests({ model, actions }: { model: Model; actions: Actions }) {
   const req = oldestRequest(model);
   // The player chooses between spells on the stack by clicking the stack, so no list is drawn for it
-  if (!req || stackPick(model) === req) {
+  // A clicked card's actions are in that card's menu
+  if (!req || stackPick(model) === req || cardMenu(model) === req) {
     return null;
-  }
-  if (cardMenu(model) === req) {
-    return <CardMenu key={req.id} req={req as ChoicesRequest} answer={value => actions.answer(req.id, value)} />;
   }
   if (req.kind === 'costs') {
     return <CostMenu key={req.id} req={req} answer={value => actions.answer(req.id, value)} />;
@@ -94,16 +93,46 @@ function CostMenu({ req, answer }: { req: ChoicesRequest; answer: Answer }) {
   );
 }
 
-/** The actions the host lists for one right-clicked card. */
-function CardMenu({ req, answer }: { req: ChoicesRequest; answer: Answer }) {
+/** The ways to look at a card, at the foot of every menu of a card in the match. close closes the menu first. */
+function ViewItems({ el, after, close }: { el: HTMLElement; after: boolean; close: () => void }) {
   return (
-    <PointMenu x={req.atX ?? 0} y={req.atY ?? 0} cls="card-menu" label={req.message ?? t('lblAbilities')} title={req.message} dismiss={() => answer([])}>
-      {req.options.map((o, i) => (
+    <>
+      {after && <div class="card-menu-sep" role="separator" />}
+      {el.dataset.key && (
+        <button type="button" role="menuitem" class="card-menu-item" onClick={() => { close(); turnToText(el); }}>
+          <MenuIcon d={ICONS.book} />{t(ui.cardText ? 'lblWebCardMenuSeePicture' : 'lblWebCardMenuSeeText')}
+        </button>
+      )}
+      <button type="button" role="menuitem" class="card-menu-item" onClick={() => { close(); enlarge(el); }}>
+        <MenuIcon d={ICONS.enlarge} />{t('lblWebCardMenuEnlarge')}
+      </button>
+    </>
+  );
+}
+
+/** The menu of a clicked card: the actions the host lists for it, then the ways to look at it. A right-click opens it at any time, a left click only to choose between actions. */
+export function CardMenu({ model, actions }: { model: Model; actions: Actions }) {
+  const req = cardMenu(model);
+  const at = ui.cardMenuAt;
+  if (!req && (!at || at.waiting)) return null;
+  const clicked = ui.cardClickedAt;
+  const el = at?.el ?? (req && clicked && Math.abs(clicked.x - (req.atX ?? 0)) < 2 && Math.abs(clicked.y - (req.atY ?? 0)) < 2 ? clicked.el : undefined);
+  const card = el?.dataset.key ? model.objects.get(Number(el.dataset.key)) as CardView | undefined : undefined;
+  // The host names the card in English, so the card's own name comes first
+  const title = (card && nameOf(model, card)) ?? req?.message;
+  const answer = (value: number[]) => {
+    if (req) actions.answer(req.id, value);
+    closeCardMenu();
+  };
+  return (
+    <PointMenu key={req?.id ?? 'view'} x={at?.x ?? req?.atX ?? 0} y={at?.y ?? req?.atY ?? 0} cls="card-menu" label={title ?? t('lblAbilities')} title={title} dismiss={() => answer([])}>
+      {req?.options.map((o, i) => (
         <button key={i} type="button" role="menuitem" class="card-menu-item" onClick={() => answer([i])}>
           {i < 9 ? <kbd>{i + 1}</kbd> : <span class="card-menu-gap" />}
           <span><SymbolText text={o.label} /></span>
         </button>
       ))}
+      {el && <ViewItems el={el} after={!!req?.options.length} close={() => answer([])} />}
     </PointMenu>
   );
 }
@@ -133,6 +162,7 @@ export function StackMenu({ model, actions }: { model: Model; actions: Actions }
       {remembered && <div class="card-menu-sep" role="separator" />}
       {item(t('lblWebStackYieldUntilResolves'), 'yieldToStack')}
       {item(t('lblWebStackYieldUntilEmpty'), 'yieldToEntireStack')}
+      {at.el?.dataset.zoom && <ViewItems el={at.el} after close={close} />}
     </PointMenu>
   );
 }

@@ -26,6 +26,24 @@ describe('keyCommand', () => {
     expect(keyCommand(ESCAPE, playing({ prompt: { cancel: { label: '', enabled: true } } }), ui, KEYS, {})).toBe('cancel');
     expect(keyCommand(ESCAPE, playing({ prompt: { cancel: { label: '', enabled: true, kind: 'alphaStrike' } } }), ui, KEYS, {})).toBeNull();
   });
+
+  it("gives a right-clicked card's menu the keys while it is open, so a shortcut never plays under it", () => {
+    const menuUi = { ...ui, cardMenuAt: { waiting: false } } as unknown as UiState;
+    const press = (key: string) => ({ ...ESCAPE, key, code: key.toUpperCase().charCodeAt(0) });
+    const idle = playing({ prompt: { priority: true, ok: { label: '', enabled: true } } });
+    expect(keyCommand(ESCAPE, idle, menuUi, KEYS, {})).toBe('closeCardMenu');
+    expect(keyCommand(press('c'), idle, menuUi, KEYS, {})).toBe('cardText');
+    expect(keyCommand(press(' '), idle, menuUi, KEYS, {})).toBeNull();
+    expect(keyCommand(press('1'), idle, menuUi, KEYS, {})).toBeNull();
+    const asked = playing({ request: { kind: 'choices', max: 1, atX: 5, atY: 5, options: [{ label: 'Play land' }] } as Partial<Request> });
+    expect(keyCommand(press('1'), asked, menuUi, KEYS, {})).toBe('pickCardMenu1');
+    expect(keyCommand(press('2'), asked, menuUi, KEYS, {})).toBeNull();
+  });
+
+  it('closes a card pinned open on Escape before it cancels the prompt', () => {
+    const prompt = { cancel: { label: '', enabled: true } } as Partial<Prompt>;
+    expect(keyCommand(ESCAPE, playing({ prompt }), { ...ui, inspect: true } as UiState, KEYS, {})).toBe('closeInspect');
+  });
 });
 
 describe('rebind', () => {
