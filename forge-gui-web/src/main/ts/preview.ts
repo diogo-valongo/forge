@@ -12,7 +12,7 @@ import { changeUi, redrawUi, ui } from './ui';
 import { keyName } from './keys';
 import { boundKeys, setting } from './settings';
 import type { Actions } from './actions';
-import { deref, stateOf, type Model } from './model';
+import { deref, nameOf, stateOf, type Model } from './model';
 import { isAiming } from './match/overlay';
 import { drawStickers } from './match/stickers';
 import { hovers, longPress } from './press';
@@ -520,14 +520,14 @@ function drawDetail(model: Model): void {
   q(zoom, '.hint').textContent = '';
   q(zoom, '.conds').replaceChildren();
   if (!face) return;
-  q(zoom, '.name').textContent = face.name ?? '';
+  q(zoom, '.name').textContent = face.shownName ?? face.name ?? '';
   // The log names a card with its id, as in "Floodpits Drowner (51)". Showing the id here tells two copies apart
   q(zoom, '.cid').textContent = hover.card !== null && model.objects.has(hover.card) ? `(${hover.card})` : '';
   setSymbolText(q(zoom, '.cost'), face.cost);
   const detail = q(zoom, '.detail');
   // The frame uses the face's own colours, the same as a card with no picture on the board
   detail.dataset.frame = frameColour(face.colors, face.type ?? '');
-  q(zoom, '.type-line').textContent = face.type ?? '';
+  q(zoom, '.type-line').textContent = face.shownType ?? face.type ?? '';
   const set = q(zoom, '.set');
   set.textContent = face.set ?? '';
   set.dataset.rarity = face.rarity ?? '';
@@ -547,7 +547,7 @@ function drawDetail(model: Model): void {
   const progress = card ? conditionsOf(model, card) : [];
   // The rules text marks its own conditions, but nothing in it says what the card costs now
   q(zoom, '.conds').replaceChildren(...progress.filter(p => !text || p.now).map(condPill));
-  const sorted = setRulesText(q(zoom, '.text'), q(zoom, '.foot'), face.text ?? '', state?.Keywords ?? [], changes, progress);
+  const sorted = setRulesText(q(zoom, '.text'), q(zoom, '.foot'), face.text ?? '', state?.Keywords ?? [], changes, progress, face.shownLines);
   q(zoom, '.kind-chip').textContent = sorted.tag ?? '';
   drawPt(q(zoom, '.pt'), model, hover.card, face, face === d?.faces[0]);
   // The hint shows the player's own keys, because both can be rebound in the options
@@ -621,12 +621,12 @@ function rulesLines(html: string): Line[] {
 let lastSorted: SortedText = { blocks: [], chips: [], notes: [] };
 
 /** Lays out a card's rules like its printed text box. Changes the game has made to the card go under it as chips and notes. */
-function setRulesText(box: HTMLElement, foot: HTMLElement, html: string, keywords: readonly KeywordText[], changes?: Changes, progress: Progress[] = []): SortedText {
+function setRulesText(box: HTMLElement, foot: HTMLElement, html: string, keywords: readonly KeywordText[], changes?: Changes, progress: Progress[] = [], shownLines: Readonly<Record<string, string>> = {}): SortedText {
   // The preview is redrawn every frame while a card is hovered, so the text is sorted again only when it changes
-  const drawn = html + JSON.stringify(keywords) + JSON.stringify(changes, (_, v) => (v instanceof Set ? [...v] : v)) + JSON.stringify(progress);
+  const drawn = html + JSON.stringify(keywords) + JSON.stringify(changes, (_, v) => (v instanceof Set ? [...v] : v)) + JSON.stringify(progress) + JSON.stringify(shownLines);
   if (box.dataset.html === drawn) return lastSorted;
   box.dataset.html = drawn;
-  const sorted = lastSorted = sortRulesText(rulesLines(html), keywords);
+  const sorted = lastSorted = sortRulesText(rulesLines(html), keywords, shownLines);
   box.replaceChildren(...sorted.blocks.map(b => drawBlock(b, changes, progress)));
   // Lost rules are shown struck through. Lost keywords go with the keywords, and other lost text goes after the rules
   if (changes?.lostKeywords.length) {
@@ -813,7 +813,7 @@ function drawCommanderDamage(root: HTMLElement, model: Model, key: number): void
     row.innerHTML = '<span class="art"></span><span class="who"><span class="nm"></span><span class="bar"><i></i></span></span><span class="v"><b></b><small></small></span>';
     const src = cardImageSrc(model, commander);
     if (src) q(row, '.art').style.backgroundImage = `url("${src}")`;
-    q(row, '.nm').textContent = (commander ? stateOf(model, commander).Name : undefined) ?? t('lblCommander');
+    q(row, '.nm').textContent = (commander ? nameOf(model, commander) : undefined) ?? t('lblCommander');
     q(row, '.bar i').style.width = `${Math.min(value, COMMANDER_LETHAL) / COMMANDER_LETHAL * 100}%`;
     q(row, '.v b').textContent = String(value);
     q(row, '.v small').textContent = ` / ${COMMANDER_LETHAL}`;

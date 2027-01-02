@@ -7,7 +7,7 @@ import { matchedSpan, rankByName } from '../search';
 import { COLOURS, SymbolText } from '../symbols';
 import { useDebounced } from '../hooks';
 import type { Actions } from '../actions';
-import { askingCard, cardMenu, cardPrompt, deref, derefAll, game, isLocal, oldestRequest, stackPick, stateOf, type Model } from '../model';
+import { askingCard, cardMenu, cardPrompt, deref, derefAll, game, isLocal, oldestRequest, stackPick, nameOf, type Model } from '../model';
 import { sourceName, splitQuestion } from './asking';
 import { zoneTitle } from './zones';
 import { changeUi, ui } from '../ui';
@@ -126,7 +126,7 @@ export function StackMenu({ model, actions }: { model: Model; actions: Actions }
   const remembered = answer.autoYield !== undefined || answer.trigger !== undefined;
   return (
     <PointMenu x={at.x} y={at.y} id="stack-menu" cls="card-menu game-menu" label={t('lblWebPortraitStackOptions')}
-      title={source && stateOf(model, source).Name} dismiss={close}>
+      title={source && nameOf(model, source)} dismiss={close}>
       {answer.autoYield !== undefined && item(t('lblWebStackAutoYield'), 'autoYield', answer.autoYield)}
       {answer.trigger !== undefined && item(t('lblWebStackAlwaysAccept'), 'alwaysYes', answer.trigger === 'ACCEPT')}
       {answer.trigger !== undefined && item(t('lblWebStackAlwaysDecline'), 'alwaysNo', answer.trigger === 'DECLINE')}

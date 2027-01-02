@@ -3,7 +3,7 @@
 import { iconSvg } from '../icons';
 import { appendSymbolText, setSymbolText } from '../images';
 import { make, q } from '../dom';
-import { players, stateOf, zone, type Model } from '../model';
+import { players, nameOf, stateOf, zone, type Model } from '../model';
 import { commandKind } from './command';
 import type { CardView } from '../protocol';
 import { t, tNodes } from '../text';
@@ -38,7 +38,7 @@ export function drawDie(box: HTMLElement, model: Model, mayRoll: boolean): void 
   const last = make('div', mayRoll ? '' : 'why');
   setSymbolText(last, mayRoll ? t('lblWebPlanesRollCost', '{X}') : t('lblWebPlanesWhenToRoll'));
   box.replaceChildren(
-    result(WALK, t('lblPlaneswalk'), 1, ...tNodes('lblWebPlanesLeave', italic(planes.map(p => stateOf(model, p).Name ?? '').join(', '))).map(w => (w instanceof Node ? w : String(w)))),
+    result(WALK, t('lblPlaneswalk'), 1, ...tNodes('lblWebPlanesLeave', italic(planes.map(p => nameOf(model, p) ?? '').join(', '))).map(w => (w instanceof Node ? w : String(w)))),
     result(CHAOS, t('lblChaos'), 1, ...(abilities.length ? abilities : [t('lblWebPlanesChaosHere')])),
     result(BLANK, t('lblWebPlanesNothing'), BLANKS),
     last);
@@ -68,7 +68,7 @@ function chaosAbilities(model: Model, plane: CardView): HTMLElement[] {
     .map(line => line.replace(/\{CHAOS\}/gi, 'chaos'))
     .map(line => {
       const el = make('div', '');
-      el.append(italic(`${stateOf(model, plane).Name ?? ''}: `));
+      el.append(italic(`${nameOf(model, plane) ?? ''}: `));
       appendSymbolText(el, line.charAt(0).toUpperCase() + line.slice(1));
       return el;
     });

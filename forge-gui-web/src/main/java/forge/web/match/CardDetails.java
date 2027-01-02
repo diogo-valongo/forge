@@ -10,6 +10,8 @@ import forge.game.keyword.Keyword;
 import forge.game.player.PlayerView;
 import forge.gamemodes.net.DeltaPacket;
 import forge.gui.card.CardDetailUtil;
+import forge.util.CardTranslation;
+import forge.util.Lang;
 import forge.web.images.Foil;
 import forge.web.protocol.PropertyJson;
 import forge.web.protocol.ToBrowser.CardFace;
@@ -18,7 +20,9 @@ import forge.web.protocol.ToBrowser.PlayerDetail;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /** What the zoom panel shows for a card or a player. The text is what the desktop client builds with CardDetailUtil. */
 final class CardDetails {
@@ -53,7 +57,22 @@ final class CardDetails {
                 CardDetailUtil.composeCardText(state, game, true).trim(), Foil.key(card, state),
                 state.getColors() == null ? 0 : state.getColors().getColor(),
                 StringUtils.isEmpty(state.getSetCode()) ? null : state.getSetCode(),
-                state.getRarity(), turn(card, state), StringUtils.trimToNull(state.getOracleText()));
+                state.getRarity(), turn(card, state), StringUtils.trimToNull(state.getOracleText()),
+                CardTranslation.getTranslatedName(state.getName()), state.getType() == null ? null : Lang.getInstance().translateType(state.getType().toString()),
+                shownLines(CardDetailUtil.composeCardText(state, game, true)));
+    }
+
+    /** What the game notes under the rules, such as "Damage: 2" or "(chosen type: Goblin)", in the player's language. The page sorts the notes by their English words. */
+    private static Map<String, String> shownLines(final String text) {
+        final Map<String, String> shown = new LinkedHashMap<>();
+        for (final String raw : text.split("\\r?\\n")) {
+            final String line = raw.trim();
+            final String translated = line.isEmpty() ? line : Lang.getInstance().translateNote(line);
+            if (!translated.equals(line)) {
+                shown.put(line, translated);
+            }
+        }
+        return shown.isEmpty() ? null : shown;
     }
 
     /** The same turns as the desktop preview, except for an Aftermath card. It is printed upright, so only its second half turns, anticlockwise. */

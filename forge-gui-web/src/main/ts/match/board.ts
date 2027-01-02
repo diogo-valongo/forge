@@ -3,7 +3,7 @@
 import { reconcile } from './reconcile';
 import { cardTypes } from './thresholds';
 import { cardImageSrc, hideOnError, setImage, symbolUrl } from '../images';
-import { commanderTax, game, me, players, zone, deref, stackPick, stateOf, isLocal, type Model, offersPicks, takesTurn, sharesTurns, isTeammate } from '../model';
+import { commanderTax, game, me, players, zone, deref, stackPick, nameOf, stateOf, isLocal, type Model, offersPicks, takesTurn, sharesTurns, isTeammate } from '../model';
 import { fanOut, renderHand, resetHand } from './hand';
 import { renderZones, togglePile, zoneTitle } from './zones';
 import { renderBattlefield } from './battlefield';
@@ -396,7 +396,7 @@ function renderSeat(root: HTMLElement, model: Model, player: PlayerView | undefi
   showCommanderDamage(avatar, model, player);
   reconcile(q(root, '.player-counters'), Object.entries(player.Counters ?? {}), ([name]) => name,
     () => make('span', 'player-counter'),
-    (el, [name, n]) => { el.textContent = `${name.toLowerCase()} ${n}`; });
+    (el, [name, n]) => { el.textContent = `${(player.ShownCounters?.[name] ?? name).toLowerCase()} ${n}`; });
   renderEmblems(q(root, '.emblems'), model, player, zone(model, player, 'Command'), select);
   q(root, '.role-tag').hidden = !isArchenemy(model, player);
   renderOngoing(q(root, '.schemes-ongoing'), model, player);
@@ -435,7 +435,7 @@ function showCommanderDamage(avatar: HTMLElement, model: Model, player: PlayerVi
   circle.setAttribute('stroke-dasharray', `${around * Math.min(top.value, COMMANDER_LETHAL) / COMMANDER_LETHAL} ${around}`);
   q(chip, 'b').textContent = String(top.value);
   const commander = deref(model, top.card);
-  const name = (commander ? stateOf(model, commander).Name : undefined) ?? t('lblWebBoardACommander');
+  const name = (commander ? nameOf(model, commander) : undefined) ?? t('lblWebBoardACommander');
   chip.title = t('lblWebBoardCommanderDamageFrom', top.value, COMMANDER_LETHAL, name);
 }
 
@@ -596,7 +596,7 @@ function updateCommandTile(el: HTMLElement, model: Model, player: PlayerView): v
   q(el, '.zone-count').textContent = cards.length > 1 ? String(cards.length) : tax > 0 ? t('lblWebBoardTax', tax) : '';
   el.title = cards.map(c => {
     const more = commanderTax(player, c);
-    const name = stateOf(model, c).Name ?? '';
+    const name = nameOf(model, c) ?? '';
     return more > 0 ? t('lblWebBoardCostsMoreHere', name, more) : name;
   }).join('\n');
 }

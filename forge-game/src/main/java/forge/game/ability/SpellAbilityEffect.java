@@ -173,9 +173,8 @@ public abstract class SpellAbilityEffect implements IHasForgeParams {
             if (!(sa instanceof AbilitySub)) {
                 sb.append(sa.getHostCard()).append(" -");
                 if (sa.getHostCard().hasPromisedGift() && sa.hasAdditionalAbility("GiftAbility")) {
-                    sb.append(" Gift ").
-                    append(sa.getAdditionalAbility("GiftAbility").getParam("GiftDescription")).
-                    append(" to ").append(sa.getHostCard().getPromisedGift()).append(". ");
+                    sb.append(" ").append(TextTranslation.translate("Gift " + sa.getAdditionalAbility("GiftAbility").getParam("GiftDescription")
+                            + " to " + sa.getHostCard().getPromisedGift() + ".")).append(" ");
                 }
             }
             sb.append(" ");
@@ -238,11 +237,11 @@ public abstract class SpellAbilityEffect implements IHasForgeParams {
             }
             final String baseDesc = CardTranslation.translateSingleDescriptionText(effectDesc, sa.getHostCard());
             if (condDesc != null) {
-                sb.append(conditionPrefix(sa, condDesc)).append(" ");
+                sb.append(worded(conditionPrefix(sa, condDesc), sa)).append(" ");
             }
             sb.append(condDesc != null && condDesc.endsWith(",") ? StringUtils.uncapitalize(baseDesc) : baseDesc);
             if (afterDesc != null) {
-                sb.append(" ").append(afterDesc);
+                sb.append(" ").append(worded(afterDesc, sa));
             }
         }
 
@@ -320,6 +319,12 @@ public abstract class SpellAbilityEffect implements IHasForgeParams {
                     || c == '\u201d' || c == ')' || c == '\n';
         }
         return true;
+    }
+
+    /** A piece of text that the script wrote, in the player's language when it is known. */
+    private static String worded(final String text, final SpellAbility sa) {
+        final String translated = CardTranslation.translateRules(text, sa.getHostCard());
+        return translated == null ? text : translated;
     }
 
     /**

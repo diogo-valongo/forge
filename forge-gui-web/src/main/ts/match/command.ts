@@ -3,7 +3,7 @@
 import type { CardStateView, CardView, PlayerView } from '../protocol';
 import { reconcile } from './reconcile';
 import { cardImageSrc, noImageOnError, setImage } from '../images';
-import { commanderTax, stateOf, type Model } from '../model';
+import { commanderTax, nameOf, stateOf, type Model } from '../model';
 import { togglePile } from './zones';
 import { hoverable } from '../preview';
 import { artUrl } from '../sleeves';
@@ -128,8 +128,8 @@ export function renderEmblems(root: HTMLElement, model: Model, player: PlayerVie
         }
       }
       const tax = commanderTax(player, card);
-      el.title = tax > 0 ? t('lblWebBoardCostsMoreHere', state.Name ?? '', tax)
-        : members.length > 1 ? [...new Set(members.map(m => sourceName(stateOf(model, m).Name)))].join('\n') : state.Name ?? '';
+      el.title = tax > 0 ? t('lblWebBoardCostsMoreHere', state.ShownName ?? state.Name ?? '', tax)
+        : members.length > 1 ? [...new Set(members.map(m => sourceName(nameOf(model, m))))].join('\n') : state.ShownName ?? state.Name ?? '';
       el.classList.toggle('selectable', (model.prompt?.selectable ?? []).some(r => members.some(m => m.$key === r.ref)));
       if (el.classList.contains('cmd-tile')) {
         q(el, '.band').textContent = tileBand(commandKind(card, state), state, tax);

@@ -1,6 +1,7 @@
 package forge.util.lang;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -42,9 +43,9 @@ final class PortugueseTargets {
             + "(select|choose|destroy|exile|sacrifice|counter|tap|goad)? ?(.*?)\\.?", Pattern.CASE_INSENSITIVE);
 
     private static final Map<String, String> VERBS = Map.of("select", "escolher", "choose", "escolher", "destroy", "destruir", "exile", "exilar",
-            "sacrifice", "sacrificar", "counter", "anular", "tap", "virar", "goad", "incitar");
+            "sacrifice", "sacrificar", "counter", "anular", "tap", "virar", "goad", "atiçar");
     private static final Map<String, String> ORDERS = Map.of("select", "escolha", "choose", "escolha", "destroy", "destrua", "exile", "exile",
-            "sacrifice", "sacrifique", "counter", "anule", "tap", "vire", "goad", "incite");
+            "sacrifice", "sacrifique", "counter", "anule", "tap", "vire", "goad", "atice");
 
     private static final String NUMBER = "one|two|three|four|five|six|eight|X|2";
     /** Every part takes the space before it. */
@@ -102,7 +103,7 @@ final class PortugueseTargets {
             + "|Nymph=*Ninfa|Octopus=Polvo|Officer=Oficial/Oficiais|Ogre=Ogro|Omen=Presságio|Ouphe=Trasgo|Oyster=*Ostra|Pangolin=Pangolim/Pangolins|Peasant=Plebeu"
             + "|Pegasus=Pégaso|Performer=Artista|Pest=*Peste|Plan=Plano|Platypus=Ornitorrinco|Porcupine=Porco-espinho/Porcos-espinhos|Possum=Gambá|Power-Plant=*Usina"
             + "|Praetor=Pretor/Pretores|Primarch=Primarca|Processor=Processador/Processadores|Rabbit=Coelho|Ranger=Guardião/Guardiões|Rhino=Rinoceronte"
-            + "|Rigger=Montador/Montadores|Rune=*Runa|Sable=*Zibelina|Sand=*Areia|Saproling=*Saprófita|Satyr=Sátiro|Scientist=Cientista|Scorpion=Escorpião/Escorpiões"
+            + "|Rigger=Montador/Montadores|Rune=*Runa|Sable=*Zibelina|Sand=*Areia|Saproling=*Saprófita|Balloon=Balão/Balões|Caribou=Caribu|Prism=Prisma|Lander=Módulo de Pouso/Módulos de Pouso|Horror=Horror|Satyr=Sátiro|Scientist=Cientista|Scorpion=Escorpião/Escorpiões"
             + "|Scout=Batedor/Batedores|Seal=*Foca|Shaman=Xamã|Sheep=*Ovelha|Siege=Cerco|Siren=*Sirena|Skunk=Cangambá|Sloth=*Preguiça|Slug=*Lesma"
             + "|Snail=Caracol/Caracóis|Sorcerer=Feiticeiro|Spellshaper=Magimodelador/Magimodeladores|Sphere=*Esfera|Sphinx=*Esfinge|Spike=Espículo|Sponge=*Esponja"
             + "|Spy=Espião/Espiões|Squid=*Lula|Starfish=*Estrela-do-mar/Estrelas-do-mar|Stone=*Pedra|Survivor=Sobrevivente|Symbiote=Simbionte|Synth=Sintético"
@@ -173,7 +174,7 @@ final class PortugueseTargets {
                 "from the damaged player's graveyard=do cemitério do jogador que sofreu o dano", "in your hand=na sua mão", "from your hand=da sua mão",
                 "in your hand or graveyard=na sua mão ou no seu cemitério", "in exile=no exílio", "on the battlefield=no campo de batalha",
                 "with flying=com voar", "without flying=sem voar", "with defender=com defensor", "with first strike=com iniciativa", "with trample=com atropelar", "with haste=com ímpeto",
-                "with trample or haste=com atropelar ou ímpeto", "with shadow=com sombra", "with horsemanship=com cavalaria", "without horsemanship=sem cavalaria",
+                "with trample or haste=com atropelar ou ímpeto", "with shadow=com sombra", "with horsemanship=com equitação", "without horsemanship=sem equitação",
                 "with islandwalk=com travessia de ilhas", "with morph=com metamorfose", "without first strike, double strike, or vigilance=sem iniciativa, golpe duplo nem vigilância",
                 "without unearth=sem desenterrar", "with a cycling ability=com uma habilidade de reciclar", "with cycling abilities=com habilidades de reciclar",
                 "with a kicker ability=com uma habilidade de reforçar", "with a +1/+1 counter on it=com um marcador +1/+1", "with a +1/+1 counter=com um marcador +1/+1",
@@ -317,6 +318,54 @@ final class PortugueseTargets {
     static String type(final String word) {
         final Noun noun = NOUNS.get(word.toLowerCase(Locale.ROOT));
         return noun == null ? null : noun.one;
+    }
+
+    private static final List<String> MAIN_TYPES = List.of("creature", "land", "artifact", "enchantment");
+    private static final Map<String, String> CARD_TYPES = Map.ofEntries(Map.entry("instant", "Mágica Instantânea"), Map.entry("sorcery", "Feitiço"), Map.entry("planeswalker", "Planeswalker"),
+            Map.entry("battle", "Batalha"), Map.entry("plane", "Plano"), Map.entry("phenomenon", "Fenômeno"), Map.entry("scheme", "Ardil"), Map.entry("vanguard", "Vanguarda"),
+            Map.entry("conspiracy", "Conspiração"), Map.entry("dungeon", "Masmorra"), Map.entry("emblem", "Emblema"), Map.entry("effect", "Efeito"), Map.entry("token", "Ficha"),
+            Map.entry("artifact", "Artefato"), Map.entry("enchantment", "Encantamento"), Map.entry("creature", "Criatura"), Map.entry("land", "Terreno"));
+
+    /** A card's type line as it is printed: "Legendary Artifact Creature - Golem" is "Criatura Artefato Lendária — Golem". An unknown word stays as it is. */
+    static String typeLine(final String line) {
+        final String[] halves = line.split(" [-—] ", 2);
+        final List<String> types = new ArrayList<>();
+        final List<String> supertypes = new ArrayList<>();
+        for (final String word : halves[0].trim().split(" +")) {
+            (CARD_TYPES.containsKey(word.toLowerCase(Locale.ROOT)) ? types : supertypes).add(word.toLowerCase(Locale.ROOT));
+        }
+        types.sort(Comparator.comparingInt(t -> MAIN_TYPES.contains(t) ? MAIN_TYPES.indexOf(t) : MAIN_TYPES.size()));
+        final boolean she = !types.isEmpty() && types.get(0).matches("creature|instant|battle|conspiracy|dungeon|token");
+        final StringBuilder out = new StringBuilder();
+        for (final String type : types) {
+            out.append(out.isEmpty() ? "" : " ").append(CARD_TYPES.get(type));
+        }
+        for (final String supertype : supertypes) {
+            out.append(out.isEmpty() ? "" : " ").append(switch (supertype) {
+                case "legendary" -> she ? "Lendária" : "Lendário";
+                case "basic" -> she ? "Básica" : "Básico";
+                case "snow" -> "da Neve";
+                case "world" -> "Mundial";
+                case "ongoing" -> she ? "Contínua" : "Contínuo";
+                case "kindred", "tribal" -> "Tribal";
+                case "elite" -> "Elite";
+                case "host" -> she ? "Hospedeira" : "Hospedeiro";
+                default -> supertype.isEmpty() ? "" : supertype.substring(0, 1).toUpperCase(Locale.ROOT) + supertype.substring(1);
+            });
+        }
+        if (halves.length > 1 && !halves[1].isBlank()) {
+            out.append(" — ").append(halves[1].startsWith("(") ? "(Todos)" : subtypes(halves[1].trim()));
+        }
+        return out.toString();
+    }
+
+    private static String subtypes(final String words) {
+        final StringBuilder out = new StringBuilder();
+        for (final String word : words.replace("Time Lord", "Time_Lord").split(" +")) {
+            final String type = "Time_Lord".equals(word) ? "Senhor do Tempo" : type(word);
+            out.append(out.isEmpty() ? "" : " ").append(type == null ? word : type.substring(0, 1).toUpperCase(Locale.ROOT) + type.substring(1));
+        }
+        return out.toString();
     }
 
     /** The same in the plural. A type that is not known stays as it is. */
@@ -625,7 +674,7 @@ final class PortugueseTargets {
         if (NOUNS.containsKey(lower)) {
             return word;
         }
-        return word.endsWith("ies") ? word.substring(0, word.length() - 3) + "y" : word.endsWith("lves") ? word.substring(0, word.length() - 3) + "f"
+        return word.endsWith("ies") ? NOUNS.containsKey(lower.substring(0, lower.length() - 1)) ? word.substring(0, word.length() - 1) : word.substring(0, word.length() - 3) + "y" : word.endsWith("lves") ? word.substring(0, word.length() - 3) + "f"
                 : word.endsWith("s") ? word.substring(0, word.length() - 1) : word;
     }
 }

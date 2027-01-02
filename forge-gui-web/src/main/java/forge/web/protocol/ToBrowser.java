@@ -599,7 +599,7 @@ public final class ToBrowser {
      *  printed is the card's English rules, because Forge may translate text. */
     public record CardFace(@Nullable String name, String cost, String type, @Nullable String pt, String text,
             @Nullable String imageKey, int colors, @Nullable String set, @Nullable CardRarity rarity, @Nullable Integer turn,
-            @Nullable String printed) {
+            @Nullable String printed, @Nullable String shownName, @Nullable String shownType, @Nullable Map<String, String> shownLines) {
     }
 
     @Message("playerDetail")

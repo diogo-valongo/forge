@@ -2,7 +2,7 @@
 
 import { drawNamedTiles } from './planes';
 import { cardImageSrc, setImage } from '../images';
-import { players, stateOf, zone, type Model } from '../model';
+import { players, nameOf, stateOf, zone, type Model } from '../model';
 import { byId, q, make, reducedMotion } from '../dom';
 import { commandKind } from './command';
 import type { CardView, PlayerView } from '../protocol';
@@ -44,7 +44,7 @@ export function revealSchemes(model: Model): void {
   const reveal = make('div', 'scheme-reveal');
   reveal.innerHTML = '<div class="scheme big"><img alt=""><span class="scheme-name"></span></div><p></p>';
   setImage(q<HTMLImageElement>(reveal, 'img'), cardImageSrc(model, card));
-  q(reveal, '.scheme-name').textContent = stateOf(model, card).Name ?? '';
+  q(reveal, '.scheme-name').textContent = nameOf(model, card) ?? '';
   q(reveal, 'p').textContent = owner.Name != null
     ? t('lblWebSchemesSetsInMotion', owner.Name) : t('lblWebSchemesArchenemySetsInMotion');
   byId('match').append(reveal);

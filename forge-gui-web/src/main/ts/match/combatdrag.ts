@@ -1,7 +1,7 @@
 // A dragged block or attack sends the same clicks the engine already accepts. Each click waits until the one before it shows on the board
 
 import { byId, q, make, placeBeside } from '../dom';
-import { attackTargets, game, me, opponents, stateOf, takesTurn, type Model } from '../model';
+import { attackTargets, game, me, opponents, nameOf, takesTurn, type Model } from '../model';
 import { setDragArrow } from './overlay';
 import type { Actions } from '../actions';
 import type { CardView, Ref } from '../protocol';
@@ -224,7 +224,7 @@ function explainRefusal(blocker: number, attacker: number, at: Point): void {
   if (!model) return;
   const name = (key: number) => {
     const card = model.objects.get(key) as CardView | undefined;
-    return (card && stateOf(model, card).Name) ?? t('lblWebBlockThatCreature');
+    return (card && nameOf(model, card)) ?? t('lblWebBlockThatCreature');
   };
   showTip(at, t('lblWebBlockCantBlock', name(blocker), name(attacker)));
 }

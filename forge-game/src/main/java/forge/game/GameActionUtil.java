@@ -51,6 +51,7 @@ import forge.game.zone.Zone;
 import forge.game.zone.ZoneType;
 import forge.util.Aggregates;
 import forge.util.Lang;
+import forge.util.TextTranslation;
 import forge.util.TextUtil;
 import org.apache.commons.lang3.StringUtils;
 
@@ -594,7 +595,7 @@ public final class GameActionUtil {
                         newSA.setBasicSpell(false);
 
                         final Cost cost = new Cost(s, false);
-                        newSA.setDescription(sa.getDescription() + " (Additional cost: " + cost.toSimpleString() + ")");
+                        newSA.setDescription(sa.getDescription() + " " + TextTranslation.translate("(Additional cost: " + Lang.getInstance().translateCostDescription(cost.toSimpleString()) + ")"));
                         newSA.getPayCosts().add(cost);
                         if (newSA.canPlay()) {
                             abilities.add(newSA);

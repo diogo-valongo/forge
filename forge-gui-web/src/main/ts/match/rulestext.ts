@@ -63,10 +63,13 @@ const TAGS = /^(Token|Token card|Emblem|Boon|Effect)$/;
 // Counters that already show in the card's corner (loyalty, defence) are left out of the chips
 const CORNER_COUNTERS = /^(loyalty|defense)$/i;
 
+/** A counter line in another language, such as "Marcadores de carga: 2", as it reads in a chip. */
+const counterChip = (line?: string): string | undefined => line?.replace(/^Marcadores (?:de )?/, '').replace(/: (-?\d+)$/, ' ×$1');
+
 /** A chip for a line of game state, 'skip' for a counter the corner already shows, or null when the line is something else. */
-function chipFor(text: string): Chip | null | 'skip' {
+function chipFor(text: string, shown: Readonly<Record<string, string>>): Chip | null | 'skip' {
   let m = /^(.+) counters: (-?\d+)$/.exec(text);
-  if (m) return CORNER_COUNTERS.test(m[1]) ? 'skip' : { kind: 'counter', text: `${m[1]} ×${m[2]}` };
+  if (m) return CORNER_COUNTERS.test(m[1]) ? 'skip' : { kind: 'counter', text: counterChip(shown[text]) ?? `${m[1]} ×${m[2]}` };
   if ((m = /^Damage: (\d+)$/.exec(text))) return { kind: 'damage', text: t('lblWebDetailDamageChip', m[1]) };
   if ((m = /^Assigned Damage: (\d+)$/.exec(text))) return { kind: 'damage', text: t('lblWebDetailAssignedChip', m[1]) };
   if ((m = /^Regeneration Shields: (\d+)$/.exec(text))) return { kind: 'shield', text: t(m[1] === '1' ? 'lblWebDetailRegenShield' : 'lblWebDetailRegenShields', m[1]) };
@@ -89,7 +92,15 @@ const TRANSLATED_ASIDES = ['lblSelected', 'lblChosenColors'] as const;
 const HALVES = ['lblAdventure', 'lblOmen', 'lblVengeance', 'lblPrepared'] as const;
 const MARKED = /^([=*+^])(.*)\1$/;
 
-function noteFor(line: Line): Line | null {
+/** The note as it is shown, without its marks. The English words say whether the line is a note, and `translated` is what the player reads. */
+function noteFor(line: Line, translated?: string): Line | null {
+  const note = englishNote(line);
+  if (!note || translated === undefined) return note;
+  const bare = note === line ? translated : translated.slice(1, -1);
+  return [{ text: bare, muted: note.every(r => r.muted) }];
+}
+
+function englishNote(line: Line): Line | null {
   const text = plain(line);
   const marked = MARKED.exec(text);
   if (marked && /^(Attached|Enchanting|Controlling|Cloned via)\b/.test(marked[2])) return slice(line, 1, text.length - 1);
@@ -100,8 +111,8 @@ function noteFor(line: Line): Line | null {
 // A loyalty ability's cost, such as +1, −2, 0 or −X. Forge writes a true minus sign, but a hyphen is accepted too
 const LOYALTY = /^([+−–-](?:\d+|X)|0): /;
 
-// The words that a cost without a mana or tap symbol starts with
-const COST_VERBS = /^(Sacrifice|Discard|Pay|Exile|Remove|Tap|Untap|Return|Put|Reveal|Collect|Forage|Mill)\b/;
+// The words that a cost without a mana or tap symbol starts with, in English and in Portuguese
+const COST_VERBS = /^(Sacrifice|Discard|Pay|Exile|Remove|Tap|Untap|Return|Put|Reveal|Collect|Forage|Mill|Sacrifique|Descarte|Pague|Remova|Vire|Desvire|Devolva|Coloque|Revele|Colete|Triture)\b/;
 
 /** Where an activated ability's cost ends, or -1 when the line is not one. */
 function costEnd(text: string): number {
@@ -169,7 +180,7 @@ export function changesOf(printed: string, now: string, swaps: Readonly<Record<s
   const nowParagraphs = paragraphs(now.replace(/<(strike|s|del)>.*?<\/\1>/gi, ''));
   const nowAll = nowParagraphs.join(' ');
   const titles = keywords.map(k => k.title.toLowerCase());
-  const changes: Changes = { gained: new Set(titles.filter(k => !printedAll.includes(k))), lostKeywords: [], lostText: [] };
+  const changes: Changes = { gained: new Set(keywords.filter(k => !printedAll.includes(k.title.toLowerCase())).flatMap(k => [k.title, k.shown ?? k.title]).map(k => k.toLowerCase())), lostKeywords: [], lostText: [] };
   // Forge translates the current rules but not the printed text, so in another language only the engine's keywords can be compared
   if (!language.startsWith('en')) {
     for (const raw of swapped.split(/\r?\n/)) {
@@ -197,7 +208,7 @@ export function changesOf(printed: string, now: string, swaps: Readonly<Record<s
 }
 
 /** Sorts the rules text. The host writes no reminder text for evergreen keywords, so a keyword line without any takes it from `keywords`. */
-export function sortRulesText(lines: Line[], keywords: readonly KeywordText[] = []): SortedText {
+export function sortRulesText(lines: Line[], keywords: readonly KeywordText[] = [], shown: Readonly<Record<string, string>> = {}): SortedText {
   const sorted: SortedText = { blocks: [], chips: [], notes: [] };
   let first = true;
   for (const raw of lines) {
@@ -205,18 +216,18 @@ export function sortRulesText(lines: Line[], keywords: readonly KeywordText[] = 
     const text = plain(line);
     if (!text) continue;
     if (first && TAGS.test(text)) {
-      sorted.tag = text;
+      sorted.tag = shown[text] ?? text;
       first = false;
       continue;
     }
     first = false;
-    const chip = chipFor(text);
+    const chip = chipFor(text, shown);
     if (chip === 'skip') continue;
     if (chip) {
       sorted.chips.push(chip);
       continue;
     }
-    const note = noteFor(line);
+    const note = noteFor(line, shown[text]);
     if (note) {
       sorted.notes.push(note);
       continue;
@@ -245,7 +256,7 @@ export function sortRulesText(lines: Line[], keywords: readonly KeywordText[] = 
         continue;
       }
       for (const item of items) {
-        const known = keywords.find(k => k.title.toLowerCase() === plain(item).toLowerCase())?.reminder;
+        const known = keywords.find(k => [k.title, k.shown].some(name => name?.toLowerCase() === plain(item).toLowerCase()))?.reminder;
         if (known) block.reminders.push([{ text: known, muted: item.every(r => r.muted) }]);
       }
       continue;

@@ -1322,6 +1322,11 @@ public class CardState implements GameObject, IHasSVars, ITranslatable {
     }
 
     @Override
+    public String getOriginalTranslationKey() {
+        return StringUtils.isEmpty(functionalVariantName) ? name : name + " $" + functionalVariantName;
+    }
+
+    @Override
     public String getUntranslatedType() {
         return getType().toString();
     }

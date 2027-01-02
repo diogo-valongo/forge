@@ -2854,6 +2854,76 @@ Attack declaration invalid	Declaração de ataque inválida
 {0} is suspended with {1} time counters in {2}	{0} está suspenso com marcadores de tempo ({1}): {2}
 <take no action>	<não fazer nada>
 (Copied Spell)	(mágica copiada)
+# Questions and notices that are written in the code
+Choose X for Casualty	Escolha o X de Baixa
+Pay additional cost to declare {0} an attacker	Pagar o custo adicional para atacar com {0}
+Pay cost to declare {0} a blocker.	Pagar o custo para bloquear com {0}.
+{0} must still block {1}.	{0} ainda deve bloquear {1}.
+{0} can't block alone.	{0} não pode bloquear sozinho.
+{0} can't block unless at least two other creatures block.	{0} só pode bloquear se pelo menos duas outras criaturas bloquearem.
+{0} can't block unless a creature with greater power also blocks.	{0} só pode bloquear se uma criatura com poder maior também bloquear.
+No more than {0} creatures can block each combat.	No máximo {0} criaturas podem bloquear em cada combate.
+{0} cannot be blocked with {1} creatures you've assigned	{0} não pode ser bloqueado pelas criaturas que você designou ({1})
+Choose a player to assist paying this spell	Escolha um jogador para ajudar a pagar esta mágica
+You have multiple legendary permanents named "{0}" in play.	Você tem mais de uma permanente lendária com o nome "{0}" no campo de batalha.
+You have multiple legendary permanents with non legendary creature names in play.	Você tem mais de uma permanente lendária com nome de criatura não lendária no campo de batalha.
+Choose the one to stay on battlefield (the rest will be moved to graveyard)	Escolha a que fica no campo de batalha (as outras vão para o cemitério)
+Waiting for opponent...	Esperando o oponente...
+Do you want to spend mana as though it were mana of any type to pay the cost?	Quer gastar mana como se fosse de qualquer tipo para pagar o custo?
+Name a card for {0}	Escolha o nome de um card para {0}
+Name a second card for {0}	Escolha o nome de um segundo card para {0}
+Choose the targeting player	Escolha o jogador que vai escolher os alvos
+[FINISH TARGETING]	[TERMINAR DE ESCOLHER OS ALVOS]
+--CARDS ON BATTLEFIELD:--	--CARDS NO CAMPO DE BATALHA:--
+--CARDS IN EXILE:--	--CARDS NO EXÍLIO:--
+--CARDS IN GRAVEYARD:--	--CARDS NO CEMITÉRIO:--
+--CARDS IN LIBRARY:--	--CARDS NO GRIMÓRIO:--
+--CARDS IN STACK:--	--CARDS NA PILHA:--
+--CARDS IN ANTE:--	--CARDS NA APOSTA:--
+Turn {0} ({1})	Turno {0} ({1})
+Gift a Food to {0}.	Dê uma Comida de presente a {0}.
+Gift a Rhystic Study to {0}.	Dê um Estudo Rístico de presente a {0}.
+Gift a Treasure to {0}.	Dê um Tesouro de presente a {0}.
+Gift a card to {0}.	Dê um card de presente a {0}.
+Gift a tapped Fish to {0}.	Dê um Peixe virado de presente a {0}.
+Gift an Octopus to {0}.	Dê um Polvo de presente a {0}.
+Gift an extra turn to {0}.	Dê um turno extra de presente a {0}.
+Gift something	Dar um presente
+Order simultaneous abilities	Ordenar habilidades simultâneas
+Activate ability	Ativar habilidade
+Choose mode	Escolher modo
+Select a card to untap\r\n(Selected:[]){0}	Escolha um card para desvirar{0}
+Select a card to untap\r\n(Selected:[{0}])	Escolha um card para desvirar\n(Escolhidos: {0})
+Remaining cards that can untap: {{0}}	Ainda podem desvirar: {0}
+{0} - Select {1} more card(s)	{0} - Escolha mais {1} card(s)
+{0} - turn this card face up.	{0} - vire este card com a face para cima.
+{0} has suspended {1} with {2} time counters on it.	{0} suspendeu {1} com marcadores de tempo ({2}).
+Face-down card leaves the {0}:	Card com a face para baixo sai da zona ({0}):
+You may select up to {0}	Você pode escolher até {0}
+you control	que você controla
+you don't control	que você não controla
+(without paying its mana cost)	(sem pagar seu custo de mana)
+(without paying its mana cost and as though it has flash)	(sem pagar seu custo de mana e como se tivesse lampejo)
+(by paying {0} instead of paying its mana cost)	(pagando {0} em vez do seu custo de mana)
+(by paying {0} instead of paying its mana cost and as though it has flash)	(pagando {0} em vez do seu custo de mana e como se tivesse lampejo)
+(by paying {0} instead of its mana cost)	(pagando {0} em vez do seu custo de mana)
+(Additional cost: {0})	(Custo adicional: {0})
+(may spend mana as though it were mana of any type to cast it)	(pode gastar mana como se fosse de qualquer tipo para conjurá-lo)
+(may spend mana as though it were mana of any color to cast it)	(pode gastar mana como se fosse de qualquer cor para conjurá-lo)
+(to reduce white mana)	(para reduzir mana branco)
+(to reduce blue mana)	(para reduzir mana azul)
+(to reduce black mana)	(para reduzir mana preto)
+(to reduce red mana)	(para reduzir mana vermelho)
+(to reduce green mana)	(para reduzir mana verde)
+Reveal your hand	Revele sua mão
+Discard your hand	Descarte sua mão
+Discard a card at random	Descarte um card ao acaso
+Discard {0} cards at random	Descarte {0} cards ao acaso
+Discard the last card you drew this turn	Descarte o último card que você comprou neste turno
+Have an opponent gain {0} life	Um oponente ganha {0} pontos de vida
+Blight {0}	Definhar {0}
+Collect evidence {0}	Coletar evidência {0}
+Pay {0} life	Pague {0} pontos de vida
 # What the game writes in the match log
 Only basic lands found. Will ante one of them	Só há terrenos básicos. Um deles vai para a aposta
 {0} anted {1}	{0} apostou {1}

@@ -13,6 +13,8 @@ import forge.game.player.Player;
 import forge.game.spellability.OptionalCost;
 import forge.game.spellability.SpellAbility;
 import forge.game.zone.ZoneType;
+import forge.util.Lang;
+import forge.util.TextTranslation;
 
 public class StaticAbilityAlternativeCost {
 
@@ -89,9 +91,9 @@ public class StaticAbilityAlternativeCost {
                     sb.append(sa.getDescription());
                     if (source.equals(stAb.getHostCard())) {
                         newSA.addOptionalCost(OptionalCost.AltCost);
-                        sb.append(" ("+ stAb.getParam("Description") +") ");
+                        sb.append(" (").append(stAb).append(") ");
                     } else {
-                        sb.append(" (by paying " + cost.toSimpleString() + " instead of its mana cost)");
+                        sb.append(" " + TextTranslation.translate("(by paying " + Lang.getInstance().translateCostDescription(cost.toSimpleString()) + " instead of its mana cost)"));
                     }
                 }
                 newSA.setDescription(sb.toString());

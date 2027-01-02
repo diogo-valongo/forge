@@ -228,7 +228,7 @@ public class CardTranslation {
     public static String getTranslatedType(ITranslatable item) {
         if (!needsTranslation())
             return item.getUntranslatedType();
-        return translatedtypes.getOrDefault(item.getTranslationKey(), item.getUntranslatedType());
+        return translatedtypes.getOrDefault(item.getTranslationKey(), translatedtypes.getOrDefault(item.getOriginalTranslationKey(), item.getUntranslatedType()));
     }
 
     public static String getTranslatedOracle(String name) {
@@ -244,7 +244,8 @@ public class CardTranslation {
         if(!needsTranslation())
             return ""; //card.getUntranslatedOracle();
         //Fallbacks and english versions of oracle texts are handled elsewhere.
-        return translatedoracles.getOrDefault(card.getTranslationKey(), "");
+        String oracle = translatedoracles.getOrDefault(card.getTranslationKey(), "");
+        return oracle.isEmpty() ? translatedoracles.getOrDefault(card.getOriginalTranslationKey(), "") : oracle;
     }
 
     public static HashMap<String, String> getTranslationTexts(ITranslatable card) {
@@ -427,21 +428,55 @@ public class CardTranslation {
         Map <String, String> cardCache = translatedCaches.computeIfAbsent(key, k -> new ConcurrentHashMap<>());
         if (cardCache.containsKey(descText)) return cardCache.get(descText);
 
-        List <Pair <String, String> > mapping = oracleMappings.get(key);
-        if (mapping == null) {
+        List <Pair <String, String> > mapping = oracleMappings.getOrDefault(key, oracleMappings.get(card.getOriginalTranslationKey()));
+        String result = mapping == null || mapping.isEmpty() ? descText : translateSingleIngameText(descText, mapping);
+        if (result.equals(descText)) {
             // no mapping of its own - a clone that took a different name, say - so fall back to
             // whatever another card already worked out for this exact text
-            return sharedCache.getOrDefault(descText, descText);
+            result = mapping == null ? sharedCache.getOrDefault(descText, descText) : descText;
         }
-        String result = descText;
-        if (!mapping.isEmpty()) {
-            result = translateSingleIngameText(descText, mapping);
+        if (result.equals(descText) || mapping != null && !hasLineFor(descText, mapping)) {
+            // the script words it in its own way, and the card's text has no line for it or only one that looks like it
+            String worded = translateRules(descText, card);
+            result = worded == null ? result : worded;
+        }
+        if (mapping == null && result.equals(descText)) {
+            return descText;
         }
         cardCache.put(descText, result);
         if (!result.equals(descText)) {
             sharedCache.putIfAbsent(descText, result);
         }
         return result;
+    }
+
+    /** Translates a rules text by its parts, whatever the card's own text says. Null when a part has no translation. */
+    public static String translateRules(String text, ITranslatable card) {
+        if (text == null || !needsTranslation()) return null;
+        String name = card.getTranslationKey().replaceFirst(" \\$.*", "");
+        String shown = card.getTranslatedName();
+        Set<String> names = new LinkedHashSet<>(List.of(shown, name, card.getUntranslatedName(), card.getOriginalTranslationKey().replaceFirst(" \\$.*", "")));
+        String worded = Lang.getInstance().translateRules(text, new ArrayList<>(names), shown);
+        if (worded == null) {
+            // The short name may be a word of the text ("Goblin" in "Goblin Rabblemaster"), so it is only tried after
+            names.add(Lang.getInstance().getNickName(shown));
+            names.add(Lang.getEnglishInstance().getNickName(name));
+            worded = Lang.getInstance().translateRules(text, new ArrayList<>(names), shown);
+        }
+        return worded;
+    }
+
+    /** Whether the card's text has the line almost word for word, with the same numbers. */
+    private static boolean hasLineFor(String descText, List <Pair <String, String> > mapping) {
+        String said = descText.startsWith("(") ? descText : descText.replaceAll("\\(.*\\)", "");
+        for (Pair <String, String> line : mapping) {
+            int limit = Math.max(said.length(), line.getLeft().length()) / 10;
+            if (line.getRight() != null && StringUtils.getLevenshteinDistance(line.getLeft(), said, limit) != -1
+                    && translationInvariants(line.getLeft()).equals(translationInvariants(said))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static String translateSingleIngameText(String descText, List <Pair <String, String> > mapping) {

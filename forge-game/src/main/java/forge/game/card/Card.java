@@ -7700,6 +7700,10 @@ public class Card extends GameEntity implements Comparable<Card>, IHasSVars, ITr
         return currentState.getTranslationKey();
     }
     @Override
+    public String getOriginalTranslationKey() {
+        return currentState.getOriginalTranslationKey();
+    }
+    @Override
     public String getUntranslatedName() {
         return this.getDisplayName();
     }

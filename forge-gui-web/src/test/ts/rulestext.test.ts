@@ -29,6 +29,23 @@ describe('the preview sorts a card\'s text into the parts of a printed card', ()
     ]);
   });
 
+  it('shows the game\'s notes in the player\'s language, sorted by their English words', () => {
+    const shown = {
+      'Token': 'Ficha', 'Charge counters: 2': 'Marcadores de carga: 2', '(chosen type: Goblin)': '(tipo escolhido: Goblin)',
+      '*Attached to Urso (5)*': '*Anexado a Urso (5)*', 'Owner: Ana': 'Dono: Ana',
+    };
+    const s = sortRulesText(lines('Token\nCharge counters: 2\n(chosen type: Goblin)\n*Attached to Urso (5)*\nOwner: Ana'), [], shown);
+    expect(s.tag).toBe('Ficha');
+    expect(s.chips).toEqual([{ kind: 'counter', text: 'carga ×2' }]);
+    expect(words(s.notes)).toEqual(['tipo escolhido: Goblin', 'Anexado a Urso (5)', 'Dono: Ana']);
+    expect(s.blocks).toEqual([]);
+  });
+
+  it('knows a keyword by its name in the player\'s language', () => {
+    const [block] = sortRulesText(lines('Voar'), [{ title: 'Flying', shown: 'Voar', reminder: 'Só pode ser bloqueada por criaturas com voar ou alcance.' }]).blocks;
+    expect(block.kind === 'keywords' && words(block.reminders)).toEqual(['Só pode ser bloqueada por criaturas com voar ou alcance.']);
+  });
+
   it('gives an activated ability its cost apart from what it does, with an ability word as its label', () => {
     const s = sort('{2}{W}, {T}, Sacrifice CARDNAME: Draw a card.\nSacrifice a creature: Scry 1.\nChannel — {1}{G}, Discard this card: Destroy target artifact.');
     expect(s.blocks.map(b => b.kind === 'ability' ? [b.label ? plain(b.label) : '', plain(b.cost), plain(b.effect)] : b.kind)).toEqual([
