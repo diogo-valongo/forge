@@ -597,7 +597,9 @@ html:not([data-form="portrait"]) #prompt .buttons :is(.ok, .cancel) { min-width:
 #zoom > .glossary.two .gl-term { break-inside: avoid; margin-bottom: 6px; }
 #zoom .gl-term { padding: 7px 10px 8px; border: 1px solid var(--line-bright); border-radius: 9px; background: var(--surface); color: var(--text); box-shadow: 0 4px 14px #000a; }
 #zoom .gl-name { display: block; margin-bottom: 2px; color: var(--accent-2); font-size: 13.5px; font-weight: 700; }
-#zoom .gl-name small { margin-left: 3px; color: var(--muted); font-size: 11.5px; font-weight: 500; }
+/* The name on the card's picture, as easy to find as the name in Forge's language: either may be the one the player is reading */
+#zoom .gl-name .gl-printed { color: inherit; font: inherit; }
+#zoom .gl-name .gl-printed::before { content: "/ "; color: var(--muted); font-weight: 400; }
 #zoom .gl-term img.sym { width: 14px; height: 14px; vertical-align: -2px; border-radius: 0; box-shadow: none; aspect-ratio: auto; }
 /* In the sheet a long press opens, the explanations go under the card and scroll, so the buttons stay on screen */
 #zoom.sheet > .glossary { position: static; width: 100%; min-width: min(var(--zoom-w), 90vw); max-width: 440px; max-height: 20dvh; flex: none; overflow-y: auto; overscroll-behavior: contain; visibility: visible !important; }

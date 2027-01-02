@@ -345,7 +345,7 @@ function drawGlossary(box: HTMLElement, terms: Explained[]): void {
     const name = make('b', 'gl-name');
     name.textContent = term.name;
     if (term.printed) {
-      const printed = make('small', '');
+      const printed = make('span', 'gl-printed');
       printed.textContent = term.printed;
       name.append(' ', printed);
     }
