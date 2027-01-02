@@ -182,6 +182,7 @@ public abstract class SpellAbilityEffect implements IHasForgeParams {
         }
 
         // Own description
+        final int ownStart = sb.length();
         String stackDesc = params.get("StackDescription");
         if (stackDesc != null) {
             String[] reps = null;
@@ -217,7 +218,7 @@ public abstract class SpellAbilityEffect implements IHasForgeParams {
                     }
                 }
                 if (sa.getTargets() != null && !sa.getTargets().isEmpty() && reps == null) {
-                    sb.append(" (Targeting: ").append(joinNamed(sa.getTargets())).append(")");
+                    sb.append(" (").append(Lang.getInstance().translateEffect("Targeting:")).append(" ").append(joinNamed(sa.getTargets())).append(")");
                 }
             } else if (!"None".equalsIgnoreCase(stackDesc)) { // by typing "none" they want to suppress output
                 tokenizeString(sa, sb, stackDesc);
@@ -244,6 +245,11 @@ public abstract class SpellAbilityEffect implements IHasForgeParams {
                 sb.append(" ").append(afterDesc);
             }
         }
+
+        // what the card's own translation does not say is still in English
+        final String ownDesc = sb.substring(ownStart);
+        sb.setLength(ownStart);
+        sb.append(Lang.getInstance().translateEffect(ownDesc));
 
         // only add to StackDescription if its not a Permanent Spell
         if (sa.getApi() != ApiType.PermanentCreature && sa.getApi() != ApiType.PermanentNoncreature) {

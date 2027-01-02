@@ -100,9 +100,13 @@ public class CardTranslation {
             String sub = name.replace(" Token", "");
             ttype = Localizer.getInstance().getMessageorUseDefault("lbl" + sub, "");
             if (ttype == null || ttype.isEmpty()) {
-                ttype = name;
+                // no text for the whole name, such as "Human Soldier": the language may still know its words
+                ttype = Lang.getInstance().getTokenName(sub, null, null);
+                if (ttype == null) {
+                    ttype = name;
+                }
             } else {
-                ttype = ttype  + " " + Localizer.getInstance().getMessage("lblToken");
+                ttype = Lang.getInstance().getTokenName(sub, ttype, Localizer.getInstance().getMessage("lblToken"));
             }
             translatedTokenNames.put(name, ttype);
             return ttype;

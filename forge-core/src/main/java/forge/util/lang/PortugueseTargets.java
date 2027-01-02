@@ -82,7 +82,33 @@ final class PortugueseTargets {
             + "|Shapeshifter=Metamorfo|Shark=Tubarão/Tubarões|Shrine=Sacrário|Skeleton=Esqueleto|Sliver=Fractius/Fractius|Snake=*Cobra|Soldier=Soldado"
             + "|Spacecraft=*Espaçonave|Specter=Espectro|Spider=*Aranha|Spirit=Espírito|Squirrel=Esquilo|Swamp=Pântano|Thrull=Thrull/Thrulls|Treefolk=Ent/Ents"
             + "|Turtle=*Tartaruga|Tyvar=Tyvar|Vampire=Vampiro|Vehicle=Veículo|Villain=Vilão/Vilões|Wall=*Barreira|Warlock=Bruxo|Warrior=Guerreiro|Werewolf=Lobisomem/Lobisomens"
-            + "|Wizard=Mago|Wolf=Lobo|Wraith=*Aparição/Aparições|Zombie=Zumbi";
+            + "|Wizard=Mago|Wolf=Lobo|Wraith=*Aparição/Aparições|Zombie=Zumbi"
+            + "|Adventure=*Aventura|Advisor=Conselheiro|Aetherborn=Etergênito|Alien=Alienígena|Android=Androide|Antelope=Antílope|Ape=Símio|Archer=Arqueiro"
+            + "|Archon=Arconte|Armadillo=Tatu|Artificer=Artesão/Artesões|Atog=Atogue|Aurochs=Auroques|Avatar=Avatar/Avatares|Background=Antecedente|Badger=Texugo"
+            + "|Bard=Bardo|Basilisk=Basilisco|Beaver=Castor/Castores|Beholder=Observador/Observadores|Berserker=Amoque|Bison=Bisão/Bisões|Boar=Javali|Book=Livro"
+            + "|Bringer=Portador/Portadores|Camel=Camelo|Capybara=*Capivara|Carrier=Portador/Portadores|Cartouche=*Cártula|Centaur=Centauro|Chef=Chef|Child=*Criança"
+            + "|Chorus=Coro|Citizen=Cidadão/Cidadãos|Class=*Classe|Clown=Palhaço|Clue=*Pista|Cockatrice=Cocatriz/Cocatrizes|Construct=Constructo|Cow=*Vaca"
+            + "|Coward=Covarde|Coyote=Coiote|Crab=Caranguejo|Crocodile=Crocodilo|Cyclops=Ciclope|Demigod=Semideus|Desert=Deserto|Drake=Dragonete|Dreadnought=Couraçado"
+            + "|Drone=Zangão/Zangões|Druid=Druida|Dryad=*Dríade|Duck=Pato|Echidna=Equidna|Egg=Ovo|Elder=Ancião/Anciãos|Elk=Alce|Employee=Funcionário|Eternal=Eterno"
+            + "|Eye=Olho|Ferret=Furão/Furões|Fish=Peixe|Flagbearer=Portador de bandeira/Portadores de bandeira|Fortification=*Fortificação/Fortificações"
+            + "|Fractal=Fractal/Fractais|Gamer=Jogador/Jogadores|Gargoyle=*Gárgula|Germ=Germe|Giraffe=*Girafa|Glimmer=Vislumbre|Gnoll=Gnoll|Gnome=Gnomo"
+            + "|Gremlin=Gremlin|Guest=Convidado|Hag=*Bruxa|Hamster=Hamster/Hamsters|Harpy=*Harpia|Hedgehog=Ouriço|Hellion=Avernal/Avernais|Hippo=Hipopótamo"
+            + "|Hippogriff=Hipogrifo|Homarid=*Homárida|Homunculus=Homúnculo|Hydra=*Hidra|Hyena=*Hiena|Illusion=*Ilusão/Ilusões|Imp=Diabrete"
+            + "|Incarnation=*Encarnação/Encarnações|Inhuman=Inumano|Inkling=Inkling|Inquisitor=Inquisidor/Inquisidores|Jackal=Chacal/Chacais"
+            + "|Jellyfish=*Água-viva/Águas-vivas|Judge=Juiz/Juízes|Kangaroo=Canguru|Kirin=Kirin|Kobold=Kobold|Kor=Kor/Kor|Lair=Covil/Covis|Lamia=*Lâmia"
+            + "|Leech=*Sanguessuga|Lemur=Lêmure|Lesson=*Lição/Lições|Leviathan=Leviatã|Lobster=*Lagosta|Locus=Local/Locais|Mammoth=Mamute|Manticore=*Mantícora"
+            + "|Masticore=*Mastícora|Mine=*Mina|Minion=Assecla|Mite=Ácaro|Mole=*Toupeira|Mongoose=Mangusto|Monkey=Macaco|Moogle=Moogle"
+            + "|Moonfolk=Cidadão-da-lua/Cidadãos-da-lua|Mystic=Místico|Nautilus=Náutilo|Nephilim=Nefilim/Nefilins|Nightmare=Pesadelo|Noble=Nobre|Nomad=Nômade"
+            + "|Nymph=*Ninfa|Octopus=Polvo|Officer=Oficial/Oficiais|Ogre=Ogro|Omen=Presságio|Ouphe=Trasgo|Oyster=*Ostra|Pangolin=Pangolim/Pangolins|Peasant=Plebeu"
+            + "|Pegasus=Pégaso|Performer=Artista|Pest=*Peste|Plan=Plano|Platypus=Ornitorrinco|Porcupine=Porco-espinho/Porcos-espinhos|Possum=Gambá|Power-Plant=*Usina"
+            + "|Praetor=Pretor/Pretores|Primarch=Primarca|Processor=Processador/Processadores|Rabbit=Coelho|Ranger=Guardião/Guardiões|Rhino=Rinoceronte"
+            + "|Rigger=Montador/Montadores|Rune=*Runa|Sable=*Zibelina|Sand=*Areia|Saproling=*Saprófita|Satyr=Sátiro|Scientist=Cientista|Scorpion=Escorpião/Escorpiões"
+            + "|Scout=Batedor/Batedores|Seal=*Foca|Shaman=Xamã|Sheep=*Ovelha|Siege=Cerco|Siren=*Sirena|Skunk=Cangambá|Sloth=*Preguiça|Slug=*Lesma"
+            + "|Snail=Caracol/Caracóis|Sorcerer=Feiticeiro|Spellshaper=Magimodelador/Magimodeladores|Sphere=*Esfera|Sphinx=*Esfinge|Spike=Espículo|Sponge=*Esponja"
+            + "|Spy=Espião/Espiões|Squid=*Lula|Starfish=*Estrela-do-mar/Estrelas-do-mar|Stone=*Pedra|Survivor=Sobrevivente|Symbiote=Simbionte|Synth=Sintético"
+            + "|Tiefling=Tiferino|Tower=*Torre|Town=*Cidade|Toy=Brinquedo|Trap=*Armadilha|Tribble=Tribble|Trilobite=Trilobita|Troll=Trol/Trols|Tyranid=Tiranídeo"
+            + "|Unicorn=Unicórnio|Urza's=De Urza/De Urza|Varmint=*Vermina|Vedalken=Vedalkeano|Walrus=*Morsa|Weasel=*Doninha|Weird=Bizarro|Whale=*Baleia"
+            + "|Wolverine=Carcaju|Wombat=Vombate|Worm=Verme|Wurm=Vorme|Yeti=Yeti|Servo=Servomecanismo|Shard=Estilhaço|Army=Exército|Scion=Rebento|Spawn=*Prole";
 
     static {
         nouns(THINGS);
@@ -287,8 +313,26 @@ final class PortugueseTargets {
 
     private static final Pattern ANY = Pattern.compile("(?:target )?any (other )?(?:target|other)(s)?(?: (.*))?", Pattern.CASE_INSENSITIVE);
 
+    /** The card type or creature type in Portuguese, or null when it is not a known one. */
+    static String type(final String word) {
+        final Noun noun = NOUNS.get(word.toLowerCase(Locale.ROOT));
+        return noun == null ? null : noun.one;
+    }
+
+    /** The same in the plural. A type that is not known stays as it is. */
+    static String types(final String word) {
+        final Noun noun = NOUNS.get(word.toLowerCase(Locale.ROOT));
+        return noun == null ? word : noun.many;
+    }
+
+    /** A colour or another adjective, in the form that goes with the noun. Null when it is not a known one. */
+    static String adjective(final String word, final boolean feminine, final boolean many) {
+        final Adjective adjective = ADJECTIVES.get(word.toLowerCase(Locale.ROOT));
+        return adjective == null ? null : adjective.of(feminine, many);
+    }
+
     /** How many and of what. Null when a part is unknown. */
-    private static String chosen(final String text) {
+    static String chosen(final String text) {
         final Matcher any = ANY.matcher(text);
         if (any.matches()) {
             final String ending = any.group(3) == null ? "" : ending(any.group(3), false, any.group(2) != null);

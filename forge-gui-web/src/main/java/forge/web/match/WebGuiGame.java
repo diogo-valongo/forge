@@ -9,6 +9,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
+import forge.util.TextTranslation;
 import forge.util.ThreadScope;
 import forge.ImageKeys;
 import forge.LobbyPlayer;
@@ -642,7 +643,16 @@ public class WebGuiGame extends NetworkGuiGame {
 
     /** The engine and the card scripts write some of their prompts in English. */
     private static String translated(final String prompt) {
-        return Lang.getInstance().translateTargetPrompt(prompt);
+        final String translated = Lang.getInstance().translateTargetPrompt(prompt);
+        if (translated == null) {
+            return null;
+        }
+        // A prompt often repeats what the spell or ability does, on a line of its own or after the card's name
+        final StringBuilder out = new StringBuilder();
+        for (final String line : translated.split("(?<=\\n)|(?<= - )")) {
+            out.append(Lang.getInstance().translateEffect(line));
+        }
+        return out.toString();
     }
 
     @Override
@@ -770,7 +780,9 @@ public class WebGuiGame extends NetworkGuiGame {
     private <T> List<RequestOption> options(final List<T> items, final FSerializableFunction<T, String> display) {
         final List<RequestOption> out = new ArrayList<>();
         for (final T item : items) {
-            final String label = display != null ? display.apply(item) : String.valueOf(item);
+            final String shown = display != null ? display.apply(item) : String.valueOf(item);
+            // A name is shown as it is, a line that the game wrote may be in English
+            final String label = item instanceof String ? TextTranslation.translate(shown) : shown;
             if (item instanceof CardView card) {
                 // Temporary views (pile splits, getCardForUi copies, LKI) have no mirror entry to refer to
                 out.add(isInMirror(card)
@@ -976,7 +988,7 @@ public class WebGuiGame extends NetworkGuiGame {
     private int askOption(final String title, final String message, final CardView card, final List<String> labels, final int defaultIndex) {
         final int def = Math.max(0, Math.min(defaultIndex, labels.size() - 1));
         final OptionRequest request = new OptionRequest(translated(title), translated(message), card != null && isInMirror(card) ? card : null,
-                new ArrayList<>(labels), def);
+                labels.stream().map(TextTranslation::translate).toList(), def);
         return ask(request, Answers.singleIndex(labels.size())).getAsInt();
     }
 

@@ -37,4 +37,14 @@ public class LangPortuguese extends Lang {
         return described.equals(description) ? TextTranslation.translate(description) : described;
     }
 
+    @Override
+    public String translateEffect(final String description) {
+        return PortugueseEffects.translate(description);
+    }
+
+    @Override
+    public String getTokenName(final String english, final String types, final String token) {
+        return "Ficha de " + PortugueseEffects.typed(english);
+    }
+
 }

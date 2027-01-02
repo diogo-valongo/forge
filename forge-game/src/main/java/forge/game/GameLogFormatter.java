@@ -128,7 +128,7 @@ public class GameLogFormatter extends IGameEventVisitor.Base<GameLogEntry> {
 
     @Override
     public GameLogEntry visit(GameEventRandomLog ev) {
-        return new GameLogEntry(GameLogEntryType.STACK_RESOLVE, ev.message());
+        return new GameLogEntry(GameLogEntryType.STACK_RESOLVE, TextTranslation.translate(ev.message()));
     }
 
     @Override
@@ -293,17 +293,17 @@ public class GameLogFormatter extends IGameEventVisitor.Base<GameLogEntry> {
 
     @Override
     public GameLogEntry visit(GameEventCardForetold ev) {
-        return new GameLogEntry(GameLogEntryType.STACK_RESOLVE, ev.toString());
+        return new GameLogEntry(GameLogEntryType.STACK_RESOLVE, TextTranslation.translate(ev.toString()));
     }
 
     @Override
     public GameLogEntry visit(GameEventCardPlotted ev) {
-        return new GameLogEntry(GameLogEntryType.STACK_RESOLVE, ev.toString(), ev.card());
+        return new GameLogEntry(GameLogEntryType.STACK_RESOLVE, TextTranslation.translate(ev.toString()), ev.card());
     }
 
     @Override
     public GameLogEntry visit(GameEventDoorChanged ev) {
-        return new GameLogEntry(GameLogEntryType.STACK_RESOLVE, ev.toString());
+        return new GameLogEntry(GameLogEntryType.STACK_RESOLVE, TextTranslation.translate(ev.toString()));
     }
 
     @Override
@@ -317,21 +317,21 @@ public class GameLogFormatter extends IGameEventVisitor.Base<GameLogEntry> {
         if (to == ZoneType.Ante && from != ZoneType.Ante) {
             final CardView c = ev.card();
             return new GameLogEntry(GameLogEntryType.ANTE,
-                    (c != null ? c.getOwner() + " anted " + c : "a card was anted"));
+                    TextTranslation.translate(c != null ? c.getOwner() + " anted " + c : "a card was anted"));
         }
         // Only log Battlefield -> Graveyard/Exile to avoid duplicating entries
         // already covered by other events (land played, spell cast, discard, etc.)
         if (from != ZoneType.Battlefield || (to != ZoneType.Graveyard && to != ZoneType.Exile)) {
             return null;
         }
-        final String cardName = ev.card() != null ? ev.card().toString() : "a card";
+        final String cardName = ev.card() != null ? ev.card().toString() : TextTranslation.translate("a card");
         final String message = localizer.getMessage("lblLogZoneChange", cardName, to.getTranslatedName(), from.getTranslatedName());
         return new GameLogEntry(GameLogEntryType.ZONE_CHANGE, message, ev.card());
     }
 
     @Override
     public GameLogEntry visit(GameEventAddLog ev) {
-        return new GameLogEntry(ev.type(), ev.message(), ev.sourceCard());
+        return new GameLogEntry(ev.type(), TextTranslation.translate(ev.message()), ev.sourceCard());
     }
 
     @Subscribe
