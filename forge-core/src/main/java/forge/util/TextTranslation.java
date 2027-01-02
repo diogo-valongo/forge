@@ -31,12 +31,15 @@ public final class TextTranslation {
 
     private static final Texts NONE = new Texts(Map.of(), List.of());
     private static volatile Texts texts = NONE;
+    /** Parts of rules text, by the English part. See forge.util.lang.PortugueseRules. */
+    private static volatile Map<String, String> rules = Map.of();
 
     private TextTranslation() {
     }
 
     /** Reads the language's texts. A language without a file has none. */
     static void load(final String language, final String languagesDirectory) {
+        rules = loadRules(Paths.get(languagesDirectory + "rules-" + language + ".txt"));
         final Path file = Paths.get(languagesDirectory + "texts-" + language + ".txt");
         if (!Files.exists(file)) {
             texts = NONE;
@@ -62,6 +65,33 @@ public final class TextTranslation {
             System.err.println("Error reading translation file: " + file.getFileName());
         }
         texts = new Texts(exact, templates);
+    }
+
+    private static Map<String, String> loadRules(final Path file) {
+        if (!Files.exists(file)) {
+            return Map.of();
+        }
+        final Map<String, String> read = new HashMap<>();
+        try {
+            for (final String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+                final int tab = line.indexOf('\t');
+                if (tab > 0 && !line.startsWith("#")) {
+                    read.put(line.substring(0, tab), line.substring(tab + 1));
+                }
+            }
+        } catch (final IOException e) {
+            System.err.println("Error reading translation file: " + file.getFileName());
+        }
+        return read;
+    }
+
+    public static boolean hasRules() {
+        return !rules.isEmpty();
+    }
+
+    /** The translation of a part of rules text, or null. */
+    public static String rule(final String english) {
+        return rules.get(english);
     }
 
     private static String key(final String english) {

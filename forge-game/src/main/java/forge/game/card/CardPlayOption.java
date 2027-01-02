@@ -8,6 +8,7 @@ import forge.game.player.Player;
 import forge.game.player.PlayerCollection;
 import forge.game.staticability.StaticAbility;
 import forge.util.Lang;
+import forge.util.TextTranslation;
 import org.apache.commons.lang3.StringUtils;
 
 public final class CardPlayOption {
@@ -107,16 +108,13 @@ public final class CardPlayOption {
                 if (altManaCost != null) {
                     String insteadCost = getFormattedAltManaCost();
                     insteadCost = insteadCost.replace("Pay ","");
-                    sb.append(" (by paying ").append(insteadCost).append(" instead of paying its mana cost");
-                    if (isWithFlash()) {
-                        sb.append(" and as though it has flash");
-                    }
-                    sb.append(")");
+                    final String instead = "(by paying " + Lang.getInstance().translateCostDescription(insteadCost) + " instead of paying its mana cost" + (isWithFlash() ? " and as though it has flash)" : ")");
+                    sb.append(" ").append(TextTranslation.translate(instead));
                 }
                 if (isIgnoreManaCostType()) {
-                    sb.append(" (may spend mana as though it were mana of any type to cast it)");
+                    sb.append(" ").append(TextTranslation.translate("(may spend mana as though it were mana of any type to cast it)"));
                 } else if (isIgnoreManaCostColor()) {
-                    sb.append(" (may spend mana as though it were mana of any color to cast it)");
+                    sb.append(" ").append(TextTranslation.translate("(may spend mana as though it were mana of any color to cast it)"));
                 }
                 if (sta.hasParam("RaiseCost")) {
                     String desc = sta.getParam("Description");
@@ -124,11 +122,7 @@ public final class CardPlayOption {
                 }
                 break;
             case NO:
-                sb.append(" (without paying its mana cost");
-                if (isWithFlash()) {
-                    sb.append(" and as though it has flash");
-                }
-                sb.append(")");
+                sb.append(" ").append(TextTranslation.translate(isWithFlash() ? "(without paying its mana cost and as though it has flash)" : "(without paying its mana cost)"));
         }
 
         return sb.toString();

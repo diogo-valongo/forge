@@ -188,6 +188,26 @@ public abstract class Lang {
         return prompt;
     }
 
+    /** A card's type line, such as "Legendary Creature - Goblin Warrior", which the game keeps in English and changes during play. */
+    public String translateType(final String line) {
+        return line;
+    }
+
+    /** A line that the game adds under a card's rules, such as "Damage: 2" or "(chosen type: Goblin)". Any other line is left as it is. */
+    public String translateNote(final String line) {
+        return line;
+    }
+
+    /** What a counter is called beside its number, as in "Charge ×2". */
+    public String translateCounter(final String name) {
+        return name;
+    }
+
+    /** A keyword alone, such as "First strike". */
+    public String translateKeyword(final String title) {
+        return title;
+    }
+
     /** What a cost asks for, such as "another creature", which the card scripts write in English too. */
     public String translateCostDescription(final String description) {
         return description;
@@ -196,6 +216,14 @@ public abstract class Lang {
     /** What a spell or ability does, as the engine tells it on the stack and in the log, which is in English ("Ana draws two cards."). */
     public String translateEffect(final String description) {
         return description;
+    }
+
+    /**
+     * A rules text worded by a card script, which no line of the card's translated text says. The names are those the text may call the card,
+     * and the one shown is the one for the player. Null when the language has no translation for it.
+     */
+    public String translateRules(final String text, final List<String> names, final String shown) {
+        return null;
     }
 
     /**

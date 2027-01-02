@@ -220,7 +220,11 @@ public abstract class Trigger extends TriggerReplacementBase {
             }
             result = SpellAbilityEffect.tidyDescription(TextUtil.fastReplace(result, "ABILITY", saDesc), true);
 
-            result = CardTranslation.translateMultipleDescriptionText(result, sa.getHostCard());
+            final String told = CardTranslation.translateMultipleDescriptionText(result, sa.getHostCard());
+            // without a line of its own, the trigger and what it does are translated apart
+            final String frame = told.equals(result) ? CardTranslation.translateRules(desc, sa.getHostCard()) : null;
+            result = frame == null ? told : SpellAbilityEffect.tidyDescription(
+                    TextUtil.fastReplace(frame, "ABILITY", CardTranslation.translateMultipleDescriptionText(saDesc, sa.getHostCard())), true);
             String translatedName = sa.getHostCard().getTranslatedName();
             result = TextUtil.fastReplace(result,"CARDNAME", translatedName);
             result = TextUtil.fastReplace(result,"NICKNAME", Lang.getInstance().getNickName(translatedName));

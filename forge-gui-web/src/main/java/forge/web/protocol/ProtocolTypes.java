@@ -191,13 +191,15 @@ public final class ProtocolTypes {
                 .append("  plannedBlockers: (Ref | null)[] | null;\n")
                 .append("}\n\n")
                 .append("export interface CommanderValue {\n  card: Ref;\n  value: number;\n}\n\n")
-                .append("export interface KeywordText {\n  title: string;\n  reminder: string;\n  /** The engine's Keyword constant, absent on a mark the page adds itself. */\n  keyword?: string;\n  icon?: string;\n}\n\n")
+                .append("export interface KeywordText {\n  title: string;\n  /** The title in the player's language. */\n  shown?: string;\n  reminder: string;\n  /** The engine's Keyword constant, absent on a mark the page adds itself. */\n  keyword?: string;\n  icon?: string;\n}\n\n")
                 .append("/** Every property any game object can carry. A property still at its default is left out. */\n")
                 .append("export interface TrackedProps {\n");
         final StringBuilder enumAliases = new StringBuilder();
         for (final TrackableProperty prop : props) {
             out.append("  ").append(prop.name()).append("?: ").append(tsOf(prop, enums, enumAliases)).append(";\n");
         }
+        // PropertyJson adds these to a card's name, type and counters
+        out.append("  ShownName?: string;\n  ShownType?: string;\n  ShownCounters?: Record<string, string>;\n");
         out.append("}\n\n");
         out.append(enumAliases);
         out.append("/** A change to an object: a property set to null has gone back to its default. */\n")

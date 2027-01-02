@@ -1,6 +1,6 @@
 // Builds and updates one card element. Every zone that shows a card uses this, so a card looks the same everywhere
 
-import { combatShown, deref, game, stateOf, type Model } from '../model';
+import { combatShown, deref, game, nameOf, stateOf, type Model } from '../model';
 import { hoverable, inspectCard } from '../preview';
 import { longPress } from '../press';
 import { abilityUrl, cardImageSrc, hideOnError, noImageOnError, setImage, setSymbolText, smallImage } from '../images';
@@ -111,7 +111,7 @@ export function updateCard(el: HTMLElement, model: Model, card: CardView): void 
     el.classList.remove('noimg');
   }
   el.dataset.zoom = src;
-  if (small) pictures.set(card.$key, { src: small, zoom: src, name: state.Name ?? '' });
+  if (small) pictures.set(card.$key, { src: small, zoom: src, name: state.ShownName ?? state.Name ?? '' });
   // A battlefield card that changes face (a transform, a morph turned face up) animates to the new face
   const face = card.Facedown ? 'down' : visible ? state.ImageKey ?? '' : '';
   if (el.dataset.face !== undefined && el.dataset.face !== face && el.closest('.battlefield') && !reducedMotion()) {
@@ -120,7 +120,7 @@ export function updateCard(el: HTMLElement, model: Model, card: CardView): void 
   el.dataset.face = face;
   el.style.setProperty('--pile-img', small ? cssUrl(small) : 'none');
   drawStickers(q(el, '.stickers'), model, visible && small ? card : undefined);
-  q(el, '.name').textContent = visible ? (state.Name ?? '') : '';
+  q(el, '.name').textContent = visible ? (state.ShownName ?? state.Name ?? '') : '';
   setCost(q(el, '.cost'), visible ? state.ManaCost ?? '' : '');
   const cost = castCost(model, card, state.ManaCost ?? '');
   const badge = q(el, '.cost-badge');
@@ -155,7 +155,7 @@ export function updateCard(el: HTMLElement, model: Model, card: CardView): void 
   showDamage(el, damage);
   const partner = visible ? deref(model, card.PairedWith) as CardView | undefined : undefined;
   showKeywords(q(el, '.kws'), visible ? state.Keywords : undefined, visible ? card.ShieldCount : undefined,
-    partner && t('lblWebCardPaired', stateOf(model, partner).Name ?? ''));
+    partner && t('lblWebCardPaired', nameOf(model, partner) ?? ''));
   const mech = visible ? mechanic(card, type) : [];
   const box = q(el, '.mech');
   const html = mech.map(n => (n as HTMLElement).outerHTML).join('');
@@ -170,7 +170,7 @@ export function updateCard(el: HTMLElement, model: Model, card: CardView): void 
   const inCorner = creature ? null : /Planeswalker/.test(type) ? 'Loyalty' : /Battle/.test(type) ? 'Defense' : null;
   // The count has a × sign, so "+1/+1 ×2" is not read as a change to the P/T
   for (const [name, n] of Object.entries(card.Counters ?? {})) {
-    if (name !== inCorner) badges.push(`${name} ×${n}`);
+    if (name !== inCorner) badges.push(`${card.ShownCounters?.[name] ?? name} ×${n}`);
   }
   q(el, '.badges').textContent = badges.join(' · ');
 }
@@ -189,7 +189,8 @@ function showKeywords(root: HTMLElement, keywords: KeywordText[] | undefined, sh
     return img;
   }, (img, k) => {
     setImage(img as HTMLImageElement, k.icon === PAIRED ? PAIRED : abilityUrl(k.icon ?? ''));
-    img.title = k.reminder ? `${k.title} — ${k.reminder}` : k.title;
+    const title = k.shown ?? k.title;
+    img.title = k.reminder ? `${title} — ${k.reminder}` : title;
   });
   // A shield counter is shown with the keywords, because players check it to judge whether removal or a block kills the creature
   const had = root.querySelector('.shield');

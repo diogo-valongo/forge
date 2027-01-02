@@ -18,6 +18,8 @@ import forge.localinstance.skin.FSkinProp;
 import forge.trackable.TrackableProperty;
 import forge.trackable.TrackableTypes;
 import forge.trackable.TrackableTypes.TrackableType;
+import forge.util.CardTranslation;
+import forge.util.Lang;
 
 import java.util.Collection;
 import java.util.LinkedHashMap;
@@ -57,9 +59,29 @@ public final class PropertyJson {
                 onSkip.accept(e.getKey().name());
             } else {
                 out.add(e.getKey().name(), v);
+                addShown(out, deltaKey, e.getKey(), v);
             }
         }
         return out;
+    }
+
+    /** The page compares a card's name and type in English. In another language it is sent the words to show too, as ShownName and ShownType. What its counters are called is in ShownCounters. */
+    private static void addShown(final JsonObject out, final int deltaKey, final TrackableProperty prop, final JsonElement value) {
+        if (prop == TrackableProperty.Counters && value.isJsonObject()) {
+            final JsonObject names = new JsonObject();
+            for (final String counter : value.getAsJsonObject().keySet()) {
+                names.addProperty(counter, Lang.getInstance().translateCounter(counter));
+            }
+            out.add("ShownCounters", names);
+            return;
+        }
+        if (prop != TrackableProperty.Name && prop != TrackableProperty.Type || DeltaPacket.getTypeFromDeltaKey(deltaKey) != DeltaPacket.TYPE_CSV) {
+            return;
+        }
+        final String said = value.isJsonPrimitive() ? value.getAsString() : "";
+        final String shown = prop == TrackableProperty.Name ? CardTranslation.getTranslatedName(said) : Lang.getInstance().translateType(said);
+        // A name that is not translated must clear the one before it, which a transformed card had
+        out.add(prop == TrackableProperty.Name ? "ShownName" : "ShownType", shown == null || shown.equals(said) ? JsonNull.INSTANCE : new JsonPrimitive(shown));
     }
 
     // ProtocolTypes writes the TypeScript type of each of these forms, so a new form needs a type there too
@@ -171,7 +193,8 @@ public final class PropertyJson {
             for (final KeywordView kv : k.getValues()) {
                 final JsonObject o = new JsonObject();
                 o.addProperty("title", kv.title());
-                o.addProperty("reminder", kv.reminderText());
+                o.addProperty("shown", Lang.getInstance().translateKeyword(kv.title()));
+                o.addProperty("reminder", Lang.getInstance().translateRules(kv.reminderText(), List.of(), null));
                 o.addProperty("keyword", kv.keyword().name());
                 // The icon is picked here rather than in the browser so both clients read the same table
                 final FSkinProp icon = FSkinProp.iconFromKeyword(kv);

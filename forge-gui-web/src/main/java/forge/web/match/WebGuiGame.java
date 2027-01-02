@@ -23,6 +23,7 @@ import forge.game.GameView;
 import forge.game.card.CardFaceView;
 import forge.game.card.CardView;
 import forge.game.card.CardView.CardStateView;
+import forge.game.card.CounterType;
 import forge.game.event.GameEvent;
 import forge.game.event.GameEventGameOutcome;
 import forge.game.event.GameEventZone;
@@ -777,12 +778,24 @@ public class WebGuiGame extends NetworkGuiGame {
         return type.isPlane() || type.isPhenomenon();
     }
 
+    /** An optional cost such as "Kicker – {2}", or only what is paid when the cost has no name. */
+    private static String optionalCost(final OptionalCostValue value) {
+        final String[] parts = value.toString().split(" – ", 2);
+        final String paid = parts[parts.length - 1];
+        final int tag = paid.indexOf(" (to reduce ");
+        final String cost = tag < 0 ? Lang.getInstance().translateCostDescription(paid)
+                : Lang.getInstance().translateCostDescription(paid.substring(0, tag)) + " " + TextTranslation.translate(paid.substring(tag + 1));
+        return parts.length == 1 ? cost : Lang.getInstance().translateKeyword(parts[0]) + " – " + cost;
+    }
+
     private <T> List<RequestOption> options(final List<T> items, final FSerializableFunction<T, String> display) {
         final List<RequestOption> out = new ArrayList<>();
         for (final T item : items) {
             final String shown = display != null ? display.apply(item) : String.valueOf(item);
             // A name is shown as it is, a line that the game wrote may be in English
-            final String label = item instanceof String ? TextTranslation.translate(shown) : shown;
+            final String label = item instanceof String || item instanceof Enum ? TextTranslation.translate(shown)
+                    : item instanceof CounterType counter ? Lang.getInstance().translateCounter(counter.getName())
+                    : item instanceof OptionalCostValue cost ? optionalCost(cost) : shown;
             if (item instanceof CardView card) {
                 // Temporary views (pile splits, getCardForUi copies, LKI) have no mirror entry to refer to
                 out.add(isInMirror(card)

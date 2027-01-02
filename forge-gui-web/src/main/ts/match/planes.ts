@@ -2,7 +2,7 @@
 
 import { reconcile } from './reconcile';
 import { cardImageSrc, noImageOnError, setImage } from '../images';
-import { game, me, stateOf, zone, type Model } from '../model';
+import { game, me, nameOf, stateOf, zone, type Model } from '../model';
 import { hoverable, inspectCard } from '../preview';
 import { isTouch, longPress } from '../press';
 import { byId, q, make } from '../dom';
@@ -78,6 +78,6 @@ export function drawNamedTiles(root: HTMLElement, model: Model, cards: CardView[
       const src = cardImageSrc(model, card);
       setImage(q<HTMLImageElement>(el, 'img'), src);
       el.dataset.zoom = src;
-      q(el, `.${cls}-name`).textContent = stateOf(model, card).Name ?? '';
+      q(el, `.${cls}-name`).textContent = nameOf(model, card) ?? '';
     });
 }

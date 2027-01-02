@@ -1,7 +1,7 @@
 // The prompt shows the game's question and its buttons. It is at the bottom of the side column, or in the dock on a phone. Its border glows while the game waits on you, and its rail says whose move it is
 
 import { cardImageSrc, hideOnError, setImage, setSymbolText } from '../images';
-import { askingCard, cardPrompt, deref, game, me, oldestRequest, stackPick, stackTopSource, stateOf, type Model } from '../model';
+import { askingCard, cardPrompt, deref, game, me, oldestRequest, stackPick, stackTopSource, nameOf, type Model } from '../model';
 import { playerAvatarUrl } from '../avatarsleeves';
 import { hoverable, inspectCard } from '../preview';
 import { longPress } from '../press';
@@ -300,7 +300,7 @@ function countAttacking(model: Model): number {
 
 function priorityLine(model: Model, pass: string): string {
   const source = deref(model, stackTopSource(model)) as CardView | undefined;
-  const name = source && stateOf(model, source).Name;
+  const name = source && nameOf(model, source);
   return name ? t('lblWebPromptRespond', name, pass) : t('lblWebPromptAct', pass);
 }
 

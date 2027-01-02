@@ -22,6 +22,7 @@ import forge.game.zone.ZoneType;
 import forge.util.Aggregates;
 import forge.util.Lang;
 import forge.util.Localizer;
+import forge.util.TextTranslation;
 
 public class ChooseCardEffect extends SpellAbilityEffect {
     @Override
@@ -231,12 +232,12 @@ public class ChooseCardEffect extends SpellAbilityEffect {
                 String title = sa.hasParam("ChoiceTitle") ? sa.getParam("ChoiceTitle") : Localizer.getInstance().getMessage("lblChooseCreature");
                 // Targeted player (p) chooses N creatures that belongs to them
                 CardCollection tgtPlayerCtrl = CardLists.filterControlledBy(pChoices, p);
-                chosen.addAll(p.getController().chooseCardsForEffect(tgtPlayerCtrl, sa, title + " " + "you control", minAmount, validAmount,
+                chosen.addAll(p.getController().chooseCardsForEffect(tgtPlayerCtrl, sa, Lang.getInstance().translateTargetPrompt(title) + " " + TextTranslation.translate("you control"), minAmount, validAmount,
                         !sa.hasParam("Mandatory"), null));
                 // Targeted player (p) chooses N creatures that don't belong to them
                 CardCollection notTgtPlayerCtrl = new CardCollection(pChoices);
                 notTgtPlayerCtrl.removeAll(tgtPlayerCtrl);
-                chosen.addAll(p.getController().chooseCardsForEffect(notTgtPlayerCtrl, sa, title + " " + "you don't control", minAmount, validAmount,
+                chosen.addAll(p.getController().chooseCardsForEffect(notTgtPlayerCtrl, sa, Lang.getInstance().translateTargetPrompt(title) + " " + TextTranslation.translate("you don't control"), minAmount, validAmount,
                         !sa.hasParam("Mandatory"), null));
             } else if (sa.hasParam("AtRandom") && !pChoices.isEmpty()) {
                 // don't pass FCollection for direct modification, the Set part would get messed up

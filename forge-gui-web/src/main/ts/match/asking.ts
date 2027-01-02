@@ -1,6 +1,6 @@
 // Shortens a question to one line. The engine's prompt text also holds the source card's rules text, its id and the engine's own notes
 
-import { deref, stateOf, type Model } from '../model';
+import { deref, nameOf, type Model } from '../model';
 import type { CardView, Ref } from '../protocol';
 
 /** A question's text, split into the source card (when the text names one) and what it asks. sourceId is the source card's id. */
@@ -37,5 +37,5 @@ export function splitQuestion(text: string): Asked {
 export function sourceName(model: Model, asked: Asked, card: Ref | null | undefined): string {
   // A card's key is its id
   const from = (asked.sourceId === undefined ? undefined : model.objects.get(asked.sourceId)) ?? deref(model, card);
-  return from ? stateOf(model, from as CardView).Name ?? asked.source : asked.source;
+  return from ? nameOf(model, from as CardView) ?? asked.source : asked.source;
 }

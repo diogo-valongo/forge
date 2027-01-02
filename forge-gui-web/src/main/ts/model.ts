@@ -386,6 +386,12 @@ export const zone = (model: Model, player: PlayerView | undefined, name: ZoneTyp
   isPlayerZone(name) ? derefAll(model, player?.[name]) : [];
 export const stateOf = (model: Model, card: CardView): Partial<CardStateView> => deref(model, card.CurrentState) ?? {};
 
+/** A card's name in the player's language. Anything that compares names uses the state's Name, which is English. */
+export const nameOf = (model: Model, card: CardView): string | undefined => {
+  const state = stateOf(model, card);
+  return state.ShownName ?? state.Name;
+};
+
 /** Whether the local player conceding ends the game. That is when every other player still in it is an opponent, and none of them are opponents of each other. */
 export function concedingEndsGame(model: Model): boolean {
   const foes = (p: PlayerView | undefined) => new Set(derefAll(model, p?.Opponents).map(o => o.$key));

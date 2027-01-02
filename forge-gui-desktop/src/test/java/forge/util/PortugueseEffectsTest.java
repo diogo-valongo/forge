@@ -33,7 +33,7 @@ public class PortugueseEffectsTest {
 
     @Test
     public void aSentenceWithAnUnknownPartStaysAsItIs() {
-        for (final String text : new String[] {"Ana puts a name sticker on Urso (32).", "Ana sings to target creature.", "Destroy CARDNAME when it blinks."}) {
+        for (final String text : new String[] {"Ana juggles two cards.", "Ana sings to target creature.", "Destroy CARDNAME when it blinks."}) {
             assertEquals(Lang.initInstance("pt-BR").translateEffect(text), text);
         }
     }

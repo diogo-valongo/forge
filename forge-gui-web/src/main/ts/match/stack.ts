@@ -3,7 +3,7 @@
 import { reconcile } from './reconcile';
 import { lastPicture } from './cards';
 import { cardImageSrc, noImageOnError, setImage } from '../images';
-import { game, deref, derefAll, me, players, stackPick, stateOf, zone, type Model } from '../model';
+import { game, deref, derefAll, me, players, stackPick, nameOf, stateOf, zone, type Model } from '../model';
 import { isPortrait } from '../form';
 import { hoverCard, hoverable, inspectCard } from '../preview';
 import { FIZZLE_MS, SETTLE_MS, journeys, noteFizzled } from './motion';
@@ -89,7 +89,7 @@ export function renderStack(model: Model, events: readonly GameEvent[]): void {
     // A spell still being paid for has no item yet. Its name comes from the card it was cast from
     const paying = top ? '' : [...awaiting.values()][0]?.name ?? '';
     q(root, '.head b').textContent = top
-      ? `${t('lblStack')} \u00b7 ${source ? stateOf(model, source).Name ?? '' : ''} (${deref(model, top.ActivatingPlayer)?.Name ?? ''})`
+      ? `${t('lblStack')} \u00b7 ${source ? nameOf(model, source) ?? '' : ''} (${deref(model, top.ActivatingPlayer)?.Name ?? ''})`
       : paying ? `${t('lblStack')} \u00b7 ${paying} (${me(model)?.Name ?? ''})` : t('lblStack');
     // The dock is drawn after this and can change height. That moves the phase strip the chip is placed on
     requestAnimationFrame(() => place(root));
@@ -409,11 +409,11 @@ function updateItem(el: HTMLElement, model: Model, item: StackItemView): void {
   el.classList.toggle('noimg', !src);
   img.dataset.key = String(source?.$key ?? '');
   img.dataset.zoom = src;
-  q(el, '.frame').textContent = state.Name ?? '';
+  q(el, '.frame').textContent = state.ShownName ?? state.Name ?? '';
   q(el, '.who').textContent = deref(model, item.ActivatingPlayer)?.Name ?? '';
   // A spell's image shows what it does. An ability needs its text
   q(el, '.desc').textContent = item.Ability || !src ? (item.Description ?? '') : '';
-  const targets = stackTargets(model, item).map(t => t.Name ?? stateOf(model, t).Name ?? '?');
+  const targets = stackTargets(model, item).map(t => t.Name ?? nameOf(model, t) ?? '?');
   q(el, '.targets').textContent = targets.length ? `→ ${targets.join(', ')}` : '';
 }
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { SymbolText } from '../symbols';
-import { stateOf, type Model } from '../model';
+import { nameOf, type Model } from '../model';
 import type { ManipulateRequest, OrderRequest, RequestOption, CardView, SideboardRequest } from '../protocol';
 import { t, tNodes } from '../text';
 import { make, reducedMotion } from '../dom';
@@ -23,7 +23,7 @@ function AbilityRow({ model, opt, text, detail, tag, onClick }: {
     <>
       {source && <BoardCard model={model} card={source} />}
       <button class="ability" onClick={onClick}>
-        {(source || tag) && <span class="ability-source">{source ? stateOf(model, source).Name : ''}{tag && <span class="order-tag">{tag}</span>}</span>}
+        {(source || tag) && <span class="ability-source">{source ? nameOf(model, source) : ''}{tag && <span class="order-tag">{tag}</span>}</span>}
         <span><SymbolText text={text} /></span>
         {detail && <span class="ability-detail">{detail}</span>}
       </button>
