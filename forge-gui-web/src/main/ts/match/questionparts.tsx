@@ -4,6 +4,7 @@ import { useContext, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { createContext, type ComponentChildren, type RefObject } from 'preact';
 import { createCard, markPicked, updateCard } from './cards';
 import { imageUrl } from '../images';
+import { openCardMenu } from './cardview';
 import { hoverCard } from '../preview';
 import { SymbolText } from '../symbols';
 import { keyName } from '../keys';
@@ -123,7 +124,7 @@ export function BoardCard({ model, card, picked, onClick }: {
   useLayoutEffect(() => {
     let c = el.current;
     if (!c) {
-      c = createCard(() => click.current?.());
+      c = createCard((at, menu, e) => { if (menu && e) openCardMenu(at, e); else click.current?.(); });
       el.current = c;
       host.current?.append(c);
     }

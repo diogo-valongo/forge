@@ -28,7 +28,9 @@ export interface UiState {
   /** The id of the request collapsed to a bar so the board is visible. It is still open. */
   requestFolded: number | null;
   /** Where the player last clicked a card, where a spell's optional costs then open. */
-  cardClickedAt: { x: number; y: number } | null;
+  cardClickedAt: { x: number; y: number; el?: HTMLElement } | null;
+  /** The card whose right-click menu is open (match/cardview.ts). waiting is true while the host's actions for it are awaited, and the menu is not drawn yet. */
+  cardMenuAt: { el: HTMLElement; key: number | null; x: number; y: number; waiting: boolean } | null;
   /** Filters the open zone to cards whose name contains this text, in lower case. */
   zoneSearch: string;
   zoneSort: ZoneSort;
@@ -38,7 +40,7 @@ export interface UiState {
   /** The stack item under the pointer. Arrows are drawn to its targets. */
   hoveredStackItem: number | null;
   /** The position of a right-click on a stack item. It is kept until the server answers and the menu opens there. */
-  stackMenuAt: { key: number; x: number; y: number } | null;
+  stackMenuAt: { key: number; x: number; y: number; el?: HTMLElement } | null;
   stopsOpen: boolean;
   optionsOpen: boolean;
   /** The accounts dialog (accounts/accounts.tsx, Forja-Mágica). */
@@ -100,6 +102,7 @@ export const ui: UiState = {
   zonesMinimised: false,
   requestFolded: null,
   cardClickedAt: null,
+  cardMenuAt: null,
   zoneSearch: '',
   zoneSort: 'order',
   zoneChoice: null,
@@ -212,6 +215,7 @@ export function resetMatchUi(): void {
   ui.zonesMinimised = false;
   ui.requestFolded = null;
   ui.cardClickedAt = null;
+  ui.cardMenuAt = null;
   ui.zoneSearch = '';
   ui.zoneSort = 'order';
   ui.zoneChoice = null;

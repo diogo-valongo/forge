@@ -104,7 +104,7 @@ public class WebGuiGame extends NetworkGuiGame {
             .on(SelectCard.class, play((g, controller, click) -> {
                 final CardView card = g.lookup(click.key(), TrackableTypes.CardViewType);
                 if (card != null) {
-                    final BrowserClick at = new BrowserClick(click.menu(), click.x(), click.y());
+                    final BrowserClick at = new BrowserClick(card, click.menu(), click.x(), click.y());
                     g.lastClick.set(at);
                     controller.selectCard(card, null, at);
                 }
@@ -1127,21 +1127,24 @@ public class WebGuiGame extends NetworkGuiGame {
 
     @Override
     public SpellAbilityView getAbilityToPlay(final CardView hostCard, final List<SpellAbilityView> abilities, final ITriggerEvent event) {
-        final ITriggerEvent triggerEvent = event != null ? event : lastClick.getAndSet(null);
+        final BrowserClick remembered = lastClick.getAndSet(null);
+        final ITriggerEvent triggerEvent = event != null ? event : remembered;
         if (abilities.isEmpty()) {
             return null;
         }
+        // A right-click asks what the card can do and never does it at once. A remembered click may be older than the question, so it must be on this card
+        final boolean menu = triggerEvent instanceof BrowserClick click && click.menu() && (event != null || click.card().equals(hostCard));
         // A single ability needs no question unless it says to ask. canPlay is not checked, because an engine question such as a trigger can arrive with a remembered click
-        if (abilities.size() == 1 && (triggerEvent == null || !abilities.get(0).promptIfOnlyPossibleAbility())) {
+        if (!menu && abilities.size() == 1 && (triggerEvent == null || !abilities.get(0).promptIfOnlyPossibleAbility())) {
             return abilities.get(0);
         }
-        // A click with either button shows a menu, at the click, of what the card can do now. A single option is done at once
+        // A click with either button shows a menu, at the click, of what the card can do now. A left click does a single option at once
         final List<SpellAbilityView> offered = triggerEvent == null ? abilities
                 : abilities.stream().filter(SpellAbilityView::canPlay).toList();
         if (offered.isEmpty()) {
             return null;
         }
-        if (triggerEvent != null && offered.size() == 1 && !offered.get(0).promptIfOnlyPossibleAbility()) {
+        if (!menu && triggerEvent != null && offered.size() == 1 && !offered.get(0).promptIfOnlyPossibleAbility()) {
             return offered.get(0);
         }
         // No answer means no ability is chosen. A cancelled click gives the same result
@@ -1351,7 +1354,7 @@ public class WebGuiGame extends NetworkGuiGame {
     }
 
     /** A click from the browser. The right button reports button 3, which the attack and block prompts read as taking a card out of combat. */
-    private record BrowserClick(boolean menu, int x, int y) implements ITriggerEvent {
+    private record BrowserClick(CardView card, boolean menu, int x, int y) implements ITriggerEvent {
         @Override
         public int getButton() {
             return menu ? 3 : 1;

@@ -6,7 +6,7 @@ import type { UiState } from './ui';
 export type KeyCommand =
   | 'closeOptions' | 'closeAccounts' | 'closeCollection' | 'closeConcede' | 'closeGameMenu' | 'closeVolume' | 'closeStackMenu' | 'closeStops' | 'closeZones' | 'closePicker' | 'declineHostChoice'
   | 'ok' | 'cancel' | 'nextFace' | 'cardText' | 'startMatch'
-  | 'closeCardMenu' | `pickCardMenu${Digit}` | 'castWithoutCost' | 'castWithCost' | 'closeReveal' | 'confirmRequest' | 'foldRequest' | 'unfoldRequest' | 'editorUndo' | 'closeImporter' | 'closeBrowse' | 'back'
+  | 'closeCardMenu' | 'closeInspect' | `pickCardMenu${Digit}` | 'castWithoutCost' | 'castWithCost' | 'closeReveal' | 'confirmRequest' | 'foldRequest' | 'unfoldRequest' | 'editorUndo' | 'closeImporter' | 'closeBrowse' | 'back'
   | ShortcutCommand;
 
 /** What each of Forge's shortcut preferences does on the web. Alpha strike is a prompt button, so it is handled with the prompt's keys. */
@@ -117,6 +117,11 @@ function pressed(press: KeyPress, shortcut: Shortcut | null): boolean {
   return !!shortcut && press.code === shortcut.code && press.ctrl === shortcut.ctrl && press.shift === shortcut.shift && !press.alt && !press.meta;
 }
 
+/** The digit keys of a card's menu, which number the actions the host listed. */
+function cardMenuDigit(model: Model, key: string): KeyCommand | null {
+  return /^[1-9]$/.test(key) && Number(key) <= (cardMenu(model)?.options.length ?? 0) ? `pickCardMenu${key as Digit}` : null;
+}
+
 /** keys are the page's own bindings. shortcuts are Forge's shortcut preferences, which a match handles as desktop does. */
 export function keyCommand(press: KeyPress, model: Model, ui: UiState, keys: KeyBindings, shortcuts: Record<string, string>): KeyCommand | null {
   const shortcut = model.screen === 'playing' ? Object.keys(shortcuts).find(pref => pressed(press, parseShortcut(shortcuts[pref]))) : undefined;
@@ -176,6 +181,16 @@ export function keyCommand(press: KeyPress, model: Model, ui: UiState, keys: Key
   if (ui.stackMenuAt) {
     return escape ? 'closeStackMenu' : null;
   }
+  // A right-clicked card's menu takes its own keys, so a shortcut under it never plays the game
+  if (ui.cardMenuAt && !ui.cardMenuAt.waiting) {
+    if (escape) return 'closeCardMenu';
+    if (keys.cardText && key === keys.cardText) return 'cardText';
+    return cardMenuDigit(model, key);
+  }
+  // Escape closes a card pinned open before it closes what is under it
+  if (ui.inspect && escape) {
+    return 'closeInspect';
+  }
   if (ui.stopsOpen) {
     return escape ? 'closeStops' : null;
   }
@@ -194,10 +209,8 @@ export function keyCommand(press: KeyPress, model: Model, ui: UiState, keys: Key
     return 'cardText';
   }
   // In a card's ability menu, Escape closes it. Its items are numbered as on desktop
-  const menu = cardMenu(model);
-  if (menu) {
-    if (escape) return 'closeCardMenu';
-    return /^[1-9]$/.test(key) && Number(key) <= menu.options.length ? `pickCardMenu${key as Digit}` : null;
+  if (cardMenu(model)) {
+    return escape ? 'closeCardMenu' : cardMenuDigit(model, key);
   }
   const request = oldestRequest(model);
   // Optional costs cannot be declined, so Escape does nothing, and a single cost's two items take 1 and 2

@@ -17,7 +17,8 @@ import { arriveAtMatch, dimIntoMatch } from './match/matchentry';
 import { renderPrompt, flash, pressPromptButton } from './match/prompt';
 import { appendLog, initLog, logTints } from './match/log';
 import { initSide, renderSide, showLog } from './match/side';
-import { initDetail, nextFace, renderDetail } from './preview';
+import { closeInspect, initDetail, nextFace, renderDetail } from './preview';
+import { closeCardMenu, initCardMenu, turnToText } from './match/cardview';
 import { initStack, showStack } from './match/stack';
 import { askConcede } from './match/gamemenu';
 import { noteOpeningAnswer } from './match/opening';
@@ -153,6 +154,7 @@ initNotices(model, schedule);
 initPress();
 initSheets();
 initDetail(actions);
+initCardMenu();
 initStack(actions);
 initOverlay(schedule);
 initCombatDrag(actions);
@@ -235,7 +237,19 @@ function runKey(command: KeyCommand): void {
     case 'endTurn': pressPromptButton('end-turn'); if (model.controls?.untilEndOfTurn) actions.stopYield(); else actions.endTurn(); break;
     case 'undo': pressPromptButton('undo'); actions.undo(); break;
     case 'nextFace': nextFace(model); break;
-    case 'cardText': changeUi(u => { u.cardText = !u.cardText; }); break;
+    case 'cardText': {
+      const at = ui.cardMenuAt;
+      if (!at) {
+        changeUi(u => { u.cardText = !u.cardText; });
+        break;
+      }
+      const menu = cardMenu(model);
+      if (menu) actions.answer(menu.id, []);
+      closeCardMenu();
+      if (at.key !== null) turnToText(at.el);
+      break;
+    }
+    case 'closeInspect': closeInspect(); break;
     case 'startMatch': dimIntoMatch(byId('lobby'), () => actions.startMatch(ui.spectate)); break;
     case 'castWithoutCost':
     case 'castWithCost': {
@@ -246,11 +260,15 @@ function runKey(command: KeyCommand): void {
     case 'closeCardMenu': {
       const menu = cardMenu(model);
       if (menu) actions.answer(menu.id, []);
+      closeCardMenu();
       break;
     }
     default: {
       const menu = cardMenu(model);
-      if (menu && command.startsWith('pickCardMenu')) actions.answer(menu.id, [Number(command.slice(-1)) - 1]);
+      if (menu && command.startsWith('pickCardMenu')) {
+        actions.answer(menu.id, [Number(command.slice(-1)) - 1]);
+        closeCardMenu();
+      }
     }
   }
 }

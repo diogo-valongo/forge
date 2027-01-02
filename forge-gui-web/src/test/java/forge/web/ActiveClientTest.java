@@ -272,6 +272,31 @@ public class ActiveClientTest {
         }
     }
 
+    // Fails if a right-click plays a card's only action at once instead of listing it
+    @Test(timeOut = 180000)
+    public void aRightClickListsASingleAction() throws Exception {
+        TestMatch.play(plains(), forests(), gui -> new TestBrowser(gui, false), (local, gui, browser) -> {
+            keepAndHoldPriority(gui, browser);
+            final Game game = local.hostedMatch().getGame();
+            giveWebSeat(game, "Grizzly Bears", "Forest;Forest", "Forest");
+            WebTestSupport.remoteGui(local.hostedMatch()).updateGameView();
+            final int bears = cardKey(game, ZoneType.Hand, true, "Grizzly Bears", false);
+            final JsonObject click = TestBrowser.selectCard(bears);
+            click.addProperty("menu", true);
+            click.addProperty("x", 40);
+            click.addProperty("y", 50);
+            for (int i = 0; i < 40 && browser.last("request") == null; i++) {
+                TestBrowser.command(gui, click);
+                Thread.sleep(250);
+            }
+            final JsonObject request = browser.last("request");
+            Assert.assertNotNull(request, "the right-click listed nothing; last prompt " + browser.last("prompt"));
+            Assert.assertEquals(request.getAsJsonArray("options").size(), 1, request.toString());
+            Assert.assertEquals(request.get("atX").getAsInt(), 40);
+            TestBrowser.command(gui, TestBrowser.action("concede"));
+        });
+    }
+
     // Fails if the player the web seat picks for Jötun Grunt's "whose graveyard" choice does not map back across netplay to that player, so the Grunt is sacrificed
     @Test(timeOut = 180000)
     public void playerChoicePromptIsAnsweredFromTheWebSeat() throws Exception {
