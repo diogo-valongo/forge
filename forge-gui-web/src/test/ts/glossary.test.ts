@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { explain, TERMS } from '../../main/ts/match/glossary';
-import { t } from '../../main/ts/text';
+import { setText, t } from '../../main/ts/text';
 import type { KeywordText } from '../../main/ts/protocol';
 import engine from '../../../../forge-game/src/main/java/forge/game/keyword/Keyword.java?raw';
 import portuguese from '../../../../forge-gui/res/languages/pt-BR.properties?raw';
@@ -50,5 +50,12 @@ describe('explain', () => {
 
   it('writes symbols as the page draws them', () => {
     expect(explain('Convoke', ['x'])[0].text).toContain('{1}');
+  });
+
+  // Last, because it changes the language of the page
+  it('names a keyword in Forge\'s language and as the card\'s picture has it', () => {
+    const ward = /^lblWebKwWard=(.+)$/m.exec(portuguese)![1];
+    setText('pt-BR', { lblWebKwWard: ward });
+    expect(explain('Ward {2}', ['x'])[0]).toMatchObject({ name: 'Salvaguarda', printed: 'Ward' });
   });
 });
