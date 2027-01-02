@@ -14,6 +14,7 @@ import { changeUi, ui } from '../ui';
 import { ICONS, MenuIcon } from '../icons';
 import type { ChoicesRequest, DistributeRequest, NumberRequest, OptionRequest, Request, RequestOption, CardView, PlayerView, StackItemView, TextRequest, YieldAction } from '../protocol';
 import { t, tCap, tNodes } from '../text';
+import { isViewable, viewCard } from '../preview';
 import { isPortrait } from '../form';
 import { cutFor } from './stickers';
 import { Backdrop } from '../dialog';
@@ -28,7 +29,7 @@ export function Requests({ model, actions }: { model: Model; actions: Actions })
     return null;
   }
   if (cardMenu(model) === req) {
-    return <CardMenu key={req.id} req={req as ChoicesRequest} answer={value => actions.answer(req.id, value)} />;
+    return <CardMenu key={req.id} model={model} req={req as ChoicesRequest} answer={value => actions.answer(req.id, value)} />;
   }
   if (req.kind === 'costs') {
     return <CostMenu key={req.id} req={req} answer={value => actions.answer(req.id, value)} />;
@@ -59,7 +60,7 @@ function PointMenu({ x, y, id, cls, label, title, dismiss, children }: {
     setAt({ x: Math.max(8, Math.min(left, window.innerWidth - el.offsetWidth - 8)), y: Math.max(8, Math.min(top, window.innerHeight - el.offsetHeight - 8)) });
   }, [x, y]);
   return (
-    <Backdrop cls="anchored" dismiss={dismiss} onContextMenu={e => { e.preventDefault(); dismiss?.(); }}>
+    <Backdrop cls="anchored at-pointer" dismiss={dismiss} onContextMenu={e => { e.preventDefault(); dismiss?.(); }}>
       <div ref={menu} id={id} class={cls} role="menu" aria-label={label} style={{ left: `${at.x}px`, top: `${at.y}px` }}>
         {title && <p class="card-menu-title">{title}</p>}
         {children}
@@ -94,16 +95,52 @@ function CostMenu({ req, answer }: { req: ChoicesRequest; answer: Answer }) {
   );
 }
 
-/** The actions the host lists for one right-clicked card. */
-function CardMenu({ req, answer }: { req: ChoicesRequest; answer: Answer }) {
+/** The last part of a card's menu, which shows the card itself. It answers nothing, so it is there at any time. The text side is the card in the player's language. */
+function ViewItems({ at, after, close }: { at: HTMLElement | undefined; after: boolean; close: () => void }) {
+  if (!at?.isConnected || !isViewable(at)) return null;
+  const item = (label: string, icon: string, text: boolean) => (
+    <button type="button" role="menuitem" class="card-menu-item view-item" onClick={() => { close(); viewCard(at, text); }}>
+      <MenuIcon d={icon} /><span>{label}</span>
+    </button>
+  );
+  return <>
+    {after && <div class="card-menu-sep" role="separator" />}
+    {/* A picture that stands for no card of the match has no text to show */}
+    {!!at.dataset.key && item(t('lblWebCardMenuReadText'), ICONS.translate, true)}
+    {item(t('lblWebCardMenuEnlarge'), ICONS.enlarge, false)}
+  </>;
+}
+
+/** The menu of a right-clicked card while the host lists no actions for it. */
+export function ViewMenu({ model }: { model: Model }) {
+  const menu = ui.cardMenuAt;
+  if (!menu || menu.waiting || cardMenu(model) || (!menu.actions.length && !isViewable(menu.at))) return null;
+  const close = () => changeUi(u => { u.cardMenuAt = null; });
+  const card = model.objects.get(Number(menu.at.dataset.key)) as CardView | undefined;
   return (
-    <PointMenu x={req.atX ?? 0} y={req.atY ?? 0} cls="card-menu" label={req.message ?? t('lblAbilities')} title={req.message} dismiss={() => answer([])}>
+    <PointMenu x={menu.x} y={menu.y} cls="card-menu" label={t('lblWebCardMenuTitle')} title={card && nameOf(model, card)} dismiss={close}>
+      {menu.actions.map(a => (
+        <button key={a.label} type="button" role="menuitem" class="card-menu-item" onClick={() => { close(); a.run(); }}>{a.label}</button>
+      ))}
+      <ViewItems at={menu.at} after={menu.actions.length > 0} close={close} />
+    </PointMenu>
+  );
+}
+
+/** The actions the host lists for one clicked card, and under them the items that show the card. */
+function CardMenu({ model, req, answer }: { model: Model; req: ChoicesRequest; answer: Answer }) {
+  const at = ui.cardMenuAt?.at;
+  // The host titles the list with the card's English name, and the page knows the name the player sees
+  const card = at && model.objects.get(Number(at.dataset.key)) as CardView | undefined;
+  return (
+    <PointMenu x={req.atX ?? 0} y={req.atY ?? 0} cls="card-menu" label={req.message ?? t('lblAbilities')} title={(card && nameOf(model, card)) ?? req.message} dismiss={() => answer([])}>
       {req.options.map((o, i) => (
         <button key={i} type="button" role="menuitem" class="card-menu-item" onClick={() => answer([i])}>
           {i < 9 ? <kbd>{i + 1}</kbd> : <span class="card-menu-gap" />}
           <span><SymbolText text={o.label} /></span>
         </button>
       ))}
+      <ViewItems at={at} after close={() => answer([])} />
     </PointMenu>
   );
 }
@@ -133,6 +170,7 @@ export function StackMenu({ model, actions }: { model: Model; actions: Actions }
       {remembered && <div class="card-menu-sep" role="separator" />}
       {item(t('lblWebStackYieldUntilResolves'), 'yieldToStack')}
       {item(t('lblWebStackYieldUntilEmpty'), 'yieldToEntireStack')}
+      <ViewItems at={at.at} after close={close} />
     </PointMenu>
   );
 }

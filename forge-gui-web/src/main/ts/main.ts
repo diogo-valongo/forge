@@ -17,12 +17,13 @@ import { arriveAtMatch, dimIntoMatch } from './match/matchentry';
 import { renderPrompt, flash, pressPromptButton } from './match/prompt';
 import { appendLog, initLog, logTints } from './match/log';
 import { initSide, renderSide, showLog } from './match/side';
-import { initDetail, nextFace, renderDetail } from './preview';
+import { closeInspect, initDetail, nextFace, renderDetail, toggleText } from './preview';
 import { initStack, showStack } from './match/stack';
 import { askConcede } from './match/gamemenu';
 import { noteOpeningAnswer } from './match/opening';
 import { showShortcuts } from './options';
 import { initOverlay, drawOverlay } from './match/overlay';
+import { forgetOwedList, listAbandoned } from './match/viewmenu';
 import { afterCombatDrags, initCombatDrag, renderCombatDrag } from './match/combatdrag';
 import { boundKeys, initSettings, onServerSettings, rememberGuestAutoPass, restoreGuestSettings, setGuest, setting, shortcutKeys } from './settings';
 import { behindItsBoard, passingFor, pressGuard } from './match/pauserules';
@@ -84,6 +85,10 @@ const sendNow: Send = msg => {
 const wire = createActions(sendNow);
 const actions = {
   ...wire,
+  selectCard: (key, menu, x, y) => {
+    forgetOwedList();
+    wire.selectCard(key, menu, x, y);
+  },
   // Cancel during a pass stops the pass. The host accepts that at any time, even while the page catches up
   cancel: () => {
     noteOpeningAnswer(model, false);
@@ -106,6 +111,7 @@ const actions = {
   },
   // An answered request is removed from the model at once, so its dialog closes without waiting for the server
   answer: (id, value) => {
+    if (cardMenu(model)?.id === id) ui.cardMenuAt = null;
     model.requests.delete(id);
     pressGuard.touch();
     wire.answer(id, value);
@@ -204,6 +210,8 @@ function runKey(command: KeyCommand): void {
       break;
     }
     case 'closeVolume': changeUi(u => { u.volumeOpen = false; }); break;
+    case 'closeViewMenu': changeUi(u => { u.cardMenuAt = null; }); break;
+    case 'closeInspect': closeInspect(); break;
     case 'closeStackMenu': changeUi(u => { u.stackMenuAt = null; }); break;
     case 'alwaysYes': actions.autoYieldTop(true); break;
     case 'alwaysNo': actions.autoYieldTop(false); break;
@@ -235,7 +243,7 @@ function runKey(command: KeyCommand): void {
     case 'endTurn': pressPromptButton('end-turn'); if (model.controls?.untilEndOfTurn) actions.stopYield(); else actions.endTurn(); break;
     case 'undo': pressPromptButton('undo'); actions.undo(); break;
     case 'nextFace': nextFace(model); break;
-    case 'cardText': changeUi(u => { u.cardText = !u.cardText; }); break;
+    case 'cardText': toggleText(); break;
     case 'startMatch': dimIntoMatch(byId('lobby'), () => actions.startMatch(ui.spectate)); break;
     case 'castWithoutCost':
     case 'castWithCost': {
@@ -449,6 +457,8 @@ function apply(msg: ServerMessage): void {
     case 'zones': model.zones = msg.show; break;
     case 'request':
       model.requests.set(msg.id, msg);
+      // The player closed the card's menu before its list of actions arrived, so the list is declined and does not open by itself
+      if (cardMenu(model)?.id === msg.id && listAbandoned()) actions.answer(msg.id, []);
       break;
     case 'drawOffer': model.drawOffer = msg.open ? msg : null; break;
     case 'autoDecisions': model.autoDecisions = msg; break;

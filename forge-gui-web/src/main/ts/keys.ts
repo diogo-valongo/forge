@@ -4,7 +4,7 @@ import { cardMenu, cardPrompt, oldestRequest, stackPick, type Model } from './mo
 import type { UiState } from './ui';
 
 export type KeyCommand =
-  | 'closeOptions' | 'closeAccounts' | 'closeCollection' | 'closeConcede' | 'closeGameMenu' | 'closeVolume' | 'closeStackMenu' | 'closeStops' | 'closeZones' | 'closePicker' | 'declineHostChoice'
+  | 'closeOptions' | 'closeAccounts' | 'closeCollection' | 'closeConcede' | 'closeGameMenu' | 'closeVolume' | 'closeStackMenu' | 'closeViewMenu' | 'closeInspect' | 'closeStops' | 'closeZones' | 'closePicker' | 'declineHostChoice'
   | 'ok' | 'cancel' | 'nextFace' | 'cardText' | 'startMatch'
   | 'closeCardMenu' | `pickCardMenu${Digit}` | 'castWithoutCost' | 'castWithCost' | 'closeReveal' | 'confirmRequest' | 'foldRequest' | 'unfoldRequest' | 'editorUndo' | 'closeImporter' | 'closeBrowse' | 'back'
   | ShortcutCommand;
@@ -175,6 +175,13 @@ export function keyCommand(press: KeyPress, model: Model, ui: UiState, keys: Key
   }
   if (ui.stackMenuAt) {
     return escape ? 'closeStackMenu' : null;
+  }
+  // The host's list of a card's actions is drawn in this menu's place, and takes the keys below
+  if (ui.cardMenuAt && !ui.cardMenuAt.waiting && !cardMenu(model)) {
+    return escape ? 'closeViewMenu' : null;
+  }
+  if (ui.inspect && escape) {
+    return 'closeInspect';
   }
   if (ui.stopsOpen) {
     return escape ? 'closeStops' : null;

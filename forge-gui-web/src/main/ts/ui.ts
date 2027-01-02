@@ -4,6 +4,7 @@
 import { storeJson, storedJson } from './storage';
 import { reducedMotion } from './dom';
 import type { GameType } from './protocol';
+import type { CardMenuAt } from './match/viewmenu';
 
 /** The card or player under the pointer. src is empty when the viewer may not see the card. at is the hovered element. */
 type Hover = { card: number | null; src: string; from?: string; at?: HTMLElement } | { player: number };
@@ -38,7 +39,9 @@ export interface UiState {
   /** The stack item under the pointer. Arrows are drawn to its targets. */
   hoveredStackItem: number | null;
   /** The position of a right-click on a stack item. It is kept until the server answers and the menu opens there. */
-  stackMenuAt: { key: number; x: number; y: number } | null;
+  stackMenuAt: { key: number; x: number; y: number; at?: HTMLElement } | null;
+  /** The card whose right-click menu is open, or whose clicked actions the host is asked for (match/viewmenu.ts). */
+  cardMenuAt: CardMenuAt | null;
   stopsOpen: boolean;
   optionsOpen: boolean;
   /** The accounts dialog (accounts/accounts.tsx, Forja-Mágica). */
@@ -71,6 +74,8 @@ export interface UiState {
   faceIndex: number;
   /** The zoom panel shows the hovered card's rules text instead of its image. Its key, T by default, toggles this. */
   cardText: boolean;
+  /** The side the pinned preview shows, chosen in a card's menu. It lasts until the preview closes. Null follows cardText. */
+  pinnedText: boolean | null;
   /** Which side column panels are open. Stored in the browser across sessions. */
   sidePanels: { log: boolean; chat: boolean };
   draftHidden: boolean;
@@ -106,6 +111,7 @@ export const ui: UiState = {
   stackCollapsed: false,
   hoveredStackItem: null,
   stackMenuAt: null,
+  cardMenuAt: null,
   stopsOpen: false,
   optionsOpen: false,
   accountsOpen: false,
@@ -124,6 +130,7 @@ export const ui: UiState = {
   hover: null,
   faceIndex: 0,
   cardText: false,
+  pinnedText: null,
   sidePanels: { log: true, chat: true, ...storedSidePanels() },
   draftHidden: false,
   questDrafts: false,
@@ -217,6 +224,7 @@ export function resetMatchUi(): void {
   ui.zoneChoice = null;
   ui.hoveredStackItem = null;
   ui.stackMenuAt = null;
+  ui.cardMenuAt = null;
   ui.stopsOpen = false;
   ui.optionsOpen = false;
   ui.concedeAsk = false;
@@ -227,6 +235,7 @@ export function resetMatchUi(): void {
   ui.picker = null;
   ui.hover = null;
   ui.inspect = false;
+  ui.pinnedText = null;
   ui.handOpen = false;
   ui.openSeat = null;
   ui.zonesFor = null;

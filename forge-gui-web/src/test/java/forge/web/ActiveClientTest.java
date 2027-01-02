@@ -272,6 +272,77 @@ public class ActiveClientTest {
         }
     }
 
+    // Fails if a right-click plays a card with a single action by itself instead of listing it, or if picking from the list or closing it does the wrong thing
+    @Test(timeOut = 180000)
+    public void rightClickListsASingleActionInsteadOfDoingIt() throws Exception {
+        TestMatch.play(plains(), forests(), gui -> new TestBrowser(gui, false), (local, gui, browser) -> {
+            keepAndHoldPriority(gui, browser);
+            final Game game = local.hostedMatch().getGame();
+            giveWebSeat(game, "Forest;Grizzly Bears", "Forest;Forest", "Forest;Forest;Forest");
+            WebTestSupport.remoteGui(local.hostedMatch()).updateGameView();
+            final int forest = cardKey(game, ZoneType.Hand, true, "Forest", false);
+            final Player web = game.getPlayers().stream().filter(WebTestSupport::isWebSeat).findFirst().orElseThrow();
+            final BooleanSupplier inHand = () -> web.getCardsIn(ZoneType.Hand).stream().anyMatch(c -> "Forest".equals(c.getName()));
+
+            // Two right-clicks in a row ask twice, and neither plays the land
+            final JsonObject twice = rightClick(gui, browser, forest);
+            TestBrowser.command(gui, menuClick(forest));
+            TestBrowser.command(gui, menuClick(forest));
+            TestBrowser.command(gui, TestBrowser.reply(twice.get("id").getAsInt(), new JsonArray()));
+            for (int i = 0; i < 2; i++) {
+                final int id = twice.get("id").getAsInt() + i + 1;
+                WebHubTest.awaitTrue(() -> browser.last("request").get("id").getAsInt() >= id, "a repeated right-click did not open its list");
+                TestBrowser.command(gui, TestBrowser.reply(id, new JsonArray()));
+            }
+            Thread.sleep(500);
+            Assert.assertTrue(inHand.getAsBoolean(), "repeated right-clicks played the land");
+
+            final JsonObject closed = rightClick(gui, browser, forest);
+            Assert.assertEquals(closed.getAsJsonArray("options").size(), 1, "the list " + closed);
+            Assert.assertEquals(closed.get("atX").getAsInt(), 40);
+            TestBrowser.command(gui, TestBrowser.reply(closed.get("id").getAsInt(), new JsonArray()));
+
+            final JsonObject list = rightClick(gui, browser, forest);
+            Assert.assertTrue(inHand.getAsBoolean(), "closing the list played the land");
+            final JsonArray first = new JsonArray();
+            first.add(0);
+            TestBrowser.command(gui, TestBrowser.reply(list.get("id").getAsInt(), first));
+            WebHubTest.awaitTrue(() -> !inHand.getAsBoolean(), () -> "picking the action did not play the land; last prompt " + browser.last("prompt"));
+
+            // The engine asks about the spell again while it is cast. The menu's answer stands, so the next thing is the payment and not a second menu,
+            // even when a click that the engine ignored is left over
+            final int bears = cardKey(game, ZoneType.Hand, true, "Grizzly Bears", false);
+            final JsonObject cast = rightClick(gui, browser, bears);
+            TestBrowser.command(gui, menuClick(bears));
+            final int asked = browser.all("request").size();
+            TestBrowser.command(gui, TestBrowser.reply(cast.get("id").getAsInt(), first));
+            WebHubTest.awaitTrue(() -> browser.last("prompt").get("paying").getAsBoolean() || browser.all("request").size() > asked, "the spell was not cast");
+            Assert.assertEquals(browser.all("request").size(), asked, "casting from the menu asked again: " + browser.last("request"));
+            TestBrowser.command(gui, TestBrowser.action("concede"));
+        });
+    }
+
+    private static JsonObject menuClick(final int key) {
+        final JsonObject click = TestBrowser.selectCard(key);
+        click.addProperty("menu", true);
+        click.addProperty("x", 40);
+        click.addProperty("y", 50);
+        return click;
+    }
+
+    /** Right-clicks a card until its list of actions arrives, because a click made before the host's prompt is ready is dropped. */
+    private static JsonObject rightClick(final WebGuiGame gui, final TestBrowser browser, final int key) throws InterruptedException {
+        final int before = browser.all("request").size();
+        for (int i = 0; i < 10 && browser.all("request").size() == before; i++) {
+            TestBrowser.command(gui, menuClick(key));
+            for (int j = 0; j < 200 && browser.all("request").size() == before; j++) {
+                Thread.sleep(10);
+            }
+        }
+        Assert.assertTrue(browser.all("request").size() > before, "no list of actions; last prompt " + browser.last("prompt"));
+        return browser.last("request");
+    }
+
     // Fails if the player the web seat picks for Jötun Grunt's "whose graveyard" choice does not map back across netplay to that player, so the Grunt is sacrificed
     @Test(timeOut = 180000)
     public void playerChoicePromptIsAnsweredFromTheWebSeat() throws Exception {

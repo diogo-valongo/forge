@@ -14,7 +14,7 @@ import { RoguePage } from './rogue/rogue';
 import { Drafting } from './limited/drafting';
 import { Importer } from './deck/importer';
 import { DeckFinder } from './deck/deckfinder';
-import { Requests, StackMenu } from './match/questions';
+import { Requests, StackMenu, ViewMenu } from './match/questions';
 import { HostChoice } from './hostchoice';
 import { Options } from './options';
 import { AccountsDialog } from './accounts/accounts';
@@ -80,6 +80,7 @@ export function renderScreens(model: Model, actions: Actions): void {
   render(<>
     {page === 'match' && <Requests model={model} actions={actions} />}
     {page === 'match' && <StackMenu model={model} actions={actions} />}
+    {page === 'match' && <ViewMenu model={model} />}
     {/* A phone has no speaker among the tools. Its volume is opened from the game menu, so it opens by that menu's button */}
     {page === 'match' && ui.volumeOpen && <Volume anchor={isPortrait() ? '#match .tools .more' : '#match .tools .volume'} close={() => changeUi(u => { u.volumeOpen = false; })} />}
     {page !== 'match' && ui.volumeOpen && <Volume anchor=".page-head .volume, .ph-more" close={() => changeUi(u => { u.volumeOpen = false; })} />}

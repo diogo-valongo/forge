@@ -28,6 +28,25 @@ describe('keyCommand', () => {
   });
 });
 
+describe("a card's menu", () => {
+  const at = { at: null, x: 0, y: 0, actions: [], waiting: false };
+  const open = (over: object) => ({ openZones: new Set(), requestFolded: null, ...over }) as unknown as UiState;
+
+  it('closes on Escape before the prompt is cancelled', () => {
+    const model = playing({ prompt: { cancel: { label: '', enabled: true } } });
+    expect(keyCommand(ESCAPE, model, open({ cardMenuAt: at }), KEYS, {})).toBe('closeViewMenu');
+    expect(keyCommand(ESCAPE, model, open({ inspect: true }), KEYS, {})).toBe('closeInspect');
+    // A menu that waits for the host's list is not on screen yet
+    expect(keyCommand(ESCAPE, model, open({ cardMenuAt: { ...at, waiting: true } }), KEYS, {})).toBe('cancel');
+  });
+
+  it("gives the keys to the host's list once it is drawn in the menu's place", () => {
+    const model = playing({ request: { kind: 'choices', max: 1, atX: 5, atY: 5, options: [{ label: 'Play land' }] } as Partial<Request> });
+    expect(keyCommand(ESCAPE, model, open({ cardMenuAt: at }), KEYS, {})).toBe('closeCardMenu');
+    expect(keyCommand({ ...ESCAPE, key: '1', code: 49 }, model, open({ cardMenuAt: at }), KEYS, {})).toBe('pickCardMenu1');
+  });
+});
+
 describe('rebind', () => {
   it('swaps the keys of two actions so no key does two things, and refuses a reserved key', () => {
     expect(rebind(KEYS, 'ok', 'F')).toEqual({ ok: 'f', nextFace: ' ', cardText: 'c' });

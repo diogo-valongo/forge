@@ -6,6 +6,7 @@ import { cardImageSrc, noImageOnError, setImage } from '../images';
 import { commanderTax, nameOf, stateOf, type Model } from '../model';
 import { togglePile } from './zones';
 import { hoverable } from '../preview';
+import { openViewMenu } from './viewmenu';
 import { artUrl } from '../sleeves';
 import { q, make } from '../dom';
 import { ringNumeral, type CardClick } from './cards';
@@ -111,6 +112,7 @@ export function renderEmblems(root: HTMLElement, model: Model, player: PlayerVie
     (el, { card, members }) => {
       // A plaque with several effects opens the command zone, where each can be read and chosen
       el.onclick = () => (members.length > 1 && player ? togglePile(player.$key, 'Command') : select(el, false));
+      el.oncontextmenu = e => { if (members.length > 1) openViewMenu(el, e); else { e.preventDefault(); select(el, true, e); } };
       const state = stateOf(model, card);
       const src = cardImageSrc(model, card);
       el.dataset.zoom = src;

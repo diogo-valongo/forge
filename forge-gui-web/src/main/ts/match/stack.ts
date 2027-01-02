@@ -9,6 +9,7 @@ import { hoverCard, hoverable, inspectCard } from '../preview';
 import { FIZZLE_MS, SETTLE_MS, journeys, noteFizzled } from './motion';
 import { notePick, stackTargets } from './overlay';
 import { hovers, longPress } from '../press';
+import { openViewMenu } from './viewmenu';
 import { byId, q, make, onRelayout, reducedMotion } from '../dom';
 import { changeUi, ui } from '../ui';
 import type { Actions } from '../actions';
@@ -257,6 +258,7 @@ function createAwaiting(key: string): HTMLElement {
   img.dataset.zoom = spell?.zoom ?? '';
   hoverable(el, img);
   el.addEventListener('pointerdown', e => longPress(e, () => inspectCard(img)));
+  el.addEventListener('contextmenu', e => openViewMenu(img, e));
   return el;
 }
 
@@ -285,11 +287,11 @@ function createItem(model: Model): HTMLElement {
     hoverCard(img);
   });
   el.addEventListener('pointerdown', e => longPress(e, () => inspectCard(img)));
-  // The desktop stack menu. It offers auto-yield, always accept or decline your optional trigger, and yield to the stack
+  // The desktop stack menu. It offers auto-yield, always accept or decline your optional trigger, and yield to the stack. The card itself can be read from it too
   el.addEventListener('contextmenu', e => {
     e.preventDefault();
     const key = Number(el.dataset.key);
-    changeUi(u => { u.stackMenuAt = { key, x: e.clientX, y: e.clientY }; });
+    changeUi(u => { u.stackMenuAt = { key, x: e.clientX, y: e.clientY, at: img }; });
     actions?.askStackMenu(key);
   });
   el.addEventListener('pointerleave', e => {

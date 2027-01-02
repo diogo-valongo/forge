@@ -2,6 +2,7 @@
 
 import { imageUrl, setSymbolText } from '../images';
 import { hoverable } from '../preview';
+import { openViewMenu } from './viewmenu';
 import { byId, make } from '../dom';
 import type { LogMessage } from '../protocol';
 
@@ -82,6 +83,7 @@ export function appendLog(msg: LogMessage, tints: readonly { name: string; colou
       // A thumbnail that loads after the entry makes the log taller. Without this the newest line would be off screen
       thumb.addEventListener('load', () => toBottom(root));
       hoverable(thumb);
+      thumb.addEventListener('contextmenu', e => openViewMenu(thumb, e));
       el.append(thumb);
     }
     const text = document.createElement('span');

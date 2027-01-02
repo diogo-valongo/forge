@@ -15,7 +15,7 @@ import type { Actions } from './actions';
 import { deref, nameOf, stateOf, type Model } from './model';
 import { isAiming } from './match/overlay';
 import { drawStickers } from './match/stickers';
-import { hovers, longPress } from './press';
+import { hovers, isTouch, longPress } from './press';
 import { openedOver, sheet, swipeAcross, swipeDown } from './sheet';
 import type { CardFace, CardView, KeywordText, PlayerDetail, PlayerView } from './protocol';
 import { t, type TextKey } from './text';
@@ -45,6 +45,13 @@ export function initDetail(actionsFor: Actions): void {
     const item = menuItem(e.target);
     if (item) longPress(e, () => inspectCard(item));
   });
+  // A mouse has no Back gesture, so a click outside the pinned preview closes it. That click does nothing else
+  document.addEventListener('click', e => {
+    if (!ui.inspect || isTouch(e) || (e.target instanceof Node && byId('zoom').contains(e.target))) return;
+    e.preventDefault();
+    e.stopPropagation();
+    closeInspect();
+  }, true);
   // The preview ignores pointer events, so the foil streaks follow the pointer's position on the hovered card
   document.addEventListener('pointermove', e => {
     const hover = ui.hover;
@@ -131,6 +138,23 @@ export function inspectCard(el: HTMLElement): void {
   changeUi(u => { u.inspect = true; });
 }
 
+/** Whether the viewer may see el's card, so its preview has something to show. */
+export const isViewable = (el: HTMLElement): boolean => !!previewSrc(el);
+
+/** Pins el's preview open on its text side or its picture, from the card's menu. */
+export function viewCard(el: HTMLElement, text: boolean): void {
+  inspectCard(el);
+  changeUi(u => { u.pinnedText = text; });
+}
+
+/** Whether the preview shows the card's text instead of its picture. */
+const showsText = (): boolean => ui.pinnedText ?? ui.cardText;
+
+/** Turns the preview between the card's picture and its text. A side chosen in the card's menu changes only the pinned preview. */
+export function toggleText(): void {
+  changeUi(u => { if (u.pinnedText === null) u.cardText = !u.cardText; else u.pinnedText = !u.pinnedText; });
+}
+
 export function inspectPlayer(key: number): void {
   clearTimeout(opening);
   changeUi(u => { u.hover = { player: key }; u.faceIndex = 0; u.inspect = true; });
@@ -140,8 +164,8 @@ export function inspectPlayer(key: number): void {
 /** Whether el's preview is pinned open. A tap then counts as the second click that desktop needs, as when picking a draft card. */
 export const isPinned = (el: Element): boolean => ui.inspect && !!ui.hover && 'card' in ui.hover && ui.hover.at === el;
 
-function closeInspect(): void {
-  changeUi(u => { u.hover = null; u.faceIndex = 0; u.inspect = false; });
+export function closeInspect(): void {
+  changeUi(u => { u.hover = null; u.faceIndex = 0; u.inspect = false; u.pinnedText = null; });
 }
 
 export function hoverable(el: HTMLElement, target: HTMLElement = el): void {
@@ -186,6 +210,7 @@ export function renderDetail(model: Model): void {
     ui.hover = null;
   }
   if (!ui.hover) ui.inspect = false;
+  if (!ui.inspect) ui.pinnedText = null;
   pinnedOver.note(ui.inspect, p);
   drawDetail(model);
   const hover = ui.hover;
@@ -222,7 +247,7 @@ function drawSheetActions(zoom: HTMLElement, model: Model): void {
     q(bar, '.sheet-next').setAttribute('aria-label', t('lblWebPortraitNextCard'));
     q(bar, '.sheet-close').textContent = t('lblClose');
     q(bar, '.sheet-close').onclick = closeInspect;
-    q(bar, '.sheet-flip').onclick = () => changeUi(u => { u.cardText = !u.cardText; });
+    q(bar, '.sheet-flip').onclick = toggleText;
     swipeDown(zoom, closeInspect);
     // Swipes count only on the picture, because a swipe on the rules text scrolls it. Swipe up does the card's action, as in mobile's card zoom
     swipeAcross(zoom, '.shot', way => {
@@ -282,8 +307,8 @@ function drawSheetActions(zoom: HTMLElement, model: Model): void {
   const details = key !== null ? model.cardDetails.get(key) : undefined;
   // A card with no rules text has no text side to flip to. The button stays if the text side is already showing
   const face = details?.faces[ui.faceIndex] ?? details?.faces[0] ?? itemFace(item);
-  flip.hidden = !face || zoom.classList.contains('die') || !(hover && 'card' in hover && hover.src) || (!face.text && !ui.cardText);
-  flip.textContent = t(ui.cardText ? 'lblWebPortraitShowImage' : 'lblWebPortraitShowRules');
+  flip.hidden = !face || zoom.classList.contains('die') || !(hover && 'card' in hover && hover.src) || (!face.text && !showsText());
+  flip.textContent = t(showsText() ? 'lblWebPortraitShowImage' : 'lblWebPortraitShowRules');
   // A tap on the picture turns a card with more than one face to its next face
   q<HTMLElement>(zoom, '.shot').onclick = () => nextFace(model);
 }
@@ -485,7 +510,7 @@ function drawDetail(model: Model): void {
   const src = face?.imageKey ? imageUrl(face.imageKey) : hover.at ? previewSrc(hover.at) : hover.src;
   const menu = hover.at?.dataset.image !== undefined;
   // A card the viewer may not see has no image, so only its text is shown. The same applies to an image that failed to load
-  const text = (ui.cardText && (!menu || !!face)) || !src || src === brokenSrc;
+  const text = (showsText() && (!menu || !!face)) || !src || src === brokenSrc;
   // A menu item with no text of its own shows nothing without its picture
   if (text && menu && !face) {
     zoom.hidden = true;

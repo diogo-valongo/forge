@@ -4,6 +4,7 @@ import { cardImageSrc, hideOnError, setImage, setSymbolText } from '../images';
 import { askingCard, cardPrompt, deref, game, me, oldestRequest, stackPick, stackTopSource, nameOf, type Model } from '../model';
 import { playerAvatarUrl } from '../avatarsleeves';
 import { hoverable, inspectCard } from '../preview';
+import { openViewMenu } from './viewmenu';
 import { longPress } from '../press';
 import { stepName } from './phasebar';
 import { boardBehind, pressGuard } from './pauserules';
@@ -145,6 +146,7 @@ function drawPrompt(model: Model, actions: Actions): void {
     const card = q<HTMLImageElement>(root, '.prompt-card');
     hideOnError(card);
     hoverable(card);
+    card.addEventListener('contextmenu', e => openViewMenu(card, e));
     const buttons = q(root, '.buttons');
     new ResizeObserver(() => buttons.classList.toggle('stacked', q(buttons, '.cancel').offsetTop > q(buttons, '.ok').offsetTop)).observe(buttons);
     built = true;

@@ -79,13 +79,15 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Queue;
 import java.util.Set;
 import java.util.concurrent.Executor;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -104,8 +106,8 @@ public class WebGuiGame extends NetworkGuiGame {
             .on(SelectCard.class, play((g, controller, click) -> {
                 final CardView card = g.lookup(click.key(), TrackableTypes.CardViewType);
                 if (card != null) {
-                    final BrowserClick at = new BrowserClick(click.menu(), click.x(), click.y());
-                    g.lastClick.set(at);
+                    final BrowserClick at = new BrowserClick(card.getId(), click.menu(), click.x(), click.y(), System.nanoTime());
+                    g.clicks.add(at);
                     controller.selectCard(card, null, at);
                 }
             }))
@@ -162,8 +164,8 @@ public class WebGuiGame extends NetworkGuiGame {
             () -> getCurrentPlayer() == null ? "a player" : getCurrentPlayer().getName());
     private final DeltaSyncManager snapshotter = new DeltaSyncManager();
     private final AtomicInteger skippedProperties = new AtomicInteger();
-    /** Netplay drops a click's trigger event, so getAbilityToPlay reads the click from here. */
-    private final AtomicReference<BrowserClick> lastClick = new AtomicReference<>();
+    /** Netplay drops a click's trigger event, so getAbilityToPlay takes the click from here. Each click answers for one question. */
+    private final Queue<BrowserClick> clicks = new ConcurrentLinkedQueue<>();
     private final ShownZones zones = new ShownZones(this::send, this::isLocalPlayer);
     private final PromptState prompt = new PromptState(p -> {
         zones.flush();
@@ -1125,23 +1127,49 @@ public class WebGuiGame extends NetworkGuiGame {
                 : loc.getMessage("lblWebGameDeclined", String.join(", ", declined)), false));
     }
 
+    /** The click this question about hostCard comes from, or else the last left click. Older clicks found nothing to ask about, so they are dropped. */
+    private BrowserClick takeClick(final CardView hostCard) {
+        BrowserClick left = null;
+        for (BrowserClick click = clicks.poll(); click != null; click = clicks.poll()) {
+            if (click.menu() ? click.opensMenuOf(hostCard) : hostCard != null && hostCard.getId() == click.card()) {
+                return click;
+            }
+            if (!click.menu()) {
+                left = click;
+            }
+        }
+        return left;
+    }
+
     @Override
     public SpellAbilityView getAbilityToPlay(final CardView hostCard, final List<SpellAbilityView> abilities, final ITriggerEvent event) {
-        final ITriggerEvent triggerEvent = event != null ? event : lastClick.getAndSet(null);
+        final SpellAbilityView chosen = chooseAbility(hostCard, abilities, event);
+        if (chosen != null) {
+            // The priority prompt is over, so a click still waiting was ignored. The engine asks again while it casts the spell, and that question comes from no click
+            clicks.clear();
+        }
+        return chosen;
+    }
+
+    private SpellAbilityView chooseAbility(final CardView hostCard, final List<SpellAbilityView> abilities, final ITriggerEvent event) {
+        final BrowserClick clicked = takeClick(hostCard);
+        final ITriggerEvent triggerEvent = event != null ? event : clicked;
+        // A right-click always opens the menu, even for one action, so it never plays the card by itself
+        final boolean asksForMenu = triggerEvent instanceof BrowserClick click && click.opensMenuOf(hostCard);
         if (abilities.isEmpty()) {
             return null;
         }
         // A single ability needs no question unless it says to ask. canPlay is not checked, because an engine question such as a trigger can arrive with a remembered click
-        if (abilities.size() == 1 && (triggerEvent == null || !abilities.get(0).promptIfOnlyPossibleAbility())) {
+        if (abilities.size() == 1 && !asksForMenu && (triggerEvent == null || !abilities.get(0).promptIfOnlyPossibleAbility())) {
             return abilities.get(0);
         }
-        // A click with either button shows a menu, at the click, of what the card can do now. A single option is done at once
+        // A click with either button shows a menu, at the click, of what the card can do now. A left click does a single option at once
         final List<SpellAbilityView> offered = triggerEvent == null ? abilities
                 : abilities.stream().filter(SpellAbilityView::canPlay).toList();
         if (offered.isEmpty()) {
             return null;
         }
-        if (triggerEvent != null && offered.size() == 1 && !offered.get(0).promptIfOnlyPossibleAbility()) {
+        if (triggerEvent != null && offered.size() == 1 && !asksForMenu && !offered.get(0).promptIfOnlyPossibleAbility()) {
             return offered.get(0);
         }
         // No answer means no ability is chosen. A cancelled click gives the same result
@@ -1351,7 +1379,14 @@ public class WebGuiGame extends NetworkGuiGame {
     }
 
     /** A click from the browser. The right button reports button 3, which the attack and block prompts read as taking a card out of combat. */
-    private record BrowserClick(boolean menu, int x, int y) implements ITriggerEvent {
+    private record BrowserClick(int card, boolean menu, int x, int y, long at) implements ITriggerEvent {
+        /** How long a click can wait for the engine to ask about its card. A later question about the same card, such as a trigger's, is not the click's. */
+        private static final long FRESH_NANOS = TimeUnit.SECONDS.toNanos(5);
+
+        private boolean opensMenuOf(final CardView asked) {
+            return menu && asked != null && asked.getId() == card && System.nanoTime() - at < FRESH_NANOS;
+        }
+
         @Override
         public int getButton() {
             return menu ? 3 : 1;

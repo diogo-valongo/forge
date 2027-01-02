@@ -9,7 +9,8 @@ import { renderZones, togglePile, zoneTitle } from './zones';
 import { renderBattlefield } from './battlefield';
 import { resetZoom } from './boardzoom';
 import { watchBlockTap } from './combatdrag';
-import { followPointer, hoverPlayer, hoverable, inspectCard, inspectPlayer } from '../preview';
+import { followPointer, hoverPlayer, hoverable, inspectCard, inspectPlayer, isViewable } from '../preview';
+import { openViewMenu, promptActions } from './viewmenu';
 import { foldStack, renderStack, resetStack } from './stack';
 import { renderPlanes } from './planes';
 import { isArchenemy, renderOngoing, resetSchemes, revealSchemes } from './schemes';
@@ -75,8 +76,26 @@ export function renderMatch(model: Model, actions: Actions, events: readonly Gam
       // Shown at once, because the server's answer can take a moment. Not shown while newer boards are queued, because the click is not sent then
       if (!boardBehind()) playOnce(el, 'pressed');
     }
+    if (menu && e) {
+      const click = (asMenu: boolean) => {
+        notePick(key);
+        foldStack();
+        ui.cardClickedAt = { x: e.clientX, y: e.clientY };
+        actions.selectCard(key, asMenu, e.clientX, e.clientY);
+      };
+      // Only with priority does the host answer a right-click with a list. In another prompt it would pick the card
+      if (model.prompt?.priority && !model.spectating) {
+        const card = model.objects.get(key) as CardView | undefined;
+        const mine = (card?.Controller ?? card?.Owner)?.ref === me(model)?.$key;
+        openViewMenu(el, e, [], () => click(true), mine || el.classList.contains('playable'));
+      } else {
+        openViewMenu(el, e, promptActions(model, el, () => click(false), () => click(true)));
+      }
+      return;
+    }
     notePick(key);
     foldStack();
+    ui.cardMenuAt = e && isViewable(el) ? { at: el, x: e.clientX, y: e.clientY, actions: [], waiting: true } : null;
     ui.cardClickedAt = e ? { x: e.clientX, y: e.clientY } : null;
     actions.selectCard(key, menu, e?.clientX ?? 0, e?.clientY ?? 0);
     if (!menu && el.closest('#me .group.creatures')) {

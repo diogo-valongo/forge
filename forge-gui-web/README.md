@@ -91,6 +91,8 @@ The pages outside a match use Preact. The match screen is drawn by hand, because
 
 The card preview is shared by every page. Elements join it through data attributes rather than code, as `preview.ts` describes. The match's cards call `hoverable()` and carry `data-zoom`, `data-key` and `data-from` instead.
 
+A right-click on any card of a match opens its menu (`match/viewmenu.ts`), and never acts by itself. The upper part holds what the card can do now: the host lists it when the player has priority, and the page does in any other prompt. The lower part pins the preview, as rules text or as the picture.
+
 Beside the preview the page explains the keywords and game terms on the card (`match/glossary.ts`). Each term has one `lblWebKw…` text, its name and its explanation, and a test fails when the engine has a keyword without one.
 
 ## The protocol

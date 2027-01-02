@@ -30,7 +30,7 @@ export function createCard(onClick: CardClick): HTMLDivElement {
   q(el, '.block-tab').textContent = t('lblWebCardBlocking');
   noImageOnError(el, q<HTMLImageElement>(el, 'img'));
   el.addEventListener('click', e => onClick(el, false, e));
-  // Right-click shows the card's other actions, as on desktop
+  // Right-click opens the card's menu (viewmenu.ts)
   el.addEventListener('contextmenu', e => {
     e.preventDefault();
     onClick(el, true, e);

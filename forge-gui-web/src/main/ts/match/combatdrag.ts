@@ -44,9 +44,13 @@ function currentDefender(model: Model): number | undefined {
 }
 
 /** The attack prompt highlights the defender. The priority prompt later in the same step does not. */
+export function choosingAttackers(model: Model): boolean {
+  return game(model)?.Phase === 'COMBAT_DECLARE_ATTACKERS' && takesTurn(me(model), game(model)?.PlayerTurn) && currentDefender(model) !== undefined;
+}
+
+/** Attackers are dragged only when there is more than one defender to choose from. */
 function declaringAttacks(model: Model): boolean {
-  return game(model)?.Phase === 'COMBAT_DECLARE_ATTACKERS' && takesTurn(me(model), game(model)?.PlayerTurn)
-    && defenders(model).length > 1 && currentDefender(model) !== undefined;
+  return defenders(model).length > 1 && choosingAttackers(model);
 }
 
 /** The engine starts every attack at the first opponent. So once per attack prompt this switches it to the player you attacked last. */

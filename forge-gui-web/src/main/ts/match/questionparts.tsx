@@ -3,6 +3,7 @@
 import { useContext, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { createContext, type ComponentChildren, type RefObject } from 'preact';
 import { createCard, markPicked, updateCard } from './cards';
+import { openViewMenu } from './viewmenu';
 import { imageUrl } from '../images';
 import { hoverCard } from '../preview';
 import { SymbolText } from '../symbols';
@@ -123,7 +124,7 @@ export function BoardCard({ model, card, picked, onClick }: {
   useLayoutEffect(() => {
     let c = el.current;
     if (!c) {
-      c = createCard(() => click.current?.());
+      c = createCard((at, menu, e) => { if (menu && e) openViewMenu(at, e); else click.current?.(); });
       el.current = c;
       host.current?.append(c);
     }
@@ -145,7 +146,7 @@ export function InlineCard({ imageKey, name, sideways, picked, onClick }: {
   const broken = !src || failedAt === src;
   return (
     <div class={`card inline${broken ? ' noimg' : ''}${sideways ? ' sideways' : ''}${picked ? ' picked' : ''}`} data-sideways={sideways ? '' : undefined} data-zoom={src} tabIndex={onClick ? 0 : -1}
-      onClick={onClick} onMouseEnter={e => hoverCard(e.currentTarget)} onMouseLeave={() => hoverCard(null)}>
+      onClick={onClick} onContextMenu={e => openViewMenu(e.currentTarget, e)} onMouseEnter={e => hoverCard(e.currentTarget)} onMouseLeave={() => hoverCard(null)}>
       <img alt="" loading="lazy" src={src} onError={() => setFailedAt(src)} />
       <div class="frame">{name}</div>
       {picked && <span class="pick-mark" />}
